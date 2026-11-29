@@ -367,7 +367,13 @@ For each remaining run, read its file from `/tmp/gh-aw/agent/logs/`. Identify
 the first error that caused the failure, not the cascade after it. Quote the
 decisive lines from that file in the issue's Evidence section. If a run's log
 `status` is `unavailable`, use the `actions` toolset for its jobs and
-annotations only, and label any root cause for it as inferred. Then derive a key **before writing anything**:
+annotations only, and label any root cause for it as inferred. That fallback
+must stay on the run's recorded `attempt` from `logs/index.json`. The job
+listing has no attempt selector, so list jobs with `filter: all`, keep only
+jobs whose `run_attempt` equals the recorded attempt, and read annotations
+only for those jobs. If no job matches that attempt, do not present evidence
+from another attempt as this run's evidence. Treat the run as unavailable, and
+name the attempt mismatch in `report_incomplete` (step 5). Then derive a key **before writing anything**:
 
 ```text
 ci-triage:<workflow>:<job>:<step>:<error-signature>
@@ -422,7 +428,8 @@ If no open issue matches, search closed issues for the same key:
   message giving the window bounds, this week's versus last week's failing-run
   counts, and the tracked and declined keys with their issue numbers.
 - If logs could not be retrieved for a failure, do not guess a root cause. Call
-  `report_incomplete` naming the run and what was unavailable, unless other keys
+  `report_incomplete` naming the run, its recorded attempt, and what was
+  unavailable (including an attempt mismatch from step 3), unless other keys
   can still be reported.
 - Otherwise create **one issue per new key**, most occurrences first, up to 5. If
   there are more than 5 new keys, list the remaining keys and run URLs in a
