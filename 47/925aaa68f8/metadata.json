@@ -1,0 +1,41 @@
+{
+  "cli_version": "0.13.4",
+  "checkpoint_id": "47925aaa68f8",
+  "strategy": "manual-commit",
+  "branch": "claude/ci-triage-sidecar-endpoint",
+  "checkpoints_count": 1,
+  "files_touched": [
+    ".github/workflows/ci-failure-triage.lock.yml",
+    ".github/workflows/ci-failure-triage.md"
+  ],
+  "sessions": [
+    {
+      "metadata": "/47/925aaa68f8/0/metadata.json",
+      "transcript": "/47/925aaa68f8/0/full.jsonl",
+      "compact_transcript": "/47/925aaa68f8/0/transcript.jsonl",
+      "content_hash": "/47/925aaa68f8/0/content_hash.txt",
+      "prompt": "/47/925aaa68f8/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 28,
+    "cache_creation_tokens": 16380,
+    "cache_read_tokens": 2899321,
+    "output_tokens": 10562,
+    "api_call_count": 13
+  },
+  "redaction": {
+    "replacements": 145,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 16,
+      "credentialed_uri": 0,
+      "entropy": 92,
+      "key_context": 37,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
