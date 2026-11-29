@@ -176,10 +176,13 @@ steps:
       out=/tmp/gh-aw/agent/logs
       mkdir -p "$out"
       echo '[]' > "$out/index.json"
-      jq -r '.failing[].databaseId' /tmp/gh-aw/agent/runs-summary.json | head -n 40 | while read -r id; do
+      # Pin each download to the attempt recorded in runs.jsonl. Without
+      # --attempt, gh fetches the latest attempt, so a rerun started after the
+      # listing step would pair newer logs with older metadata.
+      jq -r '.failing[] | "\(.databaseId) \(.attempt)"' /tmp/gh-aw/agent/runs-summary.json | head -n 40 | while read -r id attempt; do
         raw="$out/$id.raw"
         : > "$out/$id.log"
-        if gh run view "$id" --repo "$REPO" --log-failed > "$raw" 2>/dev/null && [ -s "$raw" ]; then
+        if gh run view "$id" --repo "$REPO" --attempt "$attempt" --log-failed > "$raw" 2>/dev/null && [ -s "$raw" ]; then
           status=ok
           # Each line is "job<TAB>step<TAB>timestamp text". Drop byte-order
           # marks and color codes (gh prints escapes as a literal "^["), then
@@ -197,8 +200,8 @@ steps:
           status=unavailable; jobs=""
         fi
         rm -f "$raw"
-        jq --arg id "$id" --arg jobs "$jobs" --arg status "$status" \
-          '. + [{run_id: ($id | tonumber), file: ("logs/" + $id + ".log"), status: $status,
+        jq --arg id "$id" --arg attempt "$attempt" --arg jobs "$jobs" --arg status "$status" \
+          '. + [{run_id: ($id | tonumber), attempt: ($attempt | tonumber), file: ("logs/" + $id + ".log"), status: $status,
                  failed_jobs: ($jobs | split(",") | map(select(. != "")))}]' \
           "$out/index.json" > "$out/index.tmp" && mv "$out/index.tmp" "$out/index.json"
       done
@@ -279,7 +282,9 @@ remediation steps, so nobody has to open the Actions logs to understand it. Sile
   - `/tmp/gh-aw/agent/runs-summary.json`: totals by conclusion and the `failing`
     array. Start from this file; do not re-list runs unless it is missing.
   - `/tmp/gh-aw/agent/logs/index.json`: one entry per failing run (up to 40)
-    with `run_id`, `file`, `status` (`ok` or `unavailable`) and `failed_jobs`.
+    with `run_id`, `attempt`, `file`, `status` (`ok` or `unavailable`) and
+    `failed_jobs`. The log is for that `attempt`, the same one `runs.jsonl`
+    records for the run.
   - `/tmp/gh-aw/agent/logs/<run_id>.log`: the last 120 lines of each failed job
     in that run, as `job | step | text`.
 - **Read logs only from these files.** The GitHub job-log API is blocked inside
