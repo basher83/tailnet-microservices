@@ -404,8 +404,9 @@ annotations; use it to confirm the job and step. If a run's log `status` is
 `unavailable`, use only that jobs file (failed steps and annotations) as
 evidence, and label any root cause for it as inferred. Do not fetch jobs or
 annotations through the GitHub tools: they cannot select an attempt, and they
-have no annotation tool. If `jobs_status` is also `unavailable`, or the file
-lists no failed job, there is no evidence for that run: report it through
+have no annotation tool. If `jobs_status` is also `unavailable`, the file lists
+no failed job, or no annotation names a specific error (the step 5 threshold),
+there is not enough evidence for that run: report it through
 `report_incomplete` (step 5). Then derive a key **before writing anything**:
 
 ```text
@@ -460,10 +461,14 @@ If no open issue matches, search closed issues for the same key:
   remaining key is already tracked or declined: call `noop` with a one-paragraph
   message giving the window bounds, this week's versus last week's failing-run
   counts, and the tracked and declined keys with their issue numbers.
-- If logs could not be retrieved for a failure, do not guess a root cause. Call
-  `report_incomplete` naming the run, its recorded attempt, and what was
-  unavailable (the log, the jobs file, or both), unless other keys can still be
-  reported.
+- If a failure's log is unavailable, its jobs file can still support an
+  inferred diagnosis, but only when an annotation names a specific error: a
+  message beyond the runner's generic `Process completed with exit code N.`,
+  ideally with a path and line. A failed step name alone is not enough. When
+  neither the log nor the jobs file supports a diagnosis, do not guess a root
+  cause. Call `report_incomplete` naming the run, its recorded attempt, and
+  what was unavailable (the log, the jobs file, or both), unless other keys can
+  still be reported.
 - Otherwise create **one issue per new key**, most occurrences first, up to 5. If
   there are more than 5 new keys, list the remaining keys and run URLs in a
   final "Additional untriaged failures" section of the fifth issue.
@@ -478,7 +483,9 @@ added automatically). Body sections, in order:
    and whether the failure is pre-existing on `main`.
 2. **Evidence**: the failing step and a fenced excerpt of the decisive log lines
    (30 lines at most, secrets redacted), with links to the representative run
-   and job.
+   and job. For a jobs-file-only diagnosis (log unavailable, step 5), quote the
+   decisive annotation instead, with its level, path, and line, and state that
+   the log was unavailable.
 3. **Root cause**: why it fails, with the specific commit, dependency version,
    advisory, or tool release responsible when you can identify it. Label anything
    inferred rather than observed as "Likely".
