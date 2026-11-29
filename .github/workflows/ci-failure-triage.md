@@ -12,6 +12,8 @@ on:
     - cron: weekly on tuesday around 9:00
 permissions:
   actions: read
+  # Check-run annotations for failed jobs, read by the log pre-step.
+  checks: read
   contents: read
   issues: read
   pull-requests: read
@@ -200,12 +202,40 @@ steps:
           status=unavailable; jobs=""
         fi
         rm -f "$raw"
+        # Failed jobs, failed steps and check-run annotations for the same
+        # attempt. The attempts/<n>/jobs endpoint is pinned to that attempt,
+        # and the agent's GitHub MCP server has no annotation tool, so this is
+        # its only route to annotations and its fallback when the log is
+        # unavailable.
+        jobs_file="$out/$id.jobs.json"
+        echo '[]' > "$jobs_file"
+        if gh api "repos/$REPO/actions/runs/$id/attempts/$attempt/jobs?per_page=100" \
+             --jq '[.jobs[] | select(.conclusion == "failure" or .conclusion == "timed_out")
+                    | {id, name, run_attempt, conclusion,
+                       failed_steps: [.steps[]? | select(.conclusion == "failure" or .conclusion == "timed_out") | .name]}]' \
+             > "$out/$id.jobs.tmp" 2>/dev/null; then
+          jobs_status=ok
+          jq -c '.[]' "$out/$id.jobs.tmp" | while read -r job; do
+            jid="$(jq -r '.id' <<<"$job")"
+            ann="$(gh api "repos/$REPO/check-runs/$jid/annotations?per_page=50" \
+                     --jq '[.[] | {level: .annotation_level, path, start_line, message: .message[0:500]}]' 2>/dev/null)" \
+              || ann='[]'
+            jq --argjson job "$job" --argjson ann "${ann:-[]}" '. + [$job + {annotations: $ann}]' \
+              "$jobs_file" > "$jobs_file.tmp" && mv "$jobs_file.tmp" "$jobs_file"
+          done
+        else
+          jobs_status=unavailable
+        fi
+        rm -f "$out/$id.jobs.tmp"
         jq --arg id "$id" --arg attempt "$attempt" --arg jobs "$jobs" --arg status "$status" \
+           --arg jobs_status "$jobs_status" \
           '. + [{run_id: ($id | tonumber), attempt: ($attempt | tonumber), file: ("logs/" + $id + ".log"), status: $status,
-                 failed_jobs: ($jobs | split(",") | map(select(. != "")))}]' \
+                 failed_jobs: ($jobs | split(",") | map(select(. != ""))),
+                 jobs_file: ("logs/" + $id + ".jobs.json"), jobs_status: $jobs_status}]' \
           "$out/index.json" > "$out/index.tmp" && mv "$out/index.tmp" "$out/index.json"
       done
-      jq -c 'group_by(.status) | map({status: .[0].status, runs: length})' "$out/index.json"
+      jq -c '{logs: (group_by(.status) | map({status: .[0].status, runs: length})),
+              jobs: (group_by(.jobs_status) | map({status: .[0].jobs_status, runs: length}))}' "$out/index.json"
 safe-outputs:
   create-issue:
     max: 5
@@ -282,11 +312,14 @@ remediation steps, so nobody has to open the Actions logs to understand it. Sile
   - `/tmp/gh-aw/agent/runs-summary.json`: totals by conclusion and the `failing`
     array. Start from this file; do not re-list runs unless it is missing.
   - `/tmp/gh-aw/agent/logs/index.json`: one entry per failing run (up to 40)
-    with `run_id`, `attempt`, `file`, `status` (`ok` or `unavailable`) and
-    `failed_jobs`. The log is for that `attempt`, the same one `runs.jsonl`
-    records for the run.
+    with `run_id`, `attempt`, `file`, `status` (`ok` or `unavailable`),
+    `failed_jobs`, `jobs_file`, and `jobs_status` (`ok` or `unavailable`). Both
+    files are for that `attempt`, the same one `runs.jsonl` records for the run.
   - `/tmp/gh-aw/agent/logs/<run_id>.log`: the last 120 lines of each failed job
     in that run, as `job | step | text`.
+  - `/tmp/gh-aw/agent/logs/<run_id>.jobs.json`: the failed jobs of that attempt,
+    each with `id`, `name`, `run_attempt`, `conclusion`, `failed_steps`, and
+    `annotations` (`level`, `path`, `start_line`, `message`).
 - **Read logs only from these files.** The GitHub job-log API is blocked inside
   this sandbox (HTTP 403, DIFC policy), so do not call it.
 - **Don't build or install anything.** The network allows only GitHub, so
@@ -365,15 +398,15 @@ For each run in `failing`:
 
 For each remaining run, read its file from `/tmp/gh-aw/agent/logs/`. Identify
 the first error that caused the failure, not the cascade after it. Quote the
-decisive lines from that file in the issue's Evidence section. If a run's log
-`status` is `unavailable`, use the `actions` toolset for its jobs and
-annotations only, and label any root cause for it as inferred. That fallback
-must stay on the run's recorded `attempt` from `logs/index.json`. The job
-listing has no attempt selector, so list jobs with `filter: all`, keep only
-jobs whose `run_attempt` equals the recorded attempt, and read annotations
-only for those jobs. If no job matches that attempt, do not present evidence
-from another attempt as this run's evidence. Treat the run as unavailable, and
-name the attempt mismatch in `report_incomplete` (step 5). Then derive a key **before writing anything**:
+decisive lines from that file in the issue's Evidence section. Its
+`<run_id>.jobs.json` names the failed jobs and steps and carries their
+annotations; use it to confirm the job and step. If a run's log `status` is
+`unavailable`, use only that jobs file (failed steps and annotations) as
+evidence, and label any root cause for it as inferred. Do not fetch jobs or
+annotations through the GitHub tools: they cannot select an attempt, and they
+have no annotation tool. If `jobs_status` is also `unavailable`, or the file
+lists no failed job, there is no evidence for that run: report it through
+`report_incomplete` (step 5). Then derive a key **before writing anything**:
 
 ```text
 ci-triage:<workflow>:<job>:<step>:<error-signature>
@@ -429,8 +462,8 @@ If no open issue matches, search closed issues for the same key:
   counts, and the tracked and declined keys with their issue numbers.
 - If logs could not be retrieved for a failure, do not guess a root cause. Call
   `report_incomplete` naming the run, its recorded attempt, and what was
-  unavailable (including an attempt mismatch from step 3), unless other keys
-  can still be reported.
+  unavailable (the log, the jobs file, or both), unless other keys can still be
+  reported.
 - Otherwise create **one issue per new key**, most occurrences first, up to 5. If
   there are more than 5 new keys, list the remaining keys and run URLs in a
   final "Additional untriaged failures" section of the fifth issue.
