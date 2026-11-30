@@ -1,0 +1,532 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:aff58d34241950591ca3ad65dfe99fb95782003fdaa626bef9d0d9e15ef0d7b4",
+  "claims": [
+    {
+      "id": "claim_aef5f4a1a5b84a05b7b097dde3bef779",
+      "statement": "The Tailscale Ingress routes only to the proxy Service on port 80, which targets HTTP port 8080; admin has a separate ClusterIP Service and listener on 9090 and is not an Ingress backend.",
+      "evidence": [
+        {
+          "resource": "repo://k8s/admin-service.yaml",
+          "version": "repo-file-v1:sha256:4cd6caebadb7203898d9ecd156df98f1a8de21c69b9cbdd3a6212dde85dfd33e"
+        },
+        {
+          "resource": "repo://k8s/deployment.yaml",
+          "version": "repo-file-v1:sha256:cc378732a91b6e02b528056fa4cef08d78c8e29dcabe37f8e04e61068e45abe1"
+        },
+        {
+          "resource": "repo://k8s/ingress.yaml",
+          "version": "repo-file-v1:sha256:56a43b309f9cd088e952de45f9ea1e34bb7da3407fb38b45fda9baa7dcdb7d14"
+        },
+        {
+          "resource": "repo://k8s/service.yaml",
+          "version": "repo-file-v1:sha256:a14a4895167f98b69a4ff073d04268c59d88fa5d4aadef48366ad445681f9964"
+        },
+        {
+          "resource": "repo://services/oauth-proxy/src/main.rs#L219-L243",
+          "version": "repo-lines-v1:sha256:2795941d70986d1c476fd916842a550e857193b5bec1fbf1ed771aa5a9e007f5:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwZWY0ZDE1ODU3OTc0MDc4Y2YzYTBhNDY4M2M4N2Y1ZDMzZjc5YmMyYThjYWViZjk4NTg4NTM1NDJiMmJkNTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5OWQ3YzVlNDE4M2U5ZjJhY2UxYzZjYjAyNmM2ZmQ4NmJjYTVmN2U5Zjg3MGZhMGRkYzg4ZTA4ZDE2MGViNjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZmNWRjMWMzOTJiNDYwMWE4ZGE2ZDU1ZDQyYTQ3MDEwNmNjOGY0Nzc4NzE0NmE3ODdkYmNjMjRlODk4M2ExZGQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_cfaa6b5c8e58400a9725fdc84f94877c",
+      "statement": "Operational diagnosis should preserve pod logs before replacement and compare intended image, deployed image, and ArgoCD sync revision; live:validate prints those revisions and warns rather than fails on image-tag drift.",
+      "evidence": [
+        {
+          "resource": "repo://docs/runbook/deployment.md#L11-L30",
+          "version": "repo-lines-v1:sha256:30068d168591df8e47e5dabb28bf37ffa8f0fa0d217931f81ee36587daaed181:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYxNmU1NTczODdmYjZiODU1YWRmN2NlNWY2YWQ0NzQ3MWE4OTAyODMxODMxNGRkOGVlZTU4YWRmNGFjOWI3YzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZmNTFlNmJlYmI3ZjUzODQ5ZWI0NDgxZmFjZTUzZGNhMTQwMDQyODcwMDM5M2M4NTk5NWUzOTMyMGJlOWIwY2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFlZDdmYzFhNDNiODY3M2Q0Y2M0NGY5ZmRkMzMyOTJkMzU4Y2VjOTZlODBkYjJiYjM2ODZlZjU0YWMzNWM1MzAifQ"
+        },
+        {
+          "resource": "repo://mise.toml#L79-L107",
+          "version": "repo-lines-v1:sha256:c124cc839b9cc6267d1e99a775f9811298e33577a6d01176e543736b7c5a5182:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUzMzg2ZmEwZTdhYjA3ZDljZjZmOWUyZGQ4MGYyNzQyZDRmNTcxNGI2NDEzZWY0ZmQwN2IyM2M2YmE5YTM2OGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI0ZmJlZjU3OGQ4MGM0MGU5ZDFkZjZlNWNiY2M5NTZiYjI5MTFjNzc3MWM5MjJhNWQ4OTI2YTkzMmNmYjYxYzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdmNzkwNWIyNDQ3NTNhM2YzNThlYjM4MWE3OTVhODY0MjI5MDQ0MWYxYjBjY2Y5OGRiY2M0ZjZjNzY5NjYxMDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZiYWI5MzMwOTczMmM0Yjg1NjBkMzE4YWQ0MGQzNjdhZWRkOWU3NGMzODM4Y2EzNzA4ZTlhN2E3OTAwZjMyY2UifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_460039d9a95e4155bb8183e778b6576e",
+      "statement": "The health handler returns HTTP 200 with provider status and optional pool health, and all three Kubernetes probes use that endpoint; successful probes therefore do not prove usable OAuth credentials or successful inference.",
+      "evidence": [
+        {
+          "resource": "repo://crates/anthropic-pool/src/pool.rs#L286-L352",
+          "version": "repo-lines-v1:sha256:6911c31cae352e1e65bd07603b29860b4a9ad5a4e8fe92d33396678c21859266:eyJzZWxlY3RlZExpbmVDb3VudCI6NjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjMTdiNTA2Mzk1NjQ1Zjc4OTFlYzk5OTI5OTg5ZTk0MzRkNWZjODAwM2EyZDA2ZmI3YTMwYjI0ZWQzN2VlNDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5YjE5ODJlOGRkNzQ4MTE4MTQ2YjM5YTJkMDA2MmY0MDgxZTM0Nzc5Yjg2NzVjMjM0YzRmYjEyNGRjMzkzOTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIyNGUwNDM3ODZkN2I2Zjg1NGVkZjRlODI3OTE5M2IyNzc0MmJmYTU1ZjFlY2YyM2UyMTcwMGU5MGIwNzlmYjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYwNzZmZmJlZDQwYjUyOTVmMzA0YTYwMDk0NDRjZjdlZTc1ODZmOWNkNTQ3Mzg1NjI1MDc1NDRmMDkxYzg5MGQifQ"
+        },
+        {
+          "resource": "repo://k8s/deployment.yaml#L62-L79",
+          "version": "repo-lines-v1:sha256:0f07db1c4fa4e716f8f7710f9aab988cb60eae81c59a7a329506dcd4ef613043:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5NjAwYjY0ZDVjY2ZkY2JjMzgwYTI5NGVjMDk5N2Y2MzFkMmY1NDViYjViZDMyOWE4MDE5ZGYzOWVmZGU2ZDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdiOTU0ODVmZDNjMzllYzgwZWQ3OTU4NzI5ODIzZjk0YTM5ZDM5NzQwMTBmZjg1YzI3YTkzYTM1YjEwOGIxN2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY5NGUxYTg5YmZlNTcxMGM3NzRjMmI1YzFiYTY5N2E1NjVjN2YzMDdlZjBlNWE5YzRlOGQwOTlhZDBmYTJhZjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEyZGNjOWRkNTM2YmU5ZWZmYzQ3YjhmZjU3MDdiOTA3OTViOTRmMzA3OGM0MDE0YWE5NTQ4ZmY3NDJjODVhM2MifQ"
+        },
+        {
+          "resource": "repo://services/oauth-proxy/src/main.rs#L337-L362",
+          "version": "repo-lines-v1:sha256:6ce8772a66f10a61c3beae8db52ef40f4b5ce6b609f73e43037c856a5f5f9244:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwMzE5YjQ1NjIwMDQxOTI1YzBmMjllZjFlNTQ5ODkzOGMxYzMwZTQ2MmNlNzA1NTEzYzVkZDFiOTI0YjExMDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM1ZjZmNDY2ZTU5Y2ZjMzA3MDNjNDVmNzJhZjY1ZGU1NGFjMzYzZDM1NGNjMWEzMzMwMzUwYWNkNDUyNDM0YzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNhZTgwNjU4ZDU5NDhhN2E5OWRjYjllODIzY2IxMWFlZGE4MTQ1NmUyY2M3OWMzMzkyZmU0OGRiNDJmMWI2ZGUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d0184938f71446c8b853e07e126f8181",
+      "statement": "Health and metrics routes bypass the proxy concurrency limiter, and the focused concurrency-bypass test establishes endpoint responsiveness under saturation rather than credential or inference validity.",
+      "evidence": [
+        {
+          "resource": "repo://services/oauth-proxy/src/main.rs#L2192-L2262",
+          "version": "repo-lines-v1:sha256:cd898f691ff4d115286a744ced1e68191273b07fce0d7f8b0fce25f422c269c8:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE0N2FkNzE0YzA4ZjZkN2NiN2Q0MmZkODdmZjZhMmU3YjlhOTA4NjVkY2FlNTFiYzIyOGQ1YTE5NTU3ZDBkYWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE3YTU4MDA3MGY1NTVjNGE5NWI4M2E2ZTA0NTk1NzVkODg1NGQ1YzEzODQ1MGJkNDMwZjE5NmM2NzcwNTcyYTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjczZmU4YTgwYzEzOGIwNjEwYTBhN2M4YzViNGZiOWVmMTExYTFjY2NlNjg3M2UzNjZjMmQ3M2NlNDQ2ODViZTQifQ"
+        },
+        {
+          "resource": "repo://services/oauth-proxy/src/main.rs#L55-L70",
+          "version": "repo-lines-v1:sha256:9e302c65667ab114f8ceeac02a722d61f2533b9d09579abfc7b4bcc35f1f5aa3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI0MjMwNDkyNzRiNGM4ZDdiYjRhMDhmNTQxNzI1ZGUyYzcwODAxNjgwMDdmNTNhZDcwODRmMjdmN2QyNzU2YTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY4ODg3OTRjNmI4OWFmYjkwMmE5MDk4ODk0N2U1YzFlZjZlZjU0MjI3NDJmZmMwYjE4NzkwNzQ0YmQ0NjUxNzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgwNDU1YWI4NmMyNTY4MzU1ODI4OTQ1NTQ4YWQ3ZjJmNjRiMmRlZTM2YzBiMDdhZWZmZGJkNTA5ZmVkZDU4YTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d499e7bd345f42b1bdd2a3afa238df58",
+      "statement": "Pool health maps all available accounts to healthy, some available to degraded, and none to unhealthy; health does not refresh credentials or transition elapsed cooldowns, which are transitioned during selection.",
+      "evidence": [
+        {
+          "resource": "repo://crates/anthropic-pool/src/pool.rs#L114-L156",
+          "version": "repo-lines-v1:sha256:367f9dfa57475207e3ada8d9513b15e12d048ef64cbde55bcb9a053ea68b0738:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2ZGI1YTljYjY1NjZkOWFhYTVlNTM5NDlkNWViNzQ2NmIxZTNkNzI4MGM3ZDAxZWY0MTM2YWY4ZTU2NTA0ZjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI5NTBmZmNmMGE1ZTQ5YjVlZTA0MTFhNTUwNDdhMzcxMDZkMzFmZDIxMmM4ZWQ2OGRmNjQzZWU0MzY0NWI5MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRlN2E5ZGIzNzUwY2VlZjg0YzczODE5YWM1NzcxNDM5ZWYxNGIyMzgzZjlkZWJhZDcxNzUwMmM0MzRmZjVlY2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcxNzAyNTVhYjlhYzcxZTMzYmFjNDM2ZTYwNmQ0NTZjYjIzNzllZjQwYmNmNTdlZmU3OTdjZWNkNTU3YTYzYmYifQ"
+        },
+        {
+          "resource": "repo://crates/anthropic-pool/src/pool.rs#L286-L352",
+          "version": "repo-lines-v1:sha256:6911c31cae352e1e65bd07603b29860b4a9ad5a4e8fe92d33396678c21859266:eyJzZWxlY3RlZExpbmVDb3VudCI6NjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjMTdiNTA2Mzk1NjQ1Zjc4OTFlYzk5OTI5OTg5ZTk0MzRkNWZjODAwM2EyZDA2ZmI3YTMwYjI0ZWQzN2VlNDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5YjE5ODJlOGRkNzQ4MTE4MTQ2YjM5YTJkMDA2MmY0MDgxZTM0Nzc5Yjg2NzVjMjM0YzRmYjEyNGRjMzkzOTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIyNGUwNDM3ODZkN2I2Zjg1NGVkZjRlODI3OTE5M2IyNzc0MmJmYTU1ZjFlY2YyM2UyMTcwMGU5MGIwNzlmYjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYwNzZmZmJlZDQwYjUyOTVmMzA0YTYwMDk0NDRjZjdlZTc1ODZmOWNkNTQ3Mzg1NjI1MDc1NDRmMDkxYzg5MGQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e3be4c6e56404d0db3c19b3f74f92626",
+      "statement": "Admin account inspection exposes account IDs and statuses rather than tokens, and admin binding occurs in a separate spawned task whose failure does not itself prevent the proxy listener from starting.",
+      "evidence": [
+        {
+          "resource": "repo://services/oauth-proxy/src/admin.rs#L63-L94",
+          "version": "repo-lines-v1:sha256:120f94034d2b4c6cea6e45681506b07e83ca088cfcfcbc3f007be1f274742df0:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNkYWZhMWUzNWVhYmU3NWM1OWI4YzQyNzllNjE3NWM0MDNjMzc2YWJmNjBkZTRjMmI1YjI3N2UzOTZhMTQyMWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMzYzNlMTA2NzI1MzM2OWZlODE2NjQzM2I1ZDBmM2NiZDNhYWRlNzBmZDE3MmQ5Yjk0MDJjMDcwNzQ0ODAwMWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIzYTM0YWE2M2Y3MDQ5YzcwOThlNmIwMmYyZTlmOTU5NTI2ZTU0MDA0ZmFiMmVjZDZlYjc2NjlmYTc5MDA0OTQifQ"
+        },
+        {
+          "resource": "repo://services/oauth-proxy/src/main.rs#L219-L280",
+          "version": "repo-lines-v1:sha256:00ded70997614a0d985872a17b0bdc05b9f3bd567cda96c823ad6e14b75c16a5:eyJzZWxlY3RlZExpbmVDb3VudCI6NjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwZWY0ZDE1ODU3OTc0MDc4Y2YzYTBhNDY4M2M4N2Y1ZDMzZjc5YmMyYThjYWViZjk4NTg4NTM1NDJiMmJkNTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAyNTM0MmMxZDU3YWJiMWVkYmZkOGU4MTZmZTFjMjUxM2M5ZmVlNjkwYTJlODY3ZDZkM2YxOTE0N2ZmNTczMWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5OWQ3YzVlNDE4M2U5ZjJhY2UxYzZjYjAyNmM2ZmQ4NmJjYTVmN2U5Zjg3MGZhMGRkYzg4ZTA4ZDE2MGViNjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQwOTg5ODY0NDZhMzAyNGM5YWU5YjZhNWQ5YjllNTU5OTI1OTFlM2I0N2VlODhkOWE3ZjMyNzdjN2I3NmZlYTAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f536ee00d28c462ba996696b3f769a6d",
+      "statement": "Pool selection disables accounts missing from the credential store and performs inline refresh when a token expires within 60 seconds; a transient refresh failure skips the account for that selection without disabling it, so exhaustion can occur despite available status counts.",
+      "evidence": [
+        {
+          "resource": "repo://crates/anthropic-pool/src/pool.rs#L159-L231",
+          "version": "repo-lines-v1:sha256:f780bfe76bc14bb979069c9df29ad3ba59f6de089c0bffbde1019b71e2169962:eyJzZWxlY3RlZExpbmVDb3VudCI6NzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdiZTU5NmQ5YTg0ZDZiOWI0MTBhN2JiNzk1NWRkYjI4YjZlNDZkN2MxNzAxMDM2ZTgxMTNjNDFlNjMxZmE2NTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIxNzM1NjFjZGY0ZjJiNjNjN2MyZmRlYmJjNDhkM2RjZjBjNDgzZDQ4OWE3YjdmZjQxZDI4OWU3ZjA4MmUyMTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI1MDQ2YzFlNTE3YjQ3MTVjMWUyOWI3MjA1OWZjOGNhYjFhNzBiMGYwNjk1MjkxN2MyMjhkM2IzNTAzODcyN2MifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_59c9b3e7c2ec484d88ca02293ddc9ace",
+      "statement": "Token refresh classifies HTTP 401/403 or a JSON invalid_grant error as permanent, including invalid_grant on HTTP 400; other endpoint errors and network failures are transient, with permanent failures disabling the account while transient failures leave its status unchanged.",
+      "evidence": [
+        {
+          "resource": "repo://crates/anthropic-auth/src/token.rs#L77-L140",
+          "version": "repo-lines-v1:sha256:91be71b9458c154b8da8743edc69d50e074c06f45b015085f4080807d08ccde8:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYwZTM5ZDdjNDExMjQ5NGU1MzAwYjQ5MjRlZWY2ODZjMWVlOTM4NTI2ZWIxNGQ3NzEzZjkyMjM4MTNjMTI5ZTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkyYjVlZGY1OTQ5Y2ZlYTY3ODIyY2Y2OTExMzIzNjNkNjhkNmYxZTE2OWY1ZTBkNGY3YzE0ZTVmYTFlNmQ0ZTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFjNzhjMzRlODRkMTg4MTRhNDk0ZTg4YTA5N2VkODBiZDc5NzM1MDE2MTNhYTU2NDk3ODJlNzkxYTI5NGY1MTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAxNGVkZTUxNzRjMzQzOGYzNzJmYWRkNzI2YTNhZDA5YzQxMjk0M2EyYWM2YTI3ZDg1ODMwYWU0Mzk3MTc5MzUifQ"
+        },
+        {
+          "resource": "repo://crates/anthropic-pool/src/pool.rs#L184-L217",
+          "version": "repo-lines-v1:sha256:b8a9e27f5caef380a66c48681f39293c38dacf1de4e4489dffeb282271d7fff8:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjczOGVhM2Y2NmRkNzY1YTdjNDhhNzRjYjFiNjJiMDZkMWEyNTEzMzBjNTlmZTQ0YTFmMGFhNjBjOGNiNjA1YTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MjJjNDJjZDE5YzZkMDNkODA4YzQ1MjcyMDU1MjgyNWI3ZWExYzViNDkxYjIxODUxMWNhYzc0MTVjZjlkOWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM0NmZjYTA1MjNmYzAxMGUzMzEzMGRjODBlOWUzOGYwNjY1NDc2YTYwZmRkZTdkZjQ5Yjc5NzE4ZTU4YmIwOWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdjNzNkMWYzMDcwOWRkZDYyM2RmOWIyZjg4MDQxYjQzYTY0ZDQxM2VmOTcxNzkwMDk0MTU3ODNmMTYxMmZlYzIifQ"
+        },
+        {
+          "resource": "repo://crates/anthropic-pool/src/refresh.rs#L69-L99",
+          "version": "repo-lines-v1:sha256:6c05455ef02e1871c1c2547eed6d78addedd69c0e4a726f91a077c74d7414743:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgxZjE4NmI1M2M3Y2MyZjJhNWUzMzFmYmQzNzAxZjczZmIyNDY0NmU5ZWFlZDg2NTZkNTkzYjI5YzkzM2IwMDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImViZGY0MjlkNmIxMjM1ZWQyYmNmNTRmNTM5ZmE3NTdiYjM3MDEyZDYzMWU0ZDNmNzc3ZGM3MGU3NGYwMjM1NDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdiYzk4ZDZiMGRjNDkyYzUwMTZkZjEwODA1YTNhNTRlYjljMTg0YTVhNjEzN2U3ZjRiZWNmYTBjMjIwNTUwZDAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_0c1e4df5842648df83fe895708c37173",
+      "statement": "Background refresh iterates all pool account IDs without excluding disabled accounts, so expiring disabled grants can repeatedly log rejections; successful background refresh updates credentials but does not re-enable a disabled account.",
+      "evidence": [
+        {
+          "resource": "repo://crates/anthropic-pool/src/refresh.rs#L41-L101",
+          "version": "repo-lines-v1:sha256:e3c906dc7a1242bf587b53b0045a4fe6ed660afa88c8e1de984e250382b02048:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlZTFhZDczNGE5MDVmOGMyOGMzMjc4MzQ1ZDBjNDA0M2E0ODg3ZmFmMGNlNTU2ZmUyOTM4NWM5NjVjMTgxMjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1Y2Y1ZmMyM2YyYTZkMjNjM2VhNTFlNzJmNWU4OTZjNzU1NWZiYWEwNWNkNWIxZWExODJiZjk2MThhOGU4MWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg2NjI5M2EyMTQ5NjhkODQwZDJiYjA0ZjMxODU1YjczMTBmOGEyZDdlZGZmMDJiY2U2ZTZkYjQ0OGUzZmJjOTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJmYzIxODE1ZWRiNDVmZWQwZjEyOTQ4MjQ1NTQ5ZWFmNDRjYjAxYzQwZjFmYjBmOGJhNmUwMGI3NDZlODliYTIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c3a7dcb3710a4cb2a57f903f0bc9aa23",
+      "statement": "Pool statuses are process-local and Pool::new initializes every account as Available; persisted credentials contain tokens and expiry rather than cooldown or disabled status, so a restart can reset status but cannot repair an invalid grant.",
+      "evidence": [
+        {
+          "resource": "repo://crates/anthropic-auth/src/credentials.rs#L24-L71",
+          "version": "repo-lines-v1:sha256:49d99ca174dc73967cd6e0533a96fcca8952bcc9d7e20d4c75eba43000c4a27f:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjljZDhjZDQ3M2EwZThhNTI5MjUxNmJlMGE4Y2NmY2JkZWM0ZGNkNWRlZmU0NmI3ZTgzMTBmMjUxMjliNzUyMTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2YzMxOTM2NTRmZGY1NDVlOGVhNmVlNTNjOTE3MThiZmI5ZWU2ZTg0OGNkNGQ5OTUwZmY3MmM2NWQ3YWY3NTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZkZWYwZjg3NDNmNDY0ZmU2YmY3Njk1MDdjZWM5M2QzZTE4MmJmNjJkZjk1Y2NiN2E3ZTE3OWViNmY1OWFhMWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImViOWEwOGJjMjlmNmViZWJlOWE1ZjAxOTAzZDk4NDVkYmNiNTg0MmE0NTVmMDdkNWY0MDAyZGFjMzJhNWM2MDUifQ"
+        },
+        {
+          "resource": "repo://crates/anthropic-pool/src/pool.rs#L58-L103",
+          "version": "repo-lines-v1:sha256:9dcfdff12171ac3754edcec513c5921e8f42e1933cf4c9639b48e0885ec21a0c:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE0ZThlYjE5MGEzYTc2ZDMyNjkwNTIyNGQ0NTJhYzcxOTdlZTc5NTA5YWRiM2E0OWQ4ZDMxMTY3YWQ2YzRhYTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNjZmI0MmIwODM4OGQ3NDIwNGYwZjJkNjM0NmQxMDljZGFlM2Y2YThjMzMwZDAxMWI1OWViZjZlNTk0NjA2N2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE4YTQ4ZWZiNmI2OWNhYzUyOTI3ZmJlM2U0MDkxOWU1MDNiZmRmNzVmZDBhYzcyMGI2ODk2ZGQ3NmQ4MzlkMmMifQ"
+        },
+        {
+          "resource": "repo://services/oauth-proxy/src/main.rs#L176-L216",
+          "version": "repo-lines-v1:sha256:9138fe319c538d8a14d660dc8fb7fe2162c4b62829dc245f3cfe4626814fbd96:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4ZTYxNzUxNWRkNDJlYTc5YzFjNjNiMGE1NDljN2FkZDJkMmI2MTk3OGZlNDM3N2M3YjlkNTFlZTg2MmQyNTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjMWY0OGM4ODg2MzE5ZDBmZjFiMTUxNzU5MjIyYzYzYWY0MDJjYjZlNTMyYjU1YzRkMDQxNGRiMjQ0M2ZmODkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ2YWI3MjU1NzM0NzVjZDdiZWU3MmIyMGZiZDJjYTNiMzliMTMzNjMwMjgwOTEyOTRlOGVkZWQ2MzFlNzJiYTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcyZTFlZmQ2YzEwY2JlMjMyYWM3MjdkZjkxZGE2ODkzNmEzNDM5ZTVjNTA0YTBmZGVjM2RhNThiNTIyZGRlOTYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a51b145aa5914627a3784c9e459bf2b9",
+      "statement": "Credential token updates modify memory before attempting atomic file persistence; refresh callers log persistence errors and can still report refresh success, so successful refresh events do not establish durable credentials.",
+      "evidence": [
+        {
+          "resource": "repo://crates/anthropic-auth/src/credentials.rs#L121-L141",
+          "version": "repo-lines-v1:sha256:ecc4e143b686eb2bcbbb2359a02f12ac2a125e8f98fca2cc65850261d2092fb3:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiNTdlNTUxYWU2YTU4OTg2ZmNhMGQwNGVmZGU0Njg1ZWNlOGNjNzRhM2MzNjZiMmFmMTA5YzBkMTkzNjg3OTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmMDJlZTZiMzQ0N2FjZGM2ZDIwZWIxMGRmN2Q5ZjMyNzA2ODBhYmMwMTNiOWRkZWZjNjYwODBkZDVlZDFlZTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFhNjIzZWE4MGM1N2VlMmEwNzJlZWI2M2EwZjA3NTNmNDM3ZWQxYjRiMWFlYTAzN2M1ZDgyYTA4NDllMDI1YjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhlNTIwNTdiN2Y3ZTkzODQwNTE1ZDczMGZiYmUxYmM3OWI0NmI2ODZhYjc4NjU5MTI5NDEyMzI1YTIzNTZkOWMifQ"
+        },
+        {
+          "resource": "repo://crates/anthropic-pool/src/pool.rs#L184-L205",
+          "version": "repo-lines-v1:sha256:4e4daa1e49d309238713f428284d30a6195c2853d039861f3fc0d78ae42e58ad:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjczOGVhM2Y2NmRkNzY1YTdjNDhhNzRjYjFiNjJiMDZkMWEyNTEzMzBjNTlmZTQ0YTFmMGFhNjBjOGNiNjA1YTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEzNjhhZDBkNzliM2M3YTA3NTRmYzQ0NWY1NzM5N2RkYzMyYjNhMGI4OTk3NDQ2MjNmZTA2NGM4NjhhNTA0NGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM0NmZjYTA1MjNmYzAxMGUzMzEzMGRjODBlOWUzOGYwNjY1NDc2YTYwZmRkZTdkZjQ5Yjc5NzE4ZTU4YmIwOWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVjZjk1NzNlMGUwY2JkYzRhODdjZjU2ZmIxMmMyMTczZGM1MjJmNzFlZmM0ZTJjNzM4NzQ0MTUzYTMwMWYwODEifQ"
+        },
+        {
+          "resource": "repo://crates/anthropic-pool/src/refresh.rs#L69-L86",
+          "version": "repo-lines-v1:sha256:05e17cfb72531f83ace36b46496ffa12af0a3a56e1b3133b67f7794fd71d018a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgxZjE4NmI1M2M3Y2MyZjJhNWUzMzFmYmQzNzAxZjczZmIyNDY0NmU5ZWFlZDg2NTZkNTkzYjI5YzkzM2IwMDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc2YzAyZmQ2ODFhMjZlMmRkN2Q1YzQ4YjA0ZmVkZGMwYzUxODQ0ZjY1MmJlZThlOTUwZWJiNDVlY2I1ZWI5MTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImViZGY0MjlkNmIxMjM1ZWQyYmNmNTRmNTM5ZmE3NTdiYjM3MDEyZDYzMWU0ZDNmNzc3ZGM3MGU3NGYwMjM1NDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZhMjY2M2UyYTRmY2IxODdmNmUyNGJjNTA4MzljYWU0NDcwNmE5MzY0OTNlMzg4YjA3NzE1YmQwOWYxOTc2MDEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_16a1687890394e0797010b0fd9f3507b",
+      "statement": "The committed OAuth configuration uses a 7200-second cooldown and background refresh interval/threshold of 300/900 seconds.",
+      "evidence": [
+        {
+          "resource": "repo://k8s/config.toml#L16-L21",
+          "version": "repo-lines-v1:sha256:a45d633395172d48d53d2720ec3d61a1cab24e212981b47d19e27d0c766686c6:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzk5NWU3MDE5NzcyYjQyZTQzMDA4YmVlZWE3YmI3NzVkZTBkODhhZjFlNDMwNWQ1ZmQ1ODM3Y2RiMWVlZDA1NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTY3MzNhMmZmZjFmNGU4MzQ0MGI2ZTU4OTYxNmVhYWM1MTY3NzQ5ZjlkYjYyMGVkMTVlYjQ0ZDdiMTNjOTBiZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODBkZmY5NDliNmI1YmQ1MGVhMzM5ZTA0ZWIwNzBlYTkyYWVkMTRjZjI1ZDU5MzhkZWJiNDdlMWI1YWU5MDY0ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODIyYWYzY2E4ZTAwNmNiOWI4NTdkYTBmMWEwZDQ2NzUyYWZmMTU5YzYwNzAxZDExZmY4ZmFkNjk4MWM2MzQyMCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_73265d2308ac44b5bcedab2d5b20d1db",
+      "statement": "Account recovery should enroll and verify a fresh PKCE grant before removing the old exact account ID; observed refresh-token lifetimes and inferred server-side expiry or rotation causes are not vendor guarantees.",
+      "evidence": [
+        {
+          "resource": "repo://docs/runbook/accounts.md#L140-L162",
+          "version": "repo-lines-v1:sha256:b88fda7a3272c06abbcdd1c28ef463cbb50d26c20f8610c42367e391157b7b22:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJhMGExMjc2MjNkNTY0ZWE0YWU0M2EwNmYxNzdmZmY1NTIzZDg1N2U5MmVmZmQyNDZlNGY4Y2FhZmNlODNjMzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUxYmNiNTdjNDY3NWRjZTdlZDhmZGQ3MGFiYTM1ZTU5ZTAxNDQ1OWIyYjNkNjY1ZDVhZDIwMTJlY2M0YmZkZGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA4NGY0NjQ3NzQ5MjgxZjE1OGM3ZGFhOGIwNzU4MTQwMWUxNGY4NTA3NzU2YTY3NmQ0ODc2ZmU4NGUyY2VlNzQifQ"
+        },
+        {
+          "resource": "repo://services/oauth-proxy/src/admin.rs#L268-L323",
+          "version": "repo-lines-v1:sha256:cfe37e712d8b4cdafa2565bf0a42fc0d7d94e2459abe48a58cf898a9e6de2427:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY1ZjE3YjRkMzAyN2MzYTg5ZDkyZTBkNjgwZDZiODIwOTUxOTRlZGRkMTQ0MWVkMDRhYTg3MGFhNWQ3MWIxNmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZhMjkyZjFjODBkZjk0NWVhMWI0OGYyYjhiMDEwMDI0YTRlODM4YjNmYmI0ZDg2ZWVhYWE4NjQwNjJkZTA4OTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU0NjFmNWYxMzZhNmZiYThmZThjMTk1MTAyM2NjMTRkNjA2N2RhZjUwYTEwNDNlNmY4OTc3MTAzZTE2YzU1M2QifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_85052a179c2e4feda30346e11dd06280",
+      "statement": "Locally generated proxy errors use a proxy_error JSON envelope with message and request_id, while classified upstream errors preserve upstream status/body and filtered headers, so status codes alone cannot identify the failing layer.",
+      "evidence": [
+        {
+          "resource": "repo://services/oauth-proxy/src/proxy.rs#L159-L174",
+          "version": "repo-lines-v1:sha256:258a770b839800a353353c4336f22718374c91a110b2193a7e01109d48293edb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0NzVjNGNhZjc2MzBiYzkzNGE3YmE2NTBiYTRkMjVjMmM3YjlkN2M1YzI2ZWQ5OWJjYzM5YTcxMTRkNTNlZDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEwZGVlNGU2ZTExNTBkZDE5NDEzNzQ1OGUyYjk2OGJjY2UyMGZmNGUxOTFhNWY1ZDRiNTJjMDcxNWQ0NzBmN2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI2ZGNlZTE2Nzg5ZTVkZDIyN2JkZTBlMGQ2N2VlYzE4ZTZkY2IxYTA2NmZjYmQ4MDY5OGU3MThiN2Y1NWUyZTcifQ"
+        },
+        {
+          "resource": "repo://services/oauth-proxy/src/proxy.rs#L593-L620",
+          "version": "repo-lines-v1:sha256:b806bc3ab477a3e893419b9e5b0d9ef0fb65bd8b69f6569792a2609dbbd176bc:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFhYTBlMjcxMGNkMmNjNGEzOGIzYWMwMzQxYTE4OGJhMmFiZDJmMGUyNDA3NjNjZWZjNTIzYjA4NjZlZjMxOWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRkNmI1NWM2ODQyOGJkOWU4ZDZiNGU0Y2YwYmJmYmI4Mjc4MWEzMjU4NjEwYWU5ZTAxMjI3NzA0NjM1MGQwN2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjljZDZjNzc1ZDAwZmYwZTcwYTU4YjZlY2IzM2M3OWQ2YTFkNjQyMzU0ODNkMmQwYTZjMmE4ZTQxZTcyODg4MWYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ebae74a46afa4c60be4605e1d5732b19",
+      "statement": "An error returned by req.send produces a local 502 with connection metrics and no retry; only exhaustion of the outer initial-response timeout produces local 504 after three attempts separated by 100ms, with the committed timeout set to 180 seconds per attempt.",
+      "evidence": [
+        {
+          "resource": "repo://k8s/config.toml#L1-L5",
+          "version": "repo-lines-v1:sha256:93e0e778d5d35bd2da2720082d0a3aaa37c4ebd4ddba17b689d4e52084dd9050:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjUzNDFmZGYxMzBmNTFlY2EzMDljY2FjNzE4M2M5ODAyODFiOGQwODMyOGI4YTJhZGE2ZmIwZWU0NzNhYTVlNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGU2MWVhYzgyMmI1MzljNGU1ZmU4YmRmMTYxNDNjMTM2OGEyOThhNWM2NmM5OWQzNWQ5MWM4ODIwM2UxZmM0ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWE1YWE5ZjJmZTQxNTJhNGMyNDczMDBlOTM0YTFjZWU3OWI3M2RkMzNiMjQ0NzI3YmM2YjljNjg1ZWE5MzdlMCJ9"
+        },
+        {
+          "resource": "repo://services/oauth-proxy/src/main.rs#L1407-L1520",
+          "version": "repo-lines-v1:sha256:288209e27b841bf7a006d2fabc1d1c50dddeb027f5a32bf208e05541df172e85:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI2Nzg2MTU2YjEyNDk3ZWFkOTk3ZWRkNjNiNzZlYjk4MmUyMDI2Mjc2ZmFkNzZlMWIwYzY0NGM0ODk4ZjQ2ZmUxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIxN2E1ODAwNzBmNTU1YzRhOTViODNhNmUwNDU5NTc1ZDg4NTRkNWMxMzg0NTBiZDQzMGYxOTZjNjc3MDU3MmE5IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJjZWMyMTlmNzU0ODMyZjZlMzU5YjY2MTAzM2ZkYWE3MWJiOGYzMTQ1Yzg3MTM0YjBiZWYyYmM3ZmJkYjZlYzMyIn0"
+        },
+        {
+          "resource": "repo://services/oauth-proxy/src/proxy.rs#L18-L22",
+          "version": "repo-lines-v1:sha256:2849a85dbed068d57173b80cffb9ab0553dab0eba8d289e45c9e972d30cc65d3:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWRhOWE3ZjkzNTI2YTUwNmQxYTVjOTY4ZDBkMjI5ZjgwZmIzNGE3NTFlMTg4NDI5N2Q2Zjk3OWQ0ODVkOTQ2OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTc2Y2I4YjUzMzBiNmI1NDBiYTQ3YTY1ODhlNzRlMDE5ZDNjMmI4ODgyNTc3YzVlMDc4YTQ4MjI5ZmMxMjJkOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWE3ZmVhZWYxMWI4NzA2OTI3NGYxNjUzZWMwYzBhNzViZWVkOWUyNDMwNjlmMjY4ZGU3YTBkNTM2MzQ3OTIzMSJ9"
+        },
+        {
+          "resource": "repo://services/oauth-proxy/src/proxy.rs#L352-L368",
+          "version": "repo-lines-v1:sha256:b41730e3a6abf218271ac9c2fb62e9cd28acf1d3b5320ffef1e59c6407030de1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjMjA3ODBlN2JmNzYxY2IwMGI5OTQyM2MyYjA5NmI4ZDVlYzU1YzRhNWNjY2NmMjljMDc5MDBmMDYzMGU4MmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUxY2YzOGIxMTE4NGRkMmI2MWRjMzY1MzU1ODI0ZDlhYjBjYzQwMTM3MDIxNzA3MmM1YTJmZmVkNmI0MGNmYjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAxMTE4OTc1Yjk3OTE3ZjVkYTgzNjFmMTdiNzdjNzdkNzg1ODk1Y2U3MWIwODBkNzUwNjk5MzE5ZDU3NGM0YTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNiZGQ0YTExZWU0OWFkODdjMjdjMzg3NjhhODBhNzUzZjBmMDllZDljYTc4ZDIyZTc5NDc0OGZmYWI0MWNkNDgifQ"
+        },
+        {
+          "resource": "repo://services/oauth-proxy/src/proxy.rs#L498-L550",
+          "version": "repo-lines-v1:sha256:94f401bef384ce13b9a434423d10a846e11ba2cb11a1d6f63036d1a331aa0681:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZiNTVlNDY2NWM0Njc4NDdhNzFiZjNjNWQwMTY5OTUzM2ZhOTk3YmM1NWY5NGUwMmZiODk0NWY1ZTQzYTkyYTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJjMzIwYjZkNjhhZDkyOGNlYTdjMDc1ODY4M2FjNmQyYmRiMzRlYmJhZTA0MzQwMzQwMWRkNDJkZjZjNTdkMTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQxMTU5M2Q3NDJjYzExZjUyMjMwNTgxY2RjOTJiMTY2NmVlN2M0YmI4MWFlNzUzYzAyYmQ5YzU0ZDAxNzk0YzkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f3a1fb39ae4d4b4183596739b4c6fb79",
+      "statement": "The streaming idle timeout resets on received chunks and terminates the stream with a warning after silence, without changing an already-returned HTTP 200 to 504; the focused stalled-stream test verifies two SSE chunks followed by termination.",
+      "evidence": [
+        {
+          "resource": "repo://services/oauth-proxy/src/main.rs#L3419-L3533",
+          "version": "repo-lines-v1:sha256:0369bcb7bd177b4c338424a1755f16c86e7e9489473f0a1f66c6098e1a453ed4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJmOGM1OWQ4MzgwZWVjMzQwMmUzYjNlMmRlNTY3ZTM3NjNlYjQ1OGJiNmI2ZTg3NzYwOTE0YzQ5M2JkMDgxN2E0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0ODkzZjQwZTM3ODFlYjg5NmM4MmQwNDZhMDgwNjdhMTFlMzVjZGYyZjFkZmFmMjZmZWE5MGI4ZGI2Njc2NDEzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIxN2E1ODAwNzBmNTU1YzRhOTViODNhNmUwNDU5NTc1ZDg4NTRkNWMxMzg0NTBiZDQzMGYxOTZjNjc3MDU3MmE5IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MSwiZm9sbG93aW5nQ29udGV4dEhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIn0"
+        },
+        {
+          "resource": "repo://services/oauth-proxy/src/proxy.rs#L101-L156",
+          "version": "repo-lines-v1:sha256:2ba222f37be9b7e67034351647e5885d6ff773134b4158376f6c9bdd810f0685:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY5OTA3ZDFjNWVmNjEyNDc5OTlmMGIzYjRlY2UzMmQ0YmE0YWMzYTEzZmE2MzJmYjNjYmRkMTAwYjViMDE2MWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE3ZGZhOTdjNDZhMzM5MDIzOGRiNDMzZGE3YmE2YzdmZGM3YzJkNzkyODZjZGEyNzgxMDkyM2VjN2YwNjFlZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc4ZGY2OTVjOTdlNWNlY2VlNzMwNGI4M2YxYzIzN2IxMDY1NzYwZmRmNjc4YzdlNmU5ZTk5ZmM1NjIwMDhjZjQifQ"
+        },
+        {
+          "resource": "repo://services/oauth-proxy/src/proxy.rs#L623-L653",
+          "version": "repo-lines-v1:sha256:bb9f0a04c2a2522d223afed0d136cb24012057647db9a41e94bf33475148eb6f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU3NTI3MTdjMDU0ODgwZjFjZmI4NWIyMTNkMDE5N2YzYzE3NzQwZDNkMWEwZWE0ZGFhMWY1YmQ0Njk1NjA1NWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgwM2Y0ZmViMjYwN2EzYzc0Y2EyNDk1YWMyOTJkZjIxNmM2NWIzMjUzYzMzMjNmMDM4NDdhZDgyMzRlODMyMjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZmZDA5MzFhNDQ2N2VmOGM1NjYzN2NiZjgyN2FkZWFmNDQ2Yzc3MjQwNDAzODlmYWQ0M2M0MWM0ZWNiNTNlYTYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d61c606140f841a2b3f839888a616c43",
+      "statement": "Only known quota phrases in an OAuth 429 trigger cooldown and failover selection; generic 429 responses are transient and returned, and the last budgeted quota response can be forwarded as 429.",
+      "evidence": [
+        {
+          "resource": "repo://crates/anthropic-pool/src/quota.rs#L9-L48",
+          "version": "repo-lines-v1:sha256:9bc7c4151595f6cbe2a2f3634cc4400569b50e8d7addcf114ea5b93b8aea8794:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc5OGU3NmUzZDM3YTBkZjU3MWU4NmRkYzI4Mzk3NmY3ZTllODg4OTcyNmZiN2U0MWE4Mzc1YzI3YTI2YWQ5MGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY4N2QwYmQ1ZjY3ODMzNDE0MmNhYTBiNTA2N2U5ZWE5MTIwMmZjMmUyNjlhZDRjNGNmZDQ1OWRiNDA0MzYwMjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdiYzk4ZDZiMGRjNDkyYzUwMTZkZjEwODA1YTNhNTRlYjljMTg0YTVhNjEzN2U3ZjRiZWNmYTBjMjIwNTUwZDAifQ"
+        },
+        {
+          "resource": "repo://services/oauth-proxy/src/main.rs#L3189-L3266",
+          "version": "repo-lines-v1:sha256:62720709ec9602797a2d929e2a7831259f43d028867d39d21cd00726ea133a8e:eyJzZWxlY3RlZExpbmVDb3VudCI6NzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgyY2Y4MzExNmYzOGY5MTk5NDQ0ZTcxNTVkNDNhN2JlOTNiN2VhZGU1YWIzYzUxNGM4OTQ5YTc3MWUyNjFjY2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE3YTU4MDA3MGY1NTVjNGE5NWI4M2E2ZTA0NTk1NzVkODg1NGQ1YzEzODQ1MGJkNDMwZjE5NmM2NzcwNTcyYTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE3ZGVmNmQxOWM0ZjcwYmYxMjEwMWU1ZGNlZWU2OGJiZDI3Njc4OTE1YmEyYmZmMGJmMTU5NjM4ZjVhNzI4MzUifQ"
+        },
+        {
+          "resource": "repo://services/oauth-proxy/src/proxy.rs#L385-L450",
+          "version": "repo-lines-v1:sha256:0e16401e2004afb123b683a2a6d212bc548bf0ea149a3b0b54606a55104f1438:eyJzZWxlY3RlZExpbmVDb3VudCI6NjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjNmNjYTFiYjgzOTRlOTRmM2U0MWQ2ZjkyNWFlMWU4YTFjZmZjNjk4MGJhZTY2YTJjNzZhNTAyNjFhZDlhM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhMWViYjAwOWM4MTMxOWIwNDNiOThjODE2OWY3YWQ4YTE0ZDRmYzJhOWY5MmI0OTkwMzIyZGE4YzE2MzM5MzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM5NjlkOTY1MzNiNjYxMmY2YmY2MTA5MDc5ZGZmMmMxODYyZmE4MmY4ZWFhZjgxZDU3YWFmODdhYjdkZjFkYTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjViNDJiOTA4NzRiMzIyNGUwZTA2MDg0OTE0MjQ2ZDE0ZDkxZGZmYThkOGIwNGQ0OTExNjhjZTg3ZWVjZjlmY2MifQ"
+        },
+        {
+          "resource": "repo://services/oauth-proxy/src/proxy.rs#L557-L583",
+          "version": "repo-lines-v1:sha256:885c5f28d727798f238f3d9aace7c86357b3f96a92c89862b750303005eaeb97:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ5NWFmMzQ5NmZiYTZlZjNlNzY0ZmNkM2JkOWRmMmEwZDcxMzdkMjBhZDU4MDQxZGM3NmI5MjNmMmI1N2M1ZjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhNjMyMDNiOGI2MTI4MzhhMWY5ODdmNWEzZDY4NTZkMTk1NTg2ZDNkMzQ0YWIyYzQ5YjYzMzRiYTgwNTQzODQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA5ZWRmZWU0NjIzYTRjNDA4MWE1Mjk3ZDlhNDNiMDVmZTdjOWE1NWFmYmM0OWZmNzMwYTk5ZWFjM2ZlNGFlNDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ3YWVlMTZjMjUxMWViY2IyYzdmNTBhNjY1NDdmNjk2OTBkYmVhMDk0MjdjYWFmMmNhMzBhMGIzYjg0OGJjYjQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_86a148154f4a457786f03c7ef87e831b",
+      "statement": "Provider preparation failures produce local 503 before that attempt reaches upstream; pool tests cover exhausted/empty pools and missing credentials, while oauth_provider_pool_exhausted_returns_503 actually asserts a first-request upstream quota 429, not a subsequent 503.",
+      "evidence": [
+        {
+          "resource": "repo://crates/anthropic-pool/src/pool.rs#L559-L598",
+          "version": "repo-lines-v1:sha256:1133cc12a76a2548e5aff32885e89169bf3f30f4fd32ee1f89a0375ee1d6ba09:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1OGU4ODUwNTZjMzRhNzRjODc2ZDlmOWRlZmJlMTMzNWIwM2M1OGZjZDQ4ZmNhZWY5NjEzYjA1NzRlNGQwMGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE3YTU4MDA3MGY1NTVjNGE5NWI4M2E2ZTA0NTk1NzVkODg1NGQ1YzEzODQ1MGJkNDMwZjE5NmM2NzcwNTcyYTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMxYzMzNTZlOWZkNDZmMGVlOWZlMTUyMDEzOGMwNmEzODY5NzQzYzUyZTU2NGIwNDlmNDA5MWU1NGUwMTIxZGYifQ"
+        },
+        {
+          "resource": "repo://crates/anthropic-pool/src/pool.rs#L796-L814",
+          "version": "repo-lines-v1:sha256:1f178579b46ba60f620bac8adaca6f59c1bc8fc1ae6693e8716e21aa2a490715:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMxMGNiYjMxODk3NDUzNzYwODY4YTVhMWEyZjE4NTBjZmNjOGE0MTE0ZWEzMzhlOTQzMWNhNzU3YTM0NzIzMWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE3YTU4MDA3MGY1NTVjNGE5NWI4M2E2ZTA0NTk1NzVkODg1NGQ1YzEzODQ1MGJkNDMwZjE5NmM2NzcwNTcyYTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVkODkwY2U5YjNmOTk3NzRmMTIzYzRiODhmNTg2ZDFjYzM0Yjc1ZjQ4NzdhNmEyZGQxZWI2NTJmMmU5ZWQxY2EifQ"
+        },
+        {
+          "resource": "repo://services/oauth-proxy/src/main.rs#L3328-L3378",
+          "version": "repo-lines-v1:sha256:3a79e650a1777f556a7d18be37a613d9cafc1c692ca4c6891b4cf3a2549d7eef:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1OTQ1ZTJkMjFlYzQyYjc1Mzk4MzY0NmRlYzg5MWE5YWNiNzM1MjQ5ZDJlNGFkMzdhODMzNTYwNjQzOTA4OTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE3YTU4MDA3MGY1NTVjNGE5NWI4M2E2ZTA0NTk1NzVkODg1NGQ1YzEzODQ1MGJkNDMwZjE5NmM2NzcwNTcyYTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNiNGE4OWI0NjM5YzRmOWMyNTM3ZjlmNGI5OGFkZWY4ZDkyODY1ODA4MzMwYTI4NzMzMTg1ZWJkNzBmODcxZGEifQ"
+        },
+        {
+          "resource": "repo://services/oauth-proxy/src/proxy.rs#L314-L340",
+          "version": "repo-lines-v1:sha256:4423a66d9dc7e2e04cf28c6c7c93a4bd77ce8d8fe4de1701c2ec253ec322b191:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkyOTFiY2ZkODE3YzJiNWE3NTc0NmVlNjZkMjA1NjUzMzM1ZmRhNzU3MWVmZmNhMTFjNDU3MDk2Y2M3NmViZGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY4YWQ4ZjQwMjVlMGU2OWVjMTY5Mzk1ZmJkY2MzNzA5NTRhMWJlMDUzODBjYjFlMjI3NTgxOGIwYzYyYTc5YWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIwMTU0YTcxNzFiZGI1ZDNiMDc2MmNhNDM1MGQ3MmEwYWRlNjIzOGJkZjg5MzY4MmIzYzI3NjY4OTcwODQyNTcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8b1d6dcfc9364de291fb6b09263266c3",
+      "statement": "Upstream OAuth 401/403 responses are permanent, disable the selected account, and are immediately forwarded without account failover, as verified by oauth_provider_permanent_error_returns_immediately.",
+      "evidence": [
+        {
+          "resource": "repo://crates/anthropic-pool/src/quota.rs#L41-L48",
+          "version": "repo-lines-v1:sha256:7b039aa30313ef419e58822aa8e307b3bd7c6f4f2ea8bc48d30c4e21d1c8dc57:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWIwYjNkNzgzODk0OWU3ODQ1ZWQ0Y2ZlOGRhZGIxZGQ2ZjcxNjhlMmYyZDgwMzczYTM0Zjc2NWFlYzMxYTUyMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzY4YWRlMTUxMzYyYWMyM2VkMTFkYTUxOGFiYWIxYzhlMDlkM2RkNmQ4OWMzNTljMDZjYjE5NzU4Yzk0NTFlNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2JjOThkNmIwZGM0OTJjNTAxNmRmMTA4MDVhM2E1NGViOWMxODRhNWE2MTM3ZTdmNGJlY2ZhMGMyMjA1NTBkMCJ9"
+        },
+        {
+          "resource": "repo://services/oauth-proxy/src/main.rs#L3269-L3325",
+          "version": "repo-lines-v1:sha256:547846a36c941606128084d109607159d1405701cbc67f1c64842a8c0208e990:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZiMzY4YmNkNzg5NjE0MzZkOTYxOGVkNzNlOTY4YWRlMGMyNmI5YzY0ZWY2OTExNTg3YzE0NjYyMmI3YTQxM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE3YTU4MDA3MGY1NTVjNGE5NWI4M2E2ZTA0NTk1NzVkODg1NGQ1YzEzODQ1MGJkNDMwZjE5NmM2NzcwNTcyYTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI1N2I2MjUxOWRlMmE3YmI1MTMzMTM4NjM1NzNiZjY1OGUwNTYxMjBkYzNlM2YyMjQ1MmU0YTlkYTM3NDU2YzgifQ"
+        },
+        {
+          "resource": "repo://services/oauth-proxy/src/proxy.rs#L410-L432",
+          "version": "repo-lines-v1:sha256:d38969f096d98064fb90f4a0cc9a1e74439e65e8edc033fd3facf760dcb9af90:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3NzcxMDYxYzk1YTI1NDEzMDRkMmI0Mjk3ODY2OWMyNzVkMzcyNzJlYTQxZjNmOTYwYjFkODIwYzhlMGMyNzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkMDc1MmJjZjg3MWRkZjJhMWQ5ZDhhMWY3NDUxZjM3ZDYwNTM5YzI0ZmU4YjMxNjAzZDM5NTdkY2VjNGQyMzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg3NjkzZGI4M2E2ZWE4MzVjNWU1ZmRjNzgyNmM0NWQxOTRmMWY2MmVlZGI2NTY2NzZjZTI2NGYwY2Q1ZmNiMzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ0NjQ0MzkwNjMwZmEyYmQ4ZTM3YmM0ZWE0NzQwZTU0MDNlZDVmMjI1NzhkM2FkYmNmOWE4YmFjNDg1MzQzNzkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3f96799134a14a51b9f0bf4329e15fd3",
+      "statement": "The current OAuth provider strips the retired x-anthropic-billing-header rather than injecting it; client extra-usage and version rejections require exact client/header-shape diagnosis rather than treating historical billing observations as universal rules.",
+      "evidence": [
+        {
+          "resource": "repo://docs/runbook/clients.md#L55-L69",
+          "version": "repo-lines-v1:sha256:035e6ca1f2a6215c3328d7518635a9d56c074f980d3b68451912b86feda8413d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3YzA2YzU2MWQ1YzMyNzM0MzY4NTI2OGE0NmIzMzkxZjM5OThlZWU4OTBkMmJlNTFmMGQyMWNjNGE1M2FlNmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM2NDYxYTE3OGQ2MmU1ZGEzYjdjNDkzNTJlZjljODRkYzUzOTUzMGJiYjAzOGYxNWEyOTkxYmY4Y2RiN2YxZGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY3MjUwZTVmOWUyODhmNWMzZjg0MjczNTFkNzVhZTczMGVmNjk5NzE4ZTljNmI1NzY0ODFkZWEyOWI4MmVlYjUifQ"
+        },
+        {
+          "resource": "repo://docs/runbook/header-parity.md",
+          "version": "repo-file-v1:sha256:2b51b69698695176b0dd94a2aa8c8d66b2cffe1dcd224cf5efeb411dde11c5a5"
+        },
+        {
+          "resource": "repo://services/oauth-proxy/src/provider_impl.rs#L153-L167",
+          "version": "repo-lines-v1:sha256:3e88ebf970d3c9d98860ff310dd2ed130abc55328bc7eecaea17eb174a774ebc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY1ZjIxMzhkMDc0YWUxMzU0MWE5MjRmNmFiZTAxZjYxMmU4NDU4NDBjNTc2ZTNlODAxNmFmMGE4OTMwMGI4ZjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU3Njk5YTkyYzRiYzVkZDEyOWI4ZDRmNDdjNDYwMjRiYjY3Y2JkNGZjN2E4NzVlZjYzZGJlM2VkNzRmZjY3NTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEyYTc2ZGUzMTE5M2E5NzViOWY0NDYxZWNlZDcyYmFjMWE3MjBlYjk3YmI3YmFiN2QzZWE0NzU3ZmU1NWY0NDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE3MGIwYjMzYWRiYjcxMWIyNDhiOWQ2N2RjYjJiYmVlMmJlNWZkOGUxZDc5ZWQzYzNiNzE4ODVkYmYwMDgxMGMifQ"
+        },
+        {
+          "resource": "repo://services/oauth-proxy/src/provider_impl.rs#L43-L77",
+          "version": "repo-lines-v1:sha256:9de26028014d82ded61483a3d7fca7f3d7e2dcdac27fd534151f303496a90fb5:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIwMmQyYzBkNmRjNWU3NGQ5MmZhMTRiOTFkYmVhMjY0MDkwYmViMzVmZGI5MTg4ZDliMzQxMTgxZGNlOWY0Y2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc4ODZlZmZmNjI1NzQwM2RlMWIyOGI2OGQ2NWJkMWE5NWQyMTk1OTgzZGQ0YTIwNTE4Yjc2NzNiMDM1YjZlNDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRiZDE2NjBhOWE3M2Q3Y2JjYTRiNDNlMjcwOWMwZDRhYzU1ZmFjMjdmNGFmNGQ2NDgxMzAwN2Q0MGFlYmRlODciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxN2ZiMWQyYzg0NThmM2I1YWRkZmIyNmNjNTk2M2U3MTQzNmYzNTczMjlmN2Q4OWQ1ZGVmYTMyNDRlYjY0ZjgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ec972ed2a52d439795e679f57325e3a9",
+      "statement": "Health requests_served counts handler entries and errors_total increments only selected failure branches, whereas Prometheus request counters and durations are emitted at response-return sites; upstream transient non-2xx and quota events do not map one-to-one to health errors.",
+      "evidence": [
+        {
+          "resource": "repo://services/oauth-proxy/src/main.rs#L339-L351",
+          "version": "repo-lines-v1:sha256:9e30ff9b03ca14b9bb2dd8515b5cdc024e729ea1d57ec25a096542745e7bb36f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgxNGVkMjk2YmY0ZWQyNmJlYTBhMTRiMzY0NWI5NWY1YWE0ZGNiZTk5MGFiNWNmZTMwZTVhNDg1MDY4MWEyODciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyZDExY2FmNDNlOTdlZjM2OWU2YmVlZDFhMjY4YmQwNTgzOGYyOWI5ZGQyNTRiZjY5YmE2NDg4NDE0NzIzNGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdkNzlmNDA0ZDdiYmY2YzZmMTBhNzIzOTM5NDZkMDNjOWUyZmZlOTJmOThjYjdmNGM3MWY3NzIzNTg3ODIzNTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJjOWQzZjc3MThiOWI4ZTk0MzY0MzI5ZTZiZDczNTlkOWZiOTU5NDk1ZDNlZjk2MmQzZWE2MWJiZDI2MmM0MzMifQ"
+        },
+        {
+          "resource": "repo://services/oauth-proxy/src/metrics.rs#L35-L48",
+          "version": "repo-lines-v1:sha256:4759c07535bbf9b9a196095187560fd0ade8eab0e71dde1e22416c5fc94b1736:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMzYTU0MWUxYzFjNTBhZDM1N2FiOWQ1MzIyNDBlY2EzZTY4MzJhMzM3YWQ3Y2ZlZDM4N2M0YWE3ZDFmNWVmZDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdlMDE5NzdjMjk2MWRkNGJkYTUyYTA2YTQ2ZjgyYjNiN2UxOGViNzVlNTJlZWM2MWJlYWZkNmNjM2U5NTFiODEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI0Yzc4NzQwOTE4YzAyM2U1NzU4MTcxODFjZjVjMTA1NmVhZjIwZDk1YTY3ZDcxYjBmOWZmYjYyNzcyYjgyNTYifQ"
+        },
+        {
+          "resource": "repo://services/oauth-proxy/src/proxy.rs#L187-L195",
+          "version": "repo-lines-v1:sha256:22960cb583170d3b73db54991e8fcec9269b9c0f9a32cfee668eaf2bb98f42c1:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmQ4MTFkM2Q0NjIwNTI0NTVhOTU0NzY0NjIyZjM4NGUwY2Q3OGQ3NDVjOTdlMGFiMWU1OWQyNDk3ZDc2OTQxYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmVjMzE1MThhMDhjNjQ3OTBhMmU5YzFlYTJhZjY3ZDU1YzJkZWE0MzdjYTYzMzM0MzE4Mzg4MjZhOGNjZWU4ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzA1ODI4NmUxMDA3MGY3MzYyMThmOTEyNTI3MzFhZWI4YTkzMDE5ZWNlZGU3OTg2ZmZkNGJmMWY4YmMzMmE0OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDU3YTBjOWQxZWYzNWEwYzQ4M2I5ZGNiYzVlODZmZTQ4OGYzOTUyNWM2NDQyZTRkYmZiMzA3ZTMzNDdiMmNjZCJ9"
+        },
+        {
+          "resource": "repo://services/oauth-proxy/src/proxy.rs#L385-L499",
+          "version": "repo-lines-v1:sha256:d2693a20c93f21df89e7f4f8878c9c153bab84ccfed926c0082c3c0c243c2156:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzYzZjY2ExYmI4Mzk0ZTk0ZjNlNDFkNmY5MjVhZTFlOGExY2ZmYzY5ODBiYWU2NmEyYzc2YTUwMjYxYWQ5YTNkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIzNDhjMDhhOGU5N2ViZDAzMWI2ODcwNjViNTllODAzYmE4MjdmMGQ5ZjQyMTlkZjU0NjM4ZjEzNGU0MDA2Y2ZkIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJjOTY5ZDk2NTMzYjY2MTJmNmJmNjEwOTA3OWRmZjJjMTg2MmZhODJmOGVhYWY4MWQ1N2FhZjg3YWI3ZGYxZGE0IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI2YmE1ZmVkZjgwZjA0YmY0ZGNmZGZmMDRjNGUyMjM2NDNkNjZmMGE4ZDVmNDYzMGI2NjY5MTViYjBiZjMyMDRkIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_d5b31cc4f2f34c539836500d6788020b",
+      "statement": "pool_account_status gauges are emitted on proxy quota/permanent-error paths, not reconciled across initialization, admin changes, refresh disabling, or cooldown expiry, and pool_token_refreshes_total is emitted by background refresh rather than inline selection.",
+      "evidence": [
+        {
+          "resource": "repo://crates/anthropic-pool/src/pool.rs",
+          "version": "repo-file-v1:sha256:b3492dba8688165af42f6575b69c2e4a7805ed5d70e5646b3de516a64e735dea"
+        },
+        {
+          "resource": "repo://crates/anthropic-pool/src/refresh.rs",
+          "version": "repo-file-v1:sha256:6f847492bdcc5686ced133e65ae19fc820a62a228814d7ca5ec847b091e0740d"
+        },
+        {
+          "resource": "repo://services/oauth-proxy/src/admin.rs#L268-L323",
+          "version": "repo-lines-v1:sha256:cfe37e712d8b4cdafa2565bf0a42fc0d7d94e2459abe48a58cf898a9e6de2427:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY1ZjE3YjRkMzAyN2MzYTg5ZDkyZTBkNjgwZDZiODIwOTUxOTRlZGRkMTQ0MWVkMDRhYTg3MGFhNWQ3MWIxNmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZhMjkyZjFjODBkZjk0NWVhMWI0OGYyYjhiMDEwMDI0YTRlODM4YjNmYmI0ZDg2ZWVhYWE4NjQwNjJkZTA4OTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU0NjFmNWYxMzZhNmZiYThmZThjMTk1MTAyM2NjMTRkNjA2N2RhZjUwYTEwNDNlNmY4OTc3MTAzZTE2YzU1M2QifQ"
+        },
+        {
+          "resource": "repo://services/oauth-proxy/src/metrics.rs#L50-L63",
+          "version": "repo-lines-v1:sha256:af8bcba5fc3935b36c1d2299baac020a090967bade64f46f6ddb4ba49b27d0d5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0NGM2NzQwYjEzOWIzOTc2ZmU1YzJhYjM4NGExZmZmNTFhOGUwMDBiZWU2YmVkNDRiNTkwZDQxZmRjYTkyNmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMyZDAxMTU1MGY2ZWE4MWE3NzUzMmYyZDg0ZDZkNjcwNTEzMTY0ODY0MDI1OGUyMDQ2ZTEyYjVlYjc3YzNkMDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI5NWE0N2FkNWI2ZmQ3YmFkYmFjYzI1YjQwZWQ0ZmU4ZjhjZmE4NGFmODg3MGUyNmQ1NGZiNTdhYmFmMTgzY2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJiZDRmOTI3ODg3YjRiMjVlNjM0ZDIwNTk5MzM3YTA0OWMwNzlmNTBkOTExYzYxYjZlNDdiZGMyODE4ZTY0Y2MifQ"
+        },
+        {
+          "resource": "repo://services/oauth-proxy/src/proxy.rs#L385-L416",
+          "version": "repo-lines-v1:sha256:3be3880bfbd56b788fd6203fcab5d0780e1675fecae30330dd3799d589eb4fca:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjNmNjYTFiYjgzOTRlOTRmM2U0MWQ2ZjkyNWFlMWU4YTFjZmZjNjk4MGJhZTY2YTJjNzZhNTAyNjFhZDlhM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4ZDQ5OWQxZDQzYjQ0NTFkMjI4NzBjOWFiYWNjM2RjNWVhOGE4NzViNTkxYWViY2VjZDc4NjhjYjE4MTBmMzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM5NjlkOTY1MzNiNjYxMmY2YmY2MTA5MDc5ZGZmMmMxODYyZmE4MmY4ZWFhZjgxZDU3YWFmODdhYjdkZjFkYTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc0MzExZDRmNjFlNTM0N2I0M2I2N2IwNGI4Y2FkNjA1N2I3YjJjYThlZjQ4YTA0Mjk0NTc0NjdhMzgwZGM3ZDIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_77fef0a0613140948d1c31a53f160682",
+      "statement": "pool_failovers_total increments on quota classification before another account is selected, including on the last attempt, and therefore does not prove another account was reached.",
+      "evidence": [
+        {
+          "resource": "repo://services/oauth-proxy/src/proxy.rs#L385-L408",
+          "version": "repo-lines-v1:sha256:cb5b737a4edb2e09fb3663738eabb9603420e21370de2a78bc227f6c83e0db9f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjNmNjYTFiYjgzOTRlOTRmM2U0MWQ2ZjkyNWFlMWU4YTFjZmZjNjk4MGJhZTY2YTJjNzZhNTAyNjFhZDlhM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlODg5MGZjMjA3ZGZjZDg3NmY4MTQyOWUyNjg5NDU2M2M5M2FhYTg1MDNkMTc2ZTVkMDA0MThiYjBjY2EwZjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM5NjlkOTY1MzNiNjYxMmY2YmY2MTA5MDc5ZGZmMmMxODYyZmE4MmY4ZWFhZjgxZDU3YWFmODdhYjdkZjFkYTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJhNTgwYTExMzNjMTUyZmY2ZWQ3ZmQzZjY2ZTE5ZDc1MzMwM2VlOTVmZGE4ZDY2ZDZhM2VjZDAwMjFiZjExMzgifQ"
+        },
+        {
+          "resource": "repo://services/oauth-proxy/src/proxy.rs#L557-L583",
+          "version": "repo-lines-v1:sha256:885c5f28d727798f238f3d9aace7c86357b3f96a92c89862b750303005eaeb97:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ5NWFmMzQ5NmZiYTZlZjNlNzY0ZmNkM2JkOWRmMmEwZDcxMzdkMjBhZDU4MDQxZGM3NmI5MjNmMmI1N2M1ZjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhNjMyMDNiOGI2MTI4MzhhMWY5ODdmNWEzZDY4NTZkMTk1NTg2ZDNkMzQ0YWIyYzQ5YjYzMzRiYTgwNTQzODQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA5ZWRmZWU0NjIzYTRjNDA4MWE1Mjk3ZDlhNDNiMDVmZTdjOWE1NWFmYmM0OWZmNzMwYTk5ZWFjM2ZlNGFlNDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ3YWVlMTZjMjUxMWViY2IyYzdmNTBhNjY1NDdmNjk2OTBkYmVhMDk0MjdjYWFmMmNhMzBhMGIzYjg0OGJjYjQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_0f3fe68034194fe6a8970ba44388ae46",
+      "statement": "Request duration metrics and latency logs stop when the handler returns a streaming response, and the in-flight guard also drops then; these do not measure full stream lifetime, and idle timeout termination does not retroactively update request status or counters.",
+      "evidence": [
+        {
+          "resource": "repo://services/oauth-proxy/src/proxy.rs#L472-L497",
+          "version": "repo-lines-v1:sha256:038fc52c9be7c5c4ee0c321e467cabda47b30143c278052289fb0a256378a3d5:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwZjUyYzQwNzJhYjA2NzU2MzQ5NjlkNjJhZTAzYjNhNWQxMmFjOWJiYmI5ODk5OTIyYzIyZmQ1OGRhNGEwZjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwZjUyYzQwNzJhYjA2NzU2MzQ5NjlkNjJhZTAzYjNhNWQxMmFjOWJiYmI5ODk5OTIyYzIyZmQ1OGRhNGEwZjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZkMmYwOWE3MGMzNzY3NzU2Mzk0YTY1MmUzMDdkY2M5MThlOTY1YzgyYzljNjMxMDk4NzcwZTM1OWJjOTVlYTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFhZDhhY2RlMGUxODIxMmE2MjE4ZWRmZDFlN2E0Zjk4M2Y0MWY1MTgwN2VjNzRmNzU5OTZhZTdiNTY4MWM1YzgifQ"
+        },
+        {
+          "resource": "repo://services/oauth-proxy/src/proxy.rs#L623-L653",
+          "version": "repo-lines-v1:sha256:bb9f0a04c2a2522d223afed0d136cb24012057647db9a41e94bf33475148eb6f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU3NTI3MTdjMDU0ODgwZjFjZmI4NWIyMTNkMDE5N2YzYzE3NzQwZDNkMWEwZWE0ZGFhMWY1YmQ0Njk1NjA1NWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgwM2Y0ZmViMjYwN2EzYzc0Y2EyNDk1YWMyOTJkZjIxNmM2NWIzMjUzYzMzMjNmMDM4NDdhZDgyMzRlODMyMjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZmZDA5MzFhNDQ2N2VmOGM1NjYzN2NiZjgyN2FkZWFmNDQ2Yzc3MjQwNDAzODlmYWQ0M2M0MWM0ZWNiNTNlYTYifQ"
+        },
+        {
+          "resource": "repo://services/oauth-proxy/src/proxy.rs#L89-L156",
+          "version": "repo-lines-v1:sha256:518bcbf07d090cd4267b02f563a4d5e33547e49f99fd77c7a94906079b35e75b:eyJzZWxlY3RlZExpbmVDb3VudCI6NjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5OGRlNmI2NGRkOGVkMTEzZDM3ZTM2YmJhZWM2ZGI4YjhmMjgwMDI0ZjYxZWE4YzIwY2I2OGZhZWVkOWJkOWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc4ZGY2OTVjOTdlNWNlY2VlNzMwNGI4M2YxYzIzN2IxMDY1NzYwZmRmNjc4YzdlNmU5ZTk5ZmM1NjIwMDhjZjQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_0bec26200af445fe8ccad59546b5ad24",
+      "statement": "Logging is JSON with LOG_LEVEL then RUST_LOG then info fallback; request tracing carries generated req_ IDs, method and path, while account events include account IDs suitable for correlation without exposing tokens.",
+      "evidence": [
+        {
+          "resource": "repo://crates/anthropic-pool/src/refresh.rs#L82-L98",
+          "version": "repo-lines-v1:sha256:e1bf86e2f6bc1d14cd50af549d9edda317ea34978192dd8cfdfe25ad5928e6b2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5NWFkMjNkMDliYzlmNjA1M2FkNTY3NDFkY2ZlNjNhZWYyM2VmN2NjNjQxZTUxYjEzYTIwYTFlYmIyOGYzZDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgxMzUwNjBkNjViOTU3ZDM4OWYwMWJhNzFjZGU0MTk3YjZmOTA5ZjhlYWU3ZDdmZjIzNGMxOTRmM2FiODZlZWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE1MjE2MDRiMzVmYzQwYWYwMGNiYTRlZWEyZmQ1ZTJjM2FmMTg2M2IzOTExODVkN2JmNGJiMDllNzJkMGM4YjMifQ"
+        },
+        {
+          "resource": "repo://services/oauth-proxy/src/main.rs#L377-L383",
+          "version": "repo-lines-v1:sha256:0d65651d40192269704180bf6bfc761e7d5cb871f70a8d6dcc867d0e2ba16785:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmFkM2VkYTE2NWIwNDhiYTcyY2ZjMDJhM2E1M2NhMDQ5ZDg3OGYzNTA3MDAzYjQ1ZTcxZTA3MzNjMDc1MTk3MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWM3MzA5MTAwNTkyOTMwYWI1ZTYxYjY4ZjJhMjI1ZTJmM2E0M2VhOWViMjllYTkyYzU2NmUwMWNlMDJjMDE5YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzFiNTBmMWFlNjg5MWY5ZGM0ODNiNWIxZGYzYmYwNWU1NWRjNGEwOTcyNzExNzBiMjdiNzFkNWQ4ZWEzNGJiYSJ9"
+        },
+        {
+          "resource": "repo://services/oauth-proxy/src/main.rs#L82-L92",
+          "version": "repo-lines-v1:sha256:595e1ca08baf499fd7c4f8aff380f456eb16c45d995fbfa2de89b34edcf6f071:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNlMWVlZGRjYWEzNDY2OGVkYTFlNWQ0ZDkzMTJlZjVmM2RjNGI5NmJjYTQzOTJjYjI5OGFjZTU4MjlhYTU4OGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ1YzQyMDNlMTllOWM0ZTgxYjZhNTIxNmMwMDFjZmUzZGI4NDkwYTJmYzdlMTE2ODI0NGZmZmIxNmFiYzUwZWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc4Y2Y0MDE4NGNhZDAzYjg5Yjk4MzM5NzI0NDI2NzUzNDU0YWU3N2MxYTQ3OWFkZTUyMmYwMTMxNzY5ZmZhZDgifQ"
+        },
+        {
+          "resource": "repo://services/oauth-proxy/src/proxy.rs#L180-L186",
+          "version": "repo-lines-v1:sha256:4b0456afa6f1a3e8b2120fbc761b110faaabd1740f18f86e73fb113793ec7f53:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGEyZWZjMTA5YzA5YjE0N2FmYWJlMGJkYjkwNjY5NjM2M2Q5YWVhYTJiMTg4YmU0MTFmOTZmNWQwYTY0MDIyOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGNmYTEyYzYzYWQxZGEyYTFiYzNmMGYxMjJlOWI2NjZiM2QyZTk1ZTM2NzhmYmFjMWIwMDJjNjFkZWJhNzExYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWUzYzhkZTAxNGJiZjUzNWU3ZDU2OWRlZTk0MjczN2Q1MWUyMjRiMGFhMGQ3N2EzMTFmN2JmNGUwODhkZWI4MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmEyOGM4MmFmMTE0N2E2OTMwMGI4MThmZTk1ZTcyMzdmNzllMzY0NmE0YmEwNzg4ZGI5OWZmYjk5MWQzNDJhOCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_69b02d355d2742acb8e4d9d318306e53",
+      "statement": "OTEL_EXPORTER_OTLP_ENDPOINT being present enables the OTLP gRPC exporter and OTel layer, while unset disables SDK initialization; the Deployment routes spans to Phoenix project anthropic-oauth-proxy via OTEL_RESOURCE_ATTRIBUTES, and main logs enablement and attempts a graceful-shutdown flush.",
+      "evidence": [
+        {
+          "resource": "repo://k8s/deployment.yaml#L45-L53",
+          "version": "repo-lines-v1:sha256:5a84720e1c69ba565002869024de21043126b16766affa1fba082d03cbf61623:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjlhMmZmNGU3MDQwYTA1N2E0YWI3ZDAzYTk3ODMwNDU1YTZlMGRmZjljMjRkMzMyZWI4ZjcxN2Y0ZWVlODIxZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNWIyODM3YTcyZWZkOWJiNGJlOWYzOTYwMDg1ZmFmODRmYjJjNjBjOTQ4YzY3ZGIzZWMxZTMyZGNhOWFiZTZjOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjgwNmE3OTVkYjYwM2Y4YTkwOTAzMDYwZGRiOTdlNmMzM2U2NmFmM2E3M2IzM2U0OTdjMGNiY2Y2OWU2MTFkYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmIyM2MwMWYwZjQ1NzY5YmYxYjJmMGU4MjQzZmU3N2M4ZDNkOGIwNTcyNDM2NWU5NDQ0NjIxZGFkZDY1YmNmYyJ9"
+        },
+        {
+          "resource": "repo://services/oauth-proxy/src/main.rs#L319-L330",
+          "version": "repo-lines-v1:sha256:4fb41a83d0b6e4449fc2174f6bfe02822025ab480530c4ad8cbaf787779b52a4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZhYzc1MWM1NmM3MmE3OTEyNzJkYmNlMTM2MzY2ZDVjMTZjYjg5MGI2MzM3M2QzNWFiZmFkZTM5MDdlMjgwM2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNhZGY2ZmEzMTI5OTU3NmU2NjgyOTIxYzUzMzllYzI5MGNkMTFiNTk0MTRiYjA1YmFiMTdlOGJlMjZkNjRiZjUifQ"
+        },
+        {
+          "resource": "repo://services/oauth-proxy/src/main.rs#L94-L103",
+          "version": "repo-lines-v1:sha256:ec86748c03a167688adca577067ce5a57cb3778de40aaef48984715968d19888:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU3ZmY4NTgwNzVlMmU5ZmJkODMzMGYxNTU5YTRlN2ZiZWMyM2RkZTc5MTkzNjc0NzQ1NTE2Y2U3ZTM4YmFmMTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE4NzEwYTVjMjliMGU0NTUzY2M0YTU2Y2NmYzQwMzJhMjdkZmNjOGNhYzg2YmZjNjQxMzNkZTUzOGNhNmMxMzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFjZTQ4ODUzNzQ5YzZkZWZkNjc0YTBlY2UxY2ZjNmRkNzQwODVhNGQyYmQ4NGQ3YzA0N2VmZGI5ZDgxMGM3MTIifQ"
+        },
+        {
+          "resource": "repo://services/oauth-proxy/src/telemetry.rs#L17-L58",
+          "version": "repo-lines-v1:sha256:300a0c5ab3e363393e698a16abdadf94ac243fde4cc5838535d2115f6e43becc:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFkNmE4MzFjNGNmODljMmE3NTUxNzY2NWJiY2JhNDdhMzk4OWNmNTBkODc1ZTY1YWQ5ZDVmZTc0ZmEyOTE2OGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJjZDI5MzRlYjNkMGEzNjMyNzUzYTk1YTY4NmU4YmQ2YmU0ZmEwMmFkOTgwMDQ4NGY4ZTkwNjYzMzczZmE3OGEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8b8d4513fd3a4fffb00dde1a27b39665",
+      "statement": "Proxy spans carry HTTP attributes and a JSON-string metadata attribute containing account ID, error type, zero-based failover attempt, request ID and pool mode; metadata reflects final handler state rather than a full attempt ledger and error_type can remain null on local failure branches.",
+      "evidence": [
+        {
+          "resource": "repo://services/oauth-proxy/src/proxy.rs#L211-L222",
+          "version": "repo-lines-v1:sha256:c01473394e82152eee2ec7f639f031c1b93fbf508d7bd81935554f3345978c04:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBkN2NhZjRlZDVlMGQ2ZmI1NjA2YjJkNDk5ZjhiNDk3ZDBiNGQ3ZDVlZmFiZTQyYzQ0MzIzNDg3YTczNTg1NzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg5NjVkY2I1Zjc3MzJlMWYxN2U4MGNmMDZhNjMwYmIwMjU4N2VmNmVkZGNiZTAyNTcyZWMxNmJlNjVlMmU4OTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZkNGIyZGJhMDM2ODQ0YmQ3OTI2YTcyOTk1NzI5MzRiY2JhN2JkZjkyOTVkYzVhYzIxNTdiNzM0ZTBmMWQ3MDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJjMjEyZjkzNzRlMjYwZGE0ZTIwM2JlN2U1ZTc0MWYxY2FkMjZmN2U2MjRmY2Y5MmViNmU2MzE2Y2E0YTNiODIifQ"
+        },
+        {
+          "resource": "repo://services/oauth-proxy/src/proxy.rs#L314-L345",
+          "version": "repo-lines-v1:sha256:a9ee7f1fa361ea390a81de8cb9674f2240ded2678900cbfe3956e52c3625f9ac:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkyOTFiY2ZkODE3YzJiNWE3NTc0NmVlNjZkMjA1NjUzMzM1ZmRhNzU3MWVmZmNhMTFjNDU3MDk2Y2M3NmViZGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI4YjE1NTY5ZGE2ZjkzNDA1N2UyZmU4ZDFiNmVlZmM3NDIxMDViYTViNGRmZDNmYjE4MDM0OWU0YmQ5MmI4NjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY4YWQ4ZjQwMjVlMGU2OWVjMTY5Mzk1ZmJkY2MzNzA5NTRhMWJlMDUzODBjYjFlMjI3NTgxOGIwYzYyYTc5YWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQwYmQwYmIzZTM0ODkxZjIyOGNjMzMyNzE3ZDlmMWJjNDAwNmY2NDdhM2ZkNjc1NTI5ODkzM2M5NzAxYWEwYzIifQ"
+        },
+        {
+          "resource": "repo://services/oauth-proxy/src/proxy.rs#L498-L550",
+          "version": "repo-lines-v1:sha256:94f401bef384ce13b9a434423d10a846e11ba2cb11a1d6f63036d1a331aa0681:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZiNTVlNDY2NWM0Njc4NDdhNzFiZjNjNWQwMTY5OTUzM2ZhOTk3YmM1NWY5NGUwMmZiODk0NWY1ZTQzYTkyYTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJjMzIwYjZkNjhhZDkyOGNlYTdjMDc1ODY4M2FjNmQyYmRiMzRlYmJhZTA0MzQwMzQwMWRkNDJkZjZjNTdkMTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQxMTU5M2Q3NDJjYzExZjUyMjMwNTgxY2RjOTJiMTY2NmVlN2M0YmI4MWFlNzUzYzAyYmQ5YzU0ZDAxNzk0YzkifQ"
+        },
+        {
+          "resource": "repo://services/oauth-proxy/src/proxy.rs#L54-L87",
+          "version": "repo-lines-v1:sha256:2c41435567be064dfa6cbae092d9fe816aba017baa0dea7fe3495c62c5f858dd:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM1OTlkNTVmNDQ1OTAwOWY5ODk4Y2Y3NzliNTM5MTYzZjNiMTc3NmU1YjdmZDY0YjlhN2UyMzIwMGEzMzIxYzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNjMWVhOTVlMjQwNjY2MjY3YjM1MDkxMjA0NTgyMDU0NjA2MTlkNTBhOWY0Yjk0MDY1Mzc5NTEzZTk2MDJhNWQifQ"
+        },
+        {
+          "resource": "repo://services/oauth-proxy/src/telemetry.rs#L63-L133",
+          "version": "repo-lines-v1:sha256:f3dea8a55055d8343b85d496b3b6c341f92690f0647e2da9be11a3f3221a4fb4:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIxMTViMzRkYzY2OGUwOTEyMjEwODliZmM1NjNkNDVmNjZlMmRlYzYxODAwOTQ2ZGViMzIxOWE1M2Q2OTI3MDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZjZjA1ZGU2NGZiMmVhZjMxOTA4OWE4YTg5YmY2ZmE3ZDc2NGYxMWYwYTNhYzg4NTljOWY4ZThjN2JmMGMyODUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ5NzM3ZTVmNTk3ZjljNWI3NGVkMDE3MTg2YTFlZTc0YmQ5ZGJhNThhNzAzOTBiZWU4OGI3ZWExOTNlMjcxYzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg5MmZlMDkyYjc3OTM2NWY3YzYxZTRjYzA5OTNlOTBiMWU2ZWFjZWE1M2M3M2ZlZjFmZjFhNjA2ZjU2Yzk5NmUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2c66e070f4b443e48d4c8d8084809831",
+      "statement": "Parameter metadata captures content-free pre-mutation request settings, presence flags and counts with native JSON types and nullable optionals; malformed shapes set body_parse_error, and passthrough supplies no parsed body parameters.",
+      "evidence": [
+        {
+          "resource": "repo://services/oauth-proxy/src/params.rs#L1-L100",
+          "version": "repo-lines-v1:sha256:f5c8c1ed7e27261fd546a99275fb9c03bef18e49a21d09e2f3d234c2221ae17e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwZDE0NDJmM2YzMTY0OTczZmEzNTg1YWYwNjgzOGIxN2ZkNTkwZTZhMTI1ZGYzN2RhNTBhZjhmYTM0MjE5NjIyIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0NWE5MDU4OWJhYzIzOWQyZGVkNTBmNDAwMzA0YzVmYjMxMGUwM2YzMjFjNTI5NGQ1Mjk5MTk1OWUzOGYxN2ExIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIxZmY5YTUxYWNlY2QzMmZkZTNmYmNiMmM4NGVmOGRhZTk3NTg3OTA1MTEwMTBmYzNlZmZjNWM3OGYwY2E2MzdkIn0"
+        },
+        {
+          "resource": "repo://services/oauth-proxy/src/proxy.rs#L269-L302",
+          "version": "repo-lines-v1:sha256:3352af4b14685c3b2a787a8ae5f397dff3b3491a2b1758cbe624b6d69e061d94:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3Y2ZiYjUzMzAzZTc5MThlMjA3YWIxNTFlZjM4MDE4OWI1MTdmNGIzZWFiNDg5ZThlMTdlYTFjMTAzNTVmNzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI5ZWE1OGRmYWE3YmZmNjA3ZTY4NDAzYTA4ODBiNTA4NDVmNDU5NjdlZWIyZjJmZWY4N2JkNTg3YjRjNTEzOGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJkNjYwYTRkNmZhZTIyODU3OTJlMzQ1NDc1MmZiYjM1NmZjMDhhNDM5ZjkyMWJkNTNjZWJkOWY1N2ExNmE4ZmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE1YWI3NzRjZGM4NWYwYjM2MWZjMzdhYzMyNTQyY2I4YmRiNjJhNzUxNjRmNjg4MmU3ZmEzNmI1YzU3YmY0NzIifQ"
+        },
+        {
+          "resource": "repo://services/oauth-proxy/src/telemetry_tests.rs#L72-L97",
+          "version": "repo-lines-v1:sha256:84cc4daf7d096c51cd7a96bf60df7dbd8b2037a93ccbfb75335b78cf70c1fafb:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyY2Q0ZGI0OGEzNTBlOGYwYjQ3OTQ0YzQ2ZTNmZmRiYmExMzJkMjI5MGE5MWQ3MDEyYjU2ZWI0NmM4YWI0ZjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE0MWVjY2VhNGUwN2IzZjQ0YzAyODFjN2UyZWYxNTM5MDY0YzY4MGY0ZWI2N2RmYzI0NGVhMDI0NDllYmJjNjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYwN2UxY2Y5MjM5YTFjMDIwNmZjOTkxYzA0ZGU3ZjhjYTc2Yjk5MTJjMmJiOGNkZmMzOTMzMjliZjA3YjBjOTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM1Y2JjZTQ1NjQ1OWJhNjRkNzZhYmEzNzViNzNmOWE2OTVhNWJkZmVmYWRiNTU0MTI0YzQwNjM4Nzg5NTZmN2QifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f7b1b5f39be64ed79107333930058d73",
+      "statement": "Local telemetry tests validate disabled initialization, metadata formatting/types and safe recording without a layer, not live Phoenix ingestion; live:validate queries recent proxy spans in the selected project but does not correlate an exact new request ID.",
+      "evidence": [
+        {
+          "resource": "repo://mise.toml#L128-L146",
+          "version": "repo-lines-v1:sha256:d849f527fc1c61c7075296662c86a67cb66ff348ad8cd0cfb2a4749f0d8ba459:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3OTY3MzVkZTYzZTU4MDgyMGEyZmM1NWE1YzM1YWIyZmE1NWMxODVlYTFjMmE2ZDk0YjY0Njg2ZTc1OWZjZWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUyMGQ5YjZhODczMzM4MThlMTg4OTM2ZGU1ZGE3OGEwNWUyNGEwMDc0MDlkMGUzM2RlMTUyNzliMDMxNDRmZWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUxOWJmMmVmNzNmMDRkOTVkMDQ2OWMwNWI4MGM4MWU2YjhlZWNhM2U2NjgzM2JjYzJjYTk1NjRhMmEzNDU3OTgifQ"
+        },
+        {
+          "resource": "repo://services/oauth-proxy/src/telemetry_tests.rs",
+          "version": "repo-file-v1:sha256:96d6081dd835f54dac50aff545fb96a01748a83de35adc9c59d357235e3d9198"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-11-30T07:11:13.192Z"
+  }
+}

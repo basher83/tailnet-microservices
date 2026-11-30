@@ -5,8 +5,12 @@ description: Build and test the Rust workspace, start the proxy with the local s
 tags: [quickstart, rust, oauth-proxy, testing, maintenance]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-26T08:08:48.465Z
+    at: 2026-11-30T07:11:13.192Z
 sources:
+  - id: openwiki-source-ff41e795bd69490f19c541dd
+    resource: repo://.github/workflows/ci-failure-triage.lock.yml
+  - id: openwiki-source-7e557f213bd767975baa4dce
+    resource: repo://.github/workflows/ci-failure-triage.md
   - id: openwiki-source-164e2da859b5277df81c7d94
     resource: repo://.github/workflows/ci.yml
   - id: openwiki-source-1fc37e33d01a7200a7bd9790
@@ -69,7 +73,7 @@ sources:
     resource: repo://services/oauth-proxy/tests/inc_2026_001_seam.rs
   - id: openwiki-source-041a906960c3a2419b4580ad
     resource: repo://specs/README.md
-generated: { by: "openwiki/0.9.0", at: "2026-11-26T08:08:48.465Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-11-30T07:11:13.192Z" }
 ---
 
 ## First build and test
@@ -122,14 +126,16 @@ The config selects the provider, and only OAuth mode can start the account-manag
 | Change OAuth headers or generic-client JSON shaping | [Anthropic Request Contract and Client Compatibility](integrations/anthropic-client-contract.md). Run `cargo test -p oauth-proxy --test inc_2026_001_seam` for the local mutation regression with inert credentials; it does not test live upstream acceptance. |
 | Change selection, refresh, or quota handling | [Account Selection, Quota, and Token Refresh](concepts/account-pool.md). Start with `cargo test -p anthropic-pool` for selection, cooldown, and quota classification checks; see `oauth_provider_quota_failover` in the service tests for forwarding across accounts. |
 | Add or replace an account, or debug rejected PKCE state | [OAuth Enrollment and Account Replacement](workflows/oauth-enrollment.md). See the state rejection and consumption tests in [`admin.rs`](../services/oauth-proxy/src/admin.rs). |
-<!-- openwiki: broken internal link [operations/diagnose-the-proxy.md] file "operations/diagnose-the-proxy.md" does not exist. Fix the href or restore the target, then delete this comment. -->
 | Investigate `502`, `504`, `503 pool_exhausted`, or misleading green probes | [Diagnose Health, Pool, and Request Failures](operations/diagnose-the-proxy.md) and the [runbook](../docs/runbook/README.md). |
+| Diagnose CI failures, dependency-audit errors, or CI-triage automation problems | [Automated Checks and Live Validation](testing/validation.md). Use its CI reproduction commands, audit troubleshooting, and CI-failure triage guidance; production incidents belong in [Diagnose the Proxy](operations/diagnose-the-proxy.md). |
 | Change Kubernetes config or exposure, promote an image, or roll back | [Kubernetes Deployment, Promotion, and Rollback](operations/deploy-and-roll-back.md). Start with [Kustomize](../k8s/kustomization.yaml): the Tailscale Ingress targets the proxy ClusterIP Service, not the separate admin Service. CI updating the image tag in Git is not a rollout; promotion requires an ArgoCD sync. |
 
 ## Automated checks vs. live smoke
 
 - **Automated:** `mise run check` adds formatting and Clippy to build and test. `mise run k8s:validate` renders `k8s/` with Kustomize and checks the result with kubeconform without applying it. For telemetry changes, [`telemetry_tests.rs`](../services/oauth-proxy/src/telemetry_tests.rs) checks span metadata locally, not delivery to Phoenix. Some auth and pool tests do contact the real token endpoint with bogus inputs; these do not require enrolled accounts or a deployed proxy, but the full suite is not strictly offline.
 - **Deployment-dependent:** `mise run live:validate` needs the deployed environment and kube/Tailscale access. It checks ArgoCD and image state, tailnet health reachability, a Pi proxy request, and recent OAuth proxy spans in Phoenix. The image mismatch is a warning, and the health request alone does not establish pool usability. Use [Automated Checks and Live Validation](testing/validation.md) to choose the right checks for your change.
+
+The scheduled [CI-failure triager](../.github/workflows/ci-failure-triage.md) is **diagnostic automation, not a required check or live smoke test**. Twice weekly, it examines the past seven days of CI and Kubernetes Manifests runs, groups unrecovered failures, and is instructed to create deduplicated `[ci-triage]` issues with log evidence and local reproduction/remediation steps. It does not fix code, rerun workflows, or deploy. Its inference depends on the deployed proxy and tailnet access; if the automation itself fails, follow the [CI-triage dependency checks](testing/validation.md#diagnosis-depends-on-the-deployed-proxy), not just the original failing job.
 
 ## Which design docs to trust
 

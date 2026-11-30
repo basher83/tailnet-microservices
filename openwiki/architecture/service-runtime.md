@@ -51,7 +51,7 @@ sources:
     resource: repo://specs/operator-migration-addendum.md
   - id: openwiki-source-041a906960c3a2419b4580ad
     resource: repo://specs/README.md
-generated: { by: "openwiki/0.9.0", at: "2026-11-26T08:08:48.465Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-11-30T07:11:13.192Z" }
 ---
 
 `anthropic-oauth-proxy` is a single Tokio/Axum binary. It owns upstream request forwarding, serves health and metrics on the proxy listener, and can run an OAuth account-management listener in the same process. The Tailscale Operator, not the binary, owns tailnet exposure.
@@ -119,5 +119,4 @@ In production, SIGINT or Unix SIGTERM causes `main` to send a one-shot notificat
 
 - Config tests cover CLI-over-env path selection, required fields and invalid values, OAuth precedence, and the credential-file override.
 - Router tests exercise a slow upstream with one proxy slot to check the monitoring bypass, and verify that OAuth health includes pool details. The admin-router test checks that `/v1/messages` returns 404 on the admin router; it is not an Ingress test.
-<!-- openwiki: broken internal link [../operations/diagnose-the-proxy.md] file "../operations/diagnose-the-proxy.md" does not exist. Fix the href or restore the target, then delete this comment. -->
 - State-model tests exercise the drain timeout, redundant shutdown, and terminal `Stopped` behavior. They do not send OS signals or test exporter flush. Check live routing and rollout behavior separately using [Deploy and roll back](../operations/deploy-and-roll-back.md) and [Diagnose the proxy](../operations/diagnose-the-proxy.md).

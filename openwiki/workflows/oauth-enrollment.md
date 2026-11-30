@@ -39,7 +39,7 @@ sources:
     resource: repo://services/oauth-proxy/src/config.rs
   - id: openwiki-source-d3bd7a03738f70416156dc9b
     resource: repo://services/oauth-proxy/src/main.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-26T08:08:48.465Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-11-30T07:11:13.192Z" }
 ---
 
 # OAuth Enrollment and Account Replacement
@@ -109,7 +109,6 @@ After a successful write, the handler sets the account to `available` in the liv
 
 Both background and request-time refresh disable the account on a permanent token rejection (`invalid_grant` or HTTP `401`/`403`); transient refresh errors do not disable it. A restart with the same credential cannot restore an expired grant. PKCE gives the proxy a separate refresh-token lineage from the local Claude Code login, but it does not establish a longer lifetime. The [runbook’s observed grant lifetimes](../../docs/runbook/accounts.md#refresh-token-lifetime-and-re-auth) put recent PKCE failures near 30 days. Use that as a planning window for browser consent, not a guaranteed TTL or the lifetime of an access token or pending PKCE state.
 
-<!-- openwiki: broken internal link [../operations/diagnose-the-proxy.md] file "../operations/diagnose-the-proxy.md" does not exist. Fix the href or restore the target, then delete this comment. -->
 Follow the runbook: [port-forward to admin](../../docs/runbook/accounts.md#accessing-the-admin-api), [enroll a replacement via PKCE](../../docs/runbook/accounts.md#adding-an-account-pkce-flow), and confirm the new entry is `available` in `/admin/pool` before [removing the disabled entry](../../docs/runbook/accounts.md#removing-an-account) by its exact ID. Then check the proxy’s `/health` **body** and make an end-to-end client request. `available` is a pool status, not proof of inference success. If service is still failing, see [Diagnose the Proxy](../operations/diagnose-the-proxy.md) and the [pool-exhaustion runbook](../../docs/runbook/troubleshooting.md#pool-exhausted-oauth-mode).
 
 ## Validation when changing the flow

@@ -35,7 +35,7 @@ sources:
     resource: repo://services/oauth-proxy/src/provider_impl.rs
   - id: openwiki-source-d4f0ea705063a137812f11b7
     resource: repo://services/oauth-proxy/src/proxy.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-26T08:08:48.465Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-11-30T07:11:13.192Z" }
 ---
 
 The pool decides **which account can serve a request**; the credential store supplies **which tokens that account uses**. The proxy constructs the pool only in `[oauth]` mode. `AnthropicOAuthProvider` calls `Pool::select` during request preparation, replaces client `Authorization` and `x-api-key` headers with the selected OAuth Bearer credential, and returns the account ID so the proxy can attribute upstream errors. Passthrough mode does not use the pool. See the [proxy request workflow](../workflows/proxy-request.md) for the rest of the forwarding path.
@@ -91,7 +91,6 @@ Both paths update the credential store with the returned access token, returned 
 
 The store mutates memory **before** persisting and does not roll back on a write error. Inline refresh logs a persistence failure but still returns the new access token; background refresh logs the failure but still records refresh success. The running process can therefore use a rotated token while the replacement pod reloads the older on-disk token. Enrollment adds the credential before adding the member: a failed save returns an error and skips pool insertion. Deletion does the reverse: it removes the member first, then attempts to delete its credential, logging a persistence failure but still reporting removal. A credential left on disk can reappear on restart when membership is drawn from stored IDs.
 
-<!-- openwiki: broken internal link [../operations/diagnose-the-proxy.md] file "../operations/diagnose-the-proxy.md" does not exist. Fix the href or restore the target, then delete this comment. -->
 For investigation, distinguish `pool_token_refreshes_total` and refresh persistence warnings from inference quota errors. See [diagnose the proxy](../operations/diagnose-the-proxy.md).
 
 ## Focused tests
