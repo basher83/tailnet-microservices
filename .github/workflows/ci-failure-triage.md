@@ -12,42 +12,68 @@ on:
     - cron: weekly on tuesday around 9:00
 permissions:
   actions: read
+  # Check-run annotations for failed jobs, read by the log pre-step.
+  checks: read
   contents: read
   issues: read
   pull-requests: read
   # Tailscale's workload-identity login (oauth-client-id + audience) mints a
   # GitHub OIDC token. Same pattern as openwiki-update.yml.
   id-token: write
-# BYOK: inference goes to gateways on the tailnet, not GitHub Copilot.
-# .github/aw/providers.json is what the Copilot CLI uses: both providers, the
-# model capabilities, and the wire type. Models are selected as
-# <provider>/<model-id>:
-#   lab-proxy          -> anthropic-oauth-proxy (this repo's service), in use
-#   aperture-anthropic -> Aperture on agents.tailfb3ea.ts.net; switch `model:`
-#                         to aperture-anthropic/claude-opus-5-5 to use it
+# BYOK: inference goes to anthropic-oauth-proxy on the tailnet, not GitHub
+# Copilot. Configuration is environment variables only, the path AWF supports:
+# outside the sandbox COPILOT_PROVIDER_BASE_URL is the real gateway, held by
+# AWF's API-proxy sidecar; inside the sandbox AWF rewrites it to the sidecar, so
+# the agent never dials the gateway itself. The literal URL also makes gh-aw
+# compile the run as BYOK (no COPILOT_GITHUB_TOKEN check) and allowlists the
+# gateway host. To use Aperture instead, set COPILOT_PROVIDER_BASE_URL to
+# http://agents.tailfb3ea.ts.net.
 #
-# COPILOT_PROVIDER_BASE_URL duplicates the lab-proxy baseUrl on purpose. gh-aw
-# never reads providers.json; this variable is how the compiler knows the run is
-# BYOK. Without it, the compiled workflow adds a required COPILOT_GITHUB_TOKEN
-# check, drops the gateway from the firewall allowlist, and sets no API-proxy
-# target. COPILOT_PROVIDER_TYPE is not needed: providers.json sets the type.
+# No providers.json: its models can only be selected as <provider>/<model-id>,
+# while the CLI reports the bare model id, so gh-aw's runtime guard kills the
+# agent as a "model substitution" (run 46143362287). It also overrode AWF's
+# sidecar address. Without it, adaptive thinking and the reasoning-effort list
+# come from the CLI's built-in defaults for COPILOT_PROVIDER_MODEL_ID; no
+# variables exist for them. Pick an effort per run with `model: ...?effort=high`.
 #
-# No fallback-models: gh-aw's fallback retries the same provider with another
-# model name, and cross-provider chains are not supported
-# (https://github.github.com/gh-aw/reference/engines/#ordered-model-fallback-fallback-models).
+# COPILOT_PROVIDER_API_KEY is a placeholder: the sidecar refuses keyless
+# upstreams (503), and the gateway strips client auth headers in OAuth mode, so
+# the value never matters. Avoid a bare "-": gh-aw emits it unquoted and the
+# generated YAML breaks.
 #
-# model-catalog: false passes the model through verbatim. Neither gateway serves
-# /models, so gh-aw's default pre-run catalogue lookup would stop the run with
-# catalog_unavailable. Needs gh-aw v1.4.0 or later.
+# model-catalog: false passes the model through verbatim. The gateway has no
+# /models route, so gh-aw's pre-run catalogue lookup would stop the run with
+# catalog_unavailable. Needs gh-aw v1.4.0 or later. No fallback-models: gh-aw's
+# fallback only retries the same provider with another model name.
 engine:
   id: copilot
-  model: lab-proxy/claude-opus-5-5
+  model: claude-opus-5-5
   model-catalog: false
   env:
     COPILOT_PROVIDER_BASE_URL: https://anthropic-oauth-proxy.tailfb3ea.ts.net
-    COPILOT_PROVIDERS_CONFIG: ${{ github.workspace }}/.github/aw/providers.json
-# Both gateways are reachable only on the tailnet, so every job that calls the
+    COPILOT_PROVIDER_TYPE: anthropic
+    COPILOT_PROVIDER_API_KEY: unused-gateway-strips-auth
+    COPILOT_PROVIDER_MODEL_ID: claude-opus-5-5
+    COPILOT_PROVIDER_VISION: "true"
+    COPILOT_PROVIDER_MAX_PROMPT_TOKENS: "872000"
+    COPILOT_PROVIDER_MAX_OUTPUT_TOKENS: "128000"
+# The gateway is reachable only on the tailnet, so every job that calls the
 # model joins it first: the agent and the threat-detection job.
+#
+# DNS: the AWF egress proxy (Squid) resolves every outbound host itself, using
+# the servers AWF reads from /run/systemd/resolve/resolv.conf when it starts.
+# On the runner that file lists only Azure's resolver, so *.ts.net names failed
+# with ERR_DNS_FAIL (run 46142756888). The second setup step makes MagicDNS
+# (100.100.100.100) a global systemd-resolved server, which lists it ahead of
+# Azure's resolver and, unlike a per-interface `resolvectl dns` setting,
+# survives the runner reconfiguring its interface (that reset it before AWF
+# started in run 46144142336). It fails early if MagicDNS can't resolve the
+# gateway, and pre-agent-steps re-checks the list right before AWF starts.
+# AWF's --dns-servers flag would be simpler, but strict mode rejects
+# sandbox.agent.args.
+#
+# The detection job needs id-token: write for the Tailscale OIDC login; gh-aw
+# grants it only contents: read by default.
 jobs:
   agent:
     setup-steps:
@@ -57,7 +83,23 @@ jobs:
           oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
           audience: ${{ secrets.TS_AUDIENCE }}
           tags: tag:ci
+      - name: Put MagicDNS first for the AWF egress proxy
+        run: |
+          set -euo pipefail
+          sudo mkdir -p /etc/systemd/resolved.conf.d
+          printf '[Resolve]\nDNS=100.100.100.100\n' | sudo tee /etc/systemd/resolved.conf.d/10-magicdns.conf >/dev/null
+          sudo systemctl restart systemd-resolved
+          echo "AWF will read:"; grep '^nameserver' /run/systemd/resolve/resolv.conf
+          [ "$(awk '/^nameserver/{print $2; exit}' /run/systemd/resolve/resolv.conf)" = 100.100.100.100 ] \
+            || { echo "::error::MagicDNS is not the first resolver in /run/systemd/resolve/resolv.conf"; exit 1; }
+          dig +short @100.100.100.100 anthropic-oauth-proxy.tailfb3ea.ts.net | grep -q . \
+            || { echo "::error::MagicDNS did not resolve anthropic-oauth-proxy.tailfb3ea.ts.net"; exit 1; }
+          dig +short @100.100.100.100 api.github.com | grep -q . \
+            || echo "::warning::MagicDNS did not resolve a public name; Squid will fall back to the next resolver"
   detection:
+    permissions:
+      contents: read
+      id-token: write
     setup-steps:
       - name: Connect to tailnet
         uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
@@ -65,11 +107,23 @@ jobs:
           oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
           audience: ${{ secrets.TS_AUDIENCE }}
           tags: tag:ci
+      - name: Put MagicDNS first for the AWF egress proxy
+        run: |
+          set -euo pipefail
+          sudo mkdir -p /etc/systemd/resolved.conf.d
+          printf '[Resolve]\nDNS=100.100.100.100\n' | sudo tee /etc/systemd/resolved.conf.d/10-magicdns.conf >/dev/null
+          sudo systemctl restart systemd-resolved
+          echo "AWF will read:"; grep '^nameserver' /run/systemd/resolve/resolv.conf
+          [ "$(awk '/^nameserver/{print $2; exit}' /run/systemd/resolve/resolv.conf)" = 100.100.100.100 ] \
+            || { echo "::error::MagicDNS is not the first resolver in /run/systemd/resolve/resolv.conf"; exit 1; }
+          dig +short @100.100.100.100 anthropic-oauth-proxy.tailfb3ea.ts.net | grep -q . \
+            || { echo "::error::MagicDNS did not resolve anthropic-oauth-proxy.tailfb3ea.ts.net"; exit 1; }
+          dig +short @100.100.100.100 api.github.com | grep -q . \
+            || echo "::warning::MagicDNS did not resolve a public name; Squid will fall back to the next resolver"
 strict: true
 network:
-  # The primary gateway host is added automatically from
-  # COPILOT_PROVIDER_BASE_URL; the fallback gateway must be listed here.
-  allowed: [defaults, github, agents.tailfb3ea.ts.net]
+  # The gateway host is added automatically from COPILOT_PROVIDER_BASE_URL.
+  allowed: [defaults, github]
 tools:
   github:
     mode: gh-proxy
@@ -77,6 +131,12 @@ tools:
   cache-memory:
     key: ci-failure-triage-state
     allowed-extensions: [".json"]
+pre-agent-steps:
+  - name: Check MagicDNS is still the first resolver for AWF
+    run: |
+      grep '^nameserver' /run/systemd/resolve/resolv.conf
+      [ "$(awk '/^nameserver/{print $2; exit}' /run/systemd/resolve/resolv.conf)" = 100.100.100.100 ] \
+        || { echo "::error::MagicDNS is no longer the first resolver; AWF's egress proxy would fail to resolve *.ts.net"; exit 1; }
 steps:
   - name: Collect non-success CI runs from the past 7 days
     env:
@@ -103,6 +163,79 @@ steps:
         failing: [ .[] | select(.conclusion == "failure" or .conclusion == "timed_out" or .conclusion == "startup_failure") ]
       }' "$out/runs.jsonl" > "$out/runs-summary.json"
       jq '{total, by_conclusion, failing_count: (.failing | length)}' "$out/runs-summary.json"
+  # gh-aw's GitHub read proxy refuses job logs to the agent on public repos
+  # ("DIFC policy violation: response requires resource access", run
+  # 46144684726), so the agent could not quote log evidence. Download the
+  # failed steps here, outside the sandbox, and hand the agent trimmed files.
+  # Log text is untrusted data; the prompt says so and the agent can only write
+  # through create-issue.
+  - name: Download failed-step logs for the agent
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    run: |
+      set -uo pipefail
+      out=/tmp/gh-aw/agent/logs
+      mkdir -p "$out"
+      echo '[]' > "$out/index.json"
+      # Pin each download to the attempt recorded in runs.jsonl. Without
+      # --attempt, gh fetches the latest attempt, so a rerun started after the
+      # listing step would pair newer logs with older metadata.
+      jq -r '.failing[] | "\(.databaseId) \(.attempt)"' /tmp/gh-aw/agent/runs-summary.json | head -n 40 | while read -r id attempt; do
+        raw="$out/$id.raw"
+        : > "$out/$id.log"
+        if gh run view "$id" --repo "$REPO" --attempt "$attempt" --log-failed > "$raw" 2>/dev/null && [ -s "$raw" ]; then
+          status=ok
+          # Each line is "job<TAB>step<TAB>timestamp text". Drop byte-order
+          # marks and color codes (gh prints escapes as a literal "^["), then
+          # keep the last 120 lines of each failed job without timestamps.
+          sed -i.bak -e $'s/\xef\xbb\xbf//g' -e $'s/\x1b\\[[0-9;]*[A-Za-z]//g' \
+            -e 's/\^\[\[[0-9;]*[A-Za-z]//g' "$raw" && rm -f "$raw.bak"
+          cut -f1 "$raw" | sort -u | while read -r job; do
+            awk -F'\t' -v job="$job" '$1 == job {
+                rest = substr($0, length($1) + length($2) + 3)
+                sub(/^[0-9-]+T[0-9:.]+Z ?/, "", rest)
+                print $1 " | " $2 " | " rest }' "$raw" | tail -n 120 >> "$out/$id.log"
+          done
+          jobs="$(cut -f1 "$raw" | sort -u | paste -sd, -)"
+        else
+          status=unavailable; jobs=""
+        fi
+        rm -f "$raw"
+        # Failed jobs, failed steps and check-run annotations for the same
+        # attempt. The attempts/<n>/jobs endpoint is pinned to that attempt,
+        # and the agent's GitHub MCP server has no annotation tool, so this is
+        # its only route to annotations and its fallback when the log is
+        # unavailable.
+        jobs_file="$out/$id.jobs.json"
+        echo '[]' > "$jobs_file"
+        if gh api "repos/$REPO/actions/runs/$id/attempts/$attempt/jobs?per_page=100" \
+             --jq '[.jobs[] | select(.conclusion == "failure" or .conclusion == "timed_out")
+                    | {id, name, run_attempt, conclusion,
+                       failed_steps: [.steps[]? | select(.conclusion == "failure" or .conclusion == "timed_out") | .name]}]' \
+             > "$out/$id.jobs.tmp" 2>/dev/null; then
+          jobs_status=ok
+          jq -c '.[]' "$out/$id.jobs.tmp" | while read -r job; do
+            jid="$(jq -r '.id' <<<"$job")"
+            ann="$(gh api "repos/$REPO/check-runs/$jid/annotations?per_page=50" \
+                     --jq '[.[] | {level: .annotation_level, path, start_line, message: .message[0:500]}]' 2>/dev/null)" \
+              || ann='[]'
+            jq --argjson job "$job" --argjson ann "${ann:-[]}" '. + [$job + {annotations: $ann}]' \
+              "$jobs_file" > "$jobs_file.tmp" && mv "$jobs_file.tmp" "$jobs_file"
+          done
+        else
+          jobs_status=unavailable
+        fi
+        rm -f "$out/$id.jobs.tmp"
+        jq --arg id "$id" --arg attempt "$attempt" --arg jobs "$jobs" --arg status "$status" \
+           --arg jobs_status "$jobs_status" \
+          '. + [{run_id: ($id | tonumber), attempt: ($attempt | tonumber), file: ("logs/" + $id + ".log"), status: $status,
+                 failed_jobs: ($jobs | split(",") | map(select(. != ""))),
+                 jobs_file: ("logs/" + $id + ".jobs.json"), jobs_status: $jobs_status}]' \
+          "$out/index.json" > "$out/index.tmp" && mv "$out/index.tmp" "$out/index.json"
+      done
+      jq -c '{logs: (group_by(.status) | map({status: .[0].status, runs: length})),
+              jobs: (group_by(.jobs_status) | map({status: .[0].jobs_status, runs: length}))}' "$out/index.json"
 safe-outputs:
   create-issue:
     max: 5
@@ -178,6 +311,19 @@ remediation steps, so nobody has to open the Actions logs to understand it. Sile
   - `/tmp/gh-aw/agent/runs.jsonl`: one JSON object per run.
   - `/tmp/gh-aw/agent/runs-summary.json`: totals by conclusion and the `failing`
     array. Start from this file; do not re-list runs unless it is missing.
+  - `/tmp/gh-aw/agent/logs/index.json`: one entry per failing run (up to 40)
+    with `run_id`, `attempt`, `file`, `status` (`ok` or `unavailable`),
+    `failed_jobs`, `jobs_file`, and `jobs_status` (`ok` or `unavailable`). Both
+    files are for that `attempt`, the same one `runs.jsonl` records for the run.
+  - `/tmp/gh-aw/agent/logs/<run_id>.log`: the last 120 lines of each failed job
+    in that run, as `job | step | text`.
+  - `/tmp/gh-aw/agent/logs/<run_id>.jobs.json`: the failed jobs of that attempt,
+    each with `id`, `name`, `run_attempt`, `conclusion`, `failed_steps`, and
+    `annotations` (`level`, `path`, `start_line`, `message`).
+- **Read logs only from these files.** The GitHub job-log API is blocked inside
+  this sandbox (HTTP 403, DIFC policy), so do not call it.
+- **Don't build or install anything.** The network allows only GitHub, so
+  `cargo` cannot reach crates.io; reason from the logs and `Cargo.lock` instead.
 
 ## Repository context for diagnosis
 
@@ -250,9 +396,18 @@ For each run in `failing`:
 
 ### 3. Diagnose and derive a stable failure key
 
-For each remaining run, use the `actions` toolset to list its jobs and fetch the
-failed job's log. Identify the first error that caused the failure, not the
-cascade after it. Then derive a key **before writing anything**:
+For each remaining run, read its file from `/tmp/gh-aw/agent/logs/`. Identify
+the first error that caused the failure, not the cascade after it. Quote the
+decisive lines from that file in the issue's Evidence section. Its
+`<run_id>.jobs.json` names the failed jobs and steps and carries their
+annotations; use it to confirm the job and step. If a run's log `status` is
+`unavailable`, use only that jobs file (failed steps and annotations) as
+evidence, and label any root cause for it as inferred. Do not fetch jobs or
+annotations through the GitHub tools: they cannot select an attempt, and they
+have no annotation tool. If `jobs_status` is also `unavailable`, the file lists
+no failed job, or no annotation names a specific error (the step 5 threshold),
+there is not enough evidence for that run: report it through
+`report_incomplete` (step 5). Then derive a key **before writing anything**:
 
 ```text
 ci-triage:<workflow>:<job>:<step>:<error-signature>
@@ -306,9 +461,14 @@ If no open issue matches, search closed issues for the same key:
   remaining key is already tracked or declined: call `noop` with a one-paragraph
   message giving the window bounds, this week's versus last week's failing-run
   counts, and the tracked and declined keys with their issue numbers.
-- If logs could not be retrieved for a failure, do not guess a root cause. Call
-  `report_incomplete` naming the run and what was unavailable, unless other keys
-  can still be reported.
+- If a failure's log is unavailable, its jobs file can still support an
+  inferred diagnosis, but only when an annotation names a specific error: a
+  message beyond the runner's generic `Process completed with exit code N.`,
+  ideally with a path and line. A failed step name alone is not enough. When
+  neither the log nor the jobs file supports a diagnosis, do not guess a root
+  cause. Call `report_incomplete` naming the run, its recorded attempt, and
+  what was unavailable (the log, the jobs file, or both), unless other keys can
+  still be reported.
 - Otherwise create **one issue per new key**, most occurrences first, up to 5. If
   there are more than 5 new keys, list the remaining keys and run URLs in a
   final "Additional untriaged failures" section of the fifth issue.
@@ -323,7 +483,9 @@ added automatically). Body sections, in order:
    and whether the failure is pre-existing on `main`.
 2. **Evidence**: the failing step and a fenced excerpt of the decisive log lines
    (30 lines at most, secrets redacted), with links to the representative run
-   and job.
+   and job. For a jobs-file-only diagnosis (log unavailable, step 5), quote the
+   decisive annotation instead, with its level, path, and line, and state that
+   the log was unavailable.
 3. **Root cause**: why it fails, with the specific commit, dependency version,
    advisory, or tool release responsible when you can identify it. Label anything
    inferred rather than observed as "Likely".
