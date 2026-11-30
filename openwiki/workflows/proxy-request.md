@@ -33,7 +33,7 @@ sources:
     resource: repo://services/oauth-proxy/tests/inc_2026_001_seam.rs
   - id: openwiki-source-dd4c50d78b5a6680973870f0
     resource: repo://specs/streaming-timeout-fix.md
-generated: { by: "openwiki/0.9.0", at: "2026-11-26T08:08:48.465Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-11-30T07:11:13.192Z" }
 ---
 
 # Proxy Requests, Retries, and Streaming
@@ -90,7 +90,6 @@ Both response builders preserve the upstream status and copy headers except for 
 
 Other responses, including successful SSE and passthrough HTTP errors, go through `bytes_stream()` and `IdleTimeoutStream`. The same `timeout_secs` value (180 seconds by default and in the [committed Kubernetes configuration](../../k8s/config.toml)) now acts as a **body idle window**, not a total stream lifetime. Each successful byte chunk resets the deadline, independent of SSE event boundaries. After the original status and headers are handed back, an idle expiry logs `upstream idle timeout` and ends the body with EOF: no replacement 504, injected SSE error event, or replay. A body transport error is propagated as a stream error, not converted into that idle EOF.
 
-<!-- openwiki: broken internal link [../operations/diagnose-the-proxy.md] file "../operations/diagnose-the-proxy.md" does not exist. Fix the href or restore the target, then delete this comment. -->
 For a partial stream with a 200, check the idle warning even if the request metrics show success: the handler records request duration and releases its in-flight counter at response return, not at the end of body streaming. For 502 versus 504, look at `proxy_upstream_errors_total` (`connection` versus `timeout`). For provider 503, check OAuth pool health and the `provider prepare_request failed` log. A quota event can increment `pool_failovers_total` even on the final slot, so the counter alone does not prove a second account was reached. See [Diagnose the Proxy](../operations/diagnose-the-proxy.md) for operational checks and the [streaming timeout spec](../../specs/streaming-timeout-fix.md) for why the old whole-response timeout was removed.
 
 ## Regression checks

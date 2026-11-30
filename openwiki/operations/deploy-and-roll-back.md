@@ -5,7 +5,7 @@ description: Follow proxy code and configuration from Git through validation and
 tags: [kubernetes, deployment, gitops, rollback, operations]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-26T08:08:48.465Z
+    at: 2026-11-30T07:11:13.192Z
 sources:
   - id: openwiki-source-164e2da859b5277df81c7d94
     resource: repo://.github/workflows/ci.yml
@@ -49,7 +49,7 @@ sources:
     resource: repo://services/oauth-proxy/src/provider_impl.rs
   - id: openwiki-source-f9962f3f6432e20b3f8a6c5a
     resource: repo://services/oauth-proxy/src/service.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-26T08:08:48.465Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-11-30T07:11:13.192Z" }
 ---
 
 # Kubernetes Deployment, Promotion, and Rollback
@@ -88,11 +88,21 @@ The [Dockerfile](../../Dockerfile) builds the release `anthropic-oauth-proxy` bi
 
 ## Verify the promoted release
 
+**Read the selected image from Git; do not infer it from the base Deployment's `:main` tag.** From the repository root, inspect and render the checkout you intend to promote:
+
+```bash
+git rev-parse HEAD
+awk '/newTag:/ {print $2; exit}' k8s/kustomization.yaml
+kubectl kustomize k8s/ > /tmp/rendered.yaml
+grep 'image:' /tmp/rendered.yaml
+```
+
+The rendered image must use the `newTag` selected in [k8s/kustomization.yaml](../../k8s/kustomization.yaml), not the base `:main`. For the latest committed selection on the remote branch, run `git fetch origin main` and inspect `git show origin/main:k8s/kustomization.yaml`; rendering the local checkout does not render `origin/main` unless they match. CI owns `newTag`, so read it rather than manually repinning it. None of these Git or render checks establishes which image is running in a cluster.
+
 1. **Git and ArgoCD:** Record the intended Git revision and rendered tag. After [manual sync](../../docs/runbook/deployment.md#how-deployments-work), check the sync operation succeeded at that revision. `Healthy` alone does not establish that the intended revision was synced.
 2. **Deployment and pod:** Follow [rollout and startup verification](../../docs/runbook/deployment.md#verify-deployment). Compare the Deployment's template image with the rendered tag, then check the replacement pod is Ready and inspect its container image and image ID if you need to confirm what actually started. The template may already name the new image while the rollout is still incomplete.
 3. **Client path:** Check `https://proxy.example-tailnet.ts.net/health` and read its body, then follow the [end-to-end request check](../../docs/runbook/deployment.md#end-to-end-test) with your deployment's HTTPS tailnet FQDN. Traffic goes through Tailscale Ingress to the proxy Service; it does not exercise the separate admin Service on 9090.
 
-<!-- openwiki: broken internal link [./diagnose-the-proxy.md] file "./diagnose-the-proxy.md" does not exist. Fix the href or restore the target, then delete this comment. -->
 [`mise run live:validate`](../../mise.toml) is an operator-side check that requires live access. It compares `origin/main`'s tag with the **Deployment template** image and reports the last ArgoCD sync revision and time. Tag drift is a warning, not a failing gate. The task also checks cluster objects, tailnet `/health`, a Pi smoke request, and recent Phoenix proxy spans. Offline checks cannot verify those: for example, the Rust test `health_and_metrics_bypass_concurrency_limit` tests probe responsiveness under proxy load, and `roundtrip_save_load` tests credential reload from disk, not a real PVC. See [Validation](../testing/validation.md), [Service Runtime](../architecture/service-runtime.md), and [Diagnose the Proxy](./diagnose-the-proxy.md).
 
 ## Reverse a bad rollout
@@ -103,4 +113,4 @@ The [Dockerfile](../../Dockerfile) builds the release `anthropic-oauth-proxy` bi
 | Bad manifest or config change | Revert the offending change in Git, check the rendered manifests, then manually sync. A manifest-only revert does not need to rebuild the image. Check both the tag and config when reverting a mixed release. |
 | Cannot wait for CI | Use the [emergency rollout undo](../../docs/runbook/deployment.md#rollback) if the previous Deployment revision and its dependencies are still available. Undo restores a prior pod template, not Git, other Kubernetes resources, or PVC contents. If that template references a generated ConfigMap, the old ConfigMap must still exist. Follow up with a Git revert: the next manual sync can overwrite the emergency undo with the state in `main`. |
 
-Run the same revision, pod, and client checks after recovery. If the new pod is Ready but requests still fail, inspect pool health and the preserved logs before replacing it again; rolling back code does not repair expired credentials.
+Run the same revision, pod, and client checks after recovery. If the new pod is Ready but requests still fail, follow [Diagnose the Proxy](./diagnose-the-proxy.md) to inspect pool health and the preserved logs before replacing it again; rolling back code does not repair expired credentials.

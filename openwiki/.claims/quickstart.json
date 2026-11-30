@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:959c740c9df8e90087dbf865cdb8e98e8e5ad10d715182c385feba648bdf579c",
+  "pageVersion": "sha256:f377d13c1c9b38901fd64e93e250a65c8a7a7d9248908f2aebbcf1c7de5dd47f",
   "claims": [
     {
       "id": "claim_6bcba849c7834b3483232ebcd13d726a",
@@ -429,10 +429,52 @@
           "version": "repo-lines-v1:sha256:0da7e609e02ea6fbbd17e4080e7207e4fbc077e4b720bd02a7bbad0ba4ce0eee:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRlOTkzNTEzMDc0NTgzYTI1YTM1YTcwMmQxODM0OGY4ZDgxMGQ2M2NkNDAyYmI3YzA2OGU1NTI4ZDNjM2QwNzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhZGNhNDZkNTBmZGE1ZGQzOWIyY2ZjNmYyZGY3Y2VjNTRjMDlkNzlkMTIwOTQ0MDUyYjA2ZGFjMDUyMWNhNDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU4ODJlZjdmNWU1ZjlhMDRiYjU2ZmRiOWE0NmE2ZDQyNWFmYjkzNDJhMzdjOWE2ZWZlYzk5OGI5NGZjMDIzOWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_6f18f542dcea4156885dd8cc1f6338fa",
+      "statement": "The CI-failure triager runs twice weekly and examines a rolling seven-day window of CI and Kubernetes Manifests runs; its policy groups unrecovered failures into deduplicated [ci-triage] issues with log evidence and local reproduction/remediation steps.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/ci-failure-triage.lock.yml#L62-L67",
+          "version": "repo-lines-v1:sha256:dc5499a002b44be9bce6c028d91f2cf057203e86d169fae795874e12ad4a3dc8:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjAyYTRjYzEzY2M0ZjdlYzJkZjRkNDI5NjFjNDkxMzcyZTNhOGNlZDcwYTI1NDIwZDUzOGE0NDljODc3Y2E5NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2YyZmE3M2YwNzA0ODlkOTcyNGEwMjlkZmI1MDJhYTA4ODUwN2QwODU3OWJiYmNjOTRlZDkzNWMxYTA1MzMxNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmM2NzkxMTJhZGY0NjcyNzg4NGNhMjg4ZGM3MzY4MzNmOTM0N2JlZDI0ODg3NjBjMmZjNWMzZmE5NWMwZWQ5ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTEyNDI0Y2Y1MzllZjNlZGQwNmJmOWFiNmUwNjI4OGY5NjlhYWVkNzJkODI1YmZiZjJkZTMyZDg4Nzg0YWVjMCJ9"
+        },
+        {
+          "resource": "repo://.github/workflows/ci-failure-triage.md#L165-L188",
+          "version": "repo-lines-v1:sha256:1ed2ddbe751a79987facf207cd847f12235da427646625bd58e7e4cccebe91fe:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzOTk4NzFhODNhYzdkZDM2NGUxYWJhYWY4NDk3MjFjMmJhNmU3YjU3YjFkZDAzYjc4ZGJlYjJmNTNkMzc4ODciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjYjA2ODJiYzVlZWM2YWY3ZDEzMzBjOGQyYjlmZDNhNGE1MGE1ODkxYmM1YWNkYzMxZjhkYTA2ZTIzMDhkZWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVlMGM2MTIxMzg0YTRjMTBjMGNjZjY1Y2E1MzJlZTAxYmY2ZDU4NDk3MzkzM2E5NTY4MjY0ZjZlZWNmN2FjMmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVjMjBlYWU3MWQ3YmZiZjYzN2I1ZWE4OWMyNjYzMGM5MGVhZDViNzc2ZTBiMGUyNzIyYWEwOGRlMzQyNjYyNDQifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/ci-failure-triage.md#L264-L338",
+          "version": "repo-lines-v1:sha256:1d5132bc54364e71292ead36886c60a1980438f5d28312bf5ba7d20089f22798:eyJzZWxlY3RlZExpbmVDb3VudCI6NzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2MmNkOGI3NWUwYjBjNzAwZTY5ZDQ2NWYxNzdiNmU5MGRkODY3NjU2ZGNjMDFmMjBkOTFjN2IxMjk5ZGZkZDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwY2ZiNDE2NDQxMDQ0YWJkYmFhYTRlMzg5YzQ1ZmY0ZjFiNmUwNGVjMzViMDM2MGU5Y2Y1NzUzNjhmN2FjOGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI2NjFjZGEwNDhiMWI1ZDlkMGEyZmNkY2I0ZWU2NjRmYWYyNDYwYjk5ZTVlYjgwNzA2MmI1MDYzMDlmOTdhNGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdlMDVjYTQ2OTE0NjBlOWQ5ZTJmYThkNWE5ODhkODU2MTllNjg3NGM0OWE4NGI0ZDY2YjYyNjE4OTgxYmMxOGQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d02507acf22a4c58bcf8f3e1d40e1036",
+      "statement": "CI-failure triage is diagnostic automation rather than a required check or live smoke test: its policy forbids code fixes, workflow reruns or dispatches, and deployment changes, and reports remediation for maintainers instead.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/ci-failure-triage.md#L145-L162",
+          "version": "repo-lines-v1:sha256:e495a2b771b0f65f0a24b9701c21e1a7b8bcf00acd27687dcc54ac7c28fe468b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyOTE3NmE5YTVmNDhmMDNkM2UwZDdlNzViYzMzMmQ5OTU5YWI5YmM5YmUzOGJkMmYxNTlmOWJmNjllM2Q5OGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBkYmNiN2ZmMWI0NGQ0NjI1NzRmNTY0NDYxMjI4ZDk3NzJiZmQ1MGY1YzM4YTYwNzc2NjQxMzEwZjYyODE4MDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdjZmE4OTQ3NmMyYmIwYjU4YWI4OGM4NDVlMTY4MWE3ZTI0NmNmY2E3ZWQ0MDg0OGQ3OGM5NTAyMjJhNzEwYTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY2MWE4MWM3NjViMTE1MTg2NWNiNGY5ZDRmZWIzNGZkMDMwOTQ0MGI2MzI1NjJhZTAzNmExYjhjZmYyNDRlZDcifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/ci-failure-triage.md#L332-L338",
+          "version": "repo-lines-v1:sha256:3aa69f6b11882f3b17b6a68137675bdd4182ddf1275a622b32db5ab46b2f71f4:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjk1MmVjZjM3OGNiNTkzNjExMDcwMGY5NTYzOGUyODg4NzA3MTgyMTRjNjVhY2ZiMDQxMWY4MTFkZTY2MjJhMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzBjZmI0MTY0NDEwNDRhYmRiYWFhNGUzODljNDVmZjRmMWI2ZTA0ZWMzNWIwMzYwZTljZjU3NTM2OGY3YWM4ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjViOTU5NjUyNDNhNjg0MmM5N2M2MWEzZGRjMzRlMWM5ODVhZTIyNDQzYzc5NDRjOWU5MDJhMzA0NDhhMDA1OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2UwNWNhNDY5MTQ2MGU5ZDllMmZhOGQ1YTk4OGQ4NTYxOWU2ODc0YzQ5YTg0YjRkNjZiNjI2MTg5ODFiYzE4ZCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_14915471eec24b9ca637fa1dac7ab712",
+      "statement": "The CI-triage automation's inference uses this repository's deployed proxy, and both its agent and threat-detection job join the tailnet before model calls, so proxy availability and tailnet access are dependencies of diagnosis itself.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/ci-failure-triage.md#L21-L70",
+          "version": "repo-lines-v1:sha256:5f9e5835630a8edb121d80a78cdf578e4762f067ba4ddda424693ca4b22af7fa:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlMmYzNmM3YTRiMWY5ZGE0MWRhMThmOTA4ZWJmNWJmOTFjM2I5NmY4OTVlZTVjYTRiNzE4YTNlYTQxMTM5MDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhNDZkODkyOGEzNWE1NTNkOTkwZGEyMDJlZTc2YWM5ZWY1ZTkxZWE1YzEzNjNkZTk0Njk3YjE3MmU5MGJkMTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQxYjAxNWU1YWMxM2U1Yzc5N2Q3MzQ2Y2E5NmJmMDU3MWZjMTQxYjc1N2Q2Yzc5ODlkYjQ2YWVkNTQ5MWZjYjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA3M2Q4ODFmNWQwNzM2ODlhMjUxMTNhZWEzODRlMzRhZGZmODVhOGJlYzEzNTdlN2Q0ZDk1ZmMxYWM1ZGMzYzUifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-26T08:08:48.465Z"
+    "at": "2026-11-30T07:11:13.192Z"
   }
 }

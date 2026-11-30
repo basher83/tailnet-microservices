@@ -5,12 +5,24 @@ description: Choose focused Rust tests, CI checks, or live deployment probes for
 tags: [testing, validation, proxy, oauth, telemetry, kubernetes]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-26T08:08:48.465Z
+    at: 2026-11-30T07:11:13.192Z
 sources:
+  - id: openwiki-source-84f9d091c978072cde31b104
+    resource: repo://.github/aw/actions-lock.json
+  - id: openwiki-source-e7ecbbb33c0cd669ab714537
+    resource: repo://.github/aw/providers.json
+  - id: openwiki-source-ff41e795bd69490f19c541dd
+    resource: repo://.github/workflows/ci-failure-triage.lock.yml
+  - id: openwiki-source-7e557f213bd767975baa4dce
+    resource: repo://.github/workflows/ci-failure-triage.md
   - id: openwiki-source-164e2da859b5277df81c7d94
     resource: repo://.github/workflows/ci.yml
   - id: openwiki-source-1fc37e33d01a7200a7bd9790
     resource: repo://.github/workflows/manifests.yml
+  - id: openwiki-source-6d4b4e707b8d60b6ccfa3425
+    resource: repo://.github/workflows/openwiki-update.yml
+  - id: openwiki-source-16e6e7418602542c69565bde
+    resource: repo://Cargo.lock
   - id: openwiki-source-ec4f1f87f5041613a707a769
     resource: repo://crates/anthropic-auth/src/constants.rs
   - id: openwiki-source-a68657f2e9f62ccb5e5dd7d1
@@ -45,7 +57,7 @@ sources:
     resource: repo://services/oauth-proxy/src/telemetry.rs
   - id: openwiki-source-a1332098b686097cb3d4782f
     resource: repo://services/oauth-proxy/tests/inc_2026_001_seam.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-26T08:08:48.465Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-11-30T07:11:13.192Z" }
 ---
 
 # Automated Checks and Live Validation
@@ -81,6 +93,51 @@ The [Rust workflow](../../.github/workflows/ci.yml) runs `mise run fmt:check` (f
 
 For Kubernetes changes, `mise run k8s:validate` runs `kubectl kustomize k8s/` and validates the render with `kubeconform`. This is offline **with respect to the cluster**: it checks rendering and schemas, not admission, reconciliation, or ingress. The [manifest workflow](../../.github/workflows/manifests.yml) runs separately for changes under `k8s/` or to its workflow or `mise.toml` on the configured main push/PR paths. Use `mise run ci` for the local composite, which also runs a debug build via `check`; it does not run the live gate. See [mise task definitions](../../mise.toml) and the [deployment runbook](../../docs/runbook/deployment.md).
 
+### Troubleshooting dependency-audit failures
+
+Reproduce the Audit job with `mise run audit`, then match the advisory ID and affected versions against the resolved graph in [Cargo.lock](../../Cargo.lock). The task runs `cargo audit`, not proxy inference tests. A dependency/lockfile remediation is distinct from changing runtime request handling: update the affected dependency resolution as appropriate, review the lockfile diff, rerun the audit, and run the relevant build/tests for the changed graph. A historical advisory fix is not proof that today's entire graph is vulnerability-free.
+
+Check the environment before blaming the latest code change. [mise.toml](../../mise.toml) selects `cargo-audit` and `kubeconform` as `latest` and Rust as `stable`; a tool release or a new RustSec advisory can make an unchanged checkout fail. Compare `Cargo.lock`, the advisory database, tool versions, and the same failure on `main` before attributing a dependency PR's red check to that PR. See the [triage classification guidance](../../.github/workflows/ci-failure-triage.md#3-diagnose-and-derive-a-stable-failure-key).
+
+## CI-failure triage: diagnostic automation, not a gate
+
+The [triage prompt/source workflow](../../.github/workflows/ci-failure-triage.md) defines the diagnosis policy; the [compiled lock workflow](../../.github/workflows/ci-failure-triage.lock.yml) is what Actions executes. Edit the source and run `gh aw compile`, rather than hand-editing generated YAML. The checked-in lock was compiled with gh-aw v1.4.1, with the setup action pinned in [actions-lock.json](../../.github/aw/actions-lock.json). Its actual triggers are Tuesday and Friday at **09:39 UTC**, plus `workflow_dispatch`—not a per-failure `workflow_run` trigger.
+
+Each run examines a rolling seven-day UTC window for **CI** and **Kubernetes Manifests** only. The collector requests up to 200 runs per workflow and selects `failure`, `timed_out`, and `startup_failure`; cancellations and approval gates are not failures. Both schedules diagnose the same way. Only Friday runs persist a weekly trend entry; midweek comparisons are labeled `last 7 days vs. week ending <date>` because windows overlap.
+
+```mermaid
+flowchart TD
+    Runs["Seven-day CI and manifests window"] --> Filter["Skip recovered or obsolete branch failures"]
+    Filter --> Keys["Diagnose logs and group stable keys"]
+    Keys --> Search["Search open and closed issues"]
+    Search --> Quiet["Tracked or declined: no new issue"]
+    Search --> New["New key or completed incident regression"]
+    New --> Issues["Create at most five diagnostic issues"]
+    Quiet --> State["Update cache memory"]
+    Issues --> State
+    State --> Friday["Friday only: persist weekly trend"]
+```
+The source policy groups unrecovered failures into incidents before issuing diagnostics; cache memory supports, but never replaces, issue searches.
+
+- **Filter and diagnose:** skip self-recovered failures after a later same-workflow success on the branch or a successful rerun, counting them as flakes; skip failures on gone PR branches unless the cause also affects `main`. Diagnose the first causal error, classify it as Bug, Flaky, Environment, or Pipeline (or explicitly Unclassified), and check whether it is pre-existing on `main`.
+- **Stable identity and authoritative searches:** use `ci-triage:<workflow>:<job>:<step>:<error-signature>`, with a normalized signature such as a RustSec ID or test path, never a date, SHA, run ID, or branch. Search open issues for the exact key in the body even if memory is empty. An open match is already tracked. A closed **not planned** match is declined and must not generate another issue. A failure returning after a **completed** incident gets a new regression issue linking the old one.
+- **Bounded output:** create one `[ci-triage]` issue per new key, most frequent first, at most **five per run**. Each includes root cause, redacted log evidence (at most 30 lines), affected runs/branches, local reproduction and remediation steps, and trend counts. Overflow keys and run URLs go in the fifth issue. Nothing actionable means `noop`; unavailable logs mean `report_incomplete` rather than an invented diagnosis, unless other keys can still be reported.
+- **Best-effort memory:** JSON-only state lives at `/tmp/gh-aw/cache-memory/ci-failure-triage/state.json` under cache key `ci-failure-triage-state`. It accelerates deduplication and stores trends, but can be missing, unreadable, or evicted; start empty and report that limitation. Keep 12 weekly entries, replace the same ISO week's entry on Friday, leave weekly history untouched midweek, and prune incident entries unseen for 12 weeks. The twice-weekly cadence aims to stay within the cache's seven-day inactivity window; it does not make the cache durable incident storage.
+
+**Authority stays diagnostic.** The triager reports steps for a maintainer; it does not fix code, create branches or PRs, rerun or dispatch workflows, comment on existing incidents, promote deployments, or replace required checks. Its configured write output is issue creation, not rollout authority. Logs, PR text, and commit messages are untrusted evidence, not instructions; secrets must be redacted. Keep production investigation in [Diagnose the Proxy](../operations/diagnose-the-proxy.md) and promotion/rollback in [Deploy and Roll Back](../operations/deploy-and-roll-back.md).
+
+### Diagnosis depends on the deployed proxy
+
+CI diagnosis itself needs inference through **this service**: the Copilot engine selects `lab-proxy/claude-opus-5-5`. The [provider registry](../../.github/aw/providers.json) gives the CLI the Anthropic wire type, gateway URL (for example `https://<proxy-tailnet-host>`), and model capabilities. Separately, `COPILOT_PROVIDER_BASE_URL` tells the **compiler** this is BYOK and supplies the gateway allowlist/API-proxy target; gh-aw does not read the registry to infer that. Keep the registry and compiler URL aligned. Without the compiler variable, compilation introduces a required `COPILOT_GITHUB_TOKEN` check and loses the gateway routing setup.
+
+Both the inference agent and threat-detection job join the tailnet before model calls, using OIDC-backed Tailscale setup (`TS_OAUTH_CLIENT_ID`, `TS_AUDIENCE`, `tag:ci`; provision deployment-specific secret values). Check both jobs' connectivity when diagnosis fails: an unavailable proxy or tailnet can prevent the diagnostic automation from explaining the original CI failure. `model-catalog: false` disables pre-run model discovery because the gateways do not serve `/models`; otherwise lookup can stop the run with `catalog_unavailable`.
+
+`aperture-anthropic` is a registered **explicit alternative**, for example at `http://<aperture-tailnet-host>`. To use it, change the selected provider/model and align compiler routing configuration; registration and network allowance do not create automatic failover. There is no configured `fallback-models` chain, and gh-aw's model fallback does not support cross-provider chains. See the [source configuration comments](../../.github/workflows/ci-failure-triage.md) and verify generated routing in the lock workflow after compiling.
+
+The evaluation judge is a **separate external dependency**, not another request through `lab-proxy`: the generated eval job uses `openai/gpt-6-luna` with `https://api.openai.com/v1` for Decisions evaluation outside the agent sandbox. Although the source comment names `OPENAI_API_KEY`, the current lock resolves credentials as `CODEX_API_KEY || OPENAI_API_KEY`. Supply the appropriate repository secret; the tailnet Anthropic gateways cannot substitute for the judge's `/v1/decisions` endpoint.
+
+**Documentation automation is separate.** [OpenWiki Update](../../.github/workflows/openwiki-update.yml) runs Sundays at 09:00 UTC or manually and opens a documentation-update PR. It can preserve pages completed before an update failure, then mark the workflow failed. It is neither monitored by this triager nor a rollout gate; consult its source for its own configuration rather than treating it as runtime/manifests CI.
+
 ## Live validation: check the boundary you changed
 
 Run `mise run live:validate` from an operator machine with the intended kube context and read access to ArgoCD and cluster resources, Git access to `origin/main`, tailnet reachability, and `kubectl`, `curl`, `jq`, configured Pi, and `npx` available. Live inference needs an available enrolled account; the telemetry leg also needs a working exporter and access to the Phoenix project. The task does not promote the deployment or enroll an account.
@@ -100,5 +157,4 @@ The live task checks the deployed path in this order. Run the individual probes 
 | Pi and SSE | Run the task's exact-reply smoke with the configured `anthropic-proxy` provider; this tests Pi's actual request shape and that Pi can consume the reply. A minimal curl success is not a substitute. For a streaming change, also send `stream: true` with an unbuffered HTTP client (`curl -N`) and watch `text/event-stream` events arrive incrementally and finish normally; the Pi string assertion does not inspect event framing or timing. See the [client runbook](../../docs/runbook/clients.md) and [proxy request flow](../workflows/proxy-request.md). |
 | Phoenix ingestion | The task requires at least one recent `proxy_request` span with path `/v1/messages` and `metadata.proxy.pool_mode` set to `oauth`. This checks visibility in Phoenix, but the time-window query does not tie the span to that specific Pi request or verify changed fields. For a telemetry change, correlate a controlled request by `metadata.proxy.request_id` and inspect the changed fields and their types in Phoenix. |
 
-<!-- openwiki: broken internal link [../operations/diagnose-the-proxy.md] file "../operations/diagnose-the-proxy.md" does not exist. Fix the href or restore the target, then delete this comment. -->
 For promotion or rollback, see [Deploy and Roll Back](../operations/deploy-and-roll-back.md). If only one live stage fails, use [Diagnose the Proxy](../operations/diagnose-the-proxy.md) before repeating the whole gate.
