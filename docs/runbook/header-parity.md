@@ -72,7 +72,7 @@ Lessons from the 2026-07-02 capture:
 - Genuine CC does **not** send `x-anthropic-billing-header` as an HTTP header. As of 2.1.280 it sends
   the same attribution string as the **first `system` block** of the request body, with an
   input-dependent `cch` (the `--debug-file` line shows `cch=00000`; the wire showed `cch=d9c31`).
-  The proxy still injects the header form; see `header-provenance.md` (2026-09-23 update).
+  The proxy strips any client-supplied header and does not mirror the body block; see `header-provenance.md` (2026-09-23 update).
 
 Compare the captured headers against `provider_impl.rs`. Update constants only when evidence shows
 they changed, then run `mise run ci`. Do not add an `x-anthropic-billing-header` back: the capture
@@ -80,9 +80,9 @@ will keep showing it absent on the wire, and the body-block form is not a proxy 
 
 ## Parity checklist
 
-Current parity target: `USER_AGENT` mirrors genuine Claude Code **2.1.280** (verified on-wire
-2026-09-23). `X_APP` and `REQUIRED_BETA_FLAGS` mirror **2.1.198** (2026-07-02); 2.1.280 sends two
-additional beta flags that are not forced. No billing header is sent (retired 2026-09-23).
+Current parity target: `USER_AGENT` mirrors genuine Claude Code **2.1.332** (verified on-wire
+2026-12-05). `X_APP` and `REQUIRED_BETA_FLAGS` mirror **2.1.198** (2026-07-02); 2.1.280 and 2.1.332
+send two additional beta flags that are not forced. No billing header is sent (retired 2026-09-23).
 
 - [ ] `USER_AGENT` matches on-wire `user-agent`. **This is the one that causes outages when stale.**
 - [ ] `x-anthropic-billing-header` still absent from the genuine on-wire capture (if it ever

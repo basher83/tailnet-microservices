@@ -284,12 +284,22 @@ These are not security issues (requests succeed) but are fidelity gaps if exact 
 > and its injection were removed and a client-supplied `x-anthropic-billing-header` is now stripped.
 > The May 2026 "extra-usage rejection" evidence in §2 above is therefore historical. A 200 does not
 > show how the request is billed; that was not observable in the response and was not checked.
+>
+> **Update 2026-12-05 (CC v2.1.332, `claude-fable-5-2` floor).** Anthropic rejected `claude-fable-5-2`
+> through the proxy with HTTP 400 `claude_code_version_too_old` ("Claude Code 2.1.280 does not support
+> this model; version 2.1.290 or newer is required"). Re-ran `./scripts/capture-cc-headers.sh` against
+> genuine Claude Code **2.1.332** (`--debug-file` logged `cc_version=2.1.332.126`). On-wire
+> `POST /v1/messages` carried `User-Agent: claude-cli/2.1.332 (external, sdk-cli)`, `x-app: cli`,
+> `anthropic-version: 2023-06-01`, `anthropic-dangerous-direct-browser-access: true`, and the same
+> 12-flag `anthropic-beta` set observed in 2.1.280; `x-anthropic-billing-header` remained absent on the
+> wire. Resolutions:
+> - **User-Agent bumped 2.1.280 → 2.1.332.**
+> - **`REQUIRED_BETA_FLAGS` (10 forced) and billing-header stripping unchanged.**
+>
 > Maintenance / re-run: use **`scripts/capture-cc-headers.sh`** (or `mise run
 > headers:capture`) after a Claude Code upgrade. It captures both the
 > `[DEBUG] attribution header` line and the real on-wire `/v1/messages` headers and
-> diffs them against the proxy constants. The constants live in
-> `services/oauth-proxy/src/provider_impl.rs` and are mirrored in
-> `~/.pi/agent/models.json`.
+> diffs them against the proxy constants in `services/oauth-proxy/src/provider_impl.rs`.
 
 ---
 

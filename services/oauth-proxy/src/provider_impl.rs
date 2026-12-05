@@ -51,9 +51,10 @@ const REQUIRED_BETA_FLAGS: &[&str] = &[
 /// attribution header does not (INC-2026-001, R015).
 ///
 /// History: Loom mitmproxy capture of v2.0.76; 2.1.198 on 2026-07-02; 2.1.280
-/// on 2026-09-23, each from an on-wire capture of genuine Claude Code via
+/// on 2026-09-23; 2.1.332 on 2026-12-05 (`claude-fable-5-2` floor 2.1.290),
+/// each from an on-wire capture of genuine Claude Code via
 /// `mise run headers:capture`. See `docs/audits/header-provenance.md`.
-const USER_AGENT: &str = "claude-cli/2.1.280 (external, sdk-cli)";
+const USER_AGENT: &str = "claude-cli/2.1.332 (external, sdk-cli)";
 
 /// Anthropic API version header value.
 const ANTHROPIC_VERSION: &str = "2023-06-01";

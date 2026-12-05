@@ -18,8 +18,8 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 use std::time::Duration;
 
-/// Captured 2026-09-23 via `mise run headers:capture` against genuine Claude Code 2.1.280.
-const EXPECTED_USER_AGENT: &str = "claude-cli/2.1.280 (external, sdk-cli)";
+/// Captured 2026-12-05 via `mise run headers:capture` against genuine Claude Code 2.1.332.
+const EXPECTED_USER_AGENT: &str = "claude-cli/2.1.332 (external, sdk-cli)";
 
 #[tokio::test]
 async fn inc_2026_001_d002() {
@@ -112,7 +112,7 @@ async fn inc_2026_001_d002() {
             "authorization_replaced_with_dummy": headers.get("authorization").is_some_and(|h| h == "Bearer D002-INERT-NOT-A-TOKEN"),
         });
         // INC-2026-001 contract: User-Agent must equal the value captured on
-        // the wire from genuine Claude Code 2.1.280 on 2026-09-23 (this is the
+        // the wire from genuine Claude Code 2.1.332 on 2026-12-05 (this is the
         // header Anthropic reads for per-model minimum versions), and the
         // retired x-anthropic-billing-header must not be sent at all (D003/R016:
         // genuine CC sends attribution as a system block, and a present/absent
@@ -120,7 +120,7 @@ async fn inc_2026_001_d002() {
         assert_eq!(
             identity["user-agent"],
             Some(EXPECTED_USER_AGENT),
-            "user-agent does not match the captured 2.1.280 wire value"
+            "user-agent does not match the captured 2.1.332 wire value"
         );
         assert_eq!(
             identity["x-anthropic-billing-header"], None,

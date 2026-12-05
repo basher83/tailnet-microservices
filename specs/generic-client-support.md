@@ -22,7 +22,7 @@ The proxy now injects the required Claude Code credential markers:
 1. `Authorization: Bearer {access_token}` — injected
 2. `anthropic-beta: oauth-2025-04-20,...` — injected and merged
 3. `anthropic-dangerous-direct-browser-access: true` — injected
-4. `user-agent: claude-cli/2.1.280 (external, sdk-cli)` — injected; Anthropic enforces per-model Claude Code minimum versions on this header (bumped 2026-09-23, see `docs/audits/header-provenance.md`)
+4. `user-agent: claude-cli/2.1.332 (external, sdk-cli)` — injected; Anthropic enforces per-model Claude Code minimum versions on this header (bumped 2026-12-05, see `docs/audits/header-provenance.md`)
 5. `anthropic-version: 2023-06-01` — injected
 6. `x-anthropic-billing-header` — **not sent** (retired 2026-09-23; client-supplied values are stripped). Not used by the server for the per-model version floor, and not required for acceptance per the D003 A/B
 7. System prompt prefix: "You are Claude Code..." — injected for all requests with a string `model` field

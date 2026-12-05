@@ -51,8 +51,9 @@ Anthropic is enforcing a Claude Code minimum for that model against the proxy's 
 `USER_AGENT` (`services/oauth-proxy/src/provider_impl.rs`). Only that header matters: bumping the
 billing header's `cc_version` does nothing. Fix: run `mise run headers:capture` against a current
 Claude Code, set `USER_AGENT` to the captured value, run `mise run check`, commit, and promote. First
-seen 2026-09-18 for `claude-fable-5-1` (floor 2.1.251, proxy advertised 2.1.198); resolved
-2026-09-23 by advertising 2.1.280. Full trail: INC-2026-001 in Lab Operations.
+seen 2026-09-18 for `claude-fable-5-1` (floor 2.1.251, proxy advertised 2.1.198; resolved 2026-09-23
+with 2.1.280, INC-2026-001 in Lab Operations); recurred 2026-12-05 for `claude-fable-5-2` (floor
+2.1.290, proxy advertised 2.1.280; resolved with 2.1.332).
 
 ### Proxy Returning 429 (OAuth Mode)
 

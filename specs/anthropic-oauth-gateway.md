@@ -332,7 +332,7 @@ The gateway modifies both headers and body before forwarding.
 | `Authorization` | `Bearer {access_token}` | From selected pool account. Client-provided Authorization is **ignored** (stripped before injection). |
 | `anthropic-beta` | `oauth-2025-04-20,interleaved-thinking-2025-05-14,context-management-2025-06-27` | Must include `oauth-2025-04-20` |
 | `anthropic-dangerous-direct-browser-access` | `true` | Required for OAuth |
-| `user-agent` | `claude-cli/2.1.280 (external, sdk-cli)` | Captured from Claude CLI traffic; the server enforces per-model Claude Code minimum versions on this header. See `docs/audits/header-provenance.md` |
+| `user-agent` | `claude-cli/2.1.332 (external, sdk-cli)` | Captured from Claude CLI traffic; the server enforces per-model Claude Code minimum versions on this header. See `docs/audits/header-provenance.md` |
 | `anthropic-version` | `2023-06-01` | API version |
 | `x-anthropic-billing-header` | *(not sent; stripped if client-supplied)* | Injected May–September 2026 as an attribution marker. Retired 2026-09-23: genuine Claude Code never sends it as a header (2.1.280 sends the string as the first `system` block), and a present/absent A/B returned 200 both ways. See `docs/audits/header-provenance.md`. |
 
@@ -782,7 +782,7 @@ Same Deployment, same Ingress, same MagicDNS hostname, same container image tag 
 
 Current header provenance is documented in `docs/audits/header-provenance.md` and operationalized in `docs/runbook/header-parity.md`. Key closeout status:
 
-- `USER_AGENT` came from a Loom mitmproxy capture of Claude CLI v2.0.76 `/v1/messages` traffic; bumped to v2.1.198 on 2026-07-02 (fresh on-wire capture) to lock-step with the `cc_version` attribution; bumped to v2.1.280 on 2026-09-23 after Anthropic rejected `claude-fable-5-1` with `claude_code_version_too_old` (server-stated floor 2.1.251). A local A/B showed the server reads the version from `user-agent`, not from `cc_version` in the billing header, which stays at 2.1.198.bb7.
+- `USER_AGENT` came from a Loom mitmproxy capture of Claude CLI v2.0.76 `/v1/messages` traffic; bumped to v2.1.198 on 2026-07-02 (fresh on-wire capture) to lock-step with the `cc_version` attribution; bumped to v2.1.280 on 2026-09-23 after Anthropic rejected `claude-fable-5-1` with `claude_code_version_too_old` (server-stated floor 2.1.251); bumped to v2.1.332 on 2026-12-05 after `claude-fable-5-2` required >= 2.1.290. A local A/B in INC-2026-001 showed the server reads the version from `user-agent`, not from `cc_version` in the retired billing header.
 - `x-anthropic-billing-header` came from Claude Code v2.1.128 `--debug-file` output plus a successful direct proxy curl.
 - A later Claude Code v2.1.132 local MITM capture saw the debug attribution line but did not see `x-anthropic-billing-header` on the actual `/v1/messages` request. Treat `cch=00000` as debug-attribution data with unknown semantics, not as a proven on-wire Claude Code header.
 - 2026-09-23: the injection was removed after the pre-specified present/absent A/B returned 200 both ways (Lab Operations `incidents/2026/INC-2026-001/references/D003-attribution-decision.md`). The proxy strips any client-supplied `x-anthropic-billing-header`. The body-block attribution genuine Claude Code sends is not mirrored.

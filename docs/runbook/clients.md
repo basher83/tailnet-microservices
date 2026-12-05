@@ -56,7 +56,7 @@ echo "before=$before after=$after"
 
 For Pi/OpenClaw traffic, the proxy does more than token injection:
 
-- injects Claude Code attribution via `x-anthropic-billing-header`
+- strips any client-supplied `x-anthropic-billing-header` (retired 2026-09-23; see [Header Parity](./header-parity.md))
 - injects required OAuth Anthropic beta/version/user-agent headers
 - prepends the required Claude Code system prompt prefix when absent
 - removes Pi's local documentation-routing hint from system prompts, because Anthropic's Max-plan classifier treats that hint as extra-usage traffic even with Claude Code attribution. The sanitizer matches the hint text `Pi documentation (read only when`, in both shapes Pi has used: a bare paragraph (Pi < 0.87.1) and a `<docs>…</docs>` element (Pi ≥ 0.87.1, 2026-09-23). **When Pi changes its prompt layout again, this sanitizer silently stops matching and every Pi request through the proxy gets the extra-usage 400 below, while curl keeps working.** The regression tests in `provider_impl.rs` (`sanitize_pi_documentation_block_*`) pin both shapes; add the new shape there first.
