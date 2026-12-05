@@ -1,3 +1,5 @@
+[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/basher83/tailnet-microservices)
+
 # Tailnet Microservices
 
 > [!CAUTION]
