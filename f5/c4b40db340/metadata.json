@@ -1,0 +1,47 @@
+{
+  "cli_version": "0.13.6",
+  "checkpoint_id": "f5c4b40db340",
+  "strategy": "manual-commit",
+  "branch": "main",
+  "checkpoints_count": 3,
+  "files_touched": [
+    "docs/audits/anthropic-beta-flags.md",
+    "docs/audits/header-provenance.md",
+    "docs/runbook/clients.md",
+    "docs/runbook/header-parity.md",
+    "docs/runbook/troubleshooting.md",
+    "services/oauth-proxy/src/provider_impl.rs",
+    "services/oauth-proxy/tests/inc_2026_001_seam.rs",
+    "specs/anthropic-oauth-gateway.md",
+    "specs/generic-client-support.md"
+  ],
+  "sessions": [
+    {
+      "metadata": "/f5/c4b40db340/0/metadata.json",
+      "transcript": "/f5/c4b40db340/0/full.jsonl",
+      "content_hash": "/f5/c4b40db340/0/content_hash.txt",
+      "prompt": "/f5/c4b40db340/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 427281,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 3658277,
+    "output_tokens": 33960,
+    "api_call_count": 38
+  },
+  "redaction": {
+    "replacements": 56,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 56,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}

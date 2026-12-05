@@ -1,0 +1,24 @@
+help me troubleshoot: basher8383@BrentsMacStudio tailnet-microservices % openwiki integrations install antigravity
+Cannot update malformed JSON MCP config: /Users/basher8383/.gemini/config/mcp_config.json.. openwiki is installed globally via npm
+
+---
+
+yeah write the skeleton
+
+---
+
+/openwiki find the issue for why I'm recieveing: pi -p \
+  --provider anthropic-proxy \
+  --model claude-fable-5-2 \
+  --thinking off \
+  --no-tools \
+  --no-context-files \
+  'Reply exactly: ok'
+Warning: Model "claude-fable-5-2" not found for provider "anthropic-proxy". Using custom model id.
+400 {"type":"error","error":{"type":"invalid_request_error","message":"Claude Code 2.1.280 does not support this model; version 2.1.290 or newer is required. Run 'claude update', or update the Claude desktop app, then try again.","details":{"error_code":"claude_code_version_too_old"}},"request_id":"REDACTED"}
+
+make a plan to resolve it
+
+---
+
+check notes i added then you may proceed unless you have other questions. also push to main and run the cluster promotion + claude-fable-5-2 smoke test?
