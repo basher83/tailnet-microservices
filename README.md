@@ -1,4 +1,4 @@
-[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/basher83/tailnet-microservices)
+<a href="https://deepwiki.com/basher83/tailnet-microservices"><img src="https://devin.ai/assets/deepwiki-badge.png" alt="Ask DeepWiki" height="20"></a>
 
 # Tailnet Microservices
 
