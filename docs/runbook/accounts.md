@@ -14,52 +14,87 @@ All admin commands below assume port-forwarding is active.
 
 ## Adding an Account (PKCE Flow)
 
-Use this to add an account or to re-auth one that went `disabled`.
+Use this checklist to add an account, or to re-auth one that went `disabled`. Run every step in order, and don't skip the smoke test. Never print `/data/credentials.json` or any token.
 
-1. Port-forward the admin API (leave it running in its own terminal):
+1. **Port-forward the admin API.** This command blocks, so run it in its own terminal and leave it running until step 9:
 
    ```bash
    kubectl -n anthropic-oauth-proxy port-forward deployment/anthropic-oauth-proxy 9090:9090
    ```
 
-2. Get the URL to open in the browser:
+   Expected: `Forwarding from 127.0.0.1:9090 -> 9090`.
+
+2. **Find the dead account.** Run all remaining commands in a second terminal.
+
+   ```bash
+   curl -s localhost:9090/admin/accounts | jq .
+   ```
+
+   Expected: something like `{"accounts": [{"id": "claude-max-1794024529", "status": "disabled"}]}`. Write down the `disabled` `id`; step 7 removes it. Skip this step if you are adding a first account.
+
+3. **Start the OAuth flow:**
 
    ```bash
    curl -s -X POST localhost:9090/admin/accounts/init-oauth | jq .
    ```
 
-3. Open the `"authorization_url":` value in a browser and authorize with the Claude Max account.
-4. Copy the **Authentication code** the browser shows. Copy the whole value as shown.
-5. Send the Authentication code to the pod:
+   Expected: JSON with `authorization_url`, `account_id`, `state`, and `instructions`. Copy the `authorization_url`. The `account_id` (for example `claude-max-1796599710`) is the **new** account's ID; note it for step 6.
+
+4. **Authorize in the browser.** Open the `authorization_url` and sign in with the Claude Max account. Copy the **Authentication code** the browser shows, taking the whole value exactly as shown.
+
+5. **Send the Authentication code to the pod:**
 
    ```bash
    AUTH_CODE='<paste Authentication code>'
-   curl -s -X POST http://localhost:9090/admin/accounts/complete-oauth \
+   curl -s -X POST localhost:9090/admin/accounts/complete-oauth \
      -H 'Content-Type: application/json' \
      -d "{\"code\": \"$AUTH_CODE\"}" | jq .
    ```
 
-   Expected: `{"account_id": "claude-max-<timestamp>", "status": "added"}`.
+   Expected: `{"account_id": "<new id from step 3>", "status": "added"}`. You must finish steps 3–5 within **10 minutes**. If you don't, start again at step 3.
 
-6. Verify that the new account is `available`:
-
-   ```bash
-   curl -s http://localhost:9090/admin/pool | jq .
-   ```
-
-7. Re-auth only: re-auth creates a **new** account ID, so remove the old `disabled` account by its exact ID:
+6. **Verify that the pod has the new account:**
 
    ```bash
-   curl -s -X DELETE http://localhost:9090/admin/accounts/<old-account-id> | jq .
+   curl -s localhost:9090/admin/accounts | jq .
+   curl -s localhost:9090/admin/pool | jq .
+   kubectl -n anthropic-oauth-proxy logs deploy/anthropic-oauth-proxy --since=10m \
+     | grep -E "account added to pool|OAuth flow completed"
    ```
 
-Do steps 2–5 within **10 minutes**, or start again from step 2.
+   Expected: `/admin/accounts` lists the new ID as `available`, and `/admin/pool` shows `"accounts_available"` of 1 or more. Both log lines (`OAuth flow completed, account added to pool` and `account added to pool`) appear with the new ID. Until step 7, the old account still shows as `disabled`.
+
+7. **Remove the old account** using the ID from step 2:
+
+   ```bash
+   curl -s -X DELETE localhost:9090/admin/accounts/<disabled id from step 2> | jq .
+   curl -s localhost:9090/admin/pool | jq .
+   ```
+
+   Expected: `{"account_id": "<old id>", "status": "removed"}`, then `/admin/pool` shows `"accounts_disabled": 0` and `"status": "healthy"`.
+
+8. **Smoke test a real request through the proxy.** This uses Pi with the `anthropic-proxy` provider; [Clients](./clients.md#pi--openclaw-client-semantics) covers Pi setup.
+
+   ```bash
+   pi -p \
+     --provider anthropic-proxy \
+     --model claude-haiku-5-5 \
+     --thinking off \
+     --no-tools \
+     --no-context-files \
+     'Reply exactly: ok'
+   ```
+
+   Expected: `ok`. A `503` with `pool_exhausted` means no account is usable; go back to step 6. For a fuller read-only check, run `mise run live:validate`, which needs cluster, tailnet, Pi, and Phoenix access.
+
+9. **Stop the port-forward:** press Ctrl-C in the first terminal.
 
 **Notes**
 
 - The Authentication code is already in `code#state` form, so paste it unchanged. The proxy uses the `state` part to find the pending flow. `complete-oauth` also accepts an optional `account_id`, which must match that flow if given.
 - `init-oauth` is a `POST` (`post(init_oauth)` in `services/oauth-proxy/src/admin.rs`). Its response also includes `account_id`, `state`, and `instructions`.
 - PKCE is the preferred provisioning path; Keychain Extraction below is the fallback. A PKCE account gets its own refresh-token lineage instead of sharing the local Claude Code login. It does not live longer: PKCE grants have also expired after ~30 days (see [Refresh Token Lifetime](#refresh-token-lifetime-and-re-auth)).
+- Worked example (2026-12-06): PKCE run at 23:28Z added `claude-max-1796599710` at 23:33:49Z, and `/v1/messages` returned 200 at 23:43:37Z. The dead `claude-max-1794024529` keeps logging `invalid_grant` every 5 minutes until step 7 removes it (builds with the issue #85 fix log it once).
 - History: fixed 2026-08-26 (`b883966`, `391a62a`), deployed as `sha-3b30262` (see [Known Issues](./troubleshooting.md#pkce-web-flow-failed-on-request-shape-not-policy-fixed-2026-08-26)).
 
 ## Adding an Account (Keychain Extraction)
