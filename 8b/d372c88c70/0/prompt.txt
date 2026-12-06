@@ -1,0 +1,572 @@
+lets make sure coderabbit is configured for this repo properly, Set up CodeRabbit
+
+---
+
+basher8383@BrentsMacStudio tailnet-microservices % coderabbit doctor
+CodeRabbit Doctor
+
+Version: 0.9.8
+Machine ID: cli/f28671f96e2f4035849b4b7d36a0c568
+Last doctor run: 2026-12-06T01:45:04.542Z
+
+[pass] CLI runtime          0.9.8 on darwin-arm64
+[pass] Storage              /Users/basher8383/.coderabbit is writable
+[pass] Service URLs         Required service URLs are configured.
+[pass] Authentication       Signed in.
+[pass] Auth environment     Browser sign-in is available.
+[pass] Git repository       Repository ready on main.
+[pass] Update policy        Auto-update is eligible.
+[pass] Backend reachable    https://app.coderabbit.ai reachable.
+[pass] WebSocket reachable  wss://cli.coderabbit.ai/ws reachable.
+
+Summary: 9 passed, 0 warnings, 0 failed
+
+assertive - profile. I do want want inline local review cards configured or guided path instructions but we need to do some research first before we set them. I have some working notes already I'll share once you get through the initial setup
+
+---
+
+Baseline approved
+
+---
+
+Authentication is all good now: basher8383@BrentsMacStudio mothership-gitops % coderabbit auth status
+────────────────────────────────────────
+CodeRabbit Auth
+
+User info
+Account      : basher83 (crashoverride6545@gmail.com)
+Provider     : GitHub
+Region       : US
+Organization : basher83 (2 available)
+────────────────────────────────────────
+
+Review access
+Default      : basher83/basher83
+Plan         : Essentials
+Seat         : assigned
+────────────────────────────────────────
+Here's my notes for an eval I was plannig but it has some relevant points in there I was mining for eval questions:
+Entire Brain eval plan: tailnet-microservices Phase 1 dataset
+Planning document, Phase 1. Prepared Dec 4, 2026. All times are America/New_York (ET). Sources: every PR and issue in basher83/tailnet-microservices with comments and linked commits, the entire/checkpoints/v1 branch, and the repo's docs and OpenWiki. Read-only: nothing was posted, and no Entire or Brain command was run.
+1. Summary
+The candidate dataset has 35 items: 4 bugs, 13 fixes, 5 improvements, 7 decisions, 4 deferred, 2 rejected. Each one is backed by a PR, issue, commit or repo doc.
+Only 5 of the 35 items come after Brain was enabled (Nov 26, 2026, 3:33 AM ET, measured from commit fd5b357). The other 30 come before it. Only 3 predate all Entire recording (Feb 6–10).
+Entire's session recording started much earlier than Brain. The entire/checkpoints/v1 branch was initialized Feb 10, 2026, 10:38 PM ET, and the first recorded session is Feb 10, 11:14 PM ET (measured). The Brain README says Brain reads sessions captured by Entire CLI and, without captured sessions, builds from code, docs and Git history. So for this repo, "before Brain" mostly means "captured by Entire, before Brain was turned on", not "no record at all" (inferred).
+Leakage is the biggest validity risk. The repo is public, and the answers sit in commit messages, PR bodies and runbook pages that Brain indexes as history and docs. A correct Brain answer may be plain retrieval, not memory of a decision.
+Most history never went through a PR. There are 65 PRs. 59 are Renovate or Dependabot dependency bumps, 1 is the OpenWiki bot's docs PR, and 5 are Brent's. Many of the shaping changes (operator migration, OAuth pool mode, PKCE, billing header) were direct commits to main, so the dataset draws on commits and docs too.
+2. Phase 1 framing (after pstack figure-it-out)
+Goal. Build a candidate set of questions that a developer managing tailnet-microservices would know the answers to, so Brent can later test whether Entire Brain answers them better than a baseline. The deliverable is a plan, not a data format.
+Definition of done for Phase 1 (falsifiable). Phase 1 is done when all of the following hold:
+Every PR (merged, closed, open) and every issue (open, closed) in the repo has been opened and read, including comments and review threads. Measured: 65 PRs and 8 issues read.
+Every candidate item links to at least one PR, issue, commit or repo doc, and its answer is stated in that evidence. An item with no supporting evidence fails.
+Every item carries a date in ET, a before/after-Brain label, an Entire-session label, and a confidence label (measured, inferred, guess).
+The coverage gaps, validity risks and open design questions are written down.
+No output schema is fixed. The doc proposes options and leaves the choice to Brent.
+A reviewer can falsify this by finding a PR or issue that was not read, or an item whose answer its evidence does not state.
+Scope. In scope: bugs, fixes, improvements, decision points, and things considered then deferred or rejected, in tailnet-microservices, from Feb 6, 2026 (first commit) to Dec 4, 2026. Out of scope: building the eval harness, choosing the Phoenix schema, running Brain, and anything in other repos. Some decisions point to an external "Lab Operations INC-2026-001" record (D003, R015, R016). That record is not in this repo and was not read.
+Rigor level: medium. The output is a reversible planning doc, so a wrong item costs little to fix. But the dataset is the base for every later eval, so a wrong answer or a wrong date would quietly bias results. Rigor goes into evidence links and labels, not into volume. Principles used: Prove It Works (check against the real PR, issue or commit, not a summary), Explain the Number (say what the before/after split does and does not measure), and the Eval playbook's preregister and baseline step (freeze questions and baselines before running).
+3. When recording started (measured)
+Event
+Date (ET)
+Evidence
+Repo created, first commit
+Feb 6, 2026, 12:39 AM
+fc62c6a
+Entire added to the repo
+Feb 10, 2026, 11:08 PM
+d1e6909 "chore: add entire, update loop"
+entire/checkpoints/v1 initialized
+Feb 10, 2026, 10:38 PM
+first commit on the branch, e53a151
+First recorded session
+Feb 10, 2026, 11:14 PM
+session d28135a83cd2, Claude Code
+"Enable Entire" commit
+Nov 6, 2026, 10:58 PM
+018b380. This regenerates Entire hooks. It does not mention Brain.
+Brain enabled alongside Graph
+Nov 26, 2026, 3:33 AM
+fd5b357 "chore(agents): enable Entire Brain alongside Graph"
+Last checkpoint on origin
+Nov 30, 2026, 2:25 AM
+46550f6 on entire/checkpoints/v1
+Correction to the earlier guess. The Nov 6 hook date was taken as roughly when Brain was added. The committed history shows Nov 6 was "Enable Entire". Brain was switched on in the repo on Nov 26, 2026 (measured).
+What is recorded. The checkpoint branch on origin holds 70 recorded sessions in 59 checkpoints: 55 Claude Code, 13 Pi, 1 Codex, 1 Copilot CLI. 51 sessions came before Brain was enabled and 19 after (measured from each session's created_at). 62 of the 124 non-merge, non-bot commits on main since Feb 10 carry an Entire-Checkpoint trailer.
+Gaps in the recording. 5 checkpoint IDs named in main commit trailers are not on the origin checkpoint branch: a623c0b2e2e8 (Feb 11), 1220fef10ec6 (Jun 12), 67b1d58323dc (Sep 23), 291711c51ea5 (Oct 4), 6af1af367329 (Oct 4). An earlier check on Brent's Mac also found one checkpoint not yet pushed to origin. Those sessions may exist only locally (inferred).
+4. Candidate items
+Columns.
+Brain: before or after Brain was enabled (Nov 26, 2026, 3:33 AM ET).
+Session: does the evidence commit carry an Entire-Checkpoint trailer whose checkpoint is on origin? Yes = linked recorded session. Missing = trailer present, checkpoint not on origin. No = no trailer. n/a = before Entire existed.
+Conf.: confidence in the item and its answer.
+4.1 Overview table
+#
+Item
+Category
+Date (ET)
+Brain
+Session
+Conf.
+1
+tailscaled sidecar removed; Tailscale Operator owns tailnet
+decision
+Feb 8
+before
+n/a
+measured
+2
+Service expose annotations removed (dual-proxy hostname conflict); Ingress routes traffic
+fix
+Feb 8
+before
+n/a
+measured
+3
+Manifests CI moved from kubectl apply --dry-run to kubeconform
+fix
+Feb 9
+before
+n/a
+measured
+4
+Renovate rand 0.10 PR abandoned; migration done by hand
+rejected
+Feb 10–11
+before
+Yes
+measured
+5
+Switched from passthrough header injection to OAuth pool gateway
+decision
+Feb 11
+before
+Yes
+measured
+6
+Deployment strategy Recreate for the RWO credentials PVC
+fix
+Feb 11
+before
+Yes
+measured
+7
+Stale Content-Length forwarded after body rewrite caused bare 400s
+fix
+Feb 12
+before
+No trailer
+measured
+8
+Wall-clock 60s timeout replaced by three-phase timeout
+bug
+Feb 14
+before
+Yes
+measured
+9
+PKCE failure blamed on Anthropic policy; later found to be request shape
+decision (reversed)
+Feb 17 → Aug 26
+before
+b883966 Yes
+measured
+10
+Array-format system prompts skipped identity injection
+bug
+Mar 28
+before
+No trailer
+measured
+11
+OTel trace spans exported to Phoenix
+improvement
+Apr 10
+before
+Yes
+measured
+12
+Initial-response timeout raised 60s → 180s
+fix
+Apr 10
+before
+No trailer
+measured
+13
+Billing header injected so OAuth requests route to Max plan
+fix
+May 5
+before
+No trailer
+measured
+14
+Pi documentation hint stripped (Max-plan classifier)
+fix
+May 5, again Sep 23
+before
+Sep 23 Yes
+measured
+15
+OpenClaw tool-name rewrite: proxy-side mapping rejected, opt-in profile deferred
+deferred
+May 10
+before
+No trailer
+measured
+16
+Proxy spans moved to their own Phoenix project
+decision
+Jun 12
+before
+Missing
+measured
+17
+invalid_grant treated as permanent; inline refresh no longer disables on transient errors
+fix
+Jun 20
+before
+Yes
+measured
+18
+Claude Code wire parity: x-app: cli, UA lock-step, 10/10 beta flags
+improvement
+Jul 2
+before
+No trailer
+measured
+19
+USER_AGENT bumped to CC 2.1.280 for per-model version rejection
+fix
+Sep 23
+before
+Missing
+measured
+20
+Billing header retired after present/absent A/B; reverted and reapplied
+decision
+Sep 23
+before
+Yes
+measured (why reverted: unknown)
+21
+Deployment is a manual ArgoCD sync gate, not auto-sync
+decision
+Sep 23
+before
+Yes
+measured
+22
+Refresh-token grants expire around 30 days; disabled accounts need human re-auth
+bug (operational)
+Oct 4, Nov 6
+before
+Missing
+inferred (~30-day lifetime)
+23
+Coordinated OpenTelemetry 0.32 upgrade superseding bot PRs
+improvement
+Oct 4
+before
+Missing
+measured
+24
+live:validate Phoenix span check passed silently on the wrong project
+bug
+Nov 6
+before
+Yes
+measured
+25
+Renovate stopped from pinning the CI-owned proxy image
+rejected
+Nov 7
+before
+Yes
+measured
+26
+Deploy proxy image by digest (#58)
+deferred
+Nov 7, still open
+before
+issue only
+measured
+27
+RustSec TLS/QUIC advisories patched to unblock Audit
+fix
+Nov 7
+before
+Yes
+measured
+28
+Ralph loop hooks unregistered
+decision
+Nov 7
+before
+Yes
+measured
+29
+ci-failure-triage agentic workflow added
+improvement
+Nov 27–28
+after
+Yes
+measured
+30
+Audit failing since Nov 26 on new url / quinn-udp advisories; lockfile bump
+fix
+Nov 28
+after
+Yes
+measured
+31
+ci-failure-triage made to run end to end on BYOK over the tailnet
+fix
+Nov 28–30
+after
+Yes
+measured
+32
+Attempt-pinned logs and jobs-only diagnosis in triage (review fixes)
+fix
+Nov 29
+after
+Yes
+measured
+33
+CI skipped for OpenWiki-only changes
+improvement
+Nov 30
+after
+Yes
+measured
+34
+Background refresh keeps retrying disabled accounts
+deferred
+observed Aug 1–26; documented Aug 26
+before
+docs only
+measured
+35
+Validation deferrals: long-session soak, Phoenix error metadata, Prometheus event coverage
+deferred
+recorded by May 9
+before
+docs only
+measured
+Counts by category (primary category per item):
+Category
+Count
+Items
+bug
+4
+8, 10, 22, 24
+fix
+13
+2, 3, 6, 7, 12, 13, 14, 17, 19, 27, 30, 31, 32
+improvement
+5
+11, 18, 23, 29, 33
+decision
+7
+1, 5, 9, 16, 20, 21, 28
+deferred
+4
+15, 26, 34, 35
+rejected
+2
+4, 25
+Total
+35
+#15 is deferred, and it also records that proxy-side tool-name mapping was rejected as the default.
+Before/after Brain (enabled Nov 26, 2026, 3:33 AM ET):
+Split
+Count
+Items
+Before Brain
+30
+1–28, 34, 35
+After Brain
+5
+29, 30, 31, 32, 33
+Before any Entire recording (before Feb 10, 10:38 PM ET)
+3
+1, 2, 3
+Entire session linked (evidence commit's checkpoint on origin): linked 19 · trailer present but checkpoint missing on origin 4 (#16, #19, #22, #23) · no trailer 6 (#7, #10, #12, #13, #15, #18) · predates Entire 3 (#1, #2, #3) · issue or docs only, no commit 3 (#26, #34, #35). "No trailer" does not prove no session recorded the work. It only means the commit carries no checkpoint reference.
+4.2 Item details
+Each item: evidence, the question an eval could ask, and the answer the evidence supports.
+Decisions
+1. Sidecar removed; Operator owns the tailnet. Evidence: [b8991c1](https://github.com/basher83/tailnet-microservices/commit/b8991c1b9e72e9d0e2d731a7483babac81ee8ebe), specs/operator-migration.md.
+Question: Why did the proxy stop running a tailscaled sidecar?
+Answer: The operator migration made the proxy a single-container pod. Tailnet exposure moved to the Tailscale Operator. The state machine lost its ConnectingTailnet and retry states, and the [tailscale] config section was removed.
+5. Passthrough to OAuth pool gateway. Evidence: [3067e4f](https://github.com/basher83/tailnet-microservices/commit/3067e4f4ab7e70c50f123e06e9f92c77f8c79a61).
+Question: What changed when OAuth pool mode was enabled?
+Answer: The service switched from passthrough header injection to an OAuth 2.0 gateway with subscription pooling, PKCE auth and token refresh.
+9. PKCE: policy block, later a request-shape bug. Evidence: [d01eb8a](https://github.com/basher83/tailnet-microservices/commit/d01eb8a35dc1a27daac9c7d27ce8f537c93fe55e) (Feb 17), [b883966](https://github.com/basher83/tailnet-microservices/commit/b883966bf294105686c114f531dd3b302102d69d) and [391a62a](https://github.com/basher83/tailnet-microservices/commit/391a62a4e91dfc7e969b8935c5f58a73251b2115) (Aug 26), runbook Known Issues.
+Question: Why did the PKCE web flow fail from February until August, and what fixed it?
+Answer: On Feb 17 the repo recorded the failure as Anthropic server-side enforcement blocking third-party OAuth. On Aug 26 a bisect showed the Authorize rejection came from the state format, and a second bug was a 128-byte PKCE verifier longer than RFC 7636 allows. The fix sends code=true, a random 43-char state, and a 32-byte verifier.
+16. Proxy spans to their own Phoenix project. Evidence: [8d3b757](https://github.com/basher83/tailnet-microservices/commit/8d3b7577a7465f923ee97b232160050a5b8f197d).
+Question: Why does the proxy export traces to the anthropic-oauth-proxy Phoenix project instead of default?
+Answer: The commit sets openinference.project.name=anthropic-oauth-proxy and says it intentionally reverses an earlier option that co-located proxy and hook traces in default, which becomes a misconfiguration canary.
+20. Billing header retired. Evidence: [d9c98db](https://github.com/basher83/tailnet-microservices/commit/d9c98db4360b144ba0ab5aa94e18aaa7ad8a33bc), [ca0ef89](https://github.com/basher83/tailnet-microservices/commit/ca0ef89d0877c13ee347b8f946bc35ca38b9cacd), revert [b94f95a](https://github.com/basher83/tailnet-microservices/commit/b94f95a45cae3dd08e7466ea3e99d180af0b08bb), reapply [c599f44](https://github.com/basher83/tailnet-microservices/commit/c599f449bf316dec37ec89002b7b8161c2613077).
+Question: Why was x-anthropic-billing-header removed, and why was the removal reverted and reapplied?
+Answer (removal): Genuine Claude Code does not send that header. A present/absent A/B returned HTTP 200 both ways, so the header was treated as vestigial for acceptance and removed, and client copies are stripped. A 200 shows acceptance only, not billing classification.
+Answer (revert): The revert and reapply commit messages give no reason. Do not score a "why" for the revert.
+21. Manual ArgoCD sync. Evidence: [1147651](https://github.com/basher83/tailnet-microservices/commit/1147651640263bea08d070251a37293e12e469dd).
+Question: Does a CI tag commit deploy the proxy automatically?
+Answer: No. The Application has no automated sync policy, so tag commits leave it OutOfSync until an operator promotes it.
+28. Ralph hooks unregistered. Evidence: [878f282](https://github.com/basher83/tailnet-microservices/commit/878f282f45fa44cc40e2b6f5b89f2a3f1cfcb521).
+Question: Why were the Ralph hooks removed?
+Answer: The Ralph loop had not run in months, and its guard blocked plain git push -q. spec-frontmatter-guard.sh stays. AGENTS.md records how to restore them.
+Bugs and fixes
+2. Dual-proxy conflict. Evidence: [d403f1c](https://github.com/basher83/tailnet-microservices/commit/d403f1c0ab74cd26e39a19dea33deecbb13b1b27).
+Question: Why were the tailscale.com/expose annotations removed from the Service?
+Answer: They created a separate Tailscale proxy pod that conflicted with the Ingress proxy pod. Both claimed the same hostname. Exposure is now only through the Ingress.
+3. Manifests CI. Evidence: [issue #4](https://github.com/basher83/tailnet-microservices/issues/4), [eea76ee](https://github.com/basher83/tailnet-microservices/commit/eea76eec5a47df225671eb4fb2375d491187f01f).
+Question: Why did the manifests job fail consistently, and what replaced the check?
+Answer: kubectl apply --dry-run=client still did API discovery and needed a server. It was replaced with kubeconform, an offline validator.
+6. Recreate strategy. Evidence: [36af605](https://github.com/basher83/tailnet-microservices/commit/36af6058b92535575f0e2ffd0719068acd6365cd).
+Question: Why is the Deployment strategy Recreate?
+Answer: RollingUpdate starts the new pod before stopping the old one, and the credentials PVC is ReadWriteOnce, so two pods cannot mount it.
+7. Content-Length mismatch. Evidence: [0d3d908](https://github.com/basher83/tailnet-microservices/commit/0d3d90834bc39012f0bc68ba538835ec8c23d417).
+Question: Why did requests through the proxy get bare 400s that direct curl did not?
+Answer: The proxy forwarded the client's Content-Length after re-serializing the body. The fix strips Content-Length and x-api-key, and injects the system prompt for all models.
+8. Streaming killed at 60s. Evidence: [afa89f2](https://github.com/basher83/tailnet-microservices/commit/afa89f29905c345d21f04d3e125a4a15af1df00a), specs/streaming-timeout-fix.md.
+Question: Why were long SSE streams cut off, and how is timeout handled now?
+Answer: reqwest's per-request timeout was a wall-clock limit on the whole request. It was replaced by connect timeout, an initial-response timeout, and a stream idle timeout that resets on each chunk.
+10. Array system prompts. Evidence: [6f24c42](https://github.com/basher83/tailnet-microservices/commit/6f24c42f0d19340e166c48c4515a910a1e63cedc).
+Question: Why did some clients get 400s from missing Claude Code identity?
+Answer: System-prompt injection only handled strings. Array-format prompts, which Pi sends for cache_control, were skipped. Injection now always outputs an array and keeps per-block metadata.
+12. Initial response timeout. Evidence: [f6201ae](https://github.com/basher83/tailnet-microservices/commit/f6201ae95bb1ec8bd2638158ee3876afa9ba56d6).
+Question: Why was the initial-response timeout raised from 60s to 180s?
+Answer: Opus extended thinking and complex tool use often exceed 60s before the first token. The idle timeout is unchanged.
+13. Billing header for Max-plan routing. Evidence: [df6435d](https://github.com/basher83/tailnet-microservices/commit/df6435d17c4453528e14e56506ce0cbae4d55729).
+Question: Why did the proxy start injecting x-anthropic-billing-header?
+Answer: Without it, Anthropic classified OAuth-token Messages requests as extra usage even from a Max account. (Later retired; see #20.)
+14. Pi documentation hint. Evidence: [e6d461e](https://github.com/basher83/tailnet-microservices/commit/e6d461e9782a0a2c74ce5216979f8ab671b2b05c), [76c2c4a](https://github.com/basher83/tailnet-microservices/commit/76c2c4a793fba2712ba37ba074ede8c795b48670).
+Question: Why did Pi requests get "You're out of extra usage" after a Pi update?
+Answer: Pi 0.87.1 moved its documentation hint into a <docs> element. The sanitizer matched the old literal and stopped matching. It now removes the <docs> element.
+17. invalid_grant classification. Evidence: [6a5f812](https://github.com/basher83/tailnet-microservices/commit/6a5f812050fcbbeaa4b65e0d0364b5bc7ff9df54).
+Question: How does the proxy decide a refresh failure is permanent?
+Answer: Anthropic signals a dead refresh token with invalid_grant at HTTP 400. Background refresh now treats invalid_grant as permanent. Inline refresh disables only on a permanent rejection, not on any error.
+19. USER_AGENT version. Evidence: [fb34c5d](https://github.com/basher83/tailnet-microservices/commit/fb34c5d9c809a51a8b6395e0969fe9a2ca3ebfc1).
+Question: Which header did Anthropic use to reject claude-fable-5-1 as too old?
+Answer: The user-agent. A local A/B showed USER_AGENT 2.1.280 alone returned 200, while bumping only the billing header's cc_version left the 400.
+22. Grant expiry. Evidence: docs/audits/OAUTH_GRANT_EXPIRY_2026-10-04.md, [f2b49fd](https://github.com/basher83/tailnet-microservices/commit/f2b49fd0936443cb29dd832120ca8abb30b2e737).
+Question: How long do refresh-token grants last, and what recovers a disabled account?
+Answer: Observed lifetimes were about 28 and 29.5 days. The doc calls a ~30-day server-side lifetime an inference. Disabled accounts do not auto-recover; recovery is human re-auth through PKCE.
+24. live:validate silent pass. Evidence: [461ca12](https://github.com/basher83/tailnet-microservices/commit/461ca1231ae2d588bc36b65ac80837e391a6499e).
+Question: Why did the Phoenix span check in live:validate pass without checking spans?
+Answer: It queried project default, but the deployment exports to anthropic-oauth-proxy. The empty count made the numeric test error instead of fail. It now uses the right project and treats an empty count as zero.
+27. RustSec TLS/QUIC advisories patched. Evidence: [91c0ec5](https://github.com/basher83/tailnet-microservices/commit/91c0ec578979c1d89eb3e06e17929f47a801b77b) (Nov 7, 1:32 AM ET).
+Question: Why was the CI Audit job failing on main in early November, and how was it cleared?
+Answer: cargo audit flagged advisories in quinn-proto, rustls, rustls-webpki and webpki-root-certs. The commit bumped those four crates with semver-compatible patch releases, which unblocked Audit. While Audit failed, Docker and Update K8s Tag were skipped.
+30. Audit red on new advisories. Evidence: [issue #65](https://github.com/basher83/tailnet-microservices/issues/65), [PR #66](https://github.com/basher83/tailnet-microservices/pull/66).
+Question: Why was main CI red from Nov 26 with no dependency change?
+Answer: New RustSec advisories RUSTSEC-2026-0538 (quinn-udp) and RUSTSEC-2026-0592 (url), both transitive through reqwest. #66 bumped the lockfile only.
+31. Triage end to end. Evidence: [PR #67](https://github.com/basher83/tailnet-microservices/pull/67), issues #61–#64.
+Question: Why did ci-failure-triage fail before its first model request, and what fixed it?
+Answer: Five separate causes, in order: providers.json bypassed the API-proxy sidecar; the egress proxy's DNS did not use MagicDNS; a provider-prefixed model failed gh-aw's guard, fixed by env-only BYOK; MagicDNS was reset and detection lacked id-token: write; the job-log API was blocked for public repos, so logs are downloaded in a pre-step.
+32. Attempt-pinned triage evidence. Evidence: [PR #67](https://github.com/basher83/tailnet-microservices/pull/67) review thread, commits b8976d3, 3e20533, da24f20, 5e2d994.
+Question: Why does triage pin logs and job data to a recorded attempt?
+Answer: CodeRabbit found the log download used the latest attempt, which can differ from the attempt in the run metadata. The pre-step now downloads the recorded attempt and collects attempt-pinned jobs and annotations, because the pinned GitHub MCP server has no annotation tool.
+Improvements
+11. OTel to Phoenix. Evidence: [0889c10](https://github.com/basher83/tailnet-microservices/commit/0889c1071adab137248801d6176be8c1d26bcb64), [7b993c6](https://github.com/basher83/tailnet-microservices/commit/7b993c6f8cda9ac55bcb2a8fda2510e63dcdad5d).
+Question: How are proxy traces exported?
+Answer: OTLP spans, toggled by OTEL_EXPORTER_OTLP_ENDPOINT, exported to Phoenix over gRPC.
+18. Claude Code wire parity. Evidence: [438561d](https://github.com/basher83/tailnet-microservices/commit/438561d52f23e2364433cf1985f683cfdd45d69e), [0fb754b](https://github.com/basher83/tailnet-microservices/commit/0fb754b3f835e57b3098d905351531a939b9d887).
+Question: What did the July 2 on-wire capture change?
+Answer: The proxy started injecting x-app: cli and moved USER_AGENT from 2.0.76 to 2.1.198 to match genuine Claude Code. Beta flags were forced in tiers to 10/10 parity.
+23. OpenTelemetry 0.32. Evidence: [PR #57](https://github.com/basher83/tailnet-microservices/pull/57), closed [#55](https://github.com/basher83/tailnet-microservices/pull/55) and [#56](https://github.com/basher83/tailnet-microservices/pull/56).
+Question: Why was the OpenTelemetry SDK not upgraded alone?
+Answer: Updating the SDK alone splits trait versions and fails compilation. #57 upgraded the family together.
+29. ci-failure-triage added. Evidence: [PR #60](https://github.com/basher83/tailnet-microservices/pull/60).
+Question: What does ci-failure-triage do, and what is it not allowed to do?
+Answer: A weekly (Tuesday and Friday) diagnostic workflow that files one root-cause issue per distinct failure. It is diagnostic only: no edits, PRs, reruns or comments.
+33. OpenWiki CI skip. Evidence: [PR #69](https://github.com/basher83/tailnet-microservices/pull/69).
+Question: Why was openwiki/** added to CI paths-ignore?
+Answer: OpenWiki update PRs change JSON claim files that slipped past the **.md ignore, and bot-opened PRs queued CI waiting on approval.
+Deferred and rejected
+4. rand 0.10. Evidence: [PR #3](https://github.com/basher83/tailnet-microservices/pull/3) (closed unmerged, titled abandoned), [ab0a98b](https://github.com/basher83/tailnet-microservices/commit/ab0a98b1b8f4b5a0bb0953a9d23953b95d5d3eba), specs/rand-0.10-migration.md.
+Question: Why didn't Renovate's rand 0.10 PR merge, and how was the upgrade done?
+Answer: rand 0.10 renamed Rng to RngExt, and a transitive crate still required rand ^0.9, so the bot PR could not update the lockfile. The migration was done by hand in ab0a98b.
+15. OpenClaw tool-name rewrite. Evidence: [7699ea5](https://github.com/basher83/tailnet-microservices/commit/7699ea59fd31ffaa0650e0c47fe6b941d75099e4), specs/README.md, specs/openclaw-tool-rewrite.md.
+Question: Was proxy-side tool-name rewriting adopted?
+Answer: Proxy-side mapping was rejected as fragile for clients the operator controls. The OpenClaw spec proposes an opt-in per-client profile and keeps that rejection as the default. The spec index says implementation is deferred, with investigations I1–I3 pending.
+25. Renovate image pin. Evidence: [PR #51](https://github.com/basher83/tailnet-microservices/pull/51) closing comment by Brent, [7670b5c](https://github.com/basher83/tailnet-microservices/commit/7670b5c328786e2b2bcce57a78766fec720086a2), earlier [#11](https://github.com/basher83/tailnet-microservices/pull/11) and [#45](https://github.com/basher83/tailnet-microservices/pull/45).
+Question: Why doesn't Renovate pin the proxy image digest?
+Answer: CI's Update K8s Tag job rewrites newTag on every push to main and strips a digest pin. Renovate was disabled for this image. On Apr 28 a digest pin was overwritten by the next deploy commit two minutes later (measured).
+26. Deploy by digest. Evidence: [issue #58](https://github.com/basher83/tailnet-microservices/issues/58), opened by Brent Nov 7, 1:29 AM ET, still open.
+Question: Is the proxy deployed by digest today?
+Answer: No. k8s/kustomization.yaml has newTag: sha-<commit> and no digest. #58 proposes CI writing both, and it is still open.
+34. Disabled-account retry noise. Evidence: runbook troubleshooting Known Issues.
+Question: Does the background refresh skip disabled accounts?
+Answer: No. The runbook says refresh_cycle iterates all account IDs without filtering on status, so a disabled account is retried about every 5 minutes. The code fix is listed as not yet done. Current refresh_cycle still has no status check (measured in source).
+35. Validation deferrals. Evidence: IMPLEMENTATION_PLAN.md.
+Question: Which validations were explicitly deferred?
+Answer: Extended Claude Code long-session soak; Phoenix controlled error/failover metadata; full Prometheus event coverage.
+5. Coverage gaps
+PRs are a thin slice. 65 PRs: 59 are Renovate or Dependabot bumps. Only 5 are Brent's (#57, #60, #66, #67, #69), plus the OpenWiki bot PR #68. Most shaping work is direct commits. The dataset therefore uses commits and docs.
+No human discussion on most PRs. No inline review comments except on #67 (CodeRabbit findings, with Brent's fixes). Issues have no human comments. "Considered and rejected" is mostly in commit messages, closing comments, and specs, not in threads.
+External records not read. The billing-header decision cites Lab Operations INC-2026-001 (D003, R015, R016), outside this repo. The Renovate image-pin analysis cites basher83/renovate-config#135, not read.
+Unpushed checkpoints. 5 trailers on main have no checkpoint on origin. Sessions behind them may be local only.
+Orientation plan. docs/plans/repository-orientation-findings-plan.md lists ORIENT-01 to ORIENT-10 with intended dispositions. I did not verify which were completed, so they are not items.
+Routine dependency bumps excluded unless they record a decision (rand 0.10, OpenTelemetry family, image pin).
+Feb 6 build-day audits (dozens of "Nth audit" commits) are excluded as noise. They predate Entire.
+6. Risks to eval validity
+Leakage from indexed text. The repo is public. Answers are in commit messages, PR bodies, specs and the runbook, which Brain indexes as history and docs. Brain can answer without any session memory. This is one of several retrieval paths, not the only one. See Retrieval paths and contamination. Control: ask some questions whose answer is a why spread across a reversal (#9, #20), and record which source the answer cites.
+Before-Brain is not "unknown to Brain". Entire recorded sessions from Feb 10, and Brain reads those checkpoints plus Git history and docs. Only Feb 6–10 predates all recording. Score "before Brain enabled" separately from "no recorded session".
+Backfill limit. The Brain README says setup extracts facts from up to 25 past sessions. There are 70 sessions on origin. Which 25 were used, and whether older sessions were indexed, is unknown. Do not assume full coverage.
+Missing checkpoints. 5 trailers point to checkpoints absent from origin.
+Stale or reversed facts. #9 reversed a recorded conclusion. #20 retired a header added in #13. An answer that quotes the older doc is wrong for today. Grade against current behavior.
+Unexplained revert. The billing-header revert has no stated reason. Exclude a "why reverted" question.
+Small after-Brain set. Only 5 items are after Nov 26, and they are mostly the triage workflow. A split by Brain date will be unbalanced.
+Bot-authored evidence. Issues #61–#65 were opened by the ci-failure-triage workflow (gh-aw). They are evidence of failures, not of Brent's decisions.
+Contamination of the question. If the question repeats a commit subject, retrieval wins. Phrase questions as a developer would ask them.
+7. Retrieval paths and contamination
+A correct answer does not by itself show that Brain worked. Several retrieval paths can each produce the same answer, so a pass alone proves nothing about Brain. This goes deeper than git history (Brent, Dec 4, 2026).
+Each path below notes what it can see, and how a run would allow or block it.
+The harness's own memory system. Claude Code, Codex, Copilot CLI and Pi each have their own. A run that leaves those stores enabled can recall earlier sessions without Brain. Allow by leaving them on. Block by starting from a clean profile, or by disabling that agent's memory for the run.
+Entire Brain. The path under test. Allow only on arms that are meant to measure Brain. Block by not installing or not activating Brain, and by making sure the agent cannot call entire brain.
+Entire search without Brain. Entire's other search can still find history, docs and sessions even when Brain is off. Allow on arms that test Entire without Brain. Block by removing Entire, or by preventing search commands, on arms that are meant to have no Entire.
+Entire agents view. Per Brent, his agents don't reach for it unless steered. It is still a path: if the agent is told to open it, or already has it in context, it can read recorded sessions. Allow only if the arm is testing that view. Otherwise don't steer toward it, and treat a spontaneous use as contamination (inferred).
+The repo itself. git log and grep, docs and OpenWiki, and GitHub PR and issue text, because the repo is public. Most answers in this dataset sit in those sources (see Risks, leakage). Allow on a repo-only baseline arm. Block on a Brain-only arm by withholding the working tree, or by refusing git, gh or grep, if that is even practical. This is the hardest path to close completely.
+Phoenix traces via the px CLI. Brent has never seen an agent do this. It is still a real risk once evals run, because each traced run stores its questions and answers, so later runs could retrieve earlier answers (inferred). Proposed guard: put eval traces in a separate Phoenix project from the one the agent can query, or keep px out of the eval environment.
+OpenAI models and the using-entire skill. Brent's observation: OpenAI models always load the using-entire skill on his prompts, even when he doesn't mention it, and that is by the skill's design. So any arm meant to run without Entire has to remove or disable that skill, or it isn't actually without Entire (inferred).
+Proposed approach (not a final schema):
+Each arm declares which of the paths above are open, and which are blocked.
+Every run is traced (Phoenix fits), and the trace records which path actually produced the answer.
+A pass only counts for Brain when Brain was the path the trace shows.
+The record shape stays open. How the trace should tag a path, and what to do when more than one path was used, are open questions.
+This replaces the earlier three-arm sketch (Brain, git log + grep, agent with no memory). Those three are still useful starting points, but they are incomplete until each one states which of the six paths are open.
+8. Open design questions for Brent
+What should "Brain knows it" mean? Session memory only, or anything Brain can retrieve from Git history and docs? The before/after split depends on this. Entire has recorded sessions since Feb 10, so most "before Brain" items may still be in Brain's index.
+What is the unit and shape? One question per item, or several (what happened, why, what was rejected)? Keep it open until a pilot shows which questions separate Brain from a baseline. Phoenix dataset fields can be chosen after that.
+Baselines and scoring. The earlier three-arm sketch (Brain, git log + grep, agent with no memory) is a starting point, not the full design. Each arm has to declare which retrieval paths are open, as in Retrieval paths and contamination. Scoring still needs a choice between exact match, a rubric graded by a judge, or citation of the right evidence. A pass counts for Brain only when the trace shows Brain was the path that produced the answer. Preregister the pass rule before running (pstack Eval playbook).
+How to handle reversed decisions (#9, #20): ask for the current state, the history, or both?
+Should deferred and rejected items be weighted more, since they are the "why" Brain claims to store?
+Should local, unpushed checkpoints on the Mac be included in the corpus?
+9. Proposed next phases
+Phase 1 (this doc): candidate items, evidence, timing. Brent marks keep / drop / merge.
+Phase 2: question design. Turn kept items into questions a developer would ask. Tag each with answer location (commit message, PR, doc, session only) so leakage can be measured.
+Phase 3: baselines. Define arms by which retrieval paths are open, not only by a product name. A first sketch is still Brain (Brain open; other Entire and harness memory blocked), repo-only (git log, grep, docs, GitHub), and an agent with those closed. Confirm the using-entire skill is disabled on any no-Entire arm. Pilot a handful of questions, and check the traces for which path actually answered. Watch for ceiling or floor effects.
+Phase 4: shape. After the pilot, choose the record shape and Phoenix dataset fields. Do not fix them before.
+Phase 5: run and score. Preregistered scoring, blinded if a judge is used. Report before/after-Brain and session-linked splits separately. Attribute each answer to the path the trace shows, and only count a pass for Brain when that path was Brain.
+10. Sources read
+65 PRs and 8 issues, bodies, comments, and inline review threads (inline threads exist only on #67).
+main history and entire/checkpoints/v1 (session metadata).
+specs/README.md, IMPLEMENTATION_PLAN.md, runbook Known Issues, docs/audits/, OpenWiki index and instructions.
+Entire Brain README (github.com/entireio/entire-brain), for what Brain indexes.
+
+---
+
+Yeah those path instructions look pretty good. They do look valid. Local review cards: the CodeRabbit local review. I don't think I want to run local reviews right now. I think I'm fine with just leaving it on PRs only for the moment. The exclusions: I agree with those exclusions as well you can probably exclude all three of the implementation plans. The loop sh prompts (three different prompts in there) can be ignored as well. the .entire/ can be ignored.
+
+---
+
+done, you'll have to manually add reviews.path_filters
+
+---
+
+Yeah let's go ahead and remove those .code rabbit recovery directories. I see there are two of them
+
+---
+
+Good to commit. We can land that directly on main. We don't need to PR this one in
