@@ -1,0 +1,41 @@
+{
+  "cli_version": "0.13.6",
+  "checkpoint_id": "f6c99498e0c1",
+  "strategy": "manual-commit",
+  "branch": "basher83-repo-maintainer-workflow",
+  "checkpoints_count": 1,
+  "files_touched": [
+    ".github/workflows/repo-maintainer.lock.yml",
+    ".github/workflows/repo-maintainer.md"
+  ],
+  "sessions": [
+    {
+      "metadata": "/f6/c99498e0c1/0/metadata.json",
+      "transcript": "/f6/c99498e0c1/0/full.jsonl",
+      "compact_transcript": "/f6/c99498e0c1/0/transcript.jsonl",
+      "content_hash": "/f6/c99498e0c1/0/content_hash.txt",
+      "prompt": "/f6/c99498e0c1/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 8,
+    "cache_creation_tokens": 203216,
+    "cache_read_tokens": 399736,
+    "output_tokens": 1210,
+    "api_call_count": 3
+  },
+  "redaction": {
+    "replacements": 82,
+    "layers": {
+      "betterleaks": 24,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 8,
+      "credentialed_uri": 0,
+      "entropy": 564,
+      "key_context": 10,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}

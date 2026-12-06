@@ -1,0 +1,50 @@
+{
+  "cli_version": "0.13.6",
+  "checkpoint_id": "f6c99498e0c1",
+  "session_id": "cab287df-4662-4764-8b39-f47f181d99b3",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-06T10:19:46.450486Z",
+  "branch": "basher83-repo-maintainer-workflow",
+  "checkpoints_count": 1,
+  "files_touched": [
+    ".github/workflows/repo-maintainer.lock.yml",
+    ".github/workflows/repo-maintainer.md"
+  ],
+  "agent": "Copilot CLI",
+  "model": "claude-opus-5-5",
+  "turn_id": "aa7b12f350c1",
+  "checkpoint_transcript_start": 621,
+  "transcript_lines_at_start": 621,
+  "compact_transcript_start": 64,
+  "token_usage": {
+    "input_tokens": 8,
+    "cache_creation_tokens": 203216,
+    "cache_read_tokens": 399736,
+    "output_tokens": 1210,
+    "api_call_count": 3
+  },
+  "session_token_usage": {
+    "input_tokens": 132,
+    "cache_creation_tokens": 944984,
+    "cache_read_tokens": 8565903,
+    "output_tokens": 54804,
+    "api_call_count": 59
+  },
+  "redaction": {
+    "replacements": 82,
+    "layers": {
+      "betterleaks": 24,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 8,
+      "credentialed_uri": 0,
+      "entropy": 564,
+      "key_context": 10,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 6
+  }
+}
