@@ -264,8 +264,13 @@ pub async fn proxy_request(
     };
 
     // Parse body JSON once if the provider needs it (OAuth mode needs body for
-    // system prompt injection). The parsed value is re-used across failover attempts.
-    let parsed_body = if state.provider.needs_body() {
+    // system prompt injection). Empty-body GET and HEAD requests (e.g.
+    // GET /v1/models) skip JSON parsing and forward an empty body with OAuth
+    // headers. The parsed value is re-used across failover attempts.
+    let parsed_body = if state.provider.needs_body()
+        && !(body_bytes.is_empty()
+            && matches!(method, axum::http::Method::GET | axum::http::Method::HEAD))
+    {
         match serde_json::from_slice::<serde_json::Value>(&body_bytes) {
             Ok(v) => Some(v),
             Err(e) => {
@@ -330,7 +335,7 @@ pub async fn proxy_request(
         // Track the account used for this attempt in the span
         span_recorder.account_id = account_id.clone();
 
-        let final_body = if state.provider.needs_body() {
+        let final_body = if parsed_body.is_some() {
             serde_json::to_vec(&body_value)
                 .unwrap_or_else(|_| body_bytes.to_vec())
                 .into()
