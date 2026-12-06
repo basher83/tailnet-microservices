@@ -36,7 +36,6 @@ permissions:
 engine:
   id: copilot
   model: claude-opus-5-5
-  model-catalog: false
   env:
     COPILOT_PROVIDER_BASE_URL: https://anthropic-oauth-proxy.tailfb3ea.ts.net
     COPILOT_PROVIDER_TYPE: anthropic
