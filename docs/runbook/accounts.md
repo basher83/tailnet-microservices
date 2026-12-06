@@ -158,7 +158,7 @@ Practical guidance:
 - Plan for re-auth on roughly a 30-day cycle per account, regardless of PKCE or keychain lineage, and arrange browser consent before the observed expiry window. This is an operational estimate, not a guaranteed lifetime. For the November 7 grant, ~2026-12-06 is the next planning window (the October 4 grant expired on schedule, 2026-11-03). See the proposed `accounts_disabled` alert in [Monitoring](./monitoring.md#key-alerts); the proxy metrics endpoint was not scraped in the October 4 investigation, so this is not an active alerting guarantee.
 - Symptom on the client side is `503 … "type":"pool_exhausted"` with `accounts_disabled ≥ 1` in the embedded pool summary ([Troubleshooting](./troubleshooting.md#pool-exhausted-oauth-mode)).
 - Re-auth via [PKCE](#adding-an-account-pkce-flow): add the new account, confirm it is available in `/admin/pool`, then remove the disabled account by its exact ID. Verify `/health` body status and an end-to-end client request; a restart with the same credentials cannot restore an expired grant. Record the first rejection and its description before removing the old account.
-- Until the account is replaced, the background task logs `refresh token rejected, disabling account` every 5 minutes for the already-disabled account (known noise — see [Known Issues](./troubleshooting.md#background-refresh-keeps-retrying-disabled-accounts)).
+- The background task stops refreshing a `disabled` account, so `refresh token rejected, disabling account` appears once per account per process lifetime. Builds predating the issue #85 fix repeat it every 5 minutes (see [Known Issues](./troubleshooting.md#background-refresh-keeps-retrying-disabled-accounts)).
 
 ## Credential Persistence
 

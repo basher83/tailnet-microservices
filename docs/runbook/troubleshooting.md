@@ -130,7 +130,9 @@ Once an account is `disabled` (permanent refresh failure: `invalid_grant` / 401 
 
 ### Background Refresh Keeps Retrying Disabled Accounts
 
-`refresh_cycle` in `crates/anthropic-pool/src/refresh.rs` iterates `pool.account_ids()` without filtering on status, so a `disabled` account whose access token is past the refresh threshold is re-sent to Anthropic's token endpoint every cycle (default 5 minutes) and logs `WARN refresh token rejected, disabling account` each time. Observed 2026-08-01 → 2026-08-26: one WARN every 5 min for 25 days on an account that was already disabled. Harmless to pool state (it is already disabled) but it is log noise, a pointless call to Anthropic with a dead token, and it makes the WARN useless as an "onset" signal — use the *first* occurrence, not the latest. Code fix: skip accounts whose status is `Disabled` in `refresh_cycle`. Not yet done.
+Fixed for issue #85 (December 2026). Before the fix, `refresh_cycle` in `crates/anthropic-pool/src/refresh.rs` iterated `pool.account_ids()` without filtering on status. A `disabled` account past the refresh threshold was re-sent to Anthropic's token endpoint every cycle (default 5 minutes). Each attempt logged `WARN refresh token rejected, disabling account` and incremented `pool_token_refreshes_total{result="failure"}`. Observed 2026-08-01 → 2026-08-26 (one WARN every 5 min for 25 days) and again from 2026-12-06T14:13Z (111 WARNs and a failure counter of 92+ on a single-account pool).
+
+The background task now skips `disabled` accounts; `cooling_down` accounts are still refreshed. After the fix, expect one rejection WARN and one failure increment per account per process lifetime. A pod restart resets every account to `available`, so a dead grant is retried and disabled again once after each restart. On builds that predate the fix, the WARN repeats; use the *first* occurrence as the onset, not the latest. Either way, a `result="failure"` counter that stops at a value alongside `invalid_grant` in the logs means the grant is dead: [re-auth](./accounts.md#refresh-token-lifetime-and-re-auth).
 
 ### Credential File Missing `type` Field
 

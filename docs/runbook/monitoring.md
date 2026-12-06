@@ -114,7 +114,7 @@ rate(pool_failovers_total[5m]) > 0.05
 
 If `pool_token_refreshes_total{result="failure"}` is incrementing, accounts are failing to refresh their OAuth tokens. Common causes:
 
-The refresh token itself has expired or been revoked — the token endpoint returns an OAuth `invalid_grant` (which Anthropic sends as HTTP 400), or a 401/403. This is permanent: the account is marked `disabled` by whichever path hit it (request-time inline refresh or the background task). Remove the account and provision a replacement via the admin API PKCE flow (working as of 2026-08-26; it gives the account its own refresh-token lineage), falling back to keychain extraction only if PKCE is unavailable. `claude-max-local` is a deliberate canary (see Accounts → Current Pool Composition); its going `disabled` is expected and is not an outage while the PKCE account is available.
+The refresh token itself has expired or been revoked — the token endpoint returns an OAuth `invalid_grant` (which Anthropic sends as HTTP 400), or a 401/403. This is permanent: the account is marked `disabled` by whichever path hit it (request-time inline refresh or the background task), and the background task stops refreshing it. The failure counter then stays flat instead of climbing every cycle (it climbed every 5 minutes before the issue #85 fix). A non-zero, flat `result="failure"` series plus `invalid_grant` in the logs means re-auth is required. Remove the account and provision a replacement via the admin API PKCE flow (working as of 2026-08-26; it gives the account its own refresh-token lineage), falling back to keychain extraction only if PKCE is unavailable. `claude-max-local` is a deliberate canary (see Accounts → Current Pool Composition); its going `disabled` is expected and is not an outage while the PKCE account is available.
 
 The Anthropic token endpoint (`https://platform.claude.com/v1/oauth/token`) is unreachable, or returned a 5xx/429. Check outbound network connectivity from the pod. Transient failures do **not** disable the account — it stays `available` and is retried on the next request and on the next refresh cycle (default: every 5 minutes).
 
@@ -125,7 +125,7 @@ Log lines to grep for:
 | `message` | Level | Meaning |
 |---|---|---|
 | `background token refresh succeeded` | INFO | Normal; expect one every ~7h45m per account |
-| `refresh token rejected, disabling account` | WARN | Permanent failure; the **first** occurrence is the outage start. It repeats every 5 min for an already-disabled account (known issue) — do not read the latest one as "it just happened" |
+| `refresh token rejected, disabling account` | WARN | Permanent failure; the **first** occurrence is the outage start. Logged once per account per process lifetime; builds predating the issue #85 fix repeat it every 5 min for an already-disabled account, so do not read the latest one as "it just happened" |
 | `background refresh failed (transient), will retry next cycle` | WARN | Transient (network/5xx/429); account stays `available` |
 | `inline refresh rejected (permanent), disabling account` / `inline refresh failed (transient), skipping account this round` | WARN | Request-path refresh; same permanent/transient split |
 | `provider prepare_request failed` … `pool_exhausted` | ERROR | A client got a 503; one line per request (includes `status` and `latency_ms`) |
