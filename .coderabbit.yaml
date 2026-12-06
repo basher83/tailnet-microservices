@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=https://www.coderabbit.ai/integrations/schema.v2.json
+reviews:
+  profile: assertive
+  path_filters:
+    - "!openwiki/**"
+    - "!.github/workflows/ci-failure-triage.lock.yml"
+    - "!IMPLEMENTATION_PLAN*.md"
+    - "!PROMPT_*.md"
+    - "!.entire/**"
+  path_instructions:
+    - path: services/oauth-proxy/src/provider_impl.rs
+      instructions: "Never forward client Authorization, x-api-key, or x-anthropic-billing-header to Anthropic (billing header is retired). System-prompt identity injection must handle both string and array formats and preserve per-block metadata (cache_control). Preserve Pi <docs> sanitization. Flag changes to USER_AGENT, x-app: cli, or REQUIRED_BETA_FLAGS that lack header-capture evidence (Anthropic enforces per-model minimum USER_AGENT). Reject default proxy-side tool-name rewriting unless explicitly opt-in per-client."
+    - path: services/oauth-proxy/src/proxy.rs
+      instructions: Strip client Content-Length whenever request bodies are rewritten or re-serialized. Preserve three-phase timeouts (connect, 180s initial-response for Opus extended thinking, and per-chunk stream idle timeout) — never introduce a wall-clock timeout over SSE streams. Verify retry and failover counts cannot multiply, and ensure metrics and OTel spans finalize on every branch with zero prompt, body, or token content logged or traced
+    - path: crates/anthropic-auth/src/**
+      instructions: Never log, trace, snapshot, or return access or refresh tokens. Preserve restrictive credential-file permissions and atomic writes. Preserve RFC 7636 PKCE contract (code=true, 43-char random state, 32-byte verifier). Classify HTTP 400 invalid_grant as permanent refresh failure; never treat transient errors as permanent.
+    - path: crates/anthropic-pool/src/**
+      instructions: Use exhaustive match on account, lifecycle, and error states (no wildcards hiding new variants). Inline refresh must disable an account only on permanent rejection (invalid_grant), never on transient errors. Flag background refresh_cycle changes that keep retrying disabled accounts (disabled accounts require human PKCE re-auth).
+    - path: k8s/**
+      instructions: Deployment strategy must stay Recreate (credentials PVC is ReadWriteOnce). Expose solely via Tailscale Ingress — never add tailscale.com/expose to Services (dual-proxy hostname conflict), never expose the admin listener publicly, and never add a tailscaled sidecar. k8s/kustomization.yaml newTag (sha-) is CI-owned; flag conflicting digest pins. Ensure OTel exports target Phoenix project anthropic-oauth-proxy, not default.
+    - path: .github/workflows/**
+      instructions: Keep manifest validation offline via kubeconform (not kubectl apply --dry-run). ci-failure-triage must remain strictly diagnostic-only (no edits, PRs, reruns, or PR comments), pin logs/jobs/annotations to the recorded attempt, and preserve BYOK tailnet egress and MagicDNS setup. Keep openwiki/** in CI paths-ignore.
