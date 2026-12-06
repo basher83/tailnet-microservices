@@ -14,42 +14,53 @@ All admin commands below assume port-forwarding is active.
 
 ## Adding an Account (PKCE Flow)
 
-**Status 2026-08-26:** fixed (`b883966`, `391a62a`), deployed as `sha-3b30262`, and used to provision `claude-max-1787733199` on the live proxy the same day. This is now the **preferred** provisioning path; Keychain Extraction below is the fallback. History and evidence: [Known Issues](./troubleshooting.md#pkce-web-flow-failed-on-request-shape-not-policy-fixed-2026-08-26).
+Use this to add an account or to re-auth one that went `disabled`.
 
-Prefer this flow over keychain extraction: a PKCE-provisioned account owns a separate refresh-token lineage rather than sharing the local Claude Code login. This avoids sharing refreshes with that client, but does not establish a longer lifetime: the PKCE account also reported `Refresh token expired` after ~29.5 days (see [Refresh Token Lifetime](#refresh-token-lifetime-and-re-auth)). The PKCE state is single-use and expires **10 minutes** after `init-oauth`; complete the browser step promptly.
+1. Port-forward the admin API (leave it running in its own terminal):
 
-`init-oauth` is a `POST` (the route is `post(init_oauth)` in `services/oauth-proxy/src/admin.rs`).
+   ```bash
+   kubectl -n anthropic-oauth-proxy port-forward deployment/anthropic-oauth-proxy 9090:9090
+   ```
 
-Step 1 — Initiate the OAuth flow:
+2. Get the URL to open in the browser:
 
-```bash
-curl -s -X POST http://localhost:9090/admin/accounts/init-oauth | jq .
-```
+   ```bash
+   curl -s -X POST localhost:9090/admin/accounts/init-oauth | jq .
+   ```
 
-Response:
+3. Open the `"authorization_url":` value in a browser and authorize with the Claude Max account.
+4. Copy the **Authentication code** the browser shows. Copy the whole value as shown.
+5. Send the Authentication code to the pod:
 
-```json
-{
-  "authorization_url": "https://claude.ai/oauth/authorize?code=true&client_id=...&code_challenge=...&state=...",
-  "account_id": "claude-max-1739059200",
-  "state": "rBTzVG9sJ4QMkfFn8fuU5eo3qkGDzA_uNooVEbSOKIo",
-  "instructions": "Open the URL in a browser, authorize, then paste the code#state value to complete-oauth"
-}
-```
+   ```bash
+   AUTH_CODE='<paste Authentication code>'
+   curl -s -X POST http://localhost:9090/admin/accounts/complete-oauth \
+     -H 'Content-Type: application/json' \
+     -d "{\"code\": \"$AUTH_CODE\"}" | jq .
+   ```
 
-Step 2 — Open the `authorization_url` in a browser and authorize with the Claude Max account. After authorization, the browser redirects to a page showing a `code#state` value.
+   Expected: `{"account_id": "claude-max-<timestamp>", "status": "added"}`.
 
-Step 3 — Complete the flow. The `code#state` value is all that is needed; the proxy looks up the pending flow by `state`. `account_id` is optional and, if given, must match the flow that produced that `state`:
+6. Verify that the new account is `available`:
 
-```bash
-curl -s -X POST http://localhost:9090/admin/accounts/complete-oauth \
-  -H 'Content-Type: application/json' \
-  -d '{"code": "AUTH_CODE#STATE"}' | jq .
-```
+   ```bash
+   curl -s http://localhost:9090/admin/pool | jq .
+   ```
 
-Response: `{"account_id": "claude-max-1739059200", "status": "added"}`. Confirm with `/admin/pool`.
+7. Re-auth only: re-auth creates a **new** account ID, so remove the old `disabled` account by its exact ID:
 
-The PKCE state expires after 10 minutes. If Step 3 is not completed in time, start over from Step 1.
+   ```bash
+   curl -s -X DELETE http://localhost:9090/admin/accounts/<old-account-id> | jq .
+   ```
+
+Do steps 2–5 within **10 minutes**, or start again from step 2.
+
+**Notes**
+
+- The Authentication code is already in `code#state` form, so paste it unchanged. The proxy uses the `state` part to find the pending flow. `complete-oauth` also accepts an optional `account_id`, which must match that flow if given.
+- `init-oauth` is a `POST` (`post(init_oauth)` in `services/oauth-proxy/src/admin.rs`). Its response also includes `account_id`, `state`, and `instructions`.
+- PKCE is the preferred provisioning path; Keychain Extraction below is the fallback. A PKCE account gets its own refresh-token lineage instead of sharing the local Claude Code login. It does not live longer: PKCE grants have also expired after ~30 days (see [Refresh Token Lifetime](#refresh-token-lifetime-and-re-auth)).
+- History: fixed 2026-08-26 (`b883966`, `391a62a`), deployed as `sha-3b30262` (see [Known Issues](./troubleshooting.md#pkce-web-flow-failed-on-request-shape-not-policy-fixed-2026-08-26)).
 
 ## Adding an Account (Keychain Extraction)
 
