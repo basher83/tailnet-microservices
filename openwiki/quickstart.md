@@ -1,11 +1,11 @@
 ---
 type: maintainer quickstart
-title: Build, Test, and Find the Right Code
-description: Build and test the Rust workspace, start the proxy with the local sample, and find the code and validation path for a change or incident.
+title: Maintainer Quickstart and Task Map
+description: Build and test the Rust proxy workspace, identify service and crate ownership, and route changes or incidents to focused code, tests, and operator guidance.
 tags: [quickstart, rust, oauth-proxy, testing, maintenance]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-30T07:11:13.192Z
+    at: 2026-12-06T17:46:07.901Z
 sources:
   - id: openwiki-source-ff41e795bd69490f19c541dd
     resource: repo://.github/workflows/ci-failure-triage.lock.yml
@@ -15,6 +15,8 @@ sources:
     resource: repo://.github/workflows/ci.yml
   - id: openwiki-source-1fc37e33d01a7200a7bd9790
     resource: repo://.github/workflows/manifests.yml
+  - id: openwiki-source-05bdb3714010f18bcb185276
+    resource: repo://.github/workflows/repo-assist.md
   - id: openwiki-source-170cbd0167bbc92b3765471a
     resource: repo://anthropic-oauth-proxy.example.toml
   - id: openwiki-source-651d1fb6c9e49916a916ab51
@@ -59,6 +61,8 @@ sources:
     resource: repo://services/oauth-proxy/Cargo.toml
   - id: openwiki-source-12c638addc0c5618eddcb3ee
     resource: repo://services/oauth-proxy/src/admin.rs
+  - id: openwiki-source-c0563a6d9ba77c0a588dd047
+    resource: repo://services/oauth-proxy/src/bodyless_and_rejection_tests.rs
   - id: openwiki-source-4d1e56cae3ae14999c81b6cd
     resource: repo://services/oauth-proxy/src/config.rs
   - id: openwiki-source-d3bd7a03738f70416156dc9b
@@ -73,7 +77,7 @@ sources:
     resource: repo://services/oauth-proxy/tests/inc_2026_001_seam.rs
   - id: openwiki-source-041a906960c3a2419b4580ad
     resource: repo://specs/README.md
-generated: { by: "openwiki/0.9.0", at: "2026-11-30T07:11:13.192Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-06T17:46:07.901Z" }
 ---
 
 ## First build and test
@@ -117,25 +121,30 @@ The config selects the provider, and only OAuth mode can start the account-manag
 | [`anthropic-auth`](../crates/anthropic-auth/src/lib.rs) | PKCE helpers, token exchange and refresh calls, and `CredentialStore` for persistent token data. The admin handler persists a credential before adding its account to the pool. |
 | [`anthropic-pool`](../crates/anthropic-pool/src/pool.rs) | Round-robin selection and in-memory cooldown/disabled state; inline refresh during selection and proactive background refresh. The configured credential file is on the PVC in Kubernetes; pool statuses are rebuilt at startup, not restored from that file. |
 
+**Request summary:** [`proxy.rs`](../services/oauth-proxy/src/proxy.rs) buffers the inbound body and delegates authentication to the provider. In OAuth mode, empty-body `GET` and `HEAD` (for example `/v1/models`) skip JSON parsing but still receive pool-selected OAuth headers and forward zero body bytes, including across quota failover. Non-empty `GET`/`HEAD` still take the JSON path; an empty `POST` is not exempt. See [Trace a Proxy Request](workflows/proxy-request.md) for the full retry and rejection flow rather than treating every request as a JSON message.
+
 ## Where to go next
 
-| Task or symptom | Start here |
+| Task or symptom | Code, focused check, and detailed page |
 | --- | --- |
-| Change startup, config, listener boundaries, or shutdown | [Service Runtime and Traffic Boundaries](architecture/service-runtime.md). See the config precedence tests in [`config.rs`](../services/oauth-proxy/src/config.rs) and `health_and_metrics_bypass_concurrency_limit` in [`main.rs`](../services/oauth-proxy/src/main.rs). |
-| Change forwarding, timeouts, retries, or SSE | [Proxy Requests, Retries, and Streaming](workflows/proxy-request.md). The loopback regression `proxy_stream_idle_timeout_terminates_stalled_stream` checks that two SSE chunks arrive before a stalled stream terminates. |
-| Change OAuth headers or generic-client JSON shaping | [Anthropic Request Contract and Client Compatibility](integrations/anthropic-client-contract.md). Run `cargo test -p oauth-proxy --test inc_2026_001_seam` for the local mutation regression with inert credentials; it does not test live upstream acceptance. |
-| Change selection, refresh, or quota handling | [Account Selection, Quota, and Token Refresh](concepts/account-pool.md). Start with `cargo test -p anthropic-pool` for selection, cooldown, and quota classification checks; see `oauth_provider_quota_failover` in the service tests for forwarding across accounts. |
-| Add or replace an account, or debug rejected PKCE state | [OAuth Enrollment and Account Replacement](workflows/oauth-enrollment.md). See the state rejection and consumption tests in [`admin.rs`](../services/oauth-proxy/src/admin.rs). |
-| Investigate `502`, `504`, `503 pool_exhausted`, or misleading green probes | [Diagnose Health, Pool, and Request Failures](operations/diagnose-the-proxy.md) and the [runbook](../docs/runbook/README.md). |
-| Diagnose CI failures, dependency-audit errors, or CI-triage automation problems | [Automated Checks and Live Validation](testing/validation.md). Use its CI reproduction commands, audit troubleshooting, and CI-failure triage guidance; production incidents belong in [Diagnose the Proxy](operations/diagnose-the-proxy.md). |
-| Change Kubernetes config or exposure, promote an image, or roll back | [Kubernetes Deployment, Promotion, and Rollback](operations/deploy-and-roll-back.md). Start with [Kustomize](../k8s/kustomization.yaml): the Tailscale Ingress targets the proxy ClusterIP Service, not the separate admin Service. CI updating the image tag in Git is not a rollout; promotion requires an ArgoCD sync. |
+| Change startup, config, listener boundaries, or shutdown | [`main.rs`](../services/oauth-proxy/src/main.rs), [`config.rs`](../services/oauth-proxy/src/config.rs) → [Service Runtime and Exposure Boundaries](architecture/service-runtime.md). See the config precedence tests and `health_and_metrics_bypass_concurrency_limit`. |
+| Change forwarding, timeouts, retries, or SSE | [`proxy.rs`](../services/oauth-proxy/src/proxy.rs) → [Trace a Proxy Request](workflows/proxy-request.md). The loopback regression `proxy_stream_idle_timeout_terminates_stalled_stream` checks that two SSE chunks arrive before a stalled stream terminates. |
+| Change OAuth headers or generic-client JSON shaping | [`provider_impl.rs`](../services/oauth-proxy/src/provider_impl.rs) → [Anthropic Client and Wire Contract](integrations/anthropic-client-contract.md). Run `cargo test -p oauth-proxy --test inc_2026_001_seam` for the local mutation regression with inert credentials; it does not test live upstream acceptance. |
+| Debug model discovery or rejected requests | [`bodyless_and_rejection_tests.rs`](../services/oauth-proxy/src/bodyless_and_rejection_tests.rs); run `cargo test -p oauth-proxy bodyless_and_rejection_tests`. Route client discovery/setup failures to [the client contract](integrations/anthropic-client-contract.md#supported-client-request-shapes), and local rejection or upstream error diagnosis to [Diagnose the Proxy](operations/diagnose-the-proxy.md#4-classify-the-actual-request-failure). |
+| Change selection, refresh, or quota handling | [`anthropic-pool`](../crates/anthropic-pool/src/pool.rs) → [Account Pool, Refresh, and Quota Failover](concepts/account-pool.md). Start with `cargo test -p anthropic-pool` for selection, cooldown, and quota classification checks; see `oauth_provider_quota_failover` in the service tests for forwarding across accounts. |
+| Add or replace an account, or debug rejected PKCE state | [`admin.rs`](../services/oauth-proxy/src/admin.rs), [`anthropic-auth`](../crates/anthropic-auth/src/lib.rs) → [OAuth Enrollment and Account Replacement](workflows/oauth-enrollment.md). See the state rejection and consumption tests in `admin.rs`. |
+| Investigate `502`, `504`, `503 pool_exhausted`, or misleading green probes | [Diagnose Proxy and Pool Incidents](operations/diagnose-the-proxy.md) and the [runbook](../docs/runbook/README.md). |
+| Diagnose CI failures, dependency-audit errors, or repository automation problems | [`mise.toml`](../mise.toml), [workflows](../.github/workflows/ci.yml) → [Validation and CI Evidence](testing/validation.md). Use its CI reproduction commands, audit troubleshooting, and automation constraints; production incidents belong in [Diagnose the Proxy](operations/diagnose-the-proxy.md). |
+| Change Kubernetes config or exposure, promote an image, or roll back | [Kustomize](../k8s/kustomization.yaml) → [Deploy, Verify, and Roll Back](operations/deploy-and-roll-back.md). The Tailscale Ingress targets the proxy ClusterIP Service, not the separate admin Service. CI updating the image tag in Git is not a rollout; promotion requires an ArgoCD sync. |
 
 ## Automated checks vs. live smoke
 
-- **Automated:** `mise run check` adds formatting and Clippy to build and test. `mise run k8s:validate` renders `k8s/` with Kustomize and checks the result with kubeconform without applying it. For telemetry changes, [`telemetry_tests.rs`](../services/oauth-proxy/src/telemetry_tests.rs) checks span metadata locally, not delivery to Phoenix. Some auth and pool tests do contact the real token endpoint with bogus inputs; these do not require enrolled accounts or a deployed proxy, but the full suite is not strictly offline.
-- **Deployment-dependent:** `mise run live:validate` needs the deployed environment and kube/Tailscale access. It checks ArgoCD and image state, tailnet health reachability, a Pi proxy request, and recent OAuth proxy spans in Phoenix. The image mismatch is a warning, and the health request alone does not establish pool usability. Use [Automated Checks and Live Validation](testing/validation.md) to choose the right checks for your change.
+- **Source checks, separate from deployment:** `mise run check` adds formatting and Clippy to build and test. `mise run k8s:validate` renders `k8s/` with Kustomize and checks the result with kubeconform without applying it. For telemetry changes, [`telemetry_tests.rs`](../services/oauth-proxy/src/telemetry_tests.rs) checks span metadata locally, not delivery to Phoenix. Some auth and pool tests do contact the real token endpoint with bogus inputs; these do not require enrolled accounts or a deployed proxy, but the full suite is not strictly offline. Prefer loopback and inert-credential tests for deterministic behavior checks.
+- **Deployment-dependent:** `mise run live:validate` needs the deployed environment and kube/Tailscale access. It checks ArgoCD and image state, tailnet health reachability, a Pi proxy request, and recent OAuth proxy spans in Phoenix. The image mismatch is a warning, and the health request alone does not establish pool usability. Use [Validation and CI Evidence](testing/validation.md) to choose the right checks for your change.
 
-The scheduled [CI-failure triager](../.github/workflows/ci-failure-triage.md) is **diagnostic automation, not a required check or live smoke test**. Twice weekly, it examines the past seven days of CI and Kubernetes Manifests runs, groups unrecovered failures, and is instructed to create deduplicated `[ci-triage]` issues with log evidence and local reproduction/remediation steps. It does not fix code, rerun workflows, or deploy. Its inference depends on the deployed proxy and tailnet access; if the automation itself fails, follow the [CI-triage dependency checks](testing/validation.md#diagnosis-depends-on-the-deployed-proxy), not just the original failing job.
+The scheduled [CI-failure triager](../.github/workflows/ci-failure-triage.md) is **diagnostic automation, not a required check or live smoke test**. Twice weekly, it examines the past seven days of CI and Kubernetes Manifests runs, groups unrecovered failures, and is instructed to create deduplicated `[ci-triage]` issues with log evidence and local reproduction/remediation steps. It does not fix code, rerun workflows, or deploy. Its inference depends on the deployed proxy and tailnet access; if the automation itself fails, follow the [automation dependency and BYOK checks](testing/validation.md#bounded-repository-automation-ci-failure-triage-and-repo-assist), not just the original failing job.
+
+[Repo Assist](../.github/workflows/repo-assist.md) has a different role: daily and on-demand maintenance, issue triage, and small tested draft PRs, including upkeep of its own PRs. Its write allowlist covers Rust and selected documentation/package files, not deployment manifests, workflows, `mise.toml`, specs, or agent configuration. Both its agent and threat-detection jobs also depend on tailnet access to the deployed proxy. See [Validation and CI Evidence](testing/validation.md#bounded-repository-automation-ci-failure-triage-and-repo-assist) for output limits, validation expectations, and inference-versus-eval constraints; neither automation replaces the source checks or live smoke above.
 
 ## Which design docs to trust
 

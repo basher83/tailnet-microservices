@@ -1,11 +1,11 @@
 ---
 type: diagnostic guide
-title: Diagnose Health, Pool, and Request Failures
+title: Diagnose Proxy and Pool Incidents
 description: Isolate tailnet routing, deployment drift, OAuth pool failures, and upstream request failures. Interpret health JSON, metrics, structured logs, and Phoenix traces without mistaking listener health for successful inference.
 tags: [operations, diagnostics, oauth, observability, proxy]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-30T07:11:13.192Z
+    at: 2026-12-06T17:46:07.901Z
 sources:
   - id: openwiki-source-a68657f2e9f62ccb5e5dd7d1
     resource: repo://crates/anthropic-auth/src/credentials.rs
@@ -25,6 +25,10 @@ sources:
     resource: repo://docs/runbook/deployment.md
   - id: openwiki-source-97e9d2392bbb827b40be6fe9
     resource: repo://docs/runbook/header-parity.md
+  - id: openwiki-source-05899233bb967a09e7850ab0
+    resource: repo://docs/runbook/monitoring.md
+  - id: openwiki-source-3c35fd493dca7153863f3ed5
+    resource: repo://docs/runbook/troubleshooting.md
   - id: openwiki-source-eeee0fa9d3226e4ce75d17d6
     resource: repo://k8s/admin-service.yaml
   - id: openwiki-source-56b66945b623519874389001
@@ -39,6 +43,8 @@ sources:
     resource: repo://mise.toml
   - id: openwiki-source-12c638addc0c5618eddcb3ee
     resource: repo://services/oauth-proxy/src/admin.rs
+  - id: openwiki-source-c0563a6d9ba77c0a588dd047
+    resource: repo://services/oauth-proxy/src/bodyless_and_rejection_tests.rs
   - id: openwiki-source-d3bd7a03738f70416156dc9b
     resource: repo://services/oauth-proxy/src/main.rs
   - id: openwiki-source-74ef110b1894f3dbb2c2d3b8
@@ -53,10 +59,10 @@ sources:
     resource: repo://services/oauth-proxy/src/telemetry_tests.rs
   - id: openwiki-source-73343b6d775ff60ab885254f
     resource: repo://services/oauth-proxy/src/telemetry.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-30T07:11:13.192Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-06T17:46:07.901Z" }
 ---
 
-# Diagnose Health, Pool, and Request Failures
+# Diagnose Proxy and Pool Incidents
 
 **Preserve evidence before restarting, syncing, or rolling back.** Start with the failing layer, not a credential reload. This is a decision guide; use the [runbook index](../../docs/runbook/README.md) for procedures and [deployment and rollback](deploy-and-roll-back.md) for promotion controls.
 
@@ -132,7 +138,7 @@ These return account IDs/statuses, not tokens. If 8080 works but 9090 does not, 
 
 ## 4. Classify the actual request failure
 
-Local proxy errors have `{"error":{"type":"proxy_error","message":"…","request_id":"req_…"}}`. Forwarded upstream errors retain the upstream status/body and filtered response headers; the same HTTP status can therefore have different origins. Inspect the body before attributing a 502/503/504 to the local proxy. The implementation is [proxy_request](../../services/oauth-proxy/src/proxy.rs); the focused integration tests below live in [main.rs](../../services/oauth-proxy/src/main.rs).
+Local proxy errors have `{"error":{"type":"proxy_error","message":"…","request_id":"req_…"}}`. Forwarded upstream errors retain the upstream status/body and filtered response headers; the same HTTP status can therefore have different origins. Buffered OAuth upstream errors do **not** acquire the proxy-generated request ID: an ID in an Anthropic error body belongs to Anthropic, not necessarily to the proxy span. Correlate the proxy ID only where present. Inspect the body before attributing a 502/503/504 to the local proxy. The implementation is [proxy_request](../../services/oauth-proxy/src/proxy.rs); most focused integration tests below live in [main.rs](../../services/oauth-proxy/src/main.rs), with bodyless requests and rejection logging covered in [bodyless_and_rejection_tests.rs](../../services/oauth-proxy/src/bodyless_and_rejection_tests.rs).
 
 | Symptom | Source-backed interpretation and focused check |
 |---|---|
@@ -142,9 +148,29 @@ Local proxy errors have `{"error":{"type":"proxy_error","message":"…","request
 | Quota-shaped 429 in OAuth mode | Known body phrases such as `5-hour` or `usage limit for your plan` trigger cooldown and another selection within the failover budget. Generic 429 is transient and returned, not account failover. Tests: `oauth_provider_quota_failover` and [quota classification tests](../../crates/anthropic-pool/src/quota.rs). |
 | Local 503 `provider error` / `pool_exhausted` | Preparation failed before that attempt reached upstream: empty, cooling, disabled, missing or unrefreshable credentials can prevent selection. Inspect embedded counts and refresh logs. Pool tests `all_exhausted_returns_error_with_counts`, `empty_pool_returns_exhausted`, and `select_disables_account_missing_from_store` cover selection failures. **Despite its name**, `oauth_provider_pool_exhausted_returns_503` only asserts the last account's upstream quota **429** is returned; it does not demonstrate a subsequent 503. |
 | Upstream 401/403 | OAuth classification disables the account and immediately returns the upstream body, without trying another account. Test: `oauth_provider_permanent_error_returns_immediately`. |
-| Local 400 versus upstream 400 | Local body-read/JSON failures use `proxy_error`; upstream model/header/prompt rejections are forwarded. If curl succeeds but Pi fails, reproduce the exact client shape against the deployed revision before changing identity headers. |
+| Local 400 versus upstream 400 | Local body-read/JSON failures use `proxy_error` and WARN `request rejected`, with `reason="body_read_error"` (including bodies over 10 MiB) or `reason="invalid_json"`. Anthropic `invalid_request_error` responses are forwarded and logged at INFO as `request completed (transient error)` in OAuth mode, not as local rejections. Both paths expose `status` and `latency_ms` in logs. |
 
-For client-specific errors use [client probes](../../docs/runbook/clients.md) and the [client contract](../integrations/anthropic-client-contract.md). For version/header drift use [header parity procedures](../../docs/runbook/header-parity.md). Current [provider code](../../services/oauth-proxy/src/provider_impl.rs) strips the retired `x-anthropic-billing-header`; older runbook claims that it is injected are not authoritative. Extra-usage behavior is an observed provider/client interaction, not a universal billing rule.
+### Quota-budget exhaustion is not a pool census
+
+WARN `request failed (all accounts quota exhausted)` means the request consumed its **startup-sized attempt budget**, then returned the final upstream quota 429. Its `failovers` field is that budget, not a count of every currently registered account. Startup sets `max_failover_attempts` to the initial account count, with a minimum of one; admin enrollment changes the live pool but does not resize that value. Hot-added accounts may remain untried in this request even if health lists them as available. This is different from local **503** `provider error: pool exhausted: …`, where selection/preparation failed before that attempt could send anything upstream.
+
+Before planning a restart to resize the budget, preserve evidence and check [pool configuration](../concepts/account-pool.md):
+
+- With `oauth.providers = []` (the committed config), startup loads all credential-store account IDs, including persisted admin additions.
+- With a non-empty static `oauth.providers` list, startup uses only those IDs. Add a new ID to that list before restarting if it must survive in the active pool; persistence alone is insufficient.
+
+Use the [deployment/restart and rollback procedure](deploy-and-roll-back.md), not a blind restart as quota or grant recovery. The [monitoring log reference](../../docs/runbook/monitoring.md#token-refresh-troubleshooting) documents this budget caveat; `error_exits_include_status_and_latency_ms_in_logs` verifies the final 429 and local 503 log fields.
+
+### Separate client compatibility failure classes
+
+| Failure class | Diagnostic action |
+|---|---|
+| Model discovery rejected locally | Empty-body **GET and HEAD** skip JSON parsing in OAuth mode, still select an account and receive OAuth headers, and forward zero bytes. `GET /v1/models` supports quota failover. A non-empty GET/HEAD still requires valid JSON; empty POST/PUT/PATCH/DELETE are rejected before pool selection. Check the deployed revision if a bodyless discovery GET gets local `Invalid JSON body`. |
+| Wrong client API or path prefix | The proxy appends the inbound path/query without translating APIs. For Copilot's Anthropic provider use `https://<proxy-tailnet-fqdn>` with **no `/v1` suffix**: the client adds `/v1/models` or `/v1/messages`. `/v1/v1/...`, OpenAI `/chat/completions` or `/responses`, and the `gh-aw` catalogue probe `/models` are routing/contract mistakes, not invalid JSON or pool failures. |
+| Stale wire identity | Upstream 400 with `details.error_code="claude_code_version_too_old"` points to per-model enforcement against the hardcoded `USER_AGENT`. Follow [header parity procedures](../../docs/runbook/header-parity.md) and on-wire capture evidence rather than guessing from a billing marker. Current [provider code](../../services/oauth-proxy/src/provider_impl.rs) advertises `claude-cli/2.1.332 (external, sdk-cli)` and strips the retired `x-anthropic-billing-header` instead of injecting it. |
+| Pi prompt-sanitizer regression | Pi/OpenClaw extra-usage 400 while curl works is a different class: compare the exact client version/request shape against the deployed proxy. The sanitizer recognizes `Pi documentation (read only when` in the older bare paragraph and newer `<docs>…</docs>` form; a changed layout can stop matching. Extend the `sanitize_pi_documentation_block_*` regression tests first, then verify the failing client locally. Do not change identity headers first or generalize the observed classifier behavior into a universal billing rule. |
+
+For setup, safe local reproduction, and detailed compatibility evidence use [client probes](../../docs/runbook/clients.md), [400 troubleshooting](../../docs/runbook/troubleshooting.md#proxy-returning-400-bad-request), and the [client contract](../integrations/anthropic-client-contract.md). The [bodyless/rejection tests](../../services/oauth-proxy/src/bodyless_and_rejection_tests.rs) pin zero-byte GET/HEAD forwarding, auth replacement, query preservation, GET failover, malformed non-empty GET, empty POST, oversized bodies, and content-free rejection logs. Sanitizer fixtures live in [provider_impl.rs](../../services/oauth-proxy/src/provider_impl.rs).
 
 ## 5. Correlate observability without overreading it
 
@@ -155,7 +181,20 @@ Use [monitoring procedures](../../docs/runbook/monitoring.md), but interpret the
 - **Failover is an event, not proof of another account reached.** `pool_failovers_total` increments on quota classification even on the last budgeted attempt. Another selection may fail. Confirm subsequent attempts/results using logs and account IDs.
 - **Response-return duration is not full generation time.** The histogram and `latency_ms` log stop before a streaming body completes; the in-flight guard also drops when the handler returns. Neither proves stream completion or counts all open streams. Idle-timeout termination adds a warning, not a retroactive error status/counter update.
 
-JSON logging uses `LOG_LEVEL`, falling back to `RUST_LOG`, then `info`. Request spans include `request_id`, method and path; account-related events carry `account_id`. Correlate these with timestamps and Phoenix metadata, not bearer tokens, authorization codes, or credential-file dumps.
+JSON logging uses `LOG_LEVEL`, falling back to `RUST_LOG`, then `info`. Request spans include `request_id`, method and path; account-related events carry `account_id`. Look at event `.fields.status`/`.fields.latency_ms` alongside `.span.request_id`, `.span.method`, and `.span.path`, rather than searching only for ERROR-level events:
+
+```bash
+# Proxy-generated rejection ID, when present in the response
+jq -c --arg id 'req_<proxy-request-id>' \
+  'select(.span.request_id == $id) | {timestamp,level,fields,span}' proxy-current.log
+
+# Upstream buffered errors may not expose the proxy ID to the client.
+# Narrow these results to the recorded incident time as well.
+jq -c 'select(.span.method == "POST" and .span.path == "/v1/messages" and .fields.status == 400)
+  | {timestamp,level,fields,span}' proxy-current.log
+```
+
+For local 400s, the response `error.request_id` matches the WARN span ID. For upstream 400s, begin with timestamp/method/path/status and the INFO transient-completion event, then use its proxy span ID to query Phoenix. Do not equate an upstream Anthropic ID with that ID. The rejection tests assert the span fields and verify a secret-like prompt sentinel never appears in logs. Keep diagnostics content-free: do not add request-body, token, authorization-code, or credential-file logging. An idle-timeout warning happens during later body polling, after handler completion; the wrapper does not explicitly attach a request ID or new request metric to it, so do not assume it provides exact-request correlation or complete stream telemetry.
 
 ### Phoenix trace checks
 

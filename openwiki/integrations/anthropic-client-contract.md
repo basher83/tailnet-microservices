@@ -1,12 +1,16 @@
 ---
 type: integration contract
-title: Anthropic Request Contract and Client Compatibility
-description: Explains which headers and system fields the Anthropic OAuth provider changes for generic clients, and how to distinguish local mutation regressions from live acceptance and plan usage.
+title: Anthropic Client and Wire Contract
+description: Defines Anthropic-compatible client setup, proxy-owned OAuth identity and body mutations, and safe checks that separate synthetic regressions from live upstream acceptance.
 tags: [anthropic, oauth, client compatibility, request contract]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-26T08:08:48.465Z
+    at: 2026-12-06T17:46:07.901Z
 sources:
+  - id: openwiki-source-7e557f213bd767975baa4dce
+    resource: repo://.github/workflows/ci-failure-triage.md
+  - id: openwiki-source-05bdb3714010f18bcb185276
+    resource: repo://.github/workflows/repo-assist.md
   - id: openwiki-source-ec4f1f87f5041613a707a769
     resource: repo://crates/anthropic-auth/src/constants.rs
   - id: openwiki-source-ec887a3675112afd94d6663b
@@ -25,6 +29,8 @@ sources:
     resource: repo://docs/runbook/header-parity.md
   - id: openwiki-source-56b66945b623519874389001
     resource: repo://k8s/config.toml
+  - id: openwiki-source-c0563a6d9ba77c0a588dd047
+    resource: repo://services/oauth-proxy/src/bodyless_and_rejection_tests.rs
   - id: openwiki-source-4d1e56cae3ae14999c81b6cd
     resource: repo://services/oauth-proxy/src/config.rs
   - id: openwiki-source-d3bd7a03738f70416156dc9b
@@ -41,14 +47,49 @@ sources:
     resource: repo://specs/generic-client-support.md
   - id: openwiki-source-041a906960c3a2419b4580ad
     resource: repo://specs/README.md
-generated: { by: "openwiki/0.9.0", at: "2026-11-30T07:11:13.192Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-06T17:46:07.901Z" }
 ---
 
-For changes to what OAuth mode sends upstream on `POST /v1/messages`, start at [`AnthropicOAuthProvider::prepare_request`](../../services/oauth-proxy/src/provider_impl.rs). This is the mutation boundary: it owns credential replacement and compatibility edits; the [proxy handler](../../services/oauth-proxy/src/proxy.rs) owns HTTP forwarding and retries. A request that passes the local contract can still be rejected by Anthropic, and a live HTTP 200 does not tell you which plan paid for it.
+For changes to what OAuth mode sends upstream, start at [`AnthropicOAuthProvider::prepare_request`](../../services/oauth-proxy/src/provider_impl.rs). This is the mutation boundary: it owns credential replacement and compatibility edits; the [proxy handler](../../services/oauth-proxy/src/proxy.rs) owns HTTP forwarding and retries. A request that passes the local contract can still be rejected by Anthropic, and a live HTTP 200 does not tell you which plan paid for it.
 
-## Where the contract applies
+## Supported client request shapes
 
-At startup, `[oauth]` selects the pool-backed provider and takes precedence over `[[headers]]`, as in the [committed Kubernetes config](../../k8s/config.toml). Without `[oauth]`, [`PassthroughProvider`](../../crates/provider/src/passthrough.rs) injects valid configured headers without injecting or overwriting `Authorization`; it does not select an account or modify the body. In particular, static `anthropic-beta` injection replaces an existing value in passthrough mode rather than merging it. See the [client runbook](../../docs/runbook/clients.md) for mode and client setup.
+The gateway forwards the incoming path and query to the configured upstream. It is **not an OpenAI protocol translator or a local model catalogue**: model discovery is an upstream request, not a proxy-maintained list. Use Anthropic request shapes, especially `POST /v1/messages` for chat and bodyless `GET /v1/models` for model discovery. OpenAI-style `/chat/completions`, `/responses`, or `/models` are not remapped to Anthropic endpoints. See the [client runbook](../../docs/runbook/clients.md) for detailed setup and smoke procedures.
+
+### Copilot Desktop: Anthropic custom provider
+
+Configure **Anthropic** (`anthropic`), not OpenAI-compatible:
+
+| Setting | Value or behavior |
+| --- | --- |
+| Base URL | A bare origin such as `https://gateway.example.invalid`, **without `/v1`**. Copilot appends `/v1/models` and `/v1/messages`; a `/v1` suffix produces `/v1/v1/...`. |
+| API key | A non-empty placeholder such as `sk-ant-oat-proxy-placeholder`, never a real Anthropic API key. OAuth mode replaces client auth. |
+| Settings validation | Bodyless `GET /v1/models`, forwarded with the selected account's OAuth headers. The returned models come from upstream. |
+| Chat | `POST /v1/messages` with Anthropic JSON. |
+
+The runbook records a successful Desktop “Gateway test” with `claude-sonnet-5-5`; that client smoke is not an evergreen guarantee of model availability.
+
+### Standalone Copilot CLI and gh-aw BYOK
+
+Standalone Copilot needs `COPILOT_MODEL` or `--model <id>`. If `COPILOT_PROVIDER_MODEL_ID` is set, it overrides the **wire model**, so `--model` alone will not switch the upstream model. Keep them aligned, or leave the provider model ID unset when switching with `--model`.
+
+For example, with placeholder deployment details:
+
+```yaml
+COPILOT_MODEL: claude-opus-5-5
+COPILOT_PROVIDER_TYPE: anthropic
+COPILOT_PROVIDER_BASE_URL: https://gateway.example.invalid
+COPILOT_PROVIDER_API_KEY: unused-gateway-strips-auth
+COPILOT_PROVIDER_MODEL_ID: claude-opus-5-5
+```
+
+In gh-aw, `engine.model` compiles to `COPILOT_MODEL`; the committed workflows pair it with matching `COPILOT_PROVIDER_MODEL_ID`. BYOK uses environment configuration, with AWF's API-proxy sidecar holding the gateway address and rewriting the sandbox's base URL. Use a non-empty placeholder key: the sidecar refuses keyless upstreams, and a bare `-` breaks gh-aw YAML generation.
+
+**Catalogue configuration differs today.** [`ci-failure-triage.md`](../../.github/workflows/ci-failure-triage.md) explicitly sets `engine.model-catalog: false` to bypass gh-aw's OpenAI-style `/models` preflight, which otherwise fails with `catalog_unavailable` on this path (the workflow notes gh-aw v1.4.0+ is required). [`repo-assist.md`](../../.github/workflows/repo-assist.md) currently **omits** that setting. The client runbook recommends `model-catalog: false` for gh-aw generally, but that recommendation is not reflected in both workflows. Treat this as a runbook/workflow discrepancy to check when compiling or diagnosing repo-assist, not as evidence that every BYOK workflow disables the catalogue. This preflight is distinct from Desktop's supported `GET /v1/models`.
+
+## Where the mutation contract applies
+
+At startup, `[oauth]` selects the pool-backed provider and takes precedence over `[[headers]]`, as in the [committed Kubernetes config](../../k8s/config.toml). Without `[oauth]`, [`PassthroughProvider`](../../crates/provider/src/passthrough.rs) injects valid configured headers without injecting or overwriting `Authorization`; it does not select an account or modify the body. In particular, static `anthropic-beta` injection replaces an existing value in passthrough mode rather than merging it.
 
 ```mermaid
 sequenceDiagram
@@ -67,9 +108,11 @@ sequenceDiagram
     H->>U: Send with serialized JSON and prepared headers
 ```
 
-*The successful OAuth path separates HTTP forwarding from account selection and request mutation.*
+*The successful OAuth messages path separates HTTP forwarding from account selection and request mutation.*
 
-The handler drops hop-by-hop headers, `Host`, and `Content-Length` before preparation. The outbound HTTP client sets the host from the upstream URL and determines the length from the new body, not from the original JSON's byte count. Invalid JSON in OAuth mode returns 400 before account selection; a preparation error, such as no available account, returns 503 rather than forwarding with the client's credentials. The pool selects round-robin among usable accounts and can refresh a near-expiry token inline. A quota-classified upstream failure puts the selected account into cooldown and starts the next failover attempt from the original filtered headers and parsed JSON; transport timeout retries within an attempt reuse the prepared request. See [Proxy Request](../workflows/proxy-request.md) for the full lifecycle.
+The handler drops hop-by-hop headers, `Host`, and `Content-Length` before preparation. The outbound HTTP client sets the host from the upstream URL and determines the length from the new body, not from the original JSON's byte count. OAuth mode parses JSON once, **except for empty-body GET and HEAD**: these still run provider preparation with a null JSON value, acquire OAuth headers, and forward zero body bytes rather than serialized `null`. A non-empty GET/HEAD body still requires valid JSON. Empty POST and malformed JSON return 400 before account selection; a preparation error, such as no available account, returns 503 rather than forwarding with the client's credentials.
+
+The pool selects round-robin among usable accounts and can refresh a near-expiry token inline. A quota-classified upstream failure puts the selected account into cooldown and starts the next failover attempt from the original filtered headers and parsed JSON; transport timeout retries within an attempt reuse the prepared request. Bodyless discovery requests use the same quota failover mechanism while retaining an empty body. See [Account Pool](../concepts/account-pool.md) and [Proxy Request](../workflows/proxy-request.md) for the full lifecycle.
 
 ## What the OAuth provider changes
 
@@ -77,24 +120,39 @@ The handler drops hop-by-hop headers, `Host`, and `Content-Length` before prepar
 | --- | --- |
 | `Authorization`, `x-api-key` | Remove both client credentials. Set `Authorization` to a Bearer credential from the selected pool account; do not forward `x-api-key`. Clients should not supply a real Anthropic API key to the OAuth gateway. |
 | `anthropic-beta` | Start with the ten entries in `REQUIRED_BETA_FLAGS`, then append unique client flags in encounter order. The implementation reads one header value with `HeaderMap::get`, splits it on commas, trims whitespace, ignores empty entries, and writes a single comma-separated value. It does not gather separately repeated header fields or merge flags from the body. |
-| `user-agent`, `x-app` | Overwrite with `claude-cli/2.1.280 (external, sdk-cli)` and `cli`, respectively. |
+| `user-agent`, `x-app` | Overwrite with `claude-cli/2.1.332 (external, sdk-cli)` and `cli`, respectively. |
 | `anthropic-version`, `anthropic-dangerous-direct-browser-access` | Overwrite with `2023-06-01` and `true`, respectively. |
-| `x-anthropic-billing-header` | Strip any client value and do not inject a replacement. The proxy does not synthesize the attribution block observed in genuine Claude Code. |
+| `x-anthropic-billing-header` | Strip any client value and do not inject a replacement. The proxy does not synthesize the attribution system block observed in genuine Claude Code. |
 
-The identity and version values are source constants, not settings supplied by generic clients. The forced beta set mirrors the ten flags captured from Claude Code 2.1.198; the two additional flags seen in 2.1.280 are not forced. Check the [beta audit](../../docs/audits/anthropic-beta-flags.md) before adding a flag: a forced flag applies to all OAuth clients, and acceptance alone does not rule out response-shape changes.
+The identity and version values are source constants, not settings supplied by generic clients. The current User-Agent matches the **2026-12-05 on-wire capture of Claude Code 2.1.332**. The ten forced betas still mirror the 2.1.198 capture, in this implementation order:
+
+```text
+oauth-2025-04-20
+interleaved-thinking-2025-05-14
+context-management-2025-06-27
+claude-code-20250219
+prompt-caching-scope-2026-01-05
+advanced-tool-use-2025-11-20
+extended-cache-ttl-2025-04-11
+thinking-token-count-2026-05-13
+advisor-tool-2026-03-01
+cache-diagnosis-2026-04-07
+```
+
+The two additional flags seen in both 2.1.280 and 2.1.332, `thinking-binding-controls-2026-08-01` and `message-threads-2026-08-12`, are **not forced**; client-supplied extras can still join the union. Check the [beta audit](../../docs/audits/anthropic-beta-flags.md) before adding a flag: a forced flag applies to all OAuth clients, and acceptance alone does not rule out response-shape changes. Its dated streaming check found that `thinking-token-count-2026-05-13` adds nullable `estimated_tokens` to thinking deltas; a plain-request 200 is not sufficient validation of streaming consumers.
 
 ### System messages and client-specific behavior
 
 `inject_system_prompt` uses `REQUIRED_SYSTEM_PROMPT_PREFIX` whenever `model` is a string, including for Haiku. A missing `system` becomes an array with one prefix text block. A string becomes an array, with a separate prefix block only if the string does not already start with the prefix. An array keeps its blocks and metadata, including `cache_control`; the code checks **any** text block for the prefix at the start of its text before deciding whether to prepend it. Missing or non-string `model` skips prefix injection, and a `system` value that is neither a string nor an array is left alone.
 
-Next, the Pi sanitizer checks only `system` strings and text blocks, not the user messages or tools. It removes the recognized Pi documentation-routing hint. For Pi 0.87.1's tagged shape it removes the matching `<docs>` element while keeping surrounding sections such as `<cwd>` and extension notes. For the older bare paragraph it retains the preceding text and the subsequent `Current date:` and `Current working directory:` lines, not the rest of the tail. Unmatched text is unchanged. If Pi alone starts getting an extra-usage 400 while a minimal client works, check the client version and whether the hint still matches before changing identity headers. The [client runbook](../../docs/runbook/clients.md) covers Pi's client-shaping placeholder and the observed prompt-layout regression; its bullet about injecting the billing header predates the current stripping behavior.
+Next, the Pi sanitizer checks only `system` strings and text blocks, not the user messages or tools. It removes the recognized Pi documentation-routing hint. For Pi 0.87.1's tagged shape it removes the matching `<docs>` element while keeping surrounding sections such as `<cwd>` and extension notes. For the older bare paragraph it retains the preceding text and the subsequent `Current date:` and `Current working directory:` lines, not the rest of the tail. Unmatched text is unchanged. If Pi alone starts getting an extra-usage 400 while a minimal client works, check the client version and whether the hint still matches before changing identity headers. The [client runbook](../../docs/runbook/clients.md) covers Pi's client-shaping placeholder and the observed prompt-layout regression.
 
 The provider otherwise leaves the JSON values for model, messages, tools, parameters, and `stream` alone; this is not byte-for-byte preservation of the serialized body. The [generic-client spec](../../specs/generic-client-support.md) records a tool-name compatibility fix made **client-side** for Forgeflare. [OpenClaw tool rewriting](../../specs/openclaw-tool-rewrite.md) is a [deferred draft](../../specs/README.md), not a supported proxy profile or a guarantee that arbitrary tool sets are accepted.
 
 ## Validate the right thing
 
-1. **Local mutation regression.** Run `cargo test -p oauth-proxy --test inc_2026_001_seam inc_2026_001_d002`. The [seam test](../../services/oauth-proxy/tests/inc_2026_001_seam.rs) calls the real provider twice with temporary stores and inert, non-expiring credentials. The [D002 fixture](../../services/oauth-proxy/tests/D002-fixture.json) is synthetic, not a traffic capture; it supplies an overlapping beta and a client-only beta. The test checks the ordered union, exact captured User-Agent, other fixed headers, credential replacement, billing-header absence, and whole-body equality apart from the expected `system` addition. It requires consistent observations across both runs. It does not send the request to Anthropic or exercise live SSE. For a sanitizer change, extend the provider's focused tests for tagged, legacy, and nonmatching shapes; the seam fixture has no Pi prompt. The service's local echo tests separately exercise forwarding through the handler, including billing-header stripping and beta merging. See [Validation](../testing/validation.md).
-2. **Live acceptance and header parity.** Use the [header parity runbook](../../docs/runbook/header-parity.md) for re-capture and the [client runbook](../../docs/runbook/clients.md) for the affected client's smoke check. Compare the on-wire `user-agent`, not the debug attribution version, when investigating `claude_code_version_too_old`. The [provenance audit](../../docs/audits/header-provenance.md) records that for `claude-fable-5-1` in INC-2026-001, changing only the User-Agent cleared the 400; changing only the old billing version did not. Earlier debug attribution lines did not establish that the string was an HTTP header. The 2.1.280 capture found attribution in a `system` block instead, and a later live A/B got 200 both with and without the legacy header. That is why the proxy strips it instead of updating the old constant or copying the block.
+1. **Local mutation regression.** Run `cargo test -p oauth-proxy --test inc_2026_001_seam inc_2026_001_d002`. The [seam test](../../services/oauth-proxy/tests/inc_2026_001_seam.rs) calls the real provider twice with temporary stores and inert, non-expiring credentials. The [D002 fixture](../../services/oauth-proxy/tests/D002-fixture.json) is synthetic, not a traffic capture; it supplies an overlapping beta and a client-only beta. The test checks the ordered union, exact captured User-Agent, other fixed headers, credential replacement, billing-header absence, and whole-body equality apart from the expected `system` addition. It requires consistent observations across both runs. It does not send the request to Anthropic or exercise live SSE. For a sanitizer change, extend the provider's focused tests for tagged, legacy, and nonmatching shapes; the seam fixture has no Pi prompt. The service's local echo tests separately exercise forwarding through the handler, including billing-header stripping and beta merging. The [bodyless tests](../../services/oauth-proxy/src/bodyless_and_rejection_tests.rs) cover GET path/query preservation, OAuth credential replacement, zero-byte GET/HEAD forwarding, GET quota failover, malformed non-empty GET, and empty POST rejection. These use a local upstream, not Anthropic's live model list. See [Validation](../testing/validation.md).
+2. **Live acceptance and header parity.** Use the [header parity runbook](../../docs/runbook/header-parity.md) for re-capture and the [client runbook](../../docs/runbook/clients.md) for the affected client's smoke check. Compare the on-wire `user-agent`, not the debug attribution version, when investigating `claude_code_version_too_old`. The [provenance audit](../../docs/audits/header-provenance.md) records that for `claude-fable-5-1` in INC-2026-001, changing only the User-Agent cleared the 400; changing only the old billing version did not. On 2026-12-05, `claude-fable-5-2` rejected the old 2.1.280 identity with a 2.1.290 minimum, prompting the 2.1.332 capture and constant update. These are dated observations, not proof that a local test establishes acceptance for a newer model. Earlier debug attribution lines did not establish that the string was an HTTP header. The 2.1.280 capture found attribution in a `system` block instead, and the 2026-09-23 live D003 A/B got 200 both with and without the legacy header. That is why the proxy strips it instead of updating the old constant or copying the block. Update identity constants only from capture evidence, review beta blast radius separately, update the seam expectation, and run `mise run ci` before a live affected-client smoke.
 3. **Plan usage.** The live A/B showed acceptance, not how the request was billed. Treat the Pi extra-usage symptom as a separate observation about client shape, not as proof that a successful seam test or a 200 implies Max-plan usage. For failures, see [Diagnose the Proxy](../operations/diagnose-the-proxy.md).
 
 For shared diagnostics, follow the seam test's example: keep only allowlisted public compatibility headers, status or error codes, and boolean protection checks. Use placeholders for deployment details; do not include credentials, full header maps, or request content in examples, logs, or shared captures.

@@ -1,11 +1,11 @@
 ---
 type: architecture
-title: Service Runtime and Traffic Boundaries
+title: Service Runtime and Exposure Boundaries
 description: Explains how the proxy binary selects and assembles its provider, how Kubernetes routes data, monitoring, and admin traffic, and what drains on shutdown.
 tags: [runtime, architecture, kubernetes, tailscale, oauth]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-26T08:08:48.465Z
+    at: 2026-12-06T17:46:07.901Z
 sources:
   - id: openwiki-source-a68657f2e9f62ccb5e5dd7d1
     resource: repo://crates/anthropic-auth/src/credentials.rs
@@ -35,6 +35,8 @@ sources:
     resource: repo://services/oauth-proxy/Cargo.toml
   - id: openwiki-source-12c638addc0c5618eddcb3ee
     resource: repo://services/oauth-proxy/src/admin.rs
+  - id: openwiki-source-c0563a6d9ba77c0a588dd047
+    resource: repo://services/oauth-proxy/src/bodyless_and_rejection_tests.rs
   - id: openwiki-source-4d1e56cae3ae14999c81b6cd
     resource: repo://services/oauth-proxy/src/config.rs
   - id: openwiki-source-d3bd7a03738f70416156dc9b
@@ -51,7 +53,7 @@ sources:
     resource: repo://specs/operator-migration-addendum.md
   - id: openwiki-source-041a906960c3a2419b4580ad
     resource: repo://specs/README.md
-generated: { by: "openwiki/0.9.0", at: "2026-11-30T07:11:13.192Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-06T17:46:07.901Z" }
 ---
 
 `anthropic-oauth-proxy` is a single Tokio/Axum binary. It owns upstream request forwarding, serves health and metrics on the proxy listener, and can run an OAuth account-management listener in the same process. The Tailscale Operator, not the binary, owns tailnet exposure.
@@ -64,7 +66,9 @@ generated: { by: "openwiki/0.9.0", at: "2026-11-30T07:11:13.192Z" }
 2. **Validate before listening.** The file must be readable and deserialize with the required `[proxy]` fields, including a socket address and upstream URL. [`Config::load`](../../services/oauth-proxy/src/config.rs) rejects non-HTTP(S) or unparseable upstream URLs, zero `timeout_secs` or `max_connections`, invalid names or values in active static headers, and, in OAuth mode, an empty credential path or zero cooldown, refresh interval, or refresh threshold. A present `[oauth]` selects OAuth even if `[[headers]]` is also present: the loader warns and clears those headers before validating header syntax. Without `[oauth]`, passthrough works even with no static header entries.
 3. **Assemble the provider and bind.** The binary builds a reusable `reqwest::Client` with a 5-second connect timeout, distinct from the configured proxy timeout. In passthrough mode, `PassthroughProvider` applies configured headers without overwriting `Authorization`, leaves the body opaque to the provider, and has no account failover. In OAuth mode, the binary loads a JSON `CredentialStore` and builds a pool from `oauth.providers`, or from every stored account ID if that list is empty. A missing credential file is initialized as an empty store; failure to read, parse, or initialize the store is a startup error. The pool is shared by `AnthropicOAuthProvider` and a background task that periodically refreshes tokens nearing expiry. The proxy's per-request failover budget is set at startup from the initial ID count, with a minimum of one; it is not recalculated when an account is enrolled. Failure to bind the main proxy listener aborts startup.
 
-[`Provider`](../../crates/provider/src/lib.rs) is the extension boundary for upstream auth: the router does not choose credentials per request. The proxy asks the selected provider whether it needs JSON, delegates request preparation and upstream error classification/reporting, and gets provider-specific status for `/health`. The OAuth implementation selects a pool account, replaces client auth with its Bearer token, and can rewrite request JSON. See [Proxy request workflow](../workflows/proxy-request.md) for timeout, streaming, and failover behavior.
+[`Provider`](../../crates/provider/src/lib.rs) is the extension boundary for upstream auth: the router does not choose credentials per request. The proxy uses `needs_body()` to decide whether to parse request JSON, delegates request preparation and upstream error classification/reporting, and gets provider-specific status for `/health`. The OAuth implementation selects a pool account, replaces client auth with its Bearer token, and can rewrite request JSON.
+
+`needs_body()` is not an unconditional JSON requirement: empty `GET` and `HEAD` requests skip parsing even in OAuth mode. The proxy still calls `prepare_request` with `Value::Null`, so account selection and OAuth header injection still happen, while the outgoing body remains zero bytes. Non-empty `GET`/`HEAD` bodies still require valid JSON in OAuth mode, as do other methods; an empty `POST`, for example, fails locally with 400 before account selection. Passthrough skips JSON parsing and forwards the original body bytes. See [Proxy request workflow](../workflows/proxy-request.md) for detailed timeout, streaming, and failover branches.
 
 ## Traffic boundaries in the committed deployment
 
@@ -119,4 +123,5 @@ In production, SIGINT or Unix SIGTERM causes `main` to send a one-shot notificat
 
 - Config tests cover CLI-over-env path selection, required fields and invalid values, OAuth precedence, and the credential-file override.
 - Router tests exercise a slow upstream with one proxy slot to check the monitoring bypass, and verify that OAuth health includes pool details. The admin-router test checks that `/v1/messages` returns 404 on the admin router; it is not an Ingress test.
+- [Bodyless-request integration tests](../../services/oauth-proxy/src/bodyless_and_rejection_tests.rs) verify empty OAuth `GET`/`HEAD` forwarding with account headers, bodyless `GET` failover, JSON validation for non-empty `GET`, and local rejection of empty `POST` before account selection.
 - State-model tests exercise the drain timeout, redundant shutdown, and terminal `Stopped` behavior. They do not send OS signals or test exporter flush. Check live routing and rollout behavior separately using [Deploy and roll back](../operations/deploy-and-roll-back.md) and [Diagnose the proxy](../operations/diagnose-the-proxy.md).

@@ -1,11 +1,11 @@
 ---
 type: runtime concept
-title: Account Selection, Quota, and Token Refresh
+title: Account Pool, Refresh, and Quota Failover
 description: Explains how the OAuth pool selects accounts, reacts to inference quota and token failures, and rebuilds its state from persisted credentials after a pod replacement.
 tags: [OAuth, account pool, quota, token refresh, persistence]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-26T08:08:48.465Z
+    at: 2026-12-06T17:46:07.901Z
 sources:
   - id: openwiki-source-ec4f1f87f5041613a707a769
     resource: repo://crates/anthropic-auth/src/constants.rs
@@ -27,6 +27,8 @@ sources:
     resource: repo://k8s/pvc.yaml
   - id: openwiki-source-12c638addc0c5618eddcb3ee
     resource: repo://services/oauth-proxy/src/admin.rs
+  - id: openwiki-source-c0563a6d9ba77c0a588dd047
+    resource: repo://services/oauth-proxy/src/bodyless_and_rejection_tests.rs
   - id: openwiki-source-4d1e56cae3ae14999c81b6cd
     resource: repo://services/oauth-proxy/src/config.rs
   - id: openwiki-source-d3bd7a03738f70416156dc9b
@@ -35,7 +37,7 @@ sources:
     resource: repo://services/oauth-proxy/src/provider_impl.rs
   - id: openwiki-source-d4f0ea705063a137812f11b7
     resource: repo://services/oauth-proxy/src/proxy.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-30T07:11:13.192Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-06T17:46:07.901Z" }
 ---
 
 The pool decides **which account can serve a request**; the credential store supplies **which tokens that account uses**. The proxy constructs the pool only in `[oauth]` mode. `AnthropicOAuthProvider` calls `Pool::select` during request preparation, replaces client `Authorization` and `x-api-key` headers with the selected OAuth Bearer credential, and returns the account ID so the proxy can attribute upstream errors. Passthrough mode does not use the pool. See the [proxy request workflow](../workflows/proxy-request.md) for the rest of the forwarding path.
@@ -74,6 +76,10 @@ The OAuth provider's inference classifier checks a 429 body for case-insensitive
 
 The inference-attempt budget for quota failover is the **startup** membership count, at least one; admin changes don't resize it. If the final attempt gets a quota 429, that response is returned. If another attempt is allowed but cannot select an account, the response is 503 instead.
 
+This is a budget of selection/forwarding rounds, **not a guarantee that each live account is tried exactly once**. Every round calls selection against the shared cursor and mutable statuses; there is no request-local set of tried IDs. Concurrent requests also advance that cursor, and quota failures make accounts ineligible until their cooldown expires. Hot-added accounts are immediately live members but can remain untried when a request runs out of its original budget. For example, starting with one account fixes the budget at one: a quota 429 ends that request even if another account was subsequently enrolled. Later requests can select the new member. Restart recalculates the budget, loading all persisted IDs when `oauth.providers = []`; with explicit providers, add the new ID to that list before restarting.
+
+`Transient` is a classification, not a retry instruction: inference HTTP 408, 5xx, and other non-quota/non-auth errors are also returned immediately without account failover or pool-state changes. Separately, the proxy retries an elapsed upstream response timeout up to three sends, with 100 ms between sends, using the same prepared account, headers, and body. A request-send error returns 502 rather than entering that retry path; exhausted response-timeout attempts return 504. See [service runtime](../architecture/service-runtime.md) for the surrounding timeout boundaries.
+
 ## Two paths to the token endpoint
 
 Both paths POST a refresh-token grant to `https://platform.claude.com/v1/oauth/token`, separate from the inference upstream. The thresholds answer different questions:
@@ -83,7 +89,7 @@ Both paths POST a refresh-token grant to `https://platform.claude.com/v1/oauth/t
 | Request-time selection | A selectable account's access token is expired or expires within a hard-coded **60 seconds**. Selection waits for the refresh and uses the new access token if it succeeds. | Skip this candidate for this scan, without disabling it or falling back to its old access token. |
 | Background task | After skipping the immediate first tick, scan a snapshot of **all current pool IDs**, including cooling and disabled members, not every ID in the credential file. Skip missing credentials and tokens outside `refresh_threshold_secs`. The shipped interval is **300 seconds** and the threshold is **900 seconds**. | Leave status unchanged; an eligible account can be retried on a later cycle. |
 
-For a non-success refresh response, HTTP 401/403 or a top-level JSON `error` of `invalid_grant` (including HTTP 400) is permanent. Both paths mark the account `Disabled`; inline selection continues scanning. Other failures, such as transport errors, 429, 5xx without `invalid_grant`, and malformed success responses, are transient. A token-endpoint 429 does not go through inference quota classification. A successful background refresh does not clear a cooldown or re-enable a disabled account.
+For a non-success refresh response, HTTP 401/403 or a top-level JSON `error` of `invalid_grant` (including HTTP 400) is permanent. Both paths mark the account `Disabled`; inline selection continues scanning. Other failures, such as transport errors, 429, 5xx without `invalid_grant`, and malformed success responses, are transient. A token-endpoint 429 does not go through inference quota classification. A successful background refresh does not clear a cooldown or re-enable a disabled account. For permanently rejected credentials, follow [OAuth enrollment and account replacement](../workflows/oauth-enrollment.md), rather than waiting for background refresh to restore availability.
 
 ## What a successful refresh saves
 
@@ -97,4 +103,8 @@ For investigation, distinguish `pool_token_refreshes_total` and refresh persiste
 
 - [Pool tests](../../crates/anthropic-pool/src/pool.rs) exercise round-robin order, cooldown and disabled skips, lazy cooldown expiry, and missing credentials. The expired-token test calls the real token endpoint and asserts selection moves on after failure, not that the resulting status is always `Disabled`.
 - [Quota tests](../../crates/anthropic-pool/src/quota.rs) and [token error tests](../../crates/anthropic-auth/src/token.rs) cover the two classifiers independently. The [proxy tests](../../services/oauth-proxy/src/main.rs) use a local upstream to check quota 429 followed by success and that an inference 401 returns after one call.
+- Despite its name, `oauth_provider_pool_exhausted_returns_503` in the proxy tests asserts the final upstream **429** with a one-attempt budget, not a preparation-time 503. Interpret the assertion rather than the test name.
+- [Bodyless forwarding tests](../../services/oauth-proxy/src/bodyless_and_rejection_tests.rs) verify empty OAuth GET/HEAD requests keep zero-byte bodies; the GET quota-failover case checks that successive attempts carry the two different account tokens. Failover is not limited to JSON POST requests.
 - [Credential store tests](../../crates/anthropic-auth/src/credentials.rs) cover cold-start file creation, save/load round-trip, and concurrent writes within one shared store. They do not test serialization of refresh HTTP calls.
+
+See [validation](../testing/validation.md) for the wider test workflow.

@@ -1,11 +1,11 @@
 ---
 type: operational guide
-title: Kubernetes Deployment, Promotion, and Rollback
+title: Deploy, Verify, and Roll Back
 description: Follow proxy code and configuration from Git through validation and manual ArgoCD promotion. Verify the running image and request path, and choose between a Git revert and emergency rollout undo.
 tags: [kubernetes, deployment, gitops, rollback, operations]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-30T07:11:13.192Z
+    at: 2026-12-06T17:46:07.901Z
 sources:
   - id: openwiki-source-164e2da859b5277df81c7d94
     resource: repo://.github/workflows/ci.yml
@@ -49,10 +49,10 @@ sources:
     resource: repo://services/oauth-proxy/src/provider_impl.rs
   - id: openwiki-source-f9962f3f6432e20b3f8a6c5a
     resource: repo://services/oauth-proxy/src/service.rs
-generated: { by: "openwiki/0.9.0", at: "2026-11-30T07:11:13.192Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-06T17:46:07.901Z" }
 ---
 
-# Kubernetes Deployment, Promotion, and Rollback
+# Deploy, Verify, and Roll Back
 
 **A green CI run makes a change eligible for deployment; it does not put that change into service.** Git defines the desired manifests, ArgoCD applies them when an operator syncs, and Kubernetes replaces the pod. Verify those steps separately.
 
@@ -73,13 +73,13 @@ flowchart TD
 ```
 *Runtime CI publishes a SHA-tagged image and updates Git; manifest-only CI validates without publishing an image. Both paths depend on an operator to promote the desired revision.*
 
-- **Runtime changes.** The [runtime workflow](../../.github/workflows/ci.yml) gates the Docker job on formatting, Clippy, dependency audit, workspace tests, and a release build. Pull requests can build the image but do not push it. Qualifying pushes to `main` or `v*` tags publish to GHCR, but only a `main` push runs the tag-update job. That job writes `sha-<7char>` to `newTag` and pushes a `[skip ci]` commit if the tag changed. The image tag names the code commit, not the later Git revision that selects it. Kustomize substitutes that tag for the base Deployment's `:main`; leave `newTag` to CI.
-- **Manifest-only changes.** A `k8s/`-only change does not run runtime CI. The [manifest workflow](../../.github/workflows/manifests.yml) runs `mise run k8s:validate`, which renders `k8s/` with `kubectl kustomize` and checks the result with `kubeconform`. It neither contacts the cluster nor publishes an image. Mixed runtime and Kubernetes changes can trigger both workflows. Review the rendered state and wait for the intended tag-update commit before promoting a mixed change meant to ship together.
+- **Runtime changes.** The [runtime workflow](../../.github/workflows/ci.yml) has independent lint (formatting and Clippy), dependency audit, workspace test, and release-build jobs; Docker requires all four to succeed. The release-build task also checks that the proxy binary exists, is nonempty, and is at most 15 MiB. Pull requests can build the image but do not push it. Qualifying pushes to `main` or `v*` tags publish to GHCR, but only a `main` push runs the tag-update job. That job writes `sha-<7char>` to `newTag` and pushes a `[skip ci]` commit if the tag changed. The image tag names the code commit, not the later Git revision that selects it. Kustomize substitutes that tag for the base Deployment's `:main`; leave `newTag` to CI.
+- **Manifest-only changes.** A `k8s/`-only change does not run runtime CI. The separate [manifest workflow](../../.github/workflows/manifests.yml) is path-filtered on `k8s/**`, `mise.toml`, and `.github/workflows/manifests.yml` for pushes to `main` and pull requests targeting `main`. It runs `mise run k8s:validate`, which renders `k8s/` with `kubectl kustomize` and checks the result with `kubeconform`. It neither contacts the cluster nor publishes an image. Mixed runtime and Kubernetes changes can trigger both workflows. Review the rendered state and wait for the intended tag-update commit before promoting a mixed change meant to ship together.
 - **Promotion.** The [runbook's sync procedure](../../docs/runbook/deployment.md#how-deployments-work) documents an externally owned ArgoCD Application tracking `main` at `k8s/` with no auto-sync. `OutOfSync` can be expected while a change awaits promotion. Use the documented manual sync, not an auto-sync policy change. For first-time setup or an intentional direct apply, use the [bootstrap procedure](../../docs/runbook/deployment.md#bootstrap-deploy); the public GHCR image does not require a pull secret. A fresh PVC still needs OAuth account enrollment before authenticated requests can succeed.
 
 ## What a rollout replaces—and what it keeps
 
-The [Dockerfile](../../Dockerfile) builds the release `anthropic-oauth-proxy` binary and runs it directly as UID 1000. The [Deployment](../../k8s/deployment.yaml) mounts config read-only at `/etc/anthropic-oauth-proxy` and points `CONFIG_PATH` to the mounted `config.toml`. Change [k8s/config.toml](../../k8s/config.toml) in Git rather than editing a live ConfigMap. The [Kustomization](../../k8s/kustomization.yaml) generates a content-hashed ConfigMap name and rewrites the Deployment's volume reference. When a config change is synced, the new reference changes the pod template; the replacement process reads the file at startup rather than hot-reloading it.
+The [Dockerfile](../../Dockerfile) builds the release `anthropic-oauth-proxy` binary in a Rust builder stage, copies it into a Debian slim runtime with CA certificates, and runs it directly as UID 1000. The [Deployment](../../k8s/deployment.yaml) enforces UID/GID 1000 and non-root execution, drops all capabilities, disables privilege escalation, and makes the root filesystem read-only. Pod-level `fsGroup: 1000` supplies the group ownership setting for mounted storage. It mounts config read-only at `/etc/anthropic-oauth-proxy` and points `CONFIG_PATH` to the mounted `config.toml`. Change [k8s/config.toml](../../k8s/config.toml) in Git rather than editing a live ConfigMap. The [Kustomization](../../k8s/kustomization.yaml) generates a content-hashed ConfigMap name and rewrites the Deployment's volume reference. When a config change is synced, the new reference changes the pod template; the replacement process reads the file at startup rather than hot-reloading it.
 
 - **Expect a brief interruption.** The Deployment has one replica and uses `Recreate`: on a template update, the old pod goes away before the new one comes up. Tailnet clients can see 502s until the replacement is ready. [Preserve the current pod's logs](../../docs/runbook/README.md#quick-reference) before syncing, restarting, or undoing a rollout.
 - **Credentials outlive the pod, not the claim.** The separate [PVC](../../k8s/pvc.yaml) is `ReadWriteOnce` and mounted at `/data`. The proxy loads `/data/credentials.json` at startup, so pod replacement or rollback reuses the credentials that are on disk now; it does not restore an older credential snapshot. Keep the claim intact. In-progress PKCE enrollment is held in process memory, so a restart loses it and separate replicas cannot share it. See [Account Pool](../concepts/account-pool.md) and the [credential persistence runbook](../../docs/runbook/accounts.md#credential-persistence).
@@ -88,7 +88,7 @@ The [Dockerfile](../../Dockerfile) builds the release `anthropic-oauth-proxy` bi
 
 ## Verify the promoted release
 
-**Read the selected image from Git; do not infer it from the base Deployment's `:main` tag.** From the repository root, inspect and render the checkout you intend to promote:
+**Read the selected image from Git; do not infer it from the base Deployment's `:main` tag.** These are read-only source and render checks, not a deployment. From the repository root, inspect and render the checkout you intend to promote:
 
 ```bash
 git rev-parse HEAD
@@ -106,6 +106,8 @@ The rendered image must use the `newTag` selected in [k8s/kustomization.yaml](..
 [`mise run live:validate`](../../mise.toml) is an operator-side check that requires live access. It compares `origin/main`'s tag with the **Deployment template** image and reports the last ArgoCD sync revision and time. Tag drift is a warning, not a failing gate. The task also checks cluster objects, tailnet `/health`, a Pi smoke request, and recent Phoenix proxy spans. Offline checks cannot verify those: for example, the Rust test `health_and_metrics_bypass_concurrency_limit` tests probe responsiveness under proxy load, and `roundtrip_save_load` tests credential reload from disk, not a real PVC. See [Validation](../testing/validation.md), [Service Runtime](../architecture/service-runtime.md), and [Diagnose the Proxy](./diagnose-the-proxy.md).
 
 ## Reverse a bad rollout
+
+**Live mutations:** bootstrap apply, ArgoCD sync, restart, and rollout undo change cluster state. The verification checks above do not promote a release; the end-to-end smoke request does exercise the upstream API. Preserve logs and review the desired revision before taking a mutating action.
 
 | Situation | Action |
 | --- | --- |

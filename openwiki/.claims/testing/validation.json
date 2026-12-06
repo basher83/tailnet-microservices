@@ -1,25 +1,25 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:50a57637a4a402873c855fa552c57a8a0626716331110a5bcfa5eebc5c919504",
+  "pageVersion": "sha256:30aadfebae1a998c6182571074f8f06cdcfd88f053a637abcbd66f17bc7331e8",
   "claims": [
     {
       "id": "claim_745fb65d3691460ab4baf784281ceb37",
       "statement": "The proxy HTTP tests exercise the Axum router in process with a fake upstream on loopback, verifying header injection, body and query forwarding, and removal of upstream hop-by-hop response headers without requiring Anthropic credentials or a cluster.",
       "evidence": [
         {
-          "resource": "repo://services/oauth-proxy/src/main.rs#L1120-L1163",
+          "resource": "repo://services/oauth-proxy/src/main.rs#L1123-L1166",
           "version": "repo-lines-v1:sha256:dcd1365e37749d1396dd4c878a694cafdcfe860bfebdcdc9ff767e611a75d3b6:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxMTU4MGZhOGQxNzIyNDk1NDM5ZGRiN2M3ZGUwZTc1MzgzYzViYjMzZWNkYWRlNWMxOTFkMzdlMDEwYjllNzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE3YTU4MDA3MGY1NTVjNGE5NWI4M2E2ZTA0NTk1NzVkODg1NGQ1YzEzODQ1MGJkNDMwZjE5NmM2NzcwNTcyYTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJmMmU4MjQ2MDdkMmE2ZDNmZDA1NTBmOTMwY2M4NzExMWVkNGYwMGU4NjcwNTY2ZGFhNjM4ZmU3OGE2ZWZmZDEifQ"
         },
         {
-          "resource": "repo://services/oauth-proxy/src/main.rs#L443-L512",
+          "resource": "repo://services/oauth-proxy/src/main.rs#L446-L515",
           "version": "repo-lines-v1:sha256:ae70b28d93b23c5876175a34bd683695bdab349d07c2828f17ebd795b1e25cf1:eyJzZWxlY3RlZExpbmVDb3VudCI6NzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM3Mjg1OTFiNDc0YzUwZTcxYjAwNjU4YWI0MjA0ZGNhYjJhZWRkYjE2ODlhOGNmY2Y5YWM5ZWJjZWI1Mjc4ZDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZmMjhkNDBkN2IyNGJmZmI1MjhiN2FiY2I0YWY0ODQwYzVlMGYzY2E4ODI4OWJiOGRlODI2OWU5OGQ1Y2YxZDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY1MDI5NTlhZDUyNzc4NDk2YmRkMTE2NjUzMDA3YmYyMDVlYjEwNzRiZDFjYTJjMjFiZGNlNDliOWE3YjY3OTEifQ"
         },
         {
-          "resource": "repo://services/oauth-proxy/src/main.rs#L565-L612",
+          "resource": "repo://services/oauth-proxy/src/main.rs#L568-L615",
           "version": "repo-lines-v1:sha256:5f33c0fa5f736fee26fbc53c7bcce83689bd3ba27c0a1cd0f0e42c28d52c6bb8:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIxZjhhNjJlODRiNDE1ZDU5YWRlOTJmNjM0NTczYmZlOWFhNDFkMTBiYmRmZGViN2YyMDQ0NGU0MTg0NGY3ZjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE3YTU4MDA3MGY1NTVjNGE5NWI4M2E2ZTA0NTk1NzVkODg1NGQ1YzEzODQ1MGJkNDMwZjE5NmM2NzcwNTcyYTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMwMWRkYmM5MGZmNTYwZmFhM2M4MjcwYzA0MjdhNTFiNjlhMDA2NjYxZWEyY2E4M2Y5MjkwNTBiZTQ1MDA1NDcifQ"
         },
         {
-          "resource": "repo://services/oauth-proxy/src/main.rs#L921-L984",
+          "resource": "repo://services/oauth-proxy/src/main.rs#L924-L987",
           "version": "repo-lines-v1:sha256:160f2836481383981bee7a17adb8c6374d32561abcf797786338de0baa5ef7fe:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVkMzc4ZTQyMDQ2OWY2OTc5NjA5MjA0NzhhOTIxYzNlYWMxNWMwMzUyYTE5NDNiYTg5YWI3OGUxM2E0MTExYTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE3YTU4MDA3MGY1NTVjNGE5NWI4M2E2ZTA0NTk1NzVkODg1NGQ1YzEzODQ1MGJkNDMwZjE5NmM2NzcwNTcyYTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA2YTcxYTM5Y2NlYTEwZGNjNjZlN2RkMWY2MjEzZDAyYWQyOGNkMjZiYjA0NzM4NmI3NDQyYTI2NGIzZDg0YWMifQ"
         }
       ]
@@ -29,7 +29,7 @@
       "statement": "OAuth inference tests with a local upstream verify that a quota-shaped 429 can lead to a second upstream attempt and success, while a permanent upstream 401 is returned after one call.",
       "evidence": [
         {
-          "resource": "repo://services/oauth-proxy/src/main.rs#L3189-L3325",
+          "resource": "repo://services/oauth-proxy/src/main.rs#L3192-L3328",
           "version": "repo-lines-v1:sha256:1b0106d2ce414e615278994b4aaf52a27953aa2865fdcd91a2400e0febf705a1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTM3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4MmNmODMxMTZmMzhmOTE5OTQ0NGU3MTU1ZDQzYTdiZTkzYjdlYWRlNWFiM2M1MTRjODk0OWE3NzFlMjYxY2NhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0ODkzZjQwZTM3ODFlYjg5NmM4MmQwNDZhMDgwNjdhMTFlMzVjZGYyZjFkZmFmMjZmZWE5MGI4ZGI2Njc2NDEzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIxN2E1ODAwNzBmNTU1YzRhOTViODNhNmUwNDU5NTc1ZDg4NTRkNWMxMzg0NTBiZDQzMGYxOTZjNjc3MDU3MmE5IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIyNTdiNjI1MTlkZTJhN2JiNTEzMzEzODYzNTczYmY2NThlMDU2MTIwZGMzZTNmMjI0NTJlNGE5ZGEzNzQ1NmM4In0"
         }
       ]
@@ -39,7 +39,7 @@
       "statement": "Despite its name, oauth_provider_pool_exhausted_returns_503 asserts that the current one-account request with an attempt limit of one returns the upstream 429, not 503.",
       "evidence": [
         {
-          "resource": "repo://services/oauth-proxy/src/main.rs#L3328-L3378",
+          "resource": "repo://services/oauth-proxy/src/main.rs#L3331-L3381",
           "version": "repo-lines-v1:sha256:3a79e650a1777f556a7d18be37a613d9cafc1c692ca4c6891b4cf3a2549d7eef:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1OTQ1ZTJkMjFlYzQyYjc1Mzk4MzY0NmRlYzg5MWE5YWNiNzM1MjQ5ZDJlNGFkMzdhODMzNTYwNjQzOTA4OTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE3YTU4MDA3MGY1NTVjNGE5NWI4M2E2ZTA0NTk1NzVkODg1NGQ1YzEzODQ1MGJkNDMwZjE5NmM2NzcwNTcyYTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNiNGE4OWI0NjM5YzRmOWMyNTM3ZjlmNGI5OGFkZWY4ZDkyODY1ODA4MzMwYTI4NzMzMTg1ZWJkNzBmODcxZGEifQ"
         }
       ]
@@ -49,11 +49,11 @@
       "statement": "An initial upstream response timeout can be retried with the original request body and gives 504 after three total attempts; the connection failure regression expects one attempt and 502.",
       "evidence": [
         {
-          "resource": "repo://services/oauth-proxy/src/main.rs#L1407-L1519",
+          "resource": "repo://services/oauth-proxy/src/main.rs#L1410-L1522",
           "version": "repo-lines-v1:sha256:e4d8707c90f9aad8f7cfab803361e5c44529b8706d864615c387404d461c3cbb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI2Nzg2MTU2YjEyNDk3ZWFkOTk3ZWRkNjNiNzZlYjk4MmUyMDI2Mjc2ZmFkNzZlMWIwYzY0NGM0ODk4ZjQ2ZmUxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0ODkzZjQwZTM3ODFlYjg5NmM4MmQwNDZhMDgwNjdhMTFlMzVjZGYyZjFkZmFmMjZmZWE5MGI4ZGI2Njc2NDEzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIxN2E1ODAwNzBmNTU1YzRhOTViODNhNmUwNDU5NTc1ZDg4NTRkNWMxMzg0NTBiZDQzMGYxOTZjNjc3MDU3MmE5IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJiODExODdlYmJhNDg0MjFkYzUwZTQwMWM4MzVjODZjN2QzMTM1MDZhNDZkYmEzNGVlNDM4YmQ1ZjA4NTk4YjBhIn0"
         },
         {
-          "resource": "repo://services/oauth-proxy/src/main.rs#L2264-L2366",
+          "resource": "repo://services/oauth-proxy/src/main.rs#L2267-L2369",
           "version": "repo-lines-v1:sha256:95b4cdf89a9439687e46d6c4027a520f5fac7328421483c8912662e222a489d6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkODA1MzBkNWQzNWQxMzEzOTdmZjIxZmI1NWY5Mjg1ZTIwOWM3ZTJmNTZmYWYxOGY4MmQwMDE4ZGZkN2U0ZTNjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0ODkzZjQwZTM3ODFlYjg5NmM4MmQwNDZhMDgwNjdhMTFlMzVjZGYyZjFkZmFmMjZmZWE5MGI4ZGI2Njc2NDEzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIxN2E1ODAwNzBmNTU1YzRhOTViODNhNmUwNDU5NTc1ZDg4NTRkNWMxMzg0NTBiZDQzMGYxOTZjNjc3MDU3MmE5IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJjNzFiNTkzYzRmOTdmNmUzNjgyMTYyZjQxNTFlNGJkZmQyMGE2ZjM4NTEzMWRkMTgxNGRkYTdhNDZhZTQwNWJlIn0"
         }
       ]
@@ -63,11 +63,11 @@
       "statement": "Streaming responses wrap the upstream bytes in an idle timeout; the stalled-stream regression verifies HTTP 200 and both SSE chunks before collection completes without waiting for the mock upstream's normal socket close.",
       "evidence": [
         {
-          "resource": "repo://services/oauth-proxy/src/main.rs#L3419-L3534",
+          "resource": "repo://services/oauth-proxy/src/main.rs#L3422-L3537",
           "version": "repo-lines-v1:sha256:a4539743826204035993e92b3d59ef12266af7014d2853b36079ef01d693e6fa:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJmOGM1OWQ4MzgwZWVjMzQwMmUzYjNlMmRlNTY3ZTM3NjNlYjQ1OGJiNmI2ZTg3NzYwOTE0YzQ5M2JkMDgxN2E0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIxN2E1ODAwNzBmNTU1YzRhOTViODNhNmUwNDU5NTc1ZDg4NTRkNWMxMzg0NTBiZDQzMGYxOTZjNjc3MDU3MmE5IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         },
         {
-          "resource": "repo://services/oauth-proxy/src/proxy.rs#L593-L619",
+          "resource": "repo://services/oauth-proxy/src/proxy.rs#L624-L650",
           "version": "repo-lines-v1:sha256:81bee7adeffba5a03fdaccf938a898a363f55da680aa7615f0ca0d81ef780af0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFhYTBlMjcxMGNkMmNjNGEzOGIzYWMwMzQxYTE4OGJhMmFiZDJmMGUyNDA3NjNjZWZjNTIzYjA4NjZlZjMxOWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRkNmI1NWM2ODQyOGJkOWU4ZDZiNGU0Y2YwYmJmYmI4Mjc4MWEzMjU4NjEwYWU5ZTAxMjI3NzA0NjM1MGQwN2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgwM2Y0ZmViMjYwN2EzYzc0Y2EyNDk1YWMyOTJkZjIxNmM2NWIzMjUzYzMzMjNmMDM4NDdhZDgyMzRlODMyMjAifQ"
         }
       ]
@@ -178,7 +178,7 @@
       "evidence": [
         {
           "resource": "repo://services/oauth-proxy/tests/inc_2026_001_seam.rs#L21-L167",
-          "version": "repo-lines-v1:sha256:067849c4b95d0b08ced9f951ef7e359480fc4699770503efcf976ac2c7e71bab:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQ3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI2YjVhYjgzMGI3NzgyODA5NWFjNTQ1ZTExNTYwMjMzNjA3YWRlOWQwNTY4MGJhOTVhZTRjYjFlNGFhMzkwYjA1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIyNzlmMmVhNzU4OTQyZThjZjhkMzViOTE2NTVhZmE2OGIxMDczMjYzMTNmNzA4Njk0OTk4YmUxOGIxYThkZDhkIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "version": "repo-lines-v1:sha256:0829701f8d8b6a6da28b8d8907cbbe9d857e7129e1e467ea080b81e199ec1943:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQ3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0NzM1OTFhYzc2ZmEzYTE2NTdlZjQ4Njg5OTU0YzUyNjA2YWFmZDdhNGY0ZGUxMGNmY2M4YTVhNDJiMzQxNjVmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIyNzlmMmVhNzU4OTQyZThjZjhkMzViOTE2NTVhZmE2OGIxMDczMjYzMTNmNzA4Njk0OTk4YmUxOGIxYThkZDhkIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
@@ -188,10 +188,10 @@
       "evidence": [
         {
           "resource": "repo://docs/runbook/clients.md#L49-L61",
-          "version": "repo-lines-v1:sha256:2410cc443f2a1898e0a76bb78fd539ae24d5f0c89de6d2ca69ba5e777c70dc34:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNkNjM2YzU2ZTk3ZjkwNzMyZGZmZTg0Mzg3NWEyOTllMjk4NzkyNjJlMGEwMGMwZDE4ZTExYTI1OTIzY2Y4ZjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc2ODg4ZmE3MDA5YjQ2ZGVkYzZjNTgzYzBiMjBiOTU2NTA4NjNlODY4MWI0OWM4ZTkzN2IzMTkxYzJmNGJmYzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdkOTNjNjdhMTI0ZGUxNmNkODU0ZGFhYzIzMjdjZTI1OGVkOTYzMDFkNDAwODJjY2RkNjIyMWM2MzVjN2ZhYTIifQ"
+          "version": "repo-lines-v1:sha256:c9bcabddb28da1754203ea3c9a8d38544765558e0ee2165ebe6a52a2ea58b8bc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNkNjM2YzU2ZTk3ZjkwNzMyZGZmZTg0Mzg3NWEyOTllMjk4NzkyNjJlMGEwMGMwZDE4ZTExYTI1OTIzY2Y4ZjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc2ODg4ZmE3MDA5YjQ2ZGVkYzZjNTgzYzBiMjBiOTU2NTA4NjNlODY4MWI0OWM4ZTkzN2IzMTkxYzJmNGJmYzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdkOTNjNjdhMTI0ZGUxNmNkODU0ZGFhYzIzMjdjZTI1OGVkOTYzMDFkNDAwODJjY2RkNjIyMWM2MzVjN2ZhYTIifQ"
         },
         {
-          "resource": "repo://services/oauth-proxy/src/provider_impl.rs#L477-L538",
+          "resource": "repo://services/oauth-proxy/src/provider_impl.rs#L478-L539",
           "version": "repo-lines-v1:sha256:48e262e7f35353d3589c33599cda9219e8b8901fad47044e5aa92c81b2c63da6:eyJzZWxlY3RlZExpbmVDb3VudCI6NjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRmZGFlMjM0ODgyMmVmZWQ3MjE3NGE1YzFlODI3Y2Y0MTExMjQ2YmM1NWI3Yzg4NTIzNzg4YmJkMmE2NWYxZTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkyYjVlZGY1OTQ5Y2ZlYTY3ODIyY2Y2OTExMzIzNjNkNjhkNmYxZTE2OWY1ZTBkNGY3YzE0ZTVmYTFlNmQ0ZTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEwMGRiMDQwZjI5MDliZjk3OGZmMGE5NTZhNTVlODNjNjUzNDE4ZGU2YmI2OGY4MDQxZGE5NzZmOGQzZDIyNzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBiOGY4YzJlYWU3NTcwMTA1MTY1MDk4YmZmMjYzOWVjOTg2ODlmNDM3ZTAxOTVlNWZlY2Q2YmM2N2Y1MzU3OGQifQ"
         }
       ]
@@ -205,8 +205,8 @@
           "version": "repo-lines-v1:sha256:336b84ca0dc99eb5800ca9848aab2af76bb86d4e415b3f321f0c1c91955eebd3:eyJzZWxlY3RlZExpbmVDb3VudCI6NzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhMmFkZmFjYzI0NDU3MjhhNTc5MTQzNTM4NmE2NzcyYjkyMjgxMWYxMTI5OTYzNmRkNzNiOGEwZjc1MTcyYjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdmOWFkNDYzYmU3MWM1ZjQyMDk0NmFmYmYwN2QwZmU5ZjVmMTFkYTgyZjFlOTQ5MDNjYzMzOTVkOGMxYTBiMzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://services/oauth-proxy/src/proxy.rs#L264-L310",
-          "version": "repo-lines-v1:sha256:5734a4ea37712cc60e449ea5a5c301c5448ef1648cfaba7f7d2430784b58768e:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkOWUxMjU0NjQyNTU3NmQzZGVhZThjOWI5ZGJmMTI4ZDVkNmRkYWY1ZDdmZTg1NzkzNDkyN2RlZmZhM2I5ZGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhNzZjYjI4YjFmYWIwZTNiNzgxZTY4MTUzZDAyN2YyZjdlZDRlN2QwOTc1YjE5ZjcyZjJiMWI5MzA2MjI3OTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQwZGE2Y2FjNzM2MzRiMzZlYjgxYTJlZWMzMGViMjAxMDk3N2FhM2Y0NGZjODg5ZjdkNTVjZDZhOGI3NmVmMTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY4YWQ4ZjQwMjVlMGU2OWVjMTY5Mzk1ZmJkY2MzNzA5NTRhMWJlMDUzODBjYjFlMjI3NTgxOGIwYzYyYTc5YWIifQ"
+          "resource": "repo://services/oauth-proxy/src/proxy.rs#L267-L322",
+          "version": "repo-lines-v1:sha256:46439b89819eb61fc148c300d317dbb1eebd432844637a5c6b55bca9408f15da:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkOWUxMjU0NjQyNTU3NmQzZGVhZThjOWI5ZGJmMTI4ZDVkNmRkYWY1ZDdmZTg1NzkzNDkyN2RlZmZhM2I5ZGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhNzZjYjI4YjFmYWIwZTNiNzgxZTY4MTUzZDAyN2YyZjdlZDRlN2QwOTc1YjE5ZjcyZjJiMWI5MzA2MjI3OTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQwZGE2Y2FjNzM2MzRiMzZlYjgxYTJlZWMzMGViMjAxMDk3N2FhM2Y0NGZjODg5ZjdkNTVjZDZhOGI3NmVmMTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY4YWQ4ZjQwMjVlMGU2OWVjMTY5Mzk1ZmJkY2MzNzA5NTRhMWJlMDUzODBjYjFlMjI3NTgxOGIwYzYyYTc5YWIifQ"
         },
         {
           "resource": "repo://services/oauth-proxy/src/telemetry.rs#L78-L134",
@@ -223,7 +223,7 @@
       "statement": "The ignored local load test sends 1,000 requests across 50 tasks using a real proxy listener and mock upstream; it asserts all requests succeed, throughput is at least 100 requests/s, and the proxy counter matches.",
       "evidence": [
         {
-          "resource": "repo://services/oauth-proxy/src/main.rs#L2368-L2499",
+          "resource": "repo://services/oauth-proxy/src/main.rs#L2371-L2502",
           "version": "repo-lines-v1:sha256:32551292784061053636b0bbc595432944f7f69dbd311549f1ea3b1bd94329bd:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJjMzcxNmI3MWFhMGRlYjJjNDAyNjE3YTJjODEyNjMzZTUyMzA3OTYwNzM5MTAzZmMwOWQ0YjAzYWQzOTliZDRlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0OTIyZjMyZjVjMmU1NmFmM2I4ODk3Nzk4NjZjYjE3YzViOTg3MTM0NjM4MzE1NTMxNzFmNjQ1YTVhZDIxNjI1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI5OTliZGVmZWVhY2E2MzQwZTAyOTBkYzg2ZTg4OWM4OWQ1ZTE4OWFhNWJhNDRiNTg1YjNiNzA3MzRmNGE2MmQ4IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJkMTk0NTZiZmJkOTY3YTVmNGMxNTMxY2NlNTRmOGMzYjY5MTIzODM4YzgzNDRhZThjOGQ2NmU2OWFjOWJhYTkxIn0"
         }
       ]
@@ -233,7 +233,7 @@
       "statement": "The ignored local memory soak is a compressed post-warmup check for less than 5 MiB RSS growth over 20,000 requests, not a 24-hour production soak; RSS sampling is implemented on Linux and macOS and the test skips when it is unavailable.",
       "evidence": [
         {
-          "resource": "repo://services/oauth-proxy/src/main.rs#L2501-L2713",
+          "resource": "repo://services/oauth-proxy/src/main.rs#L2504-L2716",
           "version": "repo-lines-v1:sha256:2708137c8b1963b1d27a8b5f758815d6fe78c5c28b8311c6deb2ccc9968b8449:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI2YzAyNGRkZTYzODk5MmUxZjRkMTZhZDcyNTM3ODVjMzc0MDU2N2U3M2E2MmEwM2IyZTEyMzZkZTY3M2VhYTI2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0ODkzZjQwZTM3ODFlYjg5NmM4MmQwNDZhMDgwNjdhMTFlMzVjZGYyZjFkZmFmMjZmZWE5MGI4ZGI2Njc2NDEzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI3MGVmMGYwZDRhMjE1OTQ0MjU0N2RhZGNjZWFiMDYxYzM4Mjg1Y2RhOTNjM2ZjNmI5MGJhNjI1YzY2NTFmZDQwIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIwNGM5MGI2ZTgzN2JlZTY5NDk5NGI4ZWFmMmQ1NzllOGNhYjRiMWQwN2JmODk1MTgxODAwNjA3OTQ1YmVjM2FiIn0"
         }
       ]
@@ -243,8 +243,8 @@
       "statement": "Rust CI runs a non-editing format check, workspace Clippy with warnings denied, dependency audit, default workspace tests, and release compilation with a nonempty proxy binary capped at 15 MiB before the container job. A main push can update the committed Kubernetes image tag but does not promote the deployment.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/ci.yml#L33-L133",
-          "version": "repo-lines-v1:sha256:ca2b13123e98dc76efc6acbee516a6f7e5784515e8d1d13221f12246994bc8b9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJjZjMzNDExYmZiNDM5OGU5YWY0YjliN2M5ZTgxZDg1NGJiZjgyNmY4OTVlYmUzODIyYzA2MzY0NTNlM2U0ZjIxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJjZmRkYTU0Yzk2ZjA5M2I3Zjc5YTMwZDYzNDgzYTRkNmVlYmYyMTNiYjhjNGM4ZGUxZGJjZjEzODBiMjE5YTQ3IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI3YWQzY2Q2NDIxMDA4NTFhYWIxNjdjYzAwNzE1ZWNhNTk1MGJmYzc2ZTRjYmY4MjNmOWE4ZmQ4MDgyYTI0NzM2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://.github/workflows/ci.yml#L35-L135",
+          "version": "repo-lines-v1:sha256:cbcf442b9a6e9063e51d6982be8d9cc06312ccf463e1a20cc4bcff7147f7d8b1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJjZjMzNDExYmZiNDM5OGU5YWY0YjliN2M5ZTgxZDg1NGJiZjgyNmY4OTVlYmUzODIyYzA2MzY0NTNlM2U0ZjIxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJjZmRkYTU0Yzk2ZjA5M2I3Zjc5YTMwZDYzNDgzYTRkNmVlYmYyMTNiYjhjNGM4ZGUxZGJjZjEzODBiMjE5YTQ3IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI3YWQzY2Q2NDIxMDA4NTFhYWIxNjdjYzAwNzE1ZWNhNTk1MGJmYzc2ZTRjYmY4MjNmOWE4ZmQ4MDgyYTI0NzM2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         },
         {
           "resource": "repo://docs/runbook/deployment.md#L5-L13",
@@ -262,7 +262,7 @@
       "evidence": [
         {
           "resource": "repo://.github/workflows/manifests.yml#L1-L26",
-          "version": "repo-lines-v1:sha256:bf12df156c4f5f5063f1be88cdf69929b70499fdca9d3828b873d090fbf2c30a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyZjZkMGM4NjAxNDU5NGMzMTRhZTBjMTEwZTBjNTViZTFjNWE5YmQ3MjEyNDYxOGIyZThjZWRiZWM5OWU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1NjU2Nzg2ZWQ0ZGU1ODViZTcxMjViOGRjMDJiNTUwNTI0ZDE4MGU1MDY1MmViMjA3ZGM1ZTk1ZWUzMzEzZjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "version": "repo-lines-v1:sha256:6b8579d8082415dc98eac0f9028c803fee7bd7636305784124f9b36d867a2b85:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyZjZkMGM4NjAxNDU5NGMzMTRhZTBjMTEwZTBjNTViZTFjNWE5YmQ3MjEyNDYxOGIyZThjZWRiZWM5OWU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1NjU2Nzg2ZWQ0ZGU1ODViZTcxMjViOGRjMDJiNTUwNTI0ZDE4MGU1MDY1MmViMjA3ZGM1ZTk1ZWUzMzEzZjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://mise.toml#L65-L73",
@@ -346,14 +346,14 @@
       "evidence": [
         {
           "resource": "repo://docs/runbook/clients.md#L7-L63",
-          "version": "repo-lines-v1:sha256:3a25e9f0e961eaccd9e3c954ae3c781791fb410d22d0e691c4bd20666a8a57bd:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdhMGEzZmRlZDhiZDhjZTQ0NTcxODhmYTc1ZTUyYmE0OGYzOWRlMDIwZDU3NDA4OGM5MGMxNGFlZjgxNWQxZDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQwZTk0MTc2NDMyZjA2MDQ0NmY2OWI1NzMwYmE4NTI3OWFhMmMyYmZiNzk1ZDM0MGRjZWEyY2Y3ODZhM2NhMGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU1Y2RlMWYyM2FhNmFiYzlhMGQ2N2JlZTQyZjFjMjk5MmI5MTJiNmExZGQ1YzMwMGJmOGYwNTlmMGIyMjlkMDkifQ"
+          "version": "repo-lines-v1:sha256:a01ca8e86f103cb71d7dfc520cc045b5080e1ccd289858c2788010e63b0b57e9:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdhMGEzZmRlZDhiZDhjZTQ0NTcxODhmYTc1ZTUyYmE0OGYzOWRlMDIwZDU3NDA4OGM5MGMxNGFlZjgxNWQxZDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQwZTk0MTc2NDMyZjA2MDQ0NmY2OWI1NzMwYmE4NTI3OWFhMmMyYmZiNzk1ZDM0MGRjZWEyY2Y3ODZhM2NhMGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU1Y2RlMWYyM2FhNmFiYzlhMGQ2N2JlZTQyZjFjMjk5MmI5MTJiNmExZGQ1YzMwMGJmOGYwNTlmMGIyMjlkMDkifQ"
         },
         {
           "resource": "repo://mise.toml#L120-L126",
           "version": "repo-lines-v1:sha256:d2ebb3b7b1123649c8e9ddc5eed696a706132eebad95558dcd3a596716e0adb7:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODllMGQ4ODAyODJiYjc2MzU5NDIwNDIzZGUxYjVjMTAwNjA4ZWI4MDljYWIxYzZkNTY5YzdhZTVhNzNhNjlkZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzc2OWQyMzdjZDQyMGI5ZDM4Yjk4MWEwYTRmNjc3MDE5MGE0YTgzZGNhMWZlNTZjNGY1YmExZTJjYmMwZWY3NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODQ1ZDczNmU5ZDQ2NjBkNmM0NTBhZjc4YzYxNzU0ZTQ0NGE5ZjIzMjU5MzRhNTc2MGQ1ZmZkMDBiNTlhNzJlZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjBiMDY4ZDJmYzVhYmU0YzJmYWM4OGE4ZmMxZmM4NzNiY2Q3MzRiODg3NDRhOGRhYmU1ZTk1ZTQyNTIxN2ZlOCJ9"
         },
         {
-          "resource": "repo://services/oauth-proxy/src/main.rs#L1829-L1887",
+          "resource": "repo://services/oauth-proxy/src/main.rs#L1832-L1890",
           "version": "repo-lines-v1:sha256:7092add6f295b5fd2010adcaa00da3e564f1b6a415fc2a44de733d4dc7518f32:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY3NGEwNWFlYmZmYzNmZTUzNDQxMWI2ZWE2MDZjY2IzOGUyM2E3NTc1MThkNzM2YTVmOWJiOGYxZGUxMTU5MmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE3YTU4MDA3MGY1NTVjNGE5NWI4M2E2ZTA0NTk1NzVkODg1NGQ1YzEzODQ1MGJkNDMwZjE5NmM2NzcwNTcyYTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ5ZjJlMTAyOTJmYWJmYzIzYjlmNDYxMjU0MWRkY2Q0YzNkZDNmZWQxNTUzODhhNTg0MDVjMWNlZTJiN2E0NjcifQ"
         }
       ]
@@ -385,12 +385,12 @@
       "statement": "Dependency-audit troubleshooting starts with mise run audit (cargo audit) and the resolved Cargo.lock graph; dependency-resolution remediation is distinct from runtime request-handling changes, and a historical advisory fix does not establish universal current vulnerability freedom.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/ci-failure-triage.md#L189-L204",
+          "resource": "repo://.github/workflows/ci-failure-triage.md#L335-L350",
           "version": "repo-lines-v1:sha256:d76f8d71f952c9cf493a4bc682a2b65e4f7a26566c2567954d0d2a2aa2f02c78:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyOWM4OWMxZWQyM2IxOGZkNzg0ZDBhNmNmMTY5NTlhMDc2MGJkY2U2MTY1YWFlMWIwNzkyNTIxYmQxM2Q4ZTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1MDNhMjdlNDQ2MDM2ZTI1ZjdkNDQwNDY2ZjdjMjc0NTliZGI0YzMzOGQxNWRiNjExYjk0YmVmNWJiZDhjZTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZhNTM0YzU4M2NiYTAxMWIzMmM0MjY1ZDMyMjdhNjM1YWZiYzdjNzY3ZmJkZWUzZjdjNzM5N2Y2MDI5MjM2ZTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI1MGM3ZGM5YTc1ZTc0Mzk0MzQ4ZjM5ZjM3NGMzMWNmYzUxNmY2Yzg3MDhjMzVlYmQzOWYzNTQwYWIzMjhhOGUifQ"
         },
         {
           "resource": "repo://Cargo.lock",
-          "version": "repo-file-v1:sha256:9922b598ae3af384ff086d08cd1935f9d6cbfcc1e2c92d981f930183a3eedd55"
+          "version": "repo-file-v1:sha256:37fdec0d3ee280a247324a8579d7e4cd631cbec984b5fee0babc768859ddba0e"
         },
         {
           "resource": "repo://mise.toml#L59-L62",
@@ -403,11 +403,11 @@
       "statement": "CI may fail without repository changes because cargo-audit and kubeconform track latest, Rust tracks stable, and new RustSec advisories can affect unchanged Cargo.lock; triage compares the base branch before attributing failures to a dependency PR.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/ci-failure-triage.md#L197-L204",
+          "resource": "repo://.github/workflows/ci-failure-triage.md#L343-L350",
           "version": "repo-lines-v1:sha256:4238161122a3e6d9211741e66153409816bd1270cf0920c9cfbf86cd84e7a468:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGM5YzRmNmNjNzRjMDk2Yzg1ZTdiMGE0MzliZGIwYWY3NDEzMDkwYzUwNTE0YjI2NDk4M2M2YTRjYmI0ZTIxOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTUwM2EyN2U0NDYwMzZlMjVmN2Q0NDA0NjZmN2MyNzQ1OWJkYjRjMzM4ZDE1ZGI2MTFiOTRiZWY1YmJkOGNlMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDZjMTZkNGU4ZDcxYzBhN2NkYzVmMjQzMGEzNDBkNDZkNDVhODk5ODg0YmU5YjFkZTViNzAxNDIwOTIwNzhkYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjUwYzdkYzlhNzVlNzQzOTQzNDhmMzlmMzc0YzMxY2ZjNTE2ZjZjODcwOGMzNWViZDM5ZjM1NDBhYjMyOGE4ZSJ9"
         },
         {
-          "resource": "repo://.github/workflows/ci-failure-triage.md#L275-L287",
+          "resource": "repo://.github/workflows/ci-failure-triage.md#L430-L442",
           "version": "repo-lines-v1:sha256:e7ba4bfd8f2498af726cd4ea0723badf9a28b13f302f3f744ac3e17b5f4f2a7c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjYjA2ODJiYzVlZWM2YWY3ZDEzMzBjOGQyYjlmZDNhNGE1MGE1ODkxYmM1YWNkYzMxZjhkYTA2ZTIzMDhkZWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhNjhhOTdiMWMwNzRlZmYxZGIwZTMzNTFjZTUzMGU4MjQzN2Q1NDkwZDgyYzI5ODlhY2M0MzUyY2FhNmRjMjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFiMTJmNGY3ZjIyYTc4ZWRjOWZmN2E1MzJhOTBmMWZjNjJiMzAwNmI3NDFjMWMzMjNlZjFlYTFjNzYxMmQzMzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFmYTA2NjYzMzQ5MTRkMjU5NTE3ZmZkMTMyNjNhZGIwNmQ1MTk1YTY5M2I3Y2UxYjM4MjgyNjQxMDY5OGRlNzEifQ"
         },
         {
@@ -418,19 +418,19 @@
     },
     {
       "id": "claim_0bbbbec091054cb29b3d8a4b4389ffd7",
-      "statement": "The triage Markdown is the editable policy/source and gh aw compile generates the executable lock workflow; the current lock was compiled with v1.4.1, uses a pinned setup action, and triggers at 09:39 UTC Tuesday/Friday or workflow_dispatch rather than workflow_run.",
+      "statement": "Triage Markdown is editable source compiled with gh aw compile into executable lock YAML; its current lock identifies compiler v1.4.1 and a SHA-pinned v1.4.1 setup action and triggers at 09:39 UTC Tuesday/Friday or manual dispatch, not workflow_run. Repo Assist's lock instead identifies v1.4.8; shared actions-lock.json currently records the v1.4.8 setup pin, not triage's older pin.",
       "evidence": [
         {
           "resource": "repo://.github/aw/actions-lock.json",
-          "version": "repo-file-v1:sha256:76dfc3e051e2f01f9ac879f0b1ebfbccb5fac8481a11c864c1c878cdbee0b5a7"
+          "version": "repo-file-v1:sha256:e86252da2deba75ac0661aee6c2e64f075185b4929fe9db5dd353779c0b48e6d"
         },
         {
-          "resource": "repo://.github/workflows/ci-failure-triage.lock.yml#L1-L24",
-          "version": "repo-lines-v1:sha256:fcea894b1cf199360928a76bdaa5bd0df3c9fad01d0bb16257943362fc2f610d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjMTVmOWI5MWZlYTc0YzcwOWNlZTdjMzA4YWNiMDBmNGZhZTg4OTM0MDM0MzNmZGE0NzEwM2NiYjMzMzYzZTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5ODVlZjY3M2ZjNjlhN2NmNzQ2MTk0NmQwYmU0YzIxNjFlMDRkYjM0NDBmYWYzYmY4OGQ3MTY4NWRkYzZhMTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQzNWU0YmM3MDBmZGY1NDc3MmUyMDY0MTQ2YWNkMjU4MjcyZTVlNTMxNDc1NGJiYzE3ZjdhMTZjNzU0NzNmODAifQ"
+          "resource": "repo://.github/workflows/ci-failure-triage.lock.yml#L1-L81",
+          "version": "repo-lines-v1:sha256:dd55449a8066beeab2a8e4f4c39db5acc837f12ee59c7201ee548664290a60ea:eyJzZWxlY3RlZExpbmVDb3VudCI6ODEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlOTE5YzU5MWZjNTJkNTY3NGM1ODY5MzFlYmJjZjdmODMyMWNiZTNhZWMzMTcwNGFjYmQxYzM5ZTYzN2JmYjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNkZTE0ZmI1N2U5ZjA5OWE0NjQ5N2E1MjUyOTBhMmQ4ODA0MDI4Yzk2ZjhiNjc0OTU3MzMyNmZlMTM0N2U3MTkifQ"
         },
         {
-          "resource": "repo://.github/workflows/ci-failure-triage.lock.yml#L67-L81",
-          "version": "repo-lines-v1:sha256:41c179ff3a0d36d368467f5b63e65d69d0fa8c8721110accfd43bedae528a6e1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNmMmZhNzNmMDcwNDg5ZDk3MjRhMDI5ZGZiNTAyYWEwODg1MDdkMDg1NzliYmJjYzk0ZWQ5MzVjMWEwNTMzMTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlmNzRhZjQyMzdkMjk2MjE0MTc1MzJlN2UxOTZkNTlhZDI1MGIwMDNkNjMzMDZmYWMzZTE3ZmNkOGJmMzNjYjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNkZTE0ZmI1N2U5ZjA5OWE0NjQ5N2E1MjUyOTBhMmQ4ODA0MDI4Yzk2ZjhiNjc0OTU3MzMyNmZlMTM0N2U3MTkifQ"
+          "resource": "repo://.github/workflows/repo-assist.lock.yml#L1-L72",
+          "version": "repo-lines-v1:sha256:48133d725e3c21896b13e13ee558087bf0611a33906fa8f8b6abbe9b94474d64:eyJzZWxlY3RlZExpbmVDb3VudCI6NzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcyOTMyNGQ3ZjEzYTg2NzVjNjg4MWNmNzRjYWM2ODY4OWJiZmUxZDA2YTJiY2RhZWFjZDcxMGQ1OWYwMTQ1ZTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE1NjViYTczNDA1ZjZkNTRlNDVhNzllOTkxZGNjNDU2NjljYTI5NDJkODgyNTAyZTBiZTYxNTkyZWVlOTZmNTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdlZTg3YTcxZWNiMTA2MDM1NzAyNmRiNWNmMDNiNDIwOGQ3ZGFmNjEzMjkwY2MxYjVlYzM5MDhmMjk0ZTdmYWQifQ"
         }
       ]
     },
@@ -439,16 +439,12 @@
       "statement": "CI-failure triage collects a rolling seven-day UTC window only for CI and Kubernetes Manifests, requesting up to 200 runs per workflow and treating only failure, timed_out, and startup_failure as failing conclusions.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/ci-failure-triage.lock.yml#L655-L660",
-          "version": "repo-lines-v1:sha256:249e2dc237dcb37882742c76bb7b1f898a6ffe1d6ae483b07d2970d333ec8707:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTQwMjljYjhmNzEwOTQwMDJjZDM1OWQ5YmQ3NzE5MWE4YmEzNGJlMTM4MmI5YjYwMmRjMzE0MjM3ODFiNTFkYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDgxZDVhZDViYTE1ZWFiOGQ0YTdjMTE2MTMxNDA0MjkyNzM1MTZhYWZiYWNiZTdhODdlNjcyZjFhNzY0ZDU4ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDk3YWY3YmMyMmExOWM3Njc4MDEwOGM2ZDM1MGVjN2M0ODk5YWIyN2VmYzZmYzYxNzcyZWE5ZWYxYzZlMGViYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWVkNzAxMjZiZDdmMzdkOTBkMzQ2YjE0OTg1YmI4ZTllODk3YzVhOTJhY2Y0ZDQxNWExZmZjODFiNzMyNmVjOCJ9"
+          "resource": "repo://.github/workflows/ci-failure-triage.lock.yml#L673-L673",
+          "version": "repo-lines-v1:sha256:8ac6e6abad9697278f5f24c300d0af9eba45a0c2255babd6317742b0228f0ee0:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGFjNmU2YWJhZDk2OTcyNzhmNWYyNGMzMDBkMGFmOWViYTQ1YTBjMjI1NWJhYmQ2MzE3NzQyYjAyMjhmMGVlMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGFjNmU2YWJhZDk2OTcyNzhmNWYyNGMzMDBkMGFmOWViYTQ1YTBjMjI1NWJhYmQ2MzE3NzQyYjAyMjhmMGVlMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDhlMzk0MmNhMGZkMzJjZmU3YmJmZTQ2M2Q5Y2Y3ODk2NjVhYzMxNjg5ZDc5YTA5NGQwYTBlODY0NTBmNDU3MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGI1NzFmODk1MGM1MmY2OTBjNTMzOWYxNTRmZmE3YWUwZWJkZWU0Y2RhMWY1NTI4YmExZWQ1YTM0ZjAzMmVjMCJ9"
         },
         {
-          "resource": "repo://.github/workflows/ci-failure-triage.md#L155-L179",
-          "version": "repo-lines-v1:sha256:7cf98eb1bd31724087ef4bf8173203622dfe931dab6962f26eb1152da5b5eae0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI4NjMxM2QwNjQzYWFlNDljNmY3Mjk5OTJhNzk5NjFmMjg1Y2Y2ZWUzN2YwZWU3ZThlNWQzZDI1YWQyZDk1NmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJlMTlkOGI0ZGY1NGFiNmNmMjMxMjVlMjJlZTkyYjMyN2U2MTI3NjIyODAyMjUxZGI3YjM0M2ZiOWU4ZTRkNmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYzZmRmNWRmM2ViZmQ5OWM5MjFlYmM5Nzc4ZjRkY2UxY2I2MDFhODhiNzIwMDY1YzM3YzZiYmJkNmNhMTFlMjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFhZjU4MjY1ZjE3NzAzNGMyYWVjYzdhMTc3ZWE1Nzk0YWE0OTZjODIyNTcwNDQ3MDlkNDcwYjc4ZmEwZjkwYWQifQ"
-        },
-        {
-          "resource": "repo://.github/workflows/ci-failure-triage.md#L80-L105",
-          "version": "repo-lines-v1:sha256:cbcff38c5b43d33f66b026c6d0ef6171f669336e6de949344e294a17742c400a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjM2I1ZGFiZDk5YTk1MDY1YjA4YTRmZjFlM2Q0Mzg2MWE4NDdmZGU3ZTkxZTdiOTE2MDg4YjE3NDZjYTEwNGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1MTMzOTEwM2JkZjkwNThjYmVjYmQ0YTI0ZmI5MmI3NDliNDI3MjU4OGE2M2FlMmEzOTA4YTA0OWNkYmIyZWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQyYTFiZTgzMDE1NGM2Mjc5NzUxNjA1ZDI1NTQwNmQwYzkxNDVlNGM4ZjZhMTk3MzgxZjM1MmY3NDEwMGRiZjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY0NWFiM2M5ZmY3NjlkOWJhYWFhYzQwNDQwMGU0OWFlMDg5ODRhODlkZjY4ZGQ4ZTUwOTQ5YjY3MTQzNWFiYzIifQ"
+          "resource": "repo://.github/workflows/ci-failure-triage.md#L137-L165",
+          "version": "repo-lines-v1:sha256:8170a46f0d246418269ce3f780c5e964c2722fbe781a1b7c74733489dad42a28:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjOWI4Mjg4ODhjYThiM2M2NzVjMjUwNjY5MzY3ODQ3MDAxMzMwNzU2YWRjNDg4OWFkNDk4NzUyOTAxYWY2OWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1MTMzOTEwM2JkZjkwNThjYmVjYmQ0YTI0ZmI5MmI3NDliNDI3MjU4OGE2M2FlMmEzOTA4YTA0OWNkYmIyZWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUwZjNmMjQ2N2MxMjI3NGM4ZjEyZmZjMDczN2JiMTQwZWMwYjI5YWVhY2EwNDVlMDgzNDY1ZjE0MTU4ZWIyOTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYwMjY5MmIyMTkwNjhiYTQzYzBmMDQ5NzJlNzhjNWQ4NWI5ODE4NDNmYjAxMDAyZDU5ZDQ1MzU3MGIxY2ZkZGEifQ"
         }
       ]
     },
@@ -457,11 +453,11 @@
       "statement": "Both triage schedules use the same rolling diagnosis scope; Friday alone writes/replaces the current ISO-week trend, while midweek leaves weekly history unchanged and labels its overlapping comparison against the last distinct week's entry.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/ci-failure-triage.md#L155-L168",
+          "resource": "repo://.github/workflows/ci-failure-triage.md#L288-L301",
           "version": "repo-lines-v1:sha256:d0d33c2b8e9bcc5e9209f71739967a17d0cd6751dd8bf1115876abd97197e316:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI4NjMxM2QwNjQzYWFlNDljNmY3Mjk5OTJhNzk5NjFmMjg1Y2Y2ZWUzN2YwZWU3ZThlNWQzZDI1YWQyZDk1NmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3ZWE1M2EzNjE3YThmNmY1YmQyOWY4ZTFiMTllMDAzM2JkYTljMjJjODRmOGI3ZDQ4OTQ3OTExNjFkYTE4YjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYzZmRmNWRmM2ViZmQ5OWM5MjFlYmM5Nzc4ZjRkY2UxY2I2MDFhODhiNzIwMDY1YzM3YzZiYmJkNmNhMTFlMjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ1NjMyZWJlMmIxNTBiZWFjMjRmZTI2MWU2NmQxZDQ1ZDU3MjhkYTZlZDU5NzNlYjRkYTIxOGNmNTBkNGZlNDIifQ"
         },
         {
-          "resource": "repo://.github/workflows/ci-failure-triage.md#L341-L354",
+          "resource": "repo://.github/workflows/ci-failure-triage.md#L503-L516",
           "version": "repo-lines-v1:sha256:053cf8e6e8027974469f173584a82b6d611d3f30824371840dae6a534fa00c69:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZhZWNhMGZlZjRhZWMwZDRkOTczNGU3OTc1NmEwMjM4MmZhZDJmODgwYzc0MTIwMGMxNWM4MmE4YzMyNWNlZDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA1ZWE3MDFiMDQyN2Y4NDBjYzFhYThkZDY2MDhhN2M1NTdiODAwZjQyYmYyZGIyNGMyMWMwMzk5ZTY2OWQ5OGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQwNWNjYjAzNTI4ZWU5ZjBiMmMwYTBhYThiNGQ0MGU3YWVlNDE5NmVmMjE0MzdkNzI4MGEyYWYyZjM4MWRmYWUifQ"
         }
       ]
@@ -471,7 +467,7 @@
       "statement": "Triage skips self-recovered failures after qualifying later success or successful rerun and counts them as flakes, and skips failures on gone PR branches unless the cause also appears on main.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/ci-failure-triage.md#L241-L250",
+          "resource": "repo://.github/workflows/ci-failure-triage.md#L387-L396",
           "version": "repo-lines-v1:sha256:c72d868761f98fb1f96b1e62c9e5bab86b961c35a726d0ec8b5938930d164915:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5ZTk0YWQ2Nzc5YzZmZGVlOGVhOGRhMmVkZDNhODQzY2ZiNjAzZmU5OGNhMTFhZDQ0ZWRhMTQyZmMyOTgxYTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZkNjg5OWQyOWRmOTBjNGI4Yjg0YWZlMmIxZGZjOWUxZmVjNzJjYmNmMjQ4Mzc4NGY2YjllNDZjOGY4OTI4ZjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIyMGNiNmFjNGZkMjFiMWQ2ZDM2MzU0MTg3ZmQzYzRkMzVlNWZhNGRjMDNmZmViZDA2MDJkNGQ0Y2UzNTAwZDUifQ"
         }
       ]
@@ -481,8 +477,8 @@
       "statement": "Triage diagnoses the first causal error, groups failures by ci-triage:<workflow>:<job>:<step>:<error-signature> excluding dates, SHAs, run IDs and branches, and classifies evidence as Bug, Flaky, Environment, Pipeline or explicitly Unclassified.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/ci-failure-triage.md#L251-L287",
-          "version": "repo-lines-v1:sha256:a3f54a53097779bfe05445aad9a0b5c6e978440c3d4757c2437c5a256b5ddb83:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1ZmM2NDlkZjMzNjQyMmNmNmExMGJlMDIzYjUzOGEzNWYzY2ZiZjY1NjNiNmM4NDI3YjgwNGU1NWIxYjNhMzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhNjhhOTdiMWMwNzRlZmYxZGIwZTMzNTFjZTUzMGU4MjQzN2Q1NDkwZDgyYzI5ODlhY2M0MzUyY2FhNmRjMjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZjYmQxZmM2NDEzYjNjZDI3OWY0NDQ3ODk5ZTY2NDQ5NDU2YTUyNzEyOGRmODJhNzczNWQ1MDNhNDk1YTVhYjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFmYTA2NjYzMzQ5MTRkMjU5NTE3ZmZkMTMyNjNhZGIwNmQ1MTk1YTY5M2I3Y2UxYjM4MjgyNjQxMDY5OGRlNzEifQ"
+          "resource": "repo://.github/workflows/ci-failure-triage.md#L397-L442",
+          "version": "repo-lines-v1:sha256:5ce8aba47aea3ee6c14faeebc0f4889a537b51141626fe15e5f4ee80d77dffa9:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1ZmM2NDlkZjMzNjQyMmNmNmExMGJlMDIzYjUzOGEzNWYzY2ZiZjY1NjNiNmM4NDI3YjgwNGU1NWIxYjNhMzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhNjhhOTdiMWMwNzRlZmYxZGIwZTMzNTFjZTUzMGU4MjQzN2Q1NDkwZDgyYzI5ODlhY2M0MzUyY2FhNmRjMjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZjYmQxZmM2NDEzYjNjZDI3OWY0NDQ3ODk5ZTY2NDQ5NDU2YTUyNzEyOGRmODJhNzczNWQ1MDNhNDk1YTVhYjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFmYTA2NjYzMzQ5MTRkMjU5NTE3ZmZkMTMyNjNhZGIwNmQ1MTk1YTY5M2I3Y2UxYjM4MjgyNjQxMDY5OGRlNzEifQ"
         }
       ]
     },
@@ -491,11 +487,11 @@
       "statement": "Exact-key open-issue searches are the authoritative triage duplicate check; open matches are tracked, closed not-planned matches are declined without new issues, and recurrence after completed incidents creates a linked regression issue.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/ci-failure-triage.md#L236-L239",
+          "resource": "repo://.github/workflows/ci-failure-triage.md#L382-L385",
           "version": "repo-lines-v1:sha256:61bd5ded54da93b8ac6ed5dae9736cfe70a331e7fcb65d88cab403a7d6d16f30:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDU1OWEwMjgzODExNjQ4MDg2ZTdkMTNlMThlYThkMGVhZTBiNTUwMGU4OTFjY2FkNDZkYjU5OWQ4ZTJlMTc0MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWFmNTExMGQxOGFhYWMyYWViOTUyZmJiM2Q3MTkwOGQyZjNhMWNkMGNiYjlkOTYwNjNmYmNjOWQ0NGExYzMyYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjc2ZWQzNTgwMDA4ZDQ4MTcwZGNmOGY4OTQzMWUxYzMxOWQ2YzFkNjYwYjhjM2JiMjJmZmMzODcyN2Q1ZGMzYSJ9"
         },
         {
-          "resource": "repo://.github/workflows/ci-failure-triage.md#L289-L303",
+          "resource": "repo://.github/workflows/ci-failure-triage.md#L444-L458",
           "version": "repo-lines-v1:sha256:8abebb576e0496a89d37774395cf9e54ee7f5ee7b6b9b483fac32e625c063695:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkyMmFlY2VjYmE4OGM1MTkwZTRlNDk1YmQ2ZmIzMTE1MGM4M2Y5NjQ3YTljZTNhZDUyMDZkZTBkZDA5NzU3ZDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJhZjVjMzFmNDA2OGEyNzg3YmIzOThiOWY4ZmI4MzdjZGQ5NmJiMzFiNjQxODM3NDIyYTQwOTlhOTU1Mzk2MzIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNkNjEzYTZiNTJlZmMxZjllYWM2YmM0OTY1ZGE1NDQ2YjA1NjI1OWU4YWY4MWJhNDkyZmUwNThhZmJkYzlkMzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY5ZjU0ODVlNDcxMGFlYmE3NGEzNjAzZTdhYjdjOGU5YjdkODJmOWZjY2U2NGU0M2U2NDlkYzk3NjhlOTcxOTIifQ"
         }
       ]
@@ -505,22 +501,22 @@
       "statement": "Triage creates one diagnostic issue per new key, most occurrences first, at most five per run, with overflow keys and URLs in the fifth issue; diagnostics include redacted bounded log evidence, root cause, blast radius, local reproduction, remediation steps, and trend counts.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/ci-failure-triage.md#L106-L110",
+          "resource": "repo://.github/workflows/ci-failure-triage.md#L239-L243",
           "version": "repo-lines-v1:sha256:102e72ff1ef209ed88c66a945993b269d772305a1b04432144b2355461543dca:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjRjOWIzZDhmZjVlNjNhYWEyNzE0MzlmM2I2M2E3ZjAwMWQ3ZGEyMmI5Mzg3OGE2N2U0OTQyZGI2YjU5ODExOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzI0NDZhZTZiNWZkYjdiNDI4YTdmOGJjNjQzZGMzZjdiZDIxZWFiZjIzMTZkOTIwZjBkOWQxNjljYzE3ZDM4MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmEzZDU4NmVhNzZhZDc5Y2RhZjJhOTY5MjZkMTU2ZmUxNDhkZmVmNzEwZDc5ZmMyOGZmNTIzNmE5ZTRmNjcxYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzhkZjE0YmJhZTQ1ZjNkZDNkZjg1NWE4MDMyNjEzZTA1NGY1MGJiYjFiMjI1MWZhMDI1ZDA2ZmMyZjk2NzRiNiJ9"
         },
         {
-          "resource": "repo://.github/workflows/ci-failure-triage.md#L305-L339",
-          "version": "repo-lines-v1:sha256:adbb3207d0bf23f05900178855d5dd37237dfc7d0773efa025bcc3793d8cfc3b:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFiODc0YzY4Njg4YjM0MjcyMWJmZmVkYTE4YmRmODgyOTg3ZDE1Y2E5MTJkYmVjZjlkNWE4MWIxZjk0ZWYwODYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBhYTA3NzRmZTBmMGM3NDVkMjMzMWQ2N2VmNGUyNDc0OWZmZjE1NDVkNTczYzZmMmMxZTI0YjY3OTViODBkNTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI4YzQ2NGYxZjg5NWVlYjJmOGE2YjNmMmFmMmJlMGU5MjNmZjk4MTc4ZGI4ZjE3ZWMwOTNiNGIwYjNhNDA0YmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUyYjAwZTAyMTk4Y2YzNTljYzM2YjZmYjY1YTBiZGIxY2NmNmRlYWEzMmQ4ZTQ4ZDJlNzBiOTNhMWUyYWJlZDkifQ"
+          "resource": "repo://.github/workflows/ci-failure-triage.md#L460-L501",
+          "version": "repo-lines-v1:sha256:6f701d14f213db60f5c8ad1b95167451a333f640f2bf5623f9ea8abc5bb6799c:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFiODc0YzY4Njg4YjM0MjcyMWJmZmVkYTE4YmRmODgyOTg3ZDE1Y2E5MTJkYmVjZjlkNWE4MWIxZjk0ZWYwODYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBhYTA3NzRmZTBmMGM3NDVkMjMzMWQ2N2VmNGUyNDc0OWZmZjE1NDVkNTczYzZmMmMxZTI0YjY3OTViODBkNTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI4YzQ2NGYxZjg5NWVlYjJmOGE2YjNmMmFmMmJlMGU5MjNmZjk4MTc4ZGI4ZjE3ZWMwOTNiNGIwYjNhNDA0YmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUyYjAwZTAyMTk4Y2YzNTljYzM2YjZmYjY1YTBiZGIxY2NmNmRlYWEzMmQ4ZTQ4ZDJlNzBiOTNhMWUyYWJlZDkifQ"
         }
       ]
     },
     {
       "id": "claim_a8b0e437d46947d3ac8c0707527896bb",
-      "statement": "Triage uses noop when no failures remain actionable and report_incomplete for unavailable logs rather than guessing a diagnosis, unless other keys can still be reported.",
+      "statement": "Triage uses noop when nothing remains actionable. If logs are unavailable, attempt-specific jobs-file annotations naming a specific error may support an explicitly inferred diagnosis; a generic exit code or failed step alone is insufficient and requires report_incomplete unless other keys can still be reported.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/ci-failure-triage.md#L305-L318",
-          "version": "repo-lines-v1:sha256:83af1eadbbf226bd9d724600146078fac68afcb7ef0770cf75c4cd3a3e33a74b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFiODc0YzY4Njg4YjM0MjcyMWJmZmVkYTE4YmRmODgyOTg3ZDE1Y2E5MTJkYmVjZjlkNWE4MWIxZjk0ZWYwODYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliMjg0ZjQwM2I4ZDcyYjE4ZDIzZTIzZmNlODYwOWRjNGQ2NzZiYWVjOTc1NDRhM2ZmZWQ1N2RlZWNlYTEyZTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI4YzQ2NGYxZjg5NWVlYjJmOGE2YjNmMmFmMmJlMGU5MjNmZjk4MTc4ZGI4ZjE3ZWMwOTNiNGIwYjNhNDA0YmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY5NDcxZGYyZDhiMzJlMDYwY2ZlOTRjMTIzNWVmOTA2OGM0YmY2YzQ4NzMyMzliOWNiNjBmMDdjZjU1YWNhZTYifQ"
+          "resource": "repo://.github/workflows/ci-failure-triage.md#L360-L455",
+          "version": "repo-lines-v1:sha256:3dc40552a93b56aabf79e3a09cf07dac6ca91270eb78f0769de7b032c878cc85:eyJzZWxlY3RlZExpbmVDb3VudCI6OTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmZGMwMDdjN2U2NjZjMmJhNWUyMDBiMjk5YmIyOGY3MjNjYWFjYzMxNGUxZjdhOTM1NjY3MzVkNjViMTc5NWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU4NzcwNGE2YzBkODJkNDllOWJhMjg4NzU1ZDI3NmE5NjAxNDhhODAxNTg3YTY1ZTQzNmEwNGM0NzZhOWIyZTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNTc0NWM4ZjU2OWVkZjc5YThmNjIwNDk5NjE1OTI3NTM2YzFlMzM3NDdmZWYzMjMyMTk0YmVhY2MxY2IyOTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI5YzBjZDNkMDMwNWM5OGI5NDI5ZmJjNmEzNzQ3YmZmYjJkNjg5ZTVmYjk3MjA3YmU5OTMzM2FlMWY4YzFiNDIifQ"
         }
       ]
     },
@@ -529,19 +525,19 @@
       "statement": "Triage cache memory is best-effort JSON state at /tmp/gh-aw/cache-memory/ci-failure-triage/state.json under the logical ci-failure-triage-state key; missing or unreadable memory starts empty, stores at most 12 weekly entries, and prunes incident entries unseen for 12 weeks rather than replacing issue searches.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/ci-failure-triage.lock.yml#L2621-L2641",
+          "resource": "repo://.github/workflows/ci-failure-triage.lock.yml#L2668-L2688",
           "version": "repo-lines-v1:sha256:a1c8d44c868b42b0bffadd04da2ec77e07d6b7202d10b448fd076dd5c4f4c368:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYjRmY2Q5NTAxMWFlYjk1N2Y0MTYxNTJiNGY3Mjc2NjBlODdhN2JhMzM0MTUwOTlhMGVjMjc3ZGJmZThmMTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIxODNiZDQ0Y2UyZTc4ZGQzNzhjZGE4MDBkOTExODI2YmY5ZjIyNzRkNGU0N2Q2YWZkNmJiNDUwODU4MWQzZTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM4MjJkNDBjOTBlNTdmNzljZjA2ZDA3NzhlNTIxNmE0ODNiMmVhZDhmZDYwMmMwN2M5MzU4MWZlMGFmMzU4NmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://.github/workflows/ci-failure-triage.lock.yml#L638-L654",
+          "resource": "repo://.github/workflows/ci-failure-triage.lock.yml#L653-L669",
           "version": "repo-lines-v1:sha256:6cb954a6d903abfa75568c03fa96f9ff1005a54dc4d18d0492618a5607957994:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4YThlNTM3ZmU3MjAzNzVkYzFhNGNmMzg0M2E5NmMwOTBkMWQ2MTg5MjExZmU0NjQ2NDY3YmM1YTM2ZDgxZTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc5M2Q1NzBkMDU4MzNjNzBiZTcwZjgzODBkMjY4N2U0YTMyYWVjZTk5NWIzNmU4MDg2NDgwY2ZkNTYyMGRkM2YiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVmNzcyZDM2NWNhOTdjY2U0MzI3N2I1MzdiN2U4ZjdhZDlkODI3MDMyNmY2NGI1OTYwZjRhODY0N2Q4NDdjYzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ4ZTM5NDJjYTBmZDMyY2ZlN2JiZmU0NjNkOWNmNzg5NjY1YWMzMTY4OWQ3OWEwOTRkMGEwZTg2NDUwZjQ1NzIifQ"
         },
         {
-          "resource": "repo://.github/workflows/ci-failure-triage.md#L206-L239",
+          "resource": "repo://.github/workflows/ci-failure-triage.md#L352-L385",
           "version": "repo-lines-v1:sha256:8328cbe50d4234116f0755389ec98882d3228a6edc78baf70a6f9760c1d03928:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmYjQ2ZTJhMjU4MDI3YmM2MzBhOGE0MGI5ODE1YzU2ZDMxN2MzOGE4NmQ3Zjg1YzY1Y2JjNTliY2I4N2JlNDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1NTlhMDI4MzgxMTY0ODA4NmU3ZDEzZTE4ZWE4ZDBlYWUwYjU1MDBlODkxY2NhZDQ2ZGI1OTlkOGUyZTE3NDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE4MTM1MjBhZWZjYmRjMzlkZTU2MGExYzFmOGQ1MTBlNTcwYjI5ZmJmNDMyY2FmODExNTkyZGU4YTA3YTQxZTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI3NmVkMzU4MDAwOGQ0ODE3MGRjZjhmODk0MzFlMWMzMTlkNmMxZDY2MGI4YzNiYjIyZmZjMzg3MjdkNWRjM2EifQ"
         },
         {
-          "resource": "repo://.github/workflows/ci-failure-triage.md#L341-L354",
+          "resource": "repo://.github/workflows/ci-failure-triage.md#L503-L516",
           "version": "repo-lines-v1:sha256:053cf8e6e8027974469f173584a82b6d611d3f30824371840dae6a534fa00c69:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZhZWNhMGZlZjRhZWMwZDRkOTczNGU3OTc1NmEwMjM4MmZhZDJmODgwYzc0MTIwMGMxNWM4MmE4YzMyNWNlZDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA1ZWE3MDFiMDQyN2Y4NDBjYzFhYThkZDY2MDhhN2M1NTdiODAwZjQyYmYyZGIyNGMyMWMwMzk5ZTY2OWQ5OGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQwNWNjYjAzNTI4ZWU5ZjBiMmMwYTBhYThiNGQ0MGU3YWVlNDE5NmVmMjE0MzdkNzI4MGEyYWYyZjM4MWRmYWUifQ"
         },
         {
@@ -549,7 +545,7 @@
           "version": "repo-lines-v1:sha256:ce11390bed13a169bbaebd492642e01b43e233637cc47aac4fb0a2be184c4027:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTk2ZGM0ODE0OWY1YTgzZDFlZDZkYmIzOWJiYzdlMmI5MDJhYTNkMzRkNmJkNWFlNGIyOTFiNjhkZjBjYTc5YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2EyMzRmMjVjMzVlNjUyY2M2YTNmY2IxYmI3MDNiZjQwYzcxOGM2NmI3MWVlYTNhMThjYzM3ZWYxN2Y2MzJkMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjVjMjIxN2RjNGQ4YWFlZDFmYjZjNTVjNmRjODEyMjA2ZTNiNjQxMDA1ODFkMjM3M2Y4Yzc3MzkyNzJmNjg0MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODk3YjI3NTEyNmRkZjY1ZDM4OGY3NzY0NzhjNGJmZDY3YzI3M2EzMzU1YjQyMzRmZDJjZGViZjM0ZDkwZjI4ZSJ9"
         },
         {
-          "resource": "repo://.github/workflows/ci-failure-triage.md#L77-L79",
+          "resource": "repo://.github/workflows/ci-failure-triage.md#L131-L133",
           "version": "repo-lines-v1:sha256:42a1be830154c6279751605d255406d0c9145e4c8f6a197381f352f74100dbf9:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmUzN2UzODIzNGM1MzlkOWM3ZTIzZDMzZjExNjYxNDMwODRlMDUwNDg2ODE3NzlkNzg0ODJjY2NkZTVhMzczNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjE3YTY1ZTVmNTBiZDg1OTJhMDEwYjMyMDA4MTYyNTMxMjMwMmVmMmUxYTdhYjA2YWEzMmZlMjBlMTliYTFkNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmU0N2MwYzg4NmZlZGIzZjRjOGM4NzkxNmM4OWE1MDMxMjk2MGJiZTRiZjA5NzUxNTQwYTRkZWQxY2E3NGRmOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTI5MWEwOWMwMTk4NDEzNDU0MjU4ZjgyZTEyYjJlOWNhNDg1Yzg5MDk0MTBiYWNmZWE1MTAwNDc0NmYwM2MyMCJ9"
         }
       ]
@@ -559,38 +555,34 @@
       "statement": "The triager is diagnostic-only: configured writes are issue creation, not code fixes, branches, PRs, existing-incident comments, workflow reruns/dispatches, deployment promotion or replacement of CI gates; secrets are redacted and logs, commit messages and PR text are untrusted evidence.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/ci-failure-triage.md#L106-L110",
-          "version": "repo-lines-v1:sha256:102e72ff1ef209ed88c66a945993b269d772305a1b04432144b2355461543dca:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjRjOWIzZDhmZjVlNjNhYWEyNzE0MzlmM2I2M2E3ZjAwMWQ3ZGEyMmI5Mzg3OGE2N2U0OTQyZGI2YjU5ODExOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzI0NDZhZTZiNWZkYjdiNDI4YTdmOGJjNjQzZGMzZjdiZDIxZWFiZjIzMTZkOTIwZjBkOWQxNjljYzE3ZDM4MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmEzZDU4NmVhNzZhZDc5Y2RhZjJhOTY5MjZkMTU2ZmUxNDhkZmVmNzEwZDc5ZmMyOGZmNTIzNmE5ZTRmNjcxYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzhkZjE0YmJhZTQ1ZjNkZDNkZjg1NWE4MDMyNjEzZTA1NGY1MGJiYjFiMjI1MWZhMDI1ZDA2ZmMyZjk2NzRiNiJ9"
+          "resource": "repo://.github/workflows/ci-failure-triage.lock.yml#L2590-L2590",
+          "version": "repo-lines-v1:sha256:475f2f26b3759bc3cda4f9ad26c8ad83f716b7e763ed94d7d002e853e75d49d2:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDc1ZjJmMjZiMzc1OWJjM2NkYTRmOWFkMjZjOGFkODNmNzE2YjdlNzYzZWQ5NGQ3ZDAwMmU4NTNlNzVkNDlkMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDc1ZjJmMjZiMzc1OWJjM2NkYTRmOWFkMjZjOGFkODNmNzE2YjdlNzYzZWQ5NGQ3ZDAwMmU4NTNlNzVkNDlkMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGYyZTdjOTI3YWUxOWE5MTg0ZDRiN2M0ZjY0NGY3ZjVlY2E1YWRkMjQ4YTQ4ODgwMDNmZGQxODY1NDVlMDBkZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjY5MjA2YjhiNTljOWY3NTUyMzQ5ZjkwNTc0Y2IzNDg2NjU0ZDVmMzY1ZGFmMzhlNzVlNmRlYmY5NWUzOWExMiJ9"
         },
         {
-          "resource": "repo://.github/workflows/ci-failure-triage.md#L137-L153",
-          "version": "repo-lines-v1:sha256:d430acc91f46cb315c7ea4152174ee98875e8b5e67241b9e97552ff49ad0d927:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhMDcyNmIzNjkwMjc5OTRlZjMzNjhjMGJhZTkyMTIyZDVlMWM0ZTY0NDYyMzlmMDVlMWNiZDIyYTY5MDQ2MWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwYzgwNzg1ZDg3M2M5ZGMxN2EyMDRkNmNhMmM5MTJmZDNkMDFiODFjYTQ1ZmRiYjA2YjU2ZmE2M2Y3MDNkODEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM0YTI1Y2Y0N2YwMjI5ZWNiZGNiNzEwOTI0ZTY2MDgxYmZmYTI5NDIyZTljM2QxY2FhYjc4M2RhMDU4MzQ0ZTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU0ZjI1MzNkMzExNWEyZDY3ZjM5NmJmNjAzZmQyZDFlYjRkYTdkNWIzOTU3NmNmZmJlZjY2NWVkNzExMzc1MjcifQ"
-        },
-        {
-          "resource": "repo://.github/workflows/ci.yml#L89-L133",
-          "version": "repo-lines-v1:sha256:78a108d8e81c276f0a2188435560168e719155357c7ab328f38f868942f1133d:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjZDg5ZGEwMTFjN2JkYzdiMDk0Y2I3NDU4YzA1MWI0NTJiMzA1MWI5YTlhZTk1YWI0MTgwMWJhZmQwOGE0MzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNmZGRhNTRjOTZmMDkzYjdmNzlhMzBkNjM0ODNhNGQ2ZWViZjIxM2JiOGM0YzhkZTFkYmNmMTM4MGIyMTlhNDciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY2ZWFiODE0NmRmMTBkNzQ3ZWY2YWQxNmE5ZTdkMGE0MDcwYjhkMDk5ZDJhZDk0NGI2YzlkZmM4ODBlNjM2ZDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://.github/workflows/ci-failure-triage.md#L296-L314",
+          "version": "repo-lines-v1:sha256:6a89722616f9557fdc9278606b22b7549c0bd974565193c338058c5bb4e1f94d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBiN2RiNzJmYTAyYTQxZmRiNzhkNzYwOTBjNDZmNTAxNzMyMjc3NzYzOGNmODY4OGI4YjI4ZjZhNzdlMGFjNGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2ZDY1OGFjNGI0OTgxNjBmNWQ2OGJkNDVlZDZkZGY3ZjliZjBmNTdmYzQ4ODkzNjFhY2FhODcyOGMzN2JkYjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRjNzZkNjg4NjYzNjM3ZjJhNzYzZTYzMjlkZTg1ZGYwZjFjZDc2OGY2OWZlNDgwYzFkYzk3MjRiNTBkMWY0MjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlmMjBkYTNjNzJkMjdkYzQzYzBmNjgzYjVmZmYwNzI3M2E3YjIxY2QxMTQ2NGFhMTg4NGE4MGNkNzU3YjY1MjAifQ"
         }
       ]
     },
     {
       "id": "claim_5a4d94a2b4df4dfbb61ebdfb91868a43",
-      "statement": "Diagnostic inference selects lab-proxy/claude-opus-5-5 through this repository's deployed proxy; providers.json supplies the CLI's Anthropic provider registration and capabilities, whereas COPILOT_PROVIDER_BASE_URL separately tells gh-aw compilation it is BYOK and supplies gateway firewall/API-proxy routing rather than inferring it from the registry.",
+      "statement": "Both agentic workflows configure Anthropic BYOK via environment variables, selecting bare claude-opus-5-5 with matching COPILOT_MODEL and COPILOT_PROVIDER_MODEL_ID and a placeholder client key. The literal COPILOT_PROVIDER_BASE_URL supplies the generated gateway allowance/API-proxy target; there is no current providers.json registry configuration.",
       "evidence": [
         {
-          "resource": "repo://.github/aw/providers.json",
-          "version": "repo-file-v1:sha256:45d2cea559fa57a8b1e424a98328a391b08088942dfdf2276b5e8bf230f4ebb1"
+          "resource": "repo://.github/workflows/ci-failure-triage.lock.yml#L1107-L1168",
+          "version": "repo-lines-v1:sha256:401d77c29d80e6126425313ff73a44155a4e69b5bc2ab0dfc24a62abb5d64050:eyJzZWxlY3RlZExpbmVDb3VudCI6NjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2MDdlYjg4ZjQwMzllMTNhZWVkYmQ4ODhiMjVhYTU1ZDFjNzJiMjkzMDFlMTQ0OGY5NTA0MTUxMjE0NmNkZjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5ZDkyOGNmNzhlZTU2YmNlNTg4NjIyZTk3NzgwOGViYjQyNjllNDk5MDliYjgzZTVmYTQwZTllZDVhM2MyYzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcxY2M2MGFkZTQ4N2QzN2NmYzY1ODVmNzg4ZTE0MDZmMzBjZmE5YzAzM2UyYmMzNGRmOWIyZjM4NzA3NTMzZGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk0NmU1ZDEwYzM0NjUxMmY2ZGVjMGUyYmYwMmJjNmZiNDU3N2VmNGQ1OWVhZDVmMDkxMmI5OGUwYjVkM2RlY2MifQ"
         },
         {
-          "resource": "repo://.github/workflows/ci-failure-triage.lock.yml#L1084-L1084",
-          "version": "repo-lines-v1:sha256:7097d25a5ef10b33fd28d3b6d4d51bbfda1a06f657011bd864958f812d550e62:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzA5N2QyNWE1ZWYxMGIzM2ZkMjhkM2I2ZDRkNTFiYmZkYTFhMDZmNjU3MDExYmQ4NjQ5NThmODEyZDU1MGU2MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzA5N2QyNWE1ZWYxMGIzM2ZkMjhkM2I2ZDRkNTFiYmZkYTFhMDZmNjU3MDExYmQ4NjQ5NThmODEyZDU1MGU2MiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzFjYzYwYWRlNDg3ZDM3Y2ZjNjU4NWY3ODhlMTQwNmYzMGNmYTljMDMzZTJiYzM0ZGY5YjJmMzg3MDc1MzNkYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTY0OThlNThiOWRmOWI3YzRiMjNiZTQxODEwZDA3MzMwNTlhMDQ0N2UxOTg2NWQ4MDQ4OGI1NDcyMGE4ZTRjYyJ9"
+          "resource": "repo://.github/workflows/ci-failure-triage.md#L23-L59",
+          "version": "repo-lines-v1:sha256:98ced352a21a6356952ed3635ee0feb690faafc377f05a88e4af195ed00b79fd:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1NTMyMDQ1ZjM3NTk3MWZhYzVjMjBlMGNiODVjODM4Yzk0YjU5MmJlMTNlZWM5YzY4MDczY2NjNDFlOTVhMDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1NTViZjk4MzQ1NTM1ZjM1YzJlM2UzNGZmYjMwMDkzOWQxMDIxMjQ0NTNlMTE4ZThiZGM0NWU1MjU0NTQwZGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQxYjAxNWU1YWMxM2U1Yzc5N2Q3MzQ2Y2E5NmJmMDU3MWZjMTQxYjc1N2Q2Yzc5ODlkYjQ2YWVkNTQ5MWZjYjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcxMmJhZmRlYjQyNjM2YzIyNjg3OGI2ODVmMGQwY2FkODJhNmExZmZhMDZlNWU1ZTVmYzg0MTYxNWY0OTAzMzgifQ"
         },
         {
-          "resource": "repo://.github/workflows/ci-failure-triage.lock.yml#L1120-L1121",
-          "version": "repo-lines-v1:sha256:60d32f2a4243a7e677cf03b1e925a18c784c3ed8462dfdb631a34ce0e3085251:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGRjZmJlOThmMTY0ZjFkNzVlMjZlNmJmYTc5YTljYjA3ODljMGU2YmFmODRkYzc5ODY2YjZhMmU1MmUyODUzNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODRhYjg5ZWEwMGQ3NTAwNDJkZDRhMWQxYzlkZGJlNWFlMGVlYzY3YmVkOWM5ODk1ZmFiOGZkY2IyZWI1MDEyOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjA3YTdlODk1NmJiMWRhMzllOGQ1NmU0ZWZmN2M2NTg2MWMyZWY0NDg2MzMxM2U4ZjAwYWQzNDc0ZWUxMGI5ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjIzNjUyY2M2NDQxZWQzY2VhNDYzODRiZDEzMWM1ZGIzZWVkZWU1OWE0MzE3YzI2ZWEyMTUwMTQ1YWU2Zjg5OCJ9"
+          "resource": "repo://.github/workflows/repo-assist.lock.yml#L1691-L1720",
+          "version": "repo-lines-v1:sha256:5adefa50f0bb8d4b160b7139ce00d5de001efe8e8259095457e2695b7c3078ca:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkMzgyYTAyYzczZmFjN2JhNGQwZTRmNjE0YTAyODA4ZWE0NzAwM2YzMGVlYjU0Yjc1ODk4ZDRjZmM4MjQxODciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZkMTZlMGYzMjUyMTZlMGQ1NDM1YzRhNTUwZjdmMmY4ZGVkMmUwNzA0NGI2NjBiNTM0ZDllNzBhZjljZDk1NzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM4ZTc3MjA3MjIzYTg3MzliMWIyZjU3ZWMxMDgwODk1MmQwOGE5ODc4MDQzMzU2Mzk3YTkzOWJjYTNjYThmMjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkzY2I1OThhYzViNjI0YjA4YzM2YzhmNDk1Yjg4NDY1ZDU3M2M1ZDc5OTY5OWUwYzExYjg1NGYwNzUxOTgwZjYifQ"
         },
         {
-          "resource": "repo://.github/workflows/ci-failure-triage.md#L21-L48",
-          "version": "repo-lines-v1:sha256:4b9b003c8afd19d2f43d30a11e7a7897d1fcb016db8cf77cab3b4b213e291adc:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlMmYzNmM3YTRiMWY5ZGE0MWRhMThmOTA4ZWJmNWJmOTFjM2I5NmY4OTVlZTVjYTRiNzE4YTNlYTQxMTM5MDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhYjlkMWY3MzdkY2VlMzNkMTUxMmVkNGM0ODVjM2Y5MjUwNzg4NTQxMzYxMjNlOWQwMzcxYzEzNDkzYzRhNzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQxYjAxNWU1YWMxM2U1Yzc5N2Q3MzQ2Y2E5NmJmMDU3MWZjMTQxYjc1N2Q2Yzc5ODlkYjQ2YWVkNTQ5MWZjYjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVhNDExNTkxMDY5NGY4OTg2NWE1YTIyYTVkMmVkMzM4OTkzZGIxMDI4MTQ2OTU5N2ZkMTFmN2UwMzkxNjc1Y2MifQ"
+          "resource": "repo://.github/workflows/repo-assist.md#L41-L59",
+          "version": "repo-lines-v1:sha256:73c1f29f6b2b8fa3f96e3411372bb93048fcc4cbde6d714146741f326127d2c0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzNjk4Y2NkZmY3ZWE4ZTAxYzM5OWFmYzUyOGZmOGE4ZjY0NDA2NTFkMTQ4ZWY3YmRkZDc5NzdiMjMxODMzNTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1NTViZjk4MzQ1NTM1ZjM1YzJlM2UzNGZmYjMwMDkzOWQxMDIxMjQ0NTNlMTE4ZThiZGM0NWU1MjU0NTQwZGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3NTgzZTgwMjI4ODgwMmYxNWQ4NGUxMDRhODkyMjAxZjkwODVmOWMxNjZlYWRiMzk3NjQzYThiODkwZWVmOGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYzNDMyOTBlZGE1NmU2YzIzZTQ5ODE0MjU0NjAyN2I3Y2JkOWM5ZThiMDBlM2FmNjQ3MWY0ZDM0MDNkZDFlOGEifQ"
         }
       ]
     },
@@ -599,44 +591,52 @@
       "statement": "Both the diagnostic agent and threat-detection jobs join the tailnet before model access using the Tailscale action with TS_OAUTH_CLIENT_ID, TS_AUDIENCE and tag:ci, making diagnosis itself dependent on tailnet and proxy availability.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/ci-failure-triage.lock.yml#L1891-L1896",
-          "version": "repo-lines-v1:sha256:836c10eebc4f3fad7ce11b08ee5d52f60e4eabcd88bf1d987960012533c85916:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzFkNDc4NDZmOGZlZWMzYWZhMTkwN2U1Y2E3OTg3M2U1NWJiMzZiNDFkNmIzYjU5ZTUzZDFiNWVkOWMxYTg4NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTQ5OGQxMjI3YjgxZWY2M2EyZGMzODEyZTkxOTM1Y2ZhOWQzMTQxYjZiMjY1MTZlMWRmZWU0MWFlM2ZmZjU2NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2UxZDcwOTVkYWRhN2JmYTdmMzA3MDgzMjE3Njg3ZTY3Mzc0ZmE5MmQ2Mjc2OTA1YjdjMGE4ZDRkZDg2ZDJhNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTA3ZGZmMGE2ZTJiNjRjMjM2YTllM2Q0YTcwMzY3ZDk4NmMyMzE4MWM0OTBmMTA0NDM3ZTMwNzUyOGFiZjQ3YiJ9"
+          "resource": "repo://.github/workflows/ci-failure-triage.lock.yml#L1920-L1944",
+          "version": "repo-lines-v1:sha256:0110daf2beb8a81e3d432a9070935c97a1e05af3c86177418cc4a2860cabe6d0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxZDQ3ODQ2ZjhmZWVjM2FmYTE5MDdlNWNhNzk4NzNlNTViYjM2YjQxZDZiM2I1OWU1M2QxYjVlZDljMWE4ODYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5ZGJiYjdhOTU5OWM5NTFhOGI4OThhNDliNmNiYjI4YTBmNjRjZDA3MzBiM2I3ZDdiMTA5MmNlYTI4OWQxNTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdlMWQ3MDk1ZGFkYTdiZmE3ZjMwNzA4MzIxNzY4N2U2NzM3NGZhOTJkNjI3NjkwNWI3YzBhOGQ0ZGQ4NmQyYTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhmOTA4YTRjOGFjMWQyYWQzYzc5MDk2OTdlYzRiZmE2OWJkZWI3NDc3MjkxNDc5MGVlOTRhOGJkZGRhYTU4NmUifQ"
         },
         {
-          "resource": "repo://.github/workflows/ci-failure-triage.lock.yml#L2014-L2015",
-          "version": "repo-lines-v1:sha256:60d32f2a4243a7e677cf03b1e925a18c784c3ed8462dfdb631a34ce0e3085251:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGRjZmJlOThmMTY0ZjFkNzVlMjZlNmJmYTc5YTljYjA3ODljMGU2YmFmODRkYzc5ODY2YjZhMmU1MmUyODUzNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODRhYjg5ZWEwMGQ3NTAwNDJkZDRhMWQxYzlkZGJlNWFlMGVlYzY3YmVkOWM5ODk1ZmFiOGZkY2IyZWI1MDEyOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjA3YTdlODk1NmJiMWRhMzllOGQ1NmU0ZWZmN2M2NTg2MWMyZWY0NDg2MzMxM2U4ZjAwYWQzNDc0ZWUxMGI5ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWQxNTFiMGI5NDhmMDc4MzM2NzkwNjRlZmFiYmQwMjdiZGNhMDcxYTRmNTAxNmM0MDUyMWI5YzkzOTUzNWYyMyJ9"
-        },
-        {
-          "resource": "repo://.github/workflows/ci-failure-triage.lock.yml#L576-L581",
-          "version": "repo-lines-v1:sha256:836c10eebc4f3fad7ce11b08ee5d52f60e4eabcd88bf1d987960012533c85916:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzFkNDc4NDZmOGZlZWMzYWZhMTkwN2U1Y2E3OTg3M2U1NWJiMzZiNDFkNmIzYjU5ZTUzZDFiNWVkOWMxYTg4NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTQ5OGQxMjI3YjgxZWY2M2EyZGMzODEyZTkxOTM1Y2ZhOWQzMTQxYjZiMjY1MTZlMWRmZWU0MWFlM2ZmZjU2NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzUwZTNlODE5OGYwYTNjMDg1NTE3M2RlNWZlMTRlMTJkNjE2NTkwMmYyYzk3ZTI3NTIwMGQzMDM4NTE4ZjJlYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTA3ZGZmMGE2ZTJiNjRjMjM2YTllM2Q0YTcwMzY3ZDk4NmMyMzE4MWM0OTBmMTA0NDM3ZTMwNzUyOGFiZjQ3YiJ9"
-        },
-        {
-          "resource": "repo://.github/workflows/ci-failure-triage.md#L49-L67",
-          "version": "repo-lines-v1:sha256:88b8583a3f6a70414fb589a6db3e30cff7d110a263fed3523e62af733f4abf10:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwYjJmM2QwNTE5ODg4OGQyMDdkMWI0YWFhMjAzNDgwYTFmYjBjOTU4NjhhNjFmYzk4ODg1N2RkN2U5MjZiODEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0OThkMTIyN2I4MWVmNjNhMmRjMzgxMmU5MTkzNWNmYTlkMzE0MWI2YjI2NTE2ZTFkZmVlNDFhZTNmZmY1NjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA2NGEwMDM2OWE4ZWZiMTZmMDlhYTViNGMwZDMxYWNmMDE4MzZlYzQ0ZTM4NDU2YmFkYjZiOTM2MWE4OTFhOTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU5MjhmMWE3N2M1MGJmNDMyMTU2ZWY2YzA4NmFkOGE4ZjkzN2NlODQ0OTM5ZDNmZTI2OGZmNzU3MzZmYjk1YzAifQ"
+          "resource": "repo://.github/workflows/ci-failure-triage.lock.yml#L578-L602",
+          "version": "repo-lines-v1:sha256:0110daf2beb8a81e3d432a9070935c97a1e05af3c86177418cc4a2860cabe6d0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxZDQ3ODQ2ZjhmZWVjM2FmYTE5MDdlNWNhNzk4NzNlNTViYjM2YjQxZDZiM2I1OWU1M2QxYjVlZDljMWE4ODYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5ZGJiYjdhOTU5OWM5NTFhOGI4OThhNDliNmNiYjI4YTBmNjRjZDA3MzBiM2I3ZDdiMTA5MmNlYTI4OWQxNTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM1MGUzZTgxOThmMGEzYzA4NTUxNzNkZTVmZTE0ZTEyZDYxNjU5MDJmMmM5N2UyNzUyMDBkMzAzODUxOGYyZWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhmOTA4YTRjOGFjMWQyYWQzYzc5MDk2OTdlYzRiZmE2OWJkZWI3NDc3MjkxNDc5MGVlOTRhOGJkZGRhYTU4NmUifQ"
         }
       ]
     },
     {
       "id": "claim_087724330c644faca97cab2123e2cc03",
-      "statement": "The diagnostic workflow disables model catalog lookup because neither gateway serves /models and default discovery could stop execution with catalog_unavailable.",
+      "statement": "Triage explicitly disables model catalog lookup with model-catalog: false, emitted as GH_AW_MODEL_CATALOG: false, while Repo Assist currently omits both settings. The documented discovery incompatibility concerns OpenAI-style /models, not supported Anthropic /v1/models bodyless discovery.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/ci-failure-triage.md#L39-L45",
-          "version": "repo-lines-v1:sha256:0d08009dfc1b5bd38f6e1d8fc9976e97ce73c057f0e4a4586d330332dd57e120:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDlhZDI1Yzc5OGI2YWZkZTgyMjc4MjE3NzYzODA3ZTZlNDVkNzYyYjA4OTYwNzczNzRiMjFhZDIzNTNjNmRhMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTA1MWU1ZGIwZTczODViM2FlYzNmODc3MmJlODkyM2IzMjdmNWY4YjM2NzQ4ZjY2ZDQwMjRhNDQ0ZDViNzk1MiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2IzMzE0MmE0ZTc4MzI5MzY2YWE5M2YyYzNlOTQ5ODM1OGFlNTU3YTYxZjM1MWM1NmVhNTdkMWJmNmZlOTljYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDY0YTAwMzY5YThlZmIxNmYwOWFhNWI0YzBkMzFhY2YwMTgzNmVjNDRlMzg0NTZiYWRiNmI5MzYxYTg5MWE5NSJ9"
+          "resource": "repo://.github/workflows/ci-failure-triage.lock.yml#L1140-L1160",
+          "version": "repo-lines-v1:sha256:01d8216ae3622d3aa16d9e4e37de1d5a244b977c757a1a33eecb4312614ca1eb:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQwOGYwNTJjN2MwNzAyMGMyZTY4YmQ1OThhZWIzNmNmZDRkMDI1MTE3OGY0ZWVhZDBmN2E2NjZmMDc3NzkxYTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1YjkwZTcyYmY3NzAzOWQ2NGQ4MWQxOTc1MjUyY2E2OGNlMTQzYTNiZDA0NWYxZDBiMDMwM2U3MGY5N2IwZDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBhODhhZmM2MTBkZmVkYTk5ZjlmYzMwODA1YmU1ZjJkYTJmNjRmNGUyNzM2MzM2MmEyNjMxOGJlM2UzMTc5NTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA2NzFhZTQzNDE0YmJiYjczN2UxMTBkMTNiYzQzZGZmYmJkZTMyODk0NjJkMTAwY2M1NmZlZWVjYjNkYzMzZDUifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/ci-failure-triage.md#L44-L59",
+          "version": "repo-lines-v1:sha256:5b0b8f44a2f4d90c2bf781c15f86fc71e02ab260f6da11d5313019726ce890c0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYwOTM5M2U5N2QzNzY2OGYyZTVhZDUxNzI0MjM0M2IwZGVjODU0Yjk0OGM1NDhmYzI3NmM0MDg0NGJkMDMyZDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1NTViZjk4MzQ1NTM1ZjM1YzJlM2UzNGZmYjMwMDkzOWQxMDIxMjQ0NTNlMTE4ZThiZGM0NWU1MjU0NTQwZGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYzNmY2MWIxNzcyMWU3NmI2N2MzOGIzODRkM2FhNzQwYmUxNDEzOWE4YmVlYTQ2N2Y2ZGZlMjI0ZjkxZDM4NjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcxMmJhZmRlYjQyNjM2YzIyNjg3OGI2ODVmMGQwY2FkODJhNmExZmZhMDZlNWU1ZTVmYzg0MTYxNWY0OTAzMzgifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/repo-assist.lock.yml#L1691-L1720",
+          "version": "repo-lines-v1:sha256:5adefa50f0bb8d4b160b7139ce00d5de001efe8e8259095457e2695b7c3078ca:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkMzgyYTAyYzczZmFjN2JhNGQwZTRmNjE0YTAyODA4ZWE0NzAwM2YzMGVlYjU0Yjc1ODk4ZDRjZmM4MjQxODciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZkMTZlMGYzMjUyMTZlMGQ1NDM1YzRhNTUwZjdmMmY4ZGVkMmUwNzA0NGI2NjBiNTM0ZDllNzBhZjljZDk1NzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM4ZTc3MjA3MjIzYTg3MzliMWIyZjU3ZWMxMDgwODk1MmQwOGE5ODc4MDQzMzU2Mzk3YTkzOWJjYTNjYThmMjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkzY2I1OThhYzViNjI0YjA4YzM2YzhmNDk1Yjg4NDY1ZDU3M2M1ZDc5OTY5OWUwYzExYjg1NGYwNzUxOTgwZjYifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/repo-assist.md#L41-L59",
+          "version": "repo-lines-v1:sha256:73c1f29f6b2b8fa3f96e3411372bb93048fcc4cbde6d714146741f326127d2c0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzNjk4Y2NkZmY3ZWE4ZTAxYzM5OWFmYzUyOGZmOGE4ZjY0NDA2NTFkMTQ4ZWY3YmRkZDc5NzdiMjMxODMzNTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1NTViZjk4MzQ1NTM1ZjM1YzJlM2UzNGZmYjMwMDkzOWQxMDIxMjQ0NTNlMTE4ZThiZGM0NWU1MjU0NTQwZGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3NTgzZTgwMjI4ODgwMmYxNWQ4NGUxMDRhODkyMjAxZjkwODVmOWMxNjZlYWRiMzk3NjQzYThiODkwZWVmOGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYzNDMyOTBlZGE1NmU2YzIzZTQ5ODE0MjU0NjAyN2I3Y2JkOWM5ZThiMDBlM2FmNjQ3MWY0ZDM0MDNkZDFlOGEifQ"
+        },
+        {
+          "resource": "repo://docs/runbook/clients.md#L78-L100",
+          "version": "repo-lines-v1:sha256:0f4eea13c998e695ad7b1987951a77957d8b70cc0d2ed30aca964a608a0bd78f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM5MzMxYWY3OTBkNTBhODg5YjA2YzhiNTQ3MmYwMmNiZjU5ZTAxOTE1MTgwYjU1ZjFmN2Y2NDRmZWQ5ZDg2ZDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjExY2M0YTcxOTlmOGMxMWIwM2VhOTUzN2M0OTg2ZjUyYmI5MmNhZjNiYmExMGJjNDRhMTM5NTg5YWM5Mzk3MGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY0ZWE3NjA1MzJjNjEwNTBiYWIxMDkxOGUxY2QzNGM5MjZmMzdmY2YxZDMwMjYzMDRlZDZlZjNhYjExYWZhYTUifQ"
         }
       ]
     },
     {
       "id": "claim_b40558b003b74919882d352901a41887",
-      "statement": "The registered aperture-anthropic provider is an explicit alternative, not automatic failover: no fallback-models chain is configured and gh-aw model fallback does not support cross-provider chains.",
+      "statement": "Triage configures no fallback-model chain; Aperture is documented as an endpoint alternative requiring an explicit COPILOT_PROVIDER_BASE_URL change, not a registered automatic failover provider.",
       "evidence": [
         {
-          "resource": "repo://.github/aw/providers.json",
-          "version": "repo-file-v1:sha256:45d2cea559fa57a8b1e424a98328a391b08088942dfdf2276b5e8bf230f4ebb1"
+          "resource": "repo://.github/workflows/ci-failure-triage.lock.yml#L1140-L1160",
+          "version": "repo-lines-v1:sha256:01d8216ae3622d3aa16d9e4e37de1d5a244b977c757a1a33eecb4312614ca1eb:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQwOGYwNTJjN2MwNzAyMGMyZTY4YmQ1OThhZWIzNmNmZDRkMDI1MTE3OGY0ZWVhZDBmN2E2NjZmMDc3NzkxYTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1YjkwZTcyYmY3NzAzOWQ2NGQ4MWQxOTc1MjUyY2E2OGNlMTQzYTNiZDA0NWYxZDBiMDMwM2U3MGY5N2IwZDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBhODhhZmM2MTBkZmVkYTk5ZjlmYzMwODA1YmU1ZjJkYTJmNjRmNGUyNzM2MzM2MmEyNjMxOGJlM2UzMTc5NTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA2NzFhZTQzNDE0YmJiYjczN2UxMTBkMTNiYzQzZGZmYmJkZTMyODk0NjJkMTAwY2M1NmZlZWVjYjNkYzMzZDUifQ"
         },
         {
-          "resource": "repo://.github/workflows/ci-failure-triage.md#L21-L48",
-          "version": "repo-lines-v1:sha256:4b9b003c8afd19d2f43d30a11e7a7897d1fcb016db8cf77cab3b4b213e291adc:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlMmYzNmM3YTRiMWY5ZGE0MWRhMThmOTA4ZWJmNWJmOTFjM2I5NmY4OTVlZTVjYTRiNzE4YTNlYTQxMTM5MDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhYjlkMWY3MzdkY2VlMzNkMTUxMmVkNGM0ODVjM2Y5MjUwNzg4NTQxMzYxMjNlOWQwMzcxYzEzNDkzYzRhNzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQxYjAxNWU1YWMxM2U1Yzc5N2Q3MzQ2Y2E5NmJmMDU3MWZjMTQxYjc1N2Q2Yzc5ODlkYjQ2YWVkNTQ5MWZjYjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVhNDExNTkxMDY5NGY4OTg2NWE1YTIyYTVkMmVkMzM4OTkzZGIxMDI4MTQ2OTU5N2ZkMTFmN2UwMzkxNjc1Y2MifQ"
+          "resource": "repo://.github/workflows/ci-failure-triage.md#L23-L59",
+          "version": "repo-lines-v1:sha256:98ced352a21a6356952ed3635ee0feb690faafc377f05a88e4af195ed00b79fd:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1NTMyMDQ1ZjM3NTk3MWZhYzVjMjBlMGNiODVjODM4Yzk0YjU5MmJlMTNlZWM5YzY4MDczY2NjNDFlOTVhMDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1NTViZjk4MzQ1NTM1ZjM1YzJlM2UzNGZmYjMwMDkzOWQxMDIxMjQ0NTNlMTE4ZThiZGM0NWU1MjU0NTQwZGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQxYjAxNWU1YWMxM2U1Yzc5N2Q3MzQ2Y2E5NmJmMDU3MWZjMTQxYjc1N2Q2Yzc5ODlkYjQ2YWVkNTQ5MWZjYjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcxMmJhZmRlYjQyNjM2YzIyNjg3OGI2ODVmMGQwY2FkODJhNmExZmZhMDZlNWU1ZTVmYzg0MTYxNWY0OTAzMzgifQ"
         }
       ]
     },
@@ -645,11 +645,11 @@
       "statement": "Triage evaluation uses a separate OpenAI Decisions judge outside the agent sandbox, not the tailnet Anthropic gateways; the compiled eval job selects openai/gpt-6-luna, https://api.openai.com/v1, and credentials CODEX_API_KEY || OPENAI_API_KEY despite the source comment naming only OPENAI_API_KEY.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/ci-failure-triage.lock.yml#L2273-L2291",
+          "resource": "repo://.github/workflows/ci-failure-triage.lock.yml#L2320-L2338",
           "version": "repo-lines-v1:sha256:6460857510c15749f0a4284530f583f4d7b19dba8e8905f0f845cf0c3432371c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFlMjQ0NjA3ZWM4ZmVjNTg1OGU5OGI2OTc4N2VhZTAzMmJiNTA4NzBhNGZhN2M4MDk0NjcwOTA0MjRlY2FjY2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRiODFhMjAyMGFjMjRlZDI4MzFmYjAwZmY5MmQ1MTg0YWY1YjJkNzc4ZTY5NWRmYzMwZDY5ZjdjYTgwODgwZmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNjZjE0ZjVkODg1N2YwY2IzYjRhNDY5MWYyNDE5YjU3MmZkNTFlMjE0OGMzZmQ4N2RiNzkxZTYwNjNmMjY5OWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMwY2M5NWU5OTA2ZDM3OGVhNzlhZDRhMjY1NGY4YmRmNGMwNDYzN2JmMTY3ZDZkYzgwNmE1NzIyNjYwOGUyMDcifQ"
         },
         {
-          "resource": "repo://.github/workflows/ci-failure-triage.md#L112-L128",
+          "resource": "repo://.github/workflows/ci-failure-triage.md#L245-L261",
           "version": "repo-lines-v1:sha256:08caf21a45a7254b1ebcbba7c7ca05c2c403a6d375eadd3f699addb79ecd65bd:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjYjkxZThlOTk0N2Q5NWQzNzk3YWQyMDc0ZWI3ZjNmMTA2N2Y3NzVlOWYzYzM3YTQyOGMzZWVjNmIwZmUzZTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY1MmQ3MTExMDNkNTBhNDM3ODMwYzZmYmNkMDRmYjRiYWI0OWEwZjgyZjZkMjZkMWM3OTFjNmU4NDg4ZGQwOTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFkYjNkYjYwYzRiMGM0NTA1MTZiZjhjMTNkMTA3MjcwOGI3ZGNhM2FiMTAzOTBmNGIyMmZmNTFkNmYzYjMxNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIxOTRiY2ZlMzIzYWJlNjU5NzVkNDEzYzBlNzc0NTE3YTYxYmQyMjkyNzg2MjE3NGI3MjE2Yjc4YTA3ZThmZGIifQ"
         }
       ]
@@ -659,30 +659,352 @@
       "statement": "OpenWiki Update is a separate Sunday 09:00 UTC/manual documentation-PR workflow that preserves completed-page progress on update failure before propagating failure; it is neither monitored by the CI triager nor a rollout gate.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/ci-failure-triage.md#L169-L171",
-          "version": "repo-lines-v1:sha256:d5632ebe2b150beac24fe261e66d1d45d5728da6ed5973eb4da218cf50d4fe42:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDdkZjJmY2Y3M2FmMTVjM2NjZTNlYWU0MDhkYzMwMTU0ZTEzNjgxNmMxMGVkMjYxNWM4ODE4YjZkZGQyYWJiYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzEwZjVjM2E5OTlmNTcwYjYzOTk3NTY0NTRjMjE1ZGRiMDc5NTlmZTNkYjc4YWUzMmE4NzJmM2Q4Mzc4ZTU4NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjdiMDJmNTA5YzdmODM3ZWE5OWI2OTVlYmM2YjY1YTFkMGU2ODA0MzAwMzMzZDYxM2U1ZGQ0ODkyNzU0MGJhNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzlhMzUyODUzMDMyMGYxZGNlYmI4NDhhODM4MmRlMmU0NGY3NDc5ZDYyMTNhMjVjOThlMDg2YzhkMzMwZjc2NSJ9"
+          "resource": "repo://.github/workflows/ci-failure-triage.md#L328-L330",
+          "version": "repo-lines-v1:sha256:b183e9906ce322453d8531876cea5095c3b47e83fcdf3c7d5ff3230c9bbaedc2:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDQyYTk3NTI0ZmI5ODY4MjYxNTdlMTQzODJmZmQ3N2Q4NDFiNDcwYmUyMDIxMzdlMTBkMWM1OWY5ZjY3MmZhMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjQwZTU2OWQ3YzU0NGJkNzA5NTVlMjMyMzU5MzhhNDk2Njg2ZTA4NDA0YmZiNGRhMGFiMzQ3ZDA4YWQwMTVmNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjE4NjBlYjg5MGI4NDI5YmIxYTdmYTc4MDUyMDhjNzA2YTY1MzAzOWZkMzQ1Mjc2MWIzZjI3MDdjYjVhYTBhOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTk4ZjgxNDlkOGIyYjBjZTIwNjgzZjQxMTk2M2IwNzdkZDllNWE5NjFiODUzYWUyZDlhYzcwZTA4MDVjZWRiMyJ9"
         },
         {
-          "resource": "repo://.github/workflows/ci.yml#L89-L133",
-          "version": "repo-lines-v1:sha256:78a108d8e81c276f0a2188435560168e719155357c7ab328f38f868942f1133d:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjZDg5ZGEwMTFjN2JkYzdiMDk0Y2I3NDU4YzA1MWI0NTJiMzA1MWI5YTlhZTk1YWI0MTgwMWJhZmQwOGE0MzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNmZGRhNTRjOTZmMDkzYjdmNzlhMzBkNjM0ODNhNGQ2ZWViZjIxM2JiOGM0YzhkZTFkYmNmMTM4MGIyMTlhNDciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY2ZWFiODE0NmRmMTBkNzQ3ZWY2YWQxNmE5ZTdkMGE0MDcwYjhkMDk5ZDJhZDk0NGI2YzlkZmM4ODBlNjM2ZDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://.github/workflows/ci.yml#L115-L135",
+          "version": "repo-lines-v1:sha256:aa740ae9c4aa94b43bab22cfa0d61afcda29b5456944262c5e6f6592753ecb29:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNmZGRhNTRjOTZmMDkzYjdmNzlhMzBkNjM0ODNhNGQ2ZWViZjIxM2JiOGM0YzhkZTFkYmNmMTM4MGIyMTlhNDciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk0ZjE5YjVkMWQ0MTM5NDYxYWY4OTk5MjZjNjExZDU4NmY1ZjM5YjcwOWU3NWEzMjhiZTU0NTUyOWU1MWE1YmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://.github/workflows/openwiki-update.yml#L1-L7",
-          "version": "repo-lines-v1:sha256:1e9c8e038c7efcef097a076d1007d1b234f8bca2a994d9dda5f827b9d7bfb391:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDYwMjc4N2FmNmRjYzA4MzRkZTEyMWNiYjFjYjk1Zjk0NTliNzIxZWFiMDM0OWYxMDUwMWI5OTZjMWM3N2ZmZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGNjNGJiNzlmNmViYzg1NTU5NzVmODdjMWJiZmFkYjQ0ODFmNzBiMDNjMWE3YjBjOWNjYjRlZTNkYWM3N2Q2MSJ9"
+          "resource": "repo://.github/workflows/openwiki-update.yml",
+          "version": "repo-file-v1:sha256:041712bf7eb9109c9d074caf816357ca84e370d9c6b20eb977a77c36a4ad04e3"
+        }
+      ]
+    },
+    {
+      "id": "claim_b29be3141d5e430fafb2687f13c98d37",
+      "statement": "Local bodyless OAuth regressions verify empty GET and HEAD forward zero bytes with OAuth identity and replaced client authentication; GET preserves query parameters and quota failover changes accounts while keeping both attempt bodies empty, and HEAD preserves the tested response header with no response body.",
+      "evidence": [
+        {
+          "resource": "repo://services/oauth-proxy/src/bodyless_and_rejection_tests.rs#L74-L335",
+          "version": "repo-lines-v1:sha256:8293a2dad9f5fac51062e367a3617d38ab463e7b2df3ff37073c4e1d508ddc64:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI1MTk0ODRlZWRmMzY0ZmI4YzEyZjFlYjk4ZmJmNmE5YjRmNjUwZjQyNzg3NGE4ZDczNTkwMTBhYWRlNDMxYmM4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI5NmYzMjE1NDY0OTYzOTMxODc3ZjU0NzM0NTUyNDE5NWFhOWE4MzY5NTU3NmMxOGIxYmJjYzJhZThiYjhlNzZlIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJiMjRkNjM5NzNmMTMzMTM1M2YyYmM1NTIwMzM3ZmM0NDU1MDUwMmQxZDQ2ZjczOTgyMjU1NGIxNWQ0NGIxNzFkIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_aed97bf419674b0398bbdca2081c6cb9",
+      "statement": "OAuth JSON parsing skips only empty GET/HEAD requests; non-empty GET still parses JSON, malformed GET is rejected locally with 400 without another upstream call, and empty POST is rejected with 400 before account selection even with an empty pool.",
+      "evidence": [
+        {
+          "resource": "repo://services/oauth-proxy/src/bodyless_and_rejection_tests.rs#L337-L549",
+          "version": "repo-lines-v1:sha256:f96a7d260738d344a8abe280fe8e0a0952f756439ca31d4f9311ba773dde13dc:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI1MjNjN2U3MTVkM2YxZTkzNjkxZWNkNTkwNDc2ODM0ZTM5NGMwMTIwYmM3ODY4MWE2ODI0NWQyZmIxNzY2ZGY3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI3NzcyZTkyNzVjYjZhMjRmZmE4OTUyY2NhNzdlNmE0YTVhMmFkZTYzY2VkNDM1MWM2YmM1ODYwYWFmZTUyMmQxIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJmZWYxNmNhZjQ1MjI4NTFkNmY2YmY3ZWM2YmQ0NzNiODU5MjA2MWVjM2I4ZDcyZjVmMmE4Yzc5MzhiZmZhZGZlIn0"
         },
         {
-          "resource": "repo://.github/workflows/openwiki-update.yml#L42-L45",
-          "version": "repo-lines-v1:sha256:d58ef5f498c02b45776d67452c92ddb307313815a56beddaf62b0c62e897fa58:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzBlOGY5ZmE0MGU3YmQwNDk5ZDFjMGQ4M2ZkNzU4YWE4NWIzMDg0MmRiZDYxZjBlYTZiN2FlMTBlZmVjNzZkMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTQxYzYwZDgzNTk3Yzc2Y2NhNjk2YWFjNzRkZmI3YWM1ZGMzMzYyZmU2NTFmOGNhYjVhMzA0OTk2MzAxN2Q0MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjNmNzA0NTRjM2NiYjVhMjUxN2JlYWMwNmZmZTk5ZmFiZDM1NzhlMGM2MmNjMGMwZTFmNTE5ZDVjN2ExMTg3MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzYxMTEyZTRiYWQwYTJhZDVhMDI0NTU2YmMzODM3MTFiYzRkOTU5MWNmOWM3Y2U4OTFkOWMwMmNmNzA0MjA1OSJ9"
+          "resource": "repo://services/oauth-proxy/src/proxy.rs#L268-L348",
+          "version": "repo-lines-v1:sha256:0f5b89f0d4614205a4ad334ee766c24aa7be15ca7dc688a5536d13aa6a937744:eyJzZWxlY3RlZExpbmVDb3VudCI6ODEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4YjQ3NjQ5YzEyZjc1NjQzMjA2OWY1MzY4OGZjNTdjNmI2Yjg4YTAzYzIzYmIwYzljYTc3Mzc2NjU3NzhhMzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAxZTI0ZmFlNDAxZmU5MGNkZTUzODU3NDUyYWM3MzIwZmI5MmUzN2Y0ZTIxZmY4NDJlZWY4NmFhYmU4ZjYzNjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYxMDBkY2MyZmZlMzdjZmM2YzUxMjI0NjA2YzMxNDFjM2YxNjhlNzE0MzMzYzM1MmUxYmVmMmQyZGI3MDg2YTMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_74111db979814de2a1e167acbb990bb2",
+      "statement": "Rejection regressions assert error-counter increments and structured WARN logs carrying status, numeric latency_ms, reasons invalid_json or body_read_error, and request-span context; oversized bodies return 400 rather than 413, and malformed prompt sentinel content must not appear in logs.",
+      "evidence": [
+        {
+          "resource": "repo://services/oauth-proxy/src/bodyless_and_rejection_tests.rs#L389-L600",
+          "version": "repo-lines-v1:sha256:9e4cd24e2ad6187c9caa254854be916a797a1b8a12d9a8afa8600e43c3618dcf:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIzNjcxZmZhNDgwNWY1NjE5MWE5NTllNzcxODcwZjVjMDRiMmE2NWZlZDkyMGFmNjIwZDY2MTU3ZTczZGUzYTc5IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJjNzdlYzNhODFlZWUwN2E3NWE0ZjA3NzQ3ZDM0OTRjMWM3NDQxMjJlZDYwODExMzdkYzM1YmRiYjVjY2EyNjVkIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI2YTc5NmExYjlhNDBhMTViNjFjMDdkMWQ5ZWQwOGZiMDQ2N2E1ODc1MGRmOGM5OWFmNDYzNTBhOGU2NGZiN2NlIn0"
         },
         {
-          "resource": "repo://.github/workflows/openwiki-update.yml#L63-L101",
-          "version": "repo-lines-v1:sha256:8a16c25992e382f80a5b31b3d85e8d23224696724c52368fb8e668084ee2430c:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3OWM4ODBmNjJkNDIyNTM4YmNhODRjYjU1ZWNlOGZlMTBlOTY1OGIwNjExMTVjM2ZhYmNkYzdiM2JlY2Y0NDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM2NzE4ZjA2N2I1ZTVjMWYwOTkxYTZlNzQ3MjZmZTJhMjNkMjY0MzQ1ZTA4ZTRlYWQwNGZhZjczYzI3ZWQ0NDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiMWFiMmVmNzkwNTFhMTQ3Y2FiMGVhZmVhY2VmMGRjOGE0ZTgxMjE2OGM3MDBkNDc3YmYwMTJiYTcyMzg2ZWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://services/oauth-proxy/src/proxy.rs#L246-L308",
+          "version": "repo-lines-v1:sha256:9db05dfbe5339a92131f537c67a967e6a95c8568a465b52ff617721209f38924:eyJzZWxlY3RlZExpbmVDb3VudCI6NjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwOTY1YjM1N2EzZjY3YmRmM2I1NTVkMjQzZjMxMDYzMzFmYTY5Yjk0MGM4OTg0ODFiMDJjNDdhNzA3MmRmMTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1MTdkY2JmYTUwM2RhZGI2MzVkMDliNjY2MDRhOTJkNmJmZTUwYTMxYzY3ZmFjOTA4YmJiYWRkMGFkOTNjYzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5OWJkZWZlZWFjYTYzNDBlMDI5MGRjODZlODg5Yzg5ZDVlMTg5YWE1YmE0NGI1ODViM2I3MDczNGY0YTYyZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM4NjcxNmY5N2YzMDhlZGQwNDZkZjEwN2MyY2NlMmM5MjAyZjQyNjRiMmRjZDk2NmQ1MzYyMTU4MThiZGUxNDQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_397e4ddf173446689773b011b6d80ba9",
+      "statement": "Error-exit log regressions assert ERROR status 503 plus latency_ms for empty-pool preparation failure and WARN status 429 plus latency_ms and failovers for final account-quota exhaustion; these validate local JSON logs, not OTLP ingestion.",
+      "evidence": [
+        {
+          "resource": "repo://services/oauth-proxy/src/bodyless_and_rejection_tests.rs#L602-L689",
+          "version": "repo-lines-v1:sha256:d014b9dcf0a154f92b193c872e2dea9851cb8fab88e7bf028354ef0a41499279:eyJzZWxlY3RlZExpbmVDb3VudCI6ODgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI0N2VkNWFjOTkwMGNkN2MwZWVlOGY5ZGY0NWJiMjk5YTUwOThhYTVhZmRkODcxMjUyMmIxYzExMTcyMWM2NzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjczMWRlNzFmYTgwMDAxNWE0ZjBmZjhlOWVhZDQxZDlkNGU0MmJiMDdmMjVlZTE0ZDYzYmI4ZTE4NWJhZGQ1ZDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_76cc7aab84694832959891be94bfdf25",
+      "statement": "The synthetic seam currently pins claude-cli/2.1.332 (external, sdk-cli) from the 2026-12-05 capture, API version 2023-06-01, x-app cli and browser-access compatibility. Its two sanitized observations must agree and all protected mutations pass; output is restricted to allowlisted identity headers and booleans rather than credential-bearing headers or store contents.",
+      "evidence": [
+        {
+          "resource": "repo://services/oauth-proxy/tests/inc_2026_001_seam.rs#L21-L167",
+          "version": "repo-lines-v1:sha256:0829701f8d8b6a6da28b8d8907cbbe9d857e7129e1e467ea080b81e199ec1943:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQ3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0NzM1OTFhYzc2ZmEzYTE2NTdlZjQ4Njg5OTU0YzUyNjA2YWFmZDdhNGY0ZGUxMGNmY2M4YTVhNDJiMzQxNjVmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIyNzlmMmVhNzU4OTQyZThjZjhkMzViOTE2NTVhZmE2OGIxMDczMjYzMTNmNzA4Njk0OTk4YmUxOGIxYThkZDhkIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_fe1d8dd2ec0c48e78afed25a439ba35d",
+      "statement": "CI's main push/PR path-ignore lists exclude Markdown, Kubernetes manifests, openwiki, specs, LICENSE, renovate.json, .gitignore, loop.sh, example TOML files and the manifest workflow, so changes confined to ignored paths do not establish Rust-check coverage; CI also declares v* tag pushes.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/ci.yml#L1-L30",
+          "version": "repo-lines-v1:sha256:110dc4e147cdf1bd00046a9cd807ba8ddea27d5f15f7e7f921f2a040b3e98f55:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2ZTFiMzJmYTA5MDc5YWUyZjAwMDFmZmYwZWNhMjdiNDk4NTk1N2Q0ZWI0ODU3OTI5YjNjZjA1OGZhYWU1NDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjNDk4NTMzMzQ3ZDZjNmNmMGQxNDlkNzA4N2EyMWEyNDc4MGE3OTY4MDBiNmE5OTczMTBlYzZkMTNjNzQ4YmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYwYjMzMGIyYjliYzhlZmYxNzkzYzEwNjNjMjY1ZjRmMTU3NTM4Yjg1Yzk4NjU1YTAyMTJhNTA5YTEwNGRhNGQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7ddbe33beca94bebb3fdf9d99b073874",
+      "statement": "Docker waits for Lint, Audit, Test and Build, builds without publishing for PRs and publishes images on main or v* tag pushes; only main pushes proceed to Update K8s Tag.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/ci.yml#L85-L135",
+          "version": "repo-lines-v1:sha256:bd04596956bd4500d26b7e7e3d57aa6e332f0aa7afee43f6663eac8290a7e292:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzMzczMzRhZWMwZGNiMjRlNDBlM2MyMGRjMDlkNTlhZjY3NDNkMDI3ZGJmZjUwYzFhY2EwODk3NDcxMTc2NzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNmZGRhNTRjOTZmMDkzYjdmNzlhMzBkNjM0ODNhNGQ2ZWViZjIxM2JiOGM0YzhkZTFkYmNmMTM4MGIyMTlhNDciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBmNzU1Y2RhZjgzMmU5M2M1YmVlMWJkZTlkZTQzMWY3NzczODk3N2NlZTgzYTBmYzM3OWRhYjE3OWRkMjZhOWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2c5fbdea5569480e954f37ddd9b28fd9",
+      "statement": "Dependency review must consider shared workspace and package constraints as well as Cargo.lock; the workspace's opentelemetry_sdk 0.32.1 constraint explicitly references a GHSA not in RustSec, so cargo audit alone cannot establish coverage of every advisory source.",
+      "evidence": [
+        {
+          "resource": "repo://Cargo.lock",
+          "version": "repo-file-v1:sha256:37fdec0d3ee280a247324a8579d7e4cd631cbec984b5fee0babc768859ddba0e"
+        },
+        {
+          "resource": "repo://Cargo.toml#L46-L50",
+          "version": "repo-lines-v1:sha256:4d1c019016409eee88da20c72b55901cc0482868a613ca5cdb8def2cf51c2346:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2I0N2Y5ZjNlOWE5NjlhN2YyMjI4YjQwOTE2NTAzZDI2OGI4Y2ZmZTkzNzA0ZTI3YmI5YTJmZTg3NDQ5ODk5ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWZjYWM3NmY3M2M5ZjQ0ZDFmYjAwNjkzNTgxMTljNzIwNWEyZjc4ZmI0YmEzMzRkYzJmMTJhMDIzNjdkZmE0NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWFlYjZlZDdhMjNjNmQ5YjhmY2UzOWYxZjAwYjAxOTI4ZWJiYzFiMzI3Mjk5NDVlYTA0MGFkOTI3Y2IxZTY4ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGY1ZTNmOWNkZjA5YzkzYTA2NjhiMjc1M2EzM2ZiZTQzNWRmZTE3ZWFmNDQzYTRkZGQyZjBiOGE2Yzg1YjUwZiJ9"
+        },
+        {
+          "resource": "repo://services/oauth-proxy/Cargo.toml#L30-L41",
+          "version": "repo-lines-v1:sha256:31a34f5d2928b9ff5c0c9efdcd9efc3c90e76fd63419d99fb312cafb3b58677a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVkOTJkNDM5YmYzNmE2NzY4NTYyMDYzODIyY2FlYjg3MWM4Nzg0YjJiMTJjNmRkMjJmY2FjZWU0ZWM3YjRiZjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM2ZTBlMWU4MjJkMGRiNzEwYWE5MjBjM2QxZjU4ZDZjYjM3YzA2ZWMzYjIwYzExZTFiNTQwNzNjNDQ5YWVlZDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI3NWQ2MDQ1OTY4OGIyNWQxODdiOTYzZGZkZGEwNDU2NWYyNjM1ZGQ4NDczOWIxOTI5ZjkzMWUwN2Q0Y2MwYjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_aa1cb850cecc4e92a4c908a5c8bba952",
+      "statement": "Agentic workflow authoring uses source Markdown and gh aw compile rather than hand-edited lock YAML; compilation is distinct from human-authorized workflow execution and does not itself prove live model connectivity or Rust test success.",
+      "evidence": [
+        {
+          "resource": "repo://.github/agents/agentic-workflows.md#L17-L43",
+          "version": "repo-lines-v1:sha256:75d1a0d004922ba97ccb34d5af0beab3318ee891e65505fb14a93b3cc40b3338:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRmNTE2N2MxNzJiODg5NGNhNzdmZTk4YWIwMzk2OGJhOWNkMjI1Zjc4OTA0ZjdkM2FmNDJlZWVhZmUyMTRmODQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU0N2FlOTIyYTE4NGQwNDczY2JhNmQwNThmYmQ1ZGI4YTcxOWMzNDE5MDEyN2M2YWE1YmY2OWJkM2FkOTRkZDciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNhZmQ1MWFhNzMxZDEwMDY5Mzc1ZDE2YWViYTk3MTcwNGRhYWU1YzhlZWY3ZmJjMTU5NDEwMTI1NDEyZTdmNjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUzYmMzNTY5NGQyMzcwOGZmY2E2YTFlODU5ZDYwNjQ0OGVkNTViOGJlN2Y0MmEyNTg3ZDBiODllZmMwNWYwZGEifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/ci-failure-triage.lock.yml#L20-L24",
+          "version": "repo-lines-v1:sha256:ef5d4a23afd02b0b2fc048032da2eaa4ff3f138356da8d5c2a4db851f0a73d93:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTBjNDFlNjUzNDVlZmFiZjU5NWNjZTQ1Y2EzMWMxOWJhYmQwZDE1NzY3OTk5N2M0N2FkNTMzOTVkODExYjYxYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTk4NWVmNjczZmM2OWE3Y2Y3NDYxOTQ2ZDBiZTRjMjE2MWUwNGRiMzQ0MGZhZjNiZjg4ZDcxNjg1ZGRjNmExMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2E0YjJjNDM1NWJiMzNlYjI4YjgxZmU5ZmZjZTRiNTJhMmUwMzQ5NDIwN2IwM2U3NWU1MTVhYjUyMmVkNTRmNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDM1ZTRiYzcwMGZkZjU0NzcyZTIwNjQxNDZhY2QyNTgyNzJlNWU1MzE0NzU0YmJjMTdmN2ExNmM3NTQ3M2Y4MCJ9"
+        },
+        {
+          "resource": "repo://.github/workflows/repo-assist.lock.yml#L20-L24",
+          "version": "repo-lines-v1:sha256:cb5fd6c79f6cb23c78baa01acfcf8afdd3ddabd3d820997c664fd086b2d0f610:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjNlZjFhYTk4NjgyYzhlMjIwYmMwZTgxOWY2ODY0Y2FhZWRlZGU1YmQ2YjVjMDY1NGU2ZDM0ZTJkOWQyNTNhMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTk4NWVmNjczZmM2OWE3Y2Y3NDYxOTQ2ZDBiZTRjMjE2MWUwNGRiMzQ0MGZhZjNiZjg4ZDcxNjg1ZGRjNmExMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2E0YjJjNDM1NWJiMzNlYjI4YjgxZmU5ZmZjZTRiNTJhMmUwMzQ5NDIwN2IwM2U3NWU1MTVhYjUyMmVkNTRmNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODhiODU3Y2M2NDk4NGE1NTczYWM5ZWE2M2Y0ZmVlNjA5N2ZhOTk0YTcyMzA3ZTA4NTJhYjc3YWY5YjM3MmVmNCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_2b8edf32913642cf8df65a852a562c8d",
+      "statement": "Repo Assist supports daily scheduled, manual-command and slash-command activation; explicit command mode is exclusive, while ordinary runs start with three weighted tasks and use bounded fallbacks rather than concluding no-op from an empty issue queue alone.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/repo-assist.lock.yml#L101-L142",
+          "version": "repo-lines-v1:sha256:2db4efeab8937deef560a78676694f8ce02639f50a893a69a2e93c02d439505c:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlNzRlOGJhYWEyYTAzZGFlMDk3MzA2ZWM4NWFlYWFjZTJkNzkyZmM2ZWMzYmE0OWZmMTY0YjcxMDhmZTU0NWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiNTNhOTI2MWY3YTgzMzJlYzdmYzhjMjM5MjRjOGYyMjY5NTJhNGQ0NGI1NGYyMzJjMWFlNDQxN2QwYTM0MTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMyZjUwNTU5NWRjYjExODZlODA5YTMzODE0MzFlYzA4NmJkYzViMWMxMDk4OWM3OTg3MWUxNjZkNWE4MDY4OGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU3NjcxNGI5MmVmNzY1NTI0YWExYmNhZGU3NDVjMThiMDdmMzFlNDRhYTcxNWE1MjMwMjdjY2QyYzA4YWE5NjEifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/repo-assist.md#L19-L36",
+          "version": "repo-lines-v1:sha256:b43d6b11ceaba7fb03c16f2358677ed6580c50470b0c6b9cf0e78890678ef34a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5ZDE3NjhiNWNmY2VhZGI2Yzc1OGQxNGQ4ZTIzZjAyNTZhNzZiZjdkYzJlZTc2MzBhZDI1Y2IxYjBmN2EyNzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1MjYyNDdlZGUwMDZlOWJkYWI5YzY4NTA3Mjg0MjVkMWI0MTY2Y2FmNWNhYzUwY2YwOTU1YzQ0ZDI0YzFhOGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUwZDZhNDZiOGEyYzg2ZDc4NWNkODk5NDk3OTU5MjY0OWNjMjI0YzQyZmVlMDIwMjA2OTA4MmMwNWNiY2Y0YTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQwYTRiYTMyNzM5ODkwNDAyYTBhZDI5Y2RiNWZmZGU5OWI0YjY0NjIyZDhkNzA1MWQ3YzcwNzlkMWI1ZDRhMTgifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/repo-assist.md#L473-L571",
+          "version": "repo-lines-v1:sha256:2924a6818b2cddeeecfd1805e400a849e6e9fd6d927f732e4e4bc212602e069f:eyJzZWxlY3RlZExpbmVDb3VudCI6OTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFiZTk0YmMyNDQ4NjA3ZTMwNTQ4ODBmMDczOGQ4MmQ0ZjYzMzA1NmE3ZWYxYjBkMGFiMjg5MDFlZjk2MDJlNTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdkMDE1ODQ4YzMxMzE3ZWFhODc2MWMzM2IwMGZjY2I3NTNlN2Y5MThhYTU5MTdiMzFlNzY4OTdlYWVhYzM2ODQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEyMzgyMjFlNzdhNjY2YmRjOTAzNGM4NjU2ZjA1MmI2ZTUzNmYyYjAyYzcyZWQyOGZjMGJhZjdiNmQzYWU3ZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZjMTBkNzcwYzViNzliNmZkMWZlOTYzYjU4NDVmZWE1NWM5NDNjMmY0Y2E4Y2EwM2NmNzZlYjZhMzg4MGI5MDMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3c8a5322f27f49f5a6778158a1d4cfaf",
+      "statement": "Repo Assist's GitHub tool policy requires approved integrity and its network includes Rust dependency/tool hosts; triage's diagnostic policy forbids building/installing and its configured network lacks the Rust allowance.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/ci-failure-triage.md#L122-L132",
+          "version": "repo-lines-v1:sha256:d4f08f46f68d8cf35c87f7a4979edbfef976f8dedf6ee5ab86a0cf41b0d5eb00:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhhODdmOGY5MzM1OWVhMzk4MGI3ZTZlMDBkOGZjZjc1ZmVhZjgzZGMwMTc0OWM3MTEyNThlN2VmMjRiMmJmMjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk4ODhiMmZkYzY4OGYyNDQ5ZmQyMzE4MDFhNGYwYTMxNzA3NTc1MzliOWFmNzJiMzRkMjUxOTU0N2JjYzhmZWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ5MDdjZmM1ZjJkZGQ5OTZkNmM3MGM3NDM5MGYyZDY5ODljZmEyZDMxYzQ4YTdmZjFhNGI4ZjBmNGE2ZTgyMDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYyZWI1MDE3ZWE2ODZkMDI0OGZmYjY5NjliZWExMmQ2MGI5YTA4YzlhODIwMmEzNmUwOGI3MDkyOTQ1Nzc2NWEifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/ci-failure-triage.md#L346-L349",
+          "version": "repo-lines-v1:sha256:185bd2bfa05ca720813ca257381b4123dbc9b1785bf1a24e4b3fc85a20bd0bd5:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWQxZjBmNGNmMjM1ZTU4MmRmMWQyNzcyZWJhN2E4NTg2MGQ1M2JmZDk3MjhkOWM4NzlkMjZiNWMxNDk3MDRhNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2QyNGMzOGJkOGQ3OTE3YmQ0ZGIwNjY3NmNlODc3MTMwNWM4YTIxYzMwZDc5OWJjZDQzOTg5OTUwMDQxM2I2ZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTMwYTM3NzYwMGNiYzY0MjM4NjI5Zjg1NjE1ZGY5ZjYzYWIyY2QyNTg1NGZlNzQwYWIxNmYxOTZjYjUyMTc2MCJ9"
+        },
+        {
+          "resource": "repo://.github/workflows/repo-assist.lock.yml#L3499-L3501",
+          "version": "repo-lines-v1:sha256:807b2d0be89d3672357ee84253940d7e7b333b47d757cec0869ee91ce3d8d931:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2MzZjNkMGFjNWMxMjc2YWVmZmRlM2QzNzJlNTRhNGM1MzE0NjliMmIyNDdlMjkxMGE3MzBmNGY3MTA4OTJkOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTA3Yzc2ZjllYjhkNTNjMWJhOGIyMmFkYjFhMTY2Nzk2OTg3YTFlYWUxYzViZWE0NmIyZWQwZDA4ZGNiZGJhNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODIzMzMyMTk2M2IxMjc4YzdjZDFmZjEwZTU1NDViNWEwOTNkNTNhOGE2NzliY2Y0YTM2NGQ1ZDAyYTBiZjFjNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzJiMTMwYWU0OWNjYjRlYTA5Y2IyNzhmZDQ3NmY5YzZhNDZhNTYxZTBmMWE1N2JjYmY0NDhiMjcxMmUxMzE4MCJ9"
+        },
+        {
+          "resource": "repo://.github/workflows/repo-assist.lock.yml#L813-L825",
+          "version": "repo-lines-v1:sha256:f55430304e7ded3dad266b7cd9ea83d0103dc96816c7b31d90e95cbb2e85a90c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEyM2U3ZmI2Nzg4NWM5M2M4NmRmMmU3NjkwOTVhODAyMjg0ODU3MWRiMzRlMTMwOTc1NDdmMzhlOTMxMjE4ZDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlMWIzYjQ1ZmU2YjdiZmM0ZGY0MTg3MmE1ZmQ0M2EwNDQ2Yjk3Y2JjOWI1NjY4NzcxMDA0YWNlY2IyNWIwZDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFiY2YwODJjNWVkMTAwYmZiZTJlNTQwYWUyZjM1NTY1OTk5NTI2MmJmMWNmZGUxMjM3ODk5OTY1ZDg2ZmVhYWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ2MzM5OWM3MTdkMzIxOWM0ODAwNjEyZTA1YmQ3NWZkMmU4YTJjZjQ2NzEyNTFlMjllNjA0OWEwMzQ4MGNjY2QifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/repo-assist.md#L61-L77",
+          "version": "repo-lines-v1:sha256:5099557165dfc41437dd4479be3b3bfb30f9af22d2edb149ee8eb4c9e68a0ba4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5YTc4MmIwYjg1ZTQ5YzYzMTUzOWMxNDM2NWQ4MjI4ZWVhNWQ2NGYwYzM1NjYyY2FjZTdhOGExM2EwMGIxODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5MjJmNzgxZTI4NjVmYWFkNGIwNTVlYTU1NTkzNGQ1NzllMTI0ODQyMjFiZjFhYjM1MTdjNTlmNmY4NDU4MjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJhYmU3YTA3MjNiNjc5ZGU5OTU5NDlmNmZlMTBiZTM1MWM5Zjg5MTA1ODc1YWFkOTZhOTEyZTY3ODU3M2I4NzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRhZTc0NzQ1NGFjMzE3MGE3MTgwNTFmNDg1NzNlZGI1ODI3ZmVjNjczZmE5YmE1NWVkNDgzZjM3NGUyYTNiZmQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_223e57d59509431fba3ca5f5cf78c59c",
+      "statement": "Repo Assist safe outputs permit at most one draft PR per run and up to three pushes to its prefixed PR branches, with a file allowlist restricted to crates, services, docs, Cargo manifests/lock, README, CHANGELOG and the example config. Deployment/CI/agent configuration remains human-owned; protected-file request-review policy does not expand that allowlist, and the agent does not merge PRs.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/repo-assist.lock.yml#L3501-L3501",
+          "version": "repo-lines-v1:sha256:a07c76f9eb8d53c1ba8b22adb1a166796987a1eae1c5bea46b2ed0d08dcbdba6:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTA3Yzc2ZjllYjhkNTNjMWJhOGIyMmFkYjFhMTY2Nzk2OTg3YTFlYWUxYzViZWE0NmIyZWQwZDA4ZGNiZGJhNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTA3Yzc2ZjllYjhkNTNjMWJhOGIyMmFkYjFhMTY2Nzk2OTg3YTFlYWUxYzViZWE0NmIyZWQwZDA4ZGNiZGJhNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDg0MDQzNGNlZmI2ZDg2NmY1MjJiZGY2YTQyZTBjY2YzNDI5NDVlOGEzNDA4Y2ZmMDMwZDljY2QwNGExOTcyNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzJiMTMwYWU0OWNjYjRlYTA5Y2IyNzhmZDQ3NmY5YzZhNDZhNTYxZTBmMWE1N2JjYmY0NDhiMjcxMmUxMzE4MCJ9"
+        },
+        {
+          "resource": "repo://.github/workflows/repo-assist.md#L170-L235",
+          "version": "repo-lines-v1:sha256:20c982601e6cbaaf983f54843ae37ca158f64eb8a87e8ed19d436512ba060402:eyJzZWxlY3RlZExpbmVDb3VudCI6NjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI0YzliM2Q4ZmY1ZTYzYWFhMjcxNDM5ZjNiNjNhN2YwMDFkN2RhMjJiOTM4NzhhNjdlNDk0MmRiNmI1OTgxMTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2NzFkNGMxMDIzZDZmNWZiNzM3N2VkM2IwZjViOWM4MzA3ZTQ2ZGNlODc4YTM1OTA0ZDk5YTJkZTRmNjc2YmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk1OWFhNTE2MmY4NDVkY2UyYThlZGVkMTFjOGEzODA2YTA5YzM4MjhiNTA0MzVlMDgzZmQwNTFmMzQ3N2UwNDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYwMDkyMGEwZjBkZTZmNTg5ZDNlM2E0YTU3ZTMwMmU2NmZkNTliZGYyYzJmYTY0MTQ5OWJlMDk1MjJjNzA4NjMifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/repo-assist.md#L489-L505",
+          "version": "repo-lines-v1:sha256:c04c7615ca44a21193c6c02f9abb620f00187d7db7b2d40cb9b76547acf673b6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJmN2RhNDZiYjk0YmIwMDU5ODhhNTM4YzM5NTdiNGY5Y2NkZDVlZGM5MDc0YjQ5NWNjNTVlZDZhZTA2ZGFkMDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRhNDA3N2MwZjE0NGRhZGRiNWJkNzRkYmFkOTNkNzZiMjdiNmU2MGI2NGRhMGZiYmU1ZTc4MDY4NTJmN2VjMWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkyYzMzNzQ0MmUzYmYyYjQyMGY2YjM0MDFkZTVmYTQwMzAzMWExODZjZmVlNjg3Zjc1MTMxOGQ4M2I3OTYxNjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU4Y2NlMjdjMDA0NDI5OWE5YjU0YmI5M2Q2NGM4NDgyZjg5NTYyNDAwMzVjNmFjMzVhMTQ1MmI3MjFiMWIxYzAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3906de0c7455426fa6ab224137d62342",
+      "statement": "Repo Assist also has bounded safe outputs for comments, allowlisted labels, new issues and updates to its prefixed issues, unlike diagnostic-only triage's issue-creation authority.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/ci-failure-triage.lock.yml#L2590-L2590",
+          "version": "repo-lines-v1:sha256:475f2f26b3759bc3cda4f9ad26c8ad83f716b7e763ed94d7d002e853e75d49d2:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDc1ZjJmMjZiMzc1OWJjM2NkYTRmOWFkMjZjOGFkODNmNzE2YjdlNzYzZWQ5NGQ3ZDAwMmU4NTNlNzVkNDlkMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDc1ZjJmMjZiMzc1OWJjM2NkYTRmOWFkMjZjOGFkODNmNzE2YjdlNzYzZWQ5NGQ3ZDAwMmU4NTNlNzVkNDlkMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGYyZTdjOTI3YWUxOWE5MTg0ZDRiN2M0ZjY0NGY3ZjVlY2E1YWRkMjQ4YTQ4ODgwMDNmZGQxODY1NDVlMDBkZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjY5MjA2YjhiNTljOWY3NTUyMzQ5ZjkwNTc0Y2IzNDg2NjU0ZDVmMzY1ZGFmMzhlNzVlNmRlYmY5NWUzOWExMiJ9"
+        },
+        {
+          "resource": "repo://.github/workflows/repo-assist.lock.yml#L3501-L3501",
+          "version": "repo-lines-v1:sha256:a07c76f9eb8d53c1ba8b22adb1a166796987a1eae1c5bea46b2ed0d08dcbdba6:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTA3Yzc2ZjllYjhkNTNjMWJhOGIyMmFkYjFhMTY2Nzk2OTg3YTFlYWUxYzViZWE0NmIyZWQwZDA4ZGNiZGJhNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTA3Yzc2ZjllYjhkNTNjMWJhOGIyMmFkYjFhMTY2Nzk2OTg3YTFlYWUxYzViZWE0NmIyZWQwZDA4ZGNiZGJhNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDg0MDQzNGNlZmI2ZDg2NmY1MjJiZGY2YTQyZTBjY2YzNDI5NDVlOGEzNDA4Y2ZmMDMwZDljY2QwNGExOTcyNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzJiMTMwYWU0OWNjYjRlYTA5Y2IyNzhmZDQ3NmY5YzZhNDZhNTYxZTBmMWE1N2JjYmY0NDhiMjcxMmUxMzE4MCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_04492f53b9a445f6965b67c42054daf2",
+      "statement": "Scheduled Repo Assist runs enter maintenance-only mode at three open prefixed PRs; a generated safe-output pre-step recounts live PRs and rejects creation batches exceeding three open plus requested. This capacity pre-step is schedule-only; manual/command runs retain the separate one-new-PR-per-run cap.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/repo-assist.lock.yml#L3381-L3420",
+          "version": "repo-lines-v1:sha256:a521045dce965c9baf10bc464a07f0c8afa754f190efac62a03efdcb49473621:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM2YjBmMjZhMzQzYzBiZWUyNGQ0MGI3NDRkZTRmYTAxOTdlNTQ0OWE5YjhkZDhmYmQ3ODAxYTY3ZjU2YTNkZTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU3ZDA0OWU2ZjE3ZGMxZjk2ODVlZGJkMGQ1NzQ0MDlmOTU2Y2M1NGE1YmZjMzE5YmZjYzA2MTk0OGIwYmE5MjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhkMTBlNmUxZDU2MTQzMmNhZDBiNjQzMDNiMTU3M2Q1OGQwYjhiYTY1NTNlY2FlNDVkNTFkZWNkNmU3YWI3M2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYwODNkMjlhYTdjMTY0OWQzYjYzMjRkMGVlNGUxNDI3YzU4ZjY2MWQ3NzU4MTczMGUxMjNlMzgzMGMxNmRmMGUifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/repo-assist.lock.yml#L3501-L3501",
+          "version": "repo-lines-v1:sha256:a07c76f9eb8d53c1ba8b22adb1a166796987a1eae1c5bea46b2ed0d08dcbdba6:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTA3Yzc2ZjllYjhkNTNjMWJhOGIyMmFkYjFhMTY2Nzk2OTg3YTFlYWUxYzViZWE0NmIyZWQwZDA4ZGNiZGJhNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTA3Yzc2ZjllYjhkNTNjMWJhOGIyMmFkYjFhMTY2Nzk2OTg3YTFlYWUxYzViZWE0NmIyZWQwZDA4ZGNiZGJhNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDg0MDQzNGNlZmI2ZDg2NmY1MjJiZGY2YTQyZTBjY2YzNDI5NDVlOGEzNDA4Y2ZmMDMwZDljY2QwNGExOTcyNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzJiMTMwYWU0OWNjYjRlYTA5Y2IyNzhmZDQ3NmY5YzZhNDZhNTYxZTBmMWE1N2JjYmY0NDhiMjcxMmUxMzE4MCJ9"
+        },
+        {
+          "resource": "repo://.github/workflows/repo-assist.md#L390-L463",
+          "version": "repo-lines-v1:sha256:99af5ddc3b916043e0f175a8031bd6586f9c7e5d523b2f7f1ab51128ea4ee81a:eyJzZWxlY3RlZExpbmVDb3VudCI6NzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI5MTk5Y2QzMGMwODQ2ZmEwZDU4MzRlYzU4MGE4ODNiYzY0NzZjNDhhNzU1YjU2ZDhkY2M4OWU4MjdlNGJlNGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRmNjY5YjJkNDUwNjI4NjA2ZmZiZmFiMmFhM2U1Njg0MGI4ZjdjMDBkMzkyNjAyMTE2MmVhYTI1NmE0MzU1ZDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFmY2YxYWVhYzMwM2VkOTMxMGJjMDlmNDUyNWZlMDg3MDJlYjg2MDU4ZjgxNjI3ZGRiYTFlOTJiODBhMzk2N2UifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/repo-assist.md#L493-L499",
+          "version": "repo-lines-v1:sha256:9002b79238a6ea34186dbfb39dbd5c761cc0e4cf1457a589d916ade20c5493bf:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTFkYTljZTgwMDRkNTkwMDAzZWJiNjg4NWUzZTQ2NDA4MmNlZDY1YmFlMjY5NjJkMzdiYzgxYTYwOGQ5YWJmMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTk3NjU4ZDM2MmRhZWM1MjkyNDcxNTQ3ZGE2OGQ4OTBmMmVjMzY4Y2M1MmFkZjllY2RjYWFlMTgzNGEzNjA0ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTQ0OTY0NWUwZmRkMTg2NTcwNmQwNmI5OThhN2FiZWI4NzE3YmMxNWViMjJjMGY5ZTc5YTU0YWI5YTBhYTNjNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzUwNGRjMDUxNzJiNWNjMDU0ZGYxZmEwNzRlY2EzMGQyNGIwOTBkZDFjMDQ2NmI4NWU0OTRiMDdmMzEyMTlmZiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_97ed145c69dd49c68c7078d8912ede0f",
+      "statement": "Repo Assist requires build, formatting, lint and tests before PRs, AI disclosure and a Test Status section; change-caused failures block PR creation while infrastructure failures may be documented in the PR.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/repo-assist.md#L597-L613",
+          "version": "repo-lines-v1:sha256:773fd76afbe938322e96cc5241b64c8350fdafec8fa2f123ec306d85c3469127:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc2ODc1YjMwZjE0YTUxMjAwMzIwMzk2NzcyODA2ODYxNWJjNzJhMGUwZWNiY2M3MDBhNGEwZTcxYTk0NjQyNjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU3MDk1YzdiMWZmNzEzMTdmYWIxNDRjZmZkYTBjODQ0NzcwYjgwZGMzOWI0ODg5YmRjNDlmNTZlY2UwMzJmMDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVmYzM0M2IxMzAxNTk1MTBiMzhmMzM1Y2EyNDE0MzQ2NjkwZjdkMWNiNzZiZDJjMGQxNjcxMTJiNjdlNGFkNDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRmZDg5YTNlMzg3ZGM1M2I0ZWVkOTc4MGFjMTBmYzFjZDgwZjcxYTljZDIxZGE2NzVjNWI0ZWJkM2Y0YTA5YWMifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/repo-assist.md#L721-L726",
+          "version": "repo-lines-v1:sha256:0c9adcd4f8f6e4e6f124db9d51780a85707400c5c991d7d0f5212737ba8fa4b6:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzA5MzU1MzIxMzNjMjkxNDc5MDZkMGRkOGM4NWY2NDJjODgzNmIyMWU4OGJhOTY1OWQ1YWEzYTA1ZTA0ZmYyMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2IzOWIyNTllZWZmMTg2OGZmMGYxMWNhZjM3YTM3Y2I1OWMzNjM0YjAwZTM0NDcwNGM1NzRiMTU2MDFjYTgzZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzUzYzlkMTExMGU2ZmI5NWMzYTZhYmJiNGQ4MTYwNzg0MzRkMjc0ZTVmOWQyNDIyZDgxOTg3ZGZjY2ZjZGQ0OSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_2ea6ca1dbb3a4bcc96fbf9c78822156a",
+      "statement": "Repo Assist persists Git-backed memory on memory/repo-assist-memory as exactly one notes.json with 64 KiB file/patch limits. Compiled validation enforces exact version-1 schema keys, bounded arrays/text, states, date shapes and uniqueness; the prompt additionally requires jq empty followed by successful push_repo_memory, and current issues/PRs must be rechecked rather than trusting memory.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/repo-assist.lock.yml#L1078-L1078",
+          "version": "repo-lines-v1:sha256:8b92293b913e2de4944c10d8d6ebb7611a9bb9871d5278812faabd7b4e8cd3d2:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGI5MjI5M2I5MTNlMmRlNDk0NGMxMGQ4ZDZlYmI3NjExYTliYjk4NzFkNTI3ODgxMmZhYWJkN2I0ZThjZDNkMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGI5MjI5M2I5MTNlMmRlNDk0NGMxMGQ4ZDZlYmI3NjExYTliYjk4NzFkNTI3ODgxMmZhYWJkN2I0ZThjZDNkMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2FkNmMxYjY0M2MxYWJhYmUwOTU3YTM3M2NmMmExMGRjYTA1NjYwMjAwNTIyNGUzNjRhNDM3YTA2NzFhNjM3NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTc4N2RjNjlhNGEwNmM0NzA4NDM3YWE5ZDVmOTk5MjY2NDRkZGJiYjcwYzc4N2IwMDE1YTM0ZDJjZjhhMWNjNCJ9"
+        },
+        {
+          "resource": "repo://.github/workflows/repo-assist.lock.yml#L3268-L3299",
+          "version": "repo-lines-v1:sha256:5c1b15bd08f3795507cc2c8b268b5ff71c1e2f0a4dc9d701bef14cdbef5aa0c2:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY2MzZkYjY1ZmRkOTRkZWIwNGU3MTBmNmU1ZDNhOWY0M2RjODkyNWU2NmI2MjM5ZjFmZmM5NmEyNWQ3MDI5YzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdlZTQyNDk4NmUzZmQxNjdiYWE5MWUwZmYxYWY5ZDUxYjVhMzkwZTg4NTM4ZThkZDU0MjEwNWMyZmQ5MjQ2MTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI1ZWEzZTQ3N2Q2MDNmMGVjNDZkMjA1OGE5Y2MwN2MwYWRjZmY5MTNkYjNjNjNiMWNjMTUwNTlhYzIyY2UwNzUifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/repo-assist.md#L507-L526",
+          "version": "repo-lines-v1:sha256:2042b238ae9676c689becfb124eb4afbc79a0b98ca063700cfda619e02f25f5b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIwN2RmMWRiYzk1NjNmZjE3MTIxOWFmNjRkMWYyN2ExNDFjNTU1NzAyZTc4N2Y2NjE4ZjkxOWUyYTdiZjc3NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwZjE5ZjIyMGZjOGU3NjcyMzRhM2Y1ODUwMzRlNmI3YTFlM2VjMTQ1NzVhMmIyNjljNzk3ZTlhZjIyNzgzYmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJiYWI0NGI5MTQyMzIzYzUwNDZlNjJkZmI0NWQyYTcwODRkOWZjNWM4OTIzNDZlZTkxZWVmYTgwYjg3YTUwNmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg2NWEyMzAzOTA3ZTZlZWFlMTUwMWVlOTQ1MzkyMDY3NzgyNTU4MTg3NjMwZDVhOWQzZTY3NTBlYTg4ZTYxODcifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/repo-assist.md#L79-L168",
+          "version": "repo-lines-v1:sha256:6dc0424d1fce689863dc744ca6ec0037f4b393cfa768c6181d6366c21609d6f1:eyJzZWxlY3RlZExpbmVDb3VudCI6OTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU0M2QyYmJkOWQ1Y2NmODZlZDdmZjM3ZDJjY2FkYjdiYWI5Njc3ZWM2Y2I2ODcwZTU3NmY1MTI3MGM4ZGRjZDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwNDFjNzg4NDVlMmY1MzAyOTEzN2YzODlmYzQxNTNhYTk3M2E3MDNhZjA5YzI1YWE0ZjVjM2JhN2M5YzNjN2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI4NDAxNTk4MzcyYjg5Y2ExZTM3NjE2ZDgwNmVlNzhkOTE3MGQ3MDhkNjBmZmIxZjA5MmYyMzAwN2Y2MDczZDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk5OTdlMjllMzdlZjAxZTRiZDY0MDVlZWFjZTc4Y2U1Zjc1ZjYwOTc0ZjgyNmY2YWY5ODNjOGQyNTY2MzUwNTgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_0d600dc8186e4e64864e69a4ee9ea62b",
+      "statement": "Triage's runner pre-step fetches failed logs for up to 40 recorded run attempts, trims to the last 120 lines per failed job, and collects attempt-specific failed jobs, steps and annotations; the agent uses these files because sandbox job-log API access is blocked.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/ci-failure-triage.lock.yml#L675-L681",
+          "version": "repo-lines-v1:sha256:4d381ec4a94531e8a84919083b7d38b728a78e611281d9af5e502b6af20871dc:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTQwMjljYjhmNzEwOTQwMDJjZDM1OWQ5YmQ3NzE5MWE4YmEzNGJlMTM4MmI5YjYwMmRjMzE0MjM3ODFiNTFkYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2IwNzg0OGE0MzY2NjU2YjJiYTYxOTdiZTAyYjkyMDgxNDU0NmY5ZDlhZDBiNTMzOWU0YzI2YTJjOTQ2NTExNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjNlMTU5ZjMwMjEzYWVmNjY0YTg5ZDYzOTJlODYzNTNhODBhZjM2NDYzZmMxM2U0MGI2ZjcxMGRhMTE5MDBlMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2RlM2NlZDk5ODFhNzdlMzA2ODkyY2JkYmIxYWQ0ZmRkNmRhNmI4ZTkwNzQ2ZjMxOGY0YWIyYTI1ODlkNWVjZSJ9"
+        },
+        {
+          "resource": "repo://.github/workflows/ci-failure-triage.md#L168-L252",
+          "version": "repo-lines-v1:sha256:4adbd6859d0390ba9ed85766d8d5e81b0301c62feaded77c876a06aa4722cf02:eyJzZWxlY3RlZExpbmVDb3VudCI6ODUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlYzA4YmZhMTJlMjg5ZmUxNjVkZmY2YzcyNjA3OTZkZTUyZDJkYzE4MTU0YjlmY2IxZjZkMGMxYTRhYmI3MjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ZDIzOTY0YTc5MDEyMzIwOTJmMzBjZmJlY2ViNmIyZjNmN2YyNWJlZTQzMmI2NTFmNTMyYTJhYmFmOGMxNjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3MWJkZjZiNzRhMGQyNGEwMjIxNTQwN2Q0OTAwNmM3OTE5ZWNlN2QwNTg2MWJkMjc3OTkxNWQ2NzY3MzJkNGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEzNDFiOGE2YmE3YmM4YjVjMmVlNmRhN2Y2YzFjYTMxYzEzYjAzY2JlMWU1YjdmNGY1ZGNjYTAyNTY5MGYxMjYifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/ci-failure-triage.md#L328-L349",
+          "version": "repo-lines-v1:sha256:527c27530e12cc77c9897a56de27e12ab7fe85f1da3de3b3cfc3e9d9f9c72214:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ0MmE5NzUyNGZiOTg2ODI2MTU3ZTE0MzgyZmZkNzdkODQxYjQ3MGJlMjAyMTM3ZTEwZDFjNTlmOWY2NzJmYTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIxODYwZWI4OTBiODQyOWJiMWE3ZmE3ODA1MjA4YzcwNmE2NTMwMzlmZDM0NTI3NjFiM2YyNzA3Y2I1YWEwYTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEzMGEzNzc2MDBjYmM2NDIzODYyOWY4NTYxNWRmOWY2M2FiMmNkMjU4NTRmZTc0MGFiMTZmMTk2Y2I1MjE3NjAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_bdeca0543a8444d384d75eb164ffb1f8",
+      "statement": "Both Repo Assist and triage arrange Tailscale connectivity for agent and threat-detection jobs and put MagicDNS first for AWF, so assistance and diagnosis depend on deployed proxy, tailnet and DNS availability.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/ci-failure-triage.lock.yml#L1920-L1944",
+          "version": "repo-lines-v1:sha256:0110daf2beb8a81e3d432a9070935c97a1e05af3c86177418cc4a2860cabe6d0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxZDQ3ODQ2ZjhmZWVjM2FmYTE5MDdlNWNhNzk4NzNlNTViYjM2YjQxZDZiM2I1OWU1M2QxYjVlZDljMWE4ODYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5ZGJiYjdhOTU5OWM5NTFhOGI4OThhNDliNmNiYjI4YTBmNjRjZDA3MzBiM2I3ZDdiMTA5MmNlYTI4OWQxNTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdlMWQ3MDk1ZGFkYTdiZmE3ZjMwNzA4MzIxNzY4N2U2NzM3NGZhOTJkNjI3NjkwNWI3YzBhOGQ0ZGQ4NmQyYTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhmOTA4YTRjOGFjMWQyYWQzYzc5MDk2OTdlYzRiZmE2OWJkZWI3NDc3MjkxNDc5MGVlOTRhOGJkZGRhYTU4NmUifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/ci-failure-triage.lock.yml#L578-L602",
+          "version": "repo-lines-v1:sha256:0110daf2beb8a81e3d432a9070935c97a1e05af3c86177418cc4a2860cabe6d0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxZDQ3ODQ2ZjhmZWVjM2FmYTE5MDdlNWNhNzk4NzNlNTViYjM2YjQxZDZiM2I1OWU1M2QxYjVlZDljMWE4ODYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5ZGJiYjdhOTU5OWM5NTFhOGI4OThhNDliNmNiYjI4YTBmNjRjZDA3MzBiM2I3ZDdiMTA5MmNlYTI4OWQxNTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM1MGUzZTgxOThmMGEzYzA4NTUxNzNkZTVmZTE0ZTEyZDYxNjU5MDJmMmM5N2UyNzUyMDBkMzAzODUxOGYyZWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhmOTA4YTRjOGFjMWQyYWQzYzc5MDk2OTdlYzRiZmE2OWJkZWI3NDc3MjkxNDc5MGVlOTRhOGJkZGRhYTU4NmUifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/repo-assist.lock.yml#L2572-L2596",
+          "version": "repo-lines-v1:sha256:5eff3ecffb52e0d7f1f05b52c4f06f409bc558393bf5f1e71fc2800d96cbaeb1:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxZDQ3ODQ2ZjhmZWVjM2FmYTE5MDdlNWNhNzk4NzNlNTViYjM2YjQxZDZiM2I1OWU1M2QxYjVlZDljMWE4ODYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5ZGJiYjdhOTU5OWM5NTFhOGI4OThhNDliNmNiYjI4YTBmNjRjZDA3MzBiM2I3ZDdiMTA5MmNlYTI4OWQxNTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdlMWQ3MDk1ZGFkYTdiZmE3ZjMwNzA4MzIxNzY4N2U2NzM3NGZhOTJkNjI3NjkwNWI3YzBhOGQ0ZGQ4NmQyYTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhmOTA4YTRjOGFjMWQyYWQzYzc5MDk2OTdlYzRiZmE2OWJkZWI3NDc3MjkxNDc5MGVlOTRhOGJkZGRhYTU4NmUifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/repo-assist.lock.yml#L716-L740",
+          "version": "repo-lines-v1:sha256:5eff3ecffb52e0d7f1f05b52c4f06f409bc558393bf5f1e71fc2800d96cbaeb1:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxZDQ3ODQ2ZjhmZWVjM2FmYTE5MDdlNWNhNzk4NzNlNTViYjM2YjQxZDZiM2I1OWU1M2QxYjVlZDljMWE4ODYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5ZGJiYjdhOTU5OWM5NTFhOGI4OThhNDliNmNiYjI4YTBmNjRjZDA3MzBiM2I3ZDdiMTA5MmNlYTI4OWQxNTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM1MGUzZTgxOThmMGEzYzA4NTUxNzNkZTVmZTE0ZTEyZDYxNjU5MDJmMmM5N2UyNzUyMDBkMzAzODUxOGYyZWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhmOTA4YTRjOGFjMWQyYWQzYzc5MDk2OTdlYzRiZmE2OWJkZWI3NDc3MjkxNDc5MGVlOTRhOGJkZGRhYTU4NmUifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/repo-assist.md#L237-L283",
+          "version": "repo-lines-v1:sha256:fc49b8284742764134bb361bf0f3d58147c4f9a560b7cd5bde66b3d670038a79:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5ZDgwMTU0ZWQ0MmZjNWM3NzliMTMzMTU3OGI1OGI4OWM4MDFlYWNlNzRmMjRjZDQ4ZWI0YTIzNTc5NDBhOTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE5MTBmYTEyZmY5MDg1YzZiNTIwYTdiNTM0ZDE4N2JiZTk1MTk3NGViMjhlN2FlZmRjZWE3NGZkNmNlZTU3ZjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdiMzM1MjEwMzY0MGMwZjk3OWRiM2IzZThjN2M2NTY4ZTNiMzdjZmMyNWJiOGE0MGU2MWVlMWJhZDUxZjU0MWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVlNjBlZGE1ZDBjMjQ5ZTNmYWJmMmYyZDc4NmZkNTYwNTcyMzQ5OTJjOTIzZTFlMjAzZWQ0ZjgyNWQzNmEyNzIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a01dd934dd69459fbb958b477eb52618",
+      "statement": "Repo Assist evals use the separate external OpenAI Decisions judge with openai/gpt-6-luna and CODEX_API_KEY || OPENAI_API_KEY. Its questions are scenario-scoped for PR testing/paths, deployment exclusion, labels, comment restraint and grounded no-op; the source directs UNKNOWN for scenarios that did not occur rather than treating eval output as Rust test or deployment evidence.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/repo-assist.lock.yml#L2975-L3003",
+          "version": "repo-lines-v1:sha256:ddcc423875c24a46184c24e3b5fafc59e3dabb91ea7faff38309fbe7e8a8b300:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYxODQyNDNhZTY4OTFiNDYxZDE2MjYxNDUwMWM1ODYyMGI4NzQwMTlhMjYxMThmYTI4YzY3M2U0OTEzZmRjMTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwZTY2YTgyNGY0MzIyOGE0M2E3YTBjNTc0MDAyMTlkNmE0NDdjZGExNjg3YTAzNzVhM2U1NmQ1NDA1NDk2NTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNkOTcxODc0NGJlYmE0YjQxNDIxMTIxZjhjZDhhMWMzNzIyMTNjODk4NWVhMWM3M2Y2MWUyNGViZDkzMDM0MjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU3ODdkYzY5YTRhMDZjNDcwODQzN2FhOWQ1Zjk5OTI2NjQ0ZGRiYmI3MGM3ODdiMDAxNWEzNGQyY2Y4YTFjYzQifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/repo-assist.md#L466-L484",
+          "version": "repo-lines-v1:sha256:36c56ffbaa5cdae4e1457a9963d8d88a88f0390237854b08d1703c686206453b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFjNTgxODMyNTc2NmM1OWNjOWI2MGE4NzEzMjNmYmI5YmMzYTFmZmIzMzgwZjg3ODU0ZGYxMDk0YjI2MTI0NjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFmMGMwNThkMmYwN2RiNTY5MjdlNjcwMGVlOTI2Mzk1M2NkOTg5NjExZmE1N2Y5ZmU3NDY4MTgwNDYyN2FiOWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMzYjdhZDFkY2Y5ZmU5ZTk1M2YyNzI4ZTUwMzA1NGFjNTAwZjA4ZWJlODlhZjU4ZDBhZjFjNmRhMzQwODcwZjUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_46dfdb54470946589f2a4323a4b3b536",
+      "statement": "Copilot Desktop must use an Anthropic provider at the bare proxy origin without /v1 and a placeholder key; discovery validates with empty GET /v1/models and chat uses POST /v1/messages. Standalone CLI model selection must account for COPILOT_PROVIDER_MODEL_ID overriding the wire model.",
+      "evidence": [
+        {
+          "resource": "repo://docs/runbook/clients.md#L76-L100",
+          "version": "repo-lines-v1:sha256:0f2493512065d48c17f45fe40b91cd54bebd0ad3a228e78ab5fc5d872d76a823:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJlNWE4ZmE0NDNhYjQzYmJjZmQzYjZlNTAyZmNkY2U5ODIzODVjMDhmYTMxZjBmNjMyZjY5N2YwNmQ5ZDM4ZTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY3MzFhZmMyODFkNDhmZjUzMzg0MzE1YjA4YTNiMmI0YjYwZjRlNDVmMGViYmIxYjRhMmQ0YmU4Zjg0YzdmY2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY0ZWE3NjA1MzJjNjEwNTBiYWIxMDkxOGUxY2QzNGM5MjZmMzdmY2YxZDMwMjYzMDRlZDZlZjNhYjExYWZhYTUifQ"
+        },
+        {
+          "resource": "repo://services/oauth-proxy/src/bodyless_and_rejection_tests.rs#L74-L184",
+          "version": "repo-lines-v1:sha256:5f9a5dc05fc07d9f0762bed279d64ebf74f2c237875447eeb3c498a8f79c4ab2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTExLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI1MTk0ODRlZWRmMzY0ZmI4YzEyZjFlYjk4ZmJmNmE5YjRmNjUwZjQyNzg3NGE4ZDczNTkwMTBhYWRlNDMxYmM4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI5NmYzMjE1NDY0OTYzOTMxODc3ZjU0NzM0NTUyNDE5NWFhOWE4MzY5NTU3NmMxOGIxYmJjYzJhZThiYjhlNzZlIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIzYTE2OWI0YmU1OTdhODZkMDg1Zjc1YmMxZWZiZDliYWMwNzUzOTY3ZGUxNWIxOTZmYjMzMzY5ODg0YTEwZGE4In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_afb04645306d4326a4df36934e5c240c",
+      "statement": "The client runbook warns not to substitute claude -p --bare for proxy validation because it bypasses normal Claude Code OAuth/keychain handling and can report Not logged in independently of proxy health.",
+      "evidence": [
+        {
+          "resource": "repo://docs/runbook/clients.md#L72-L72",
+          "version": "repo-lines-v1:sha256:c837fe76960d16b2246a6821347d6a1c7224251ac26a6f7c35f1f28bb65d5a57:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzgzN2ZlNzY5NjBkMTZiMjI0NmE2ODIxMzQ3ZDZhMWM3MjI0MjUxYWMyNmE2ZjdjMzVmMWYyOGJiNjVkNWE1NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzgzN2ZlNzY5NjBkMTZiMjI0NmE2ODIxMzQ3ZDZhMWM3MjI0MjUxYWMyNmE2ZjdjMzVmMWYyOGJiNjVkNWE1NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTUyOTNhODljNDU0OTQ4NDc1YzhkMGIwNTc3MTgzNGYyM2NjMTEwNzYxMzU4Y2E4MzYyOGFjNGIyYTUxODYwMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjczMWFmYzI4MWQ0OGZmNTMzODQzMTViMDhhM2IyYjRiNjBmNGU0NWYwZWJiYjFiNGEyZDRiZThmODRjN2ZjZiJ9"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-30T07:11:13.192Z"
+    "at": "2026-12-06T17:46:07.901Z"
   }
 }
