@@ -43,10 +43,9 @@ permissions:
   # Tailscale workload-identity login mints a GitHub OIDC token.
   id-token: write
 
-# BYOK: inference goes to anthropic-oauth-proxy on the tailnet, not GitHub
-# Copilot. AWF's API-proxy sidecar holds the real base URL; the API key is a
-# placeholder because the gateway strips client auth in OAuth mode.
-# model-catalog: false because the gateway has no /models route.
+# BYOK: inference goes to anthropic-oauth-proxy on the tailnet. AWF's
+# API-proxy sidecar holds the base URL. The gateway strips client auth in
+# OAuth mode, so the API key is a placeholder.
 engine:
   id: copilot
   model: claude-opus-5-5
