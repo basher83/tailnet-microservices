@@ -1,0 +1,47 @@
+{
+  "cli_version": "0.13.6",
+  "checkpoint_id": "51be4f1216e8",
+  "session_id": "19aad3dd-8aeb-4952-bf51-da346e32cdb4",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-06T07:17:04.654785Z",
+  "branch": "oauth_bodyless_requests",
+  "checkpoints_count": 3,
+  "save_step_count": 1,
+  "files_touched": [
+    "specs/anthropic-oauth-gateway.md"
+  ],
+  "agent": "Antigravity",
+  "model": "gemini-4-carbon-medium",
+  "turn_id": "f8bfc839ff32",
+  "token_usage": {
+    "input_tokens": 9179,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 1193842,
+    "output_tokens": 684,
+    "api_call_count": 4
+  },
+  "session_token_usage": {
+    "input_tokens": 819348,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 17301168,
+    "output_tokens": 95958,
+    "api_call_count": 93
+  },
+  "redaction": {
+    "replacements": 21,
+    "layers": {
+      "betterleaks": 11,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 3,
+      "credentialed_uri": 0,
+      "entropy": 7,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 3
+  }
+}

@@ -1,0 +1,13 @@
+/agentsview-finding-history the proxy should accept bodyless GET and HEAD requests in OAuth mode, find prior sessions that have identified the bug
+
+---
+
+Yes agentsview does not currently have that functionality, thats a known limitation currently. For the proxy; it should also log requests it rejects too. and a final matter is docs/runbook/clients.md should get a Copilot entry next to Pi's, with the provider type and base URL that worked in the "Gateway test" session. Run grill-me so we can work out the concrete solutions
+
+---
+
+Everything looks good to me. Ready to proceed
+
+---
+
+Make grouped commits logically by function. Review prior commit history to see the shape of commit styles and then we will PR the work in separate slices so the spec and runbook updates can be separate from code once the PR lands, the live services can then be verified
