@@ -4,7 +4,7 @@ description: On-demand repository maintainer that triages, investigates, fixes, 
 intent: Reduce the maintainer's effort to keep the issue backlog classified, diagnosed, and moving by turning one manually requested maintenance task into a small, evidence-backed, reviewable result, without manufacturing noise or duplicate work.
 on:
   # Manual only. No schedule, no event triggers: every run is a deliberate
-  # maintainer request, and the default task is the lowest-risk one (triage).
+  # maintainer request, and the default task is the lowest-risk one.
   workflow_dispatch:
     inputs:
       task:
