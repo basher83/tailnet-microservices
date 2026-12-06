@@ -10,7 +10,7 @@ This runbook covers deployment, operation, monitoring, and troubleshooting of th
 | [OAuth Account Management](./accounts.md) | Admin API, adding/removing/listing accounts, refresh-token lifetime & re-auth cadence, pool status, credential persistence |
 | [Monitoring & Endpoints](./monitoring.md) | Endpoint reference, health response, Prometheus metrics, alerts, structured logs, token-refresh troubleshooting |
 | [Troubleshooting & Known Issues](./troubleshooting.md) | Pod / tailnet / 502 / 504 / 400 / 429 / pool-exhausted / latency, refresh-token expiry, PKCE (dated) + credential-file issues |
-| [Client Semantics (Pi / OpenClaw)](./clients.md) | Pi provider setup, smoke tests, auth mode, extra-usage classification |
+| [Client Semantics (Pi / Copilot / OpenClaw)](./clients.md) | Pi and Copilot provider setup, smoke tests, auth mode, extra-usage classification |
 | [Header Capture & Parity Checks](./header-parity.md) | Keeping injected headers in parity with genuine Claude Code (mitmproxy, drift checks) |
 
 Forensic/analysis records live under [`../audits/`](../audits/): header provenance and the `anthropic-beta` flag analysis.

@@ -1,4 +1,4 @@
-# Client Semantics (Pi / OpenClaw)
+# Client Semantics (Pi / Copilot / OpenClaw)
 
 > **Operational Runbook** · [Index](./README.md) · [Deployment](./deployment.md) · [Accounts](./accounts.md) · [Monitoring](./monitoring.md) · [Troubleshooting](./troubleshooting.md) · [Clients](./clients.md) · [Header Parity](./header-parity.md)
 
@@ -70,6 +70,31 @@ If Pi returns:
 then the request was classified as billable API/extra usage rather than Claude Max plan usage. First suspect a Pi update: check `pi --version` against the shapes the sanitizer knows, and capture what Pi actually sends (put `mitmdump --mode reverse:http://127.0.0.1:<local-proxy-port>` in front of a locally built proxy, point a temporary Pi provider at it with `NODE_EXTRA_CA_CERTS=~/.mitmproxy/mitmproxy-ca-cert.pem`, and dump the `system` array). If the hint survives the proxy, extend the sanitizer test-first and verify with the smoke test through the local build before pushing. A raw `curl` request succeeds while Pi fails precisely because curl sends no Pi system prompt. Observed 2026-09-23 with Pi 0.87.1 (INC-2026-001 R018): a proxy-side identity change had been deployed the same day and was initially blamed; the exact pre-change proxy code failed identically, which is the check that isolated the client update.
 
 Do not use `claude -p --bare` as a validation substitute. `--bare` bypasses Claude Code's normal OAuth/keychain path and can fail with `Not logged in` even when regular Claude Code and the proxy are healthy.
+
+## GitHub Copilot Client Semantics
+
+### Copilot Desktop App (Custom Provider / BYOK)
+
+Configure the proxy in Copilot settings as an **Anthropic** custom provider (verified in the `"Gateway test"` session with `claude-sonnet-5-5`):
+
+- **Provider type:** `Anthropic` (`anthropic`). Do **not** choose OpenAI-compatible — the proxy forwards paths verbatim to Anthropic, so `/chat/completions` and `/responses` return Anthropic `404`s.
+- **Base URL:** `https://anthropic-oauth-proxy.tailfb3ea.ts.net` (bare origin, **no `/v1` suffix** — the Anthropic client appends `/v1/messages` and `/v1/models`; adding `/v1` causes `/v1/v1/...` `404`s).
+- **API Key:** any non-empty placeholder such as `sk-ant-oat-proxy-placeholder`. In OAuth mode the proxy strips client `Authorization` and `x-api-key` headers and injects the selected Claude Max bearer token; never enter a real Anthropic API key.
+- **Model discovery & chat:** The settings dialog validates the provider with a bodyless `GET /v1/models`, which the proxy forwards with OAuth headers to return the Max account's available Claude models. Chat traffic sends `POST /v1/messages`.
+
+### Copilot CLI / `gh-aw` Headless BYOK
+
+Headless Copilot CLI runs (for example `.github/workflows/ci-failure-triage.md`) use the same Anthropic contract via environment variables:
+
+```yaml
+COPILOT_MODEL: claude-opus-5-5
+COPILOT_PROVIDER_TYPE: anthropic
+COPILOT_PROVIDER_BASE_URL: https://anthropic-oauth-proxy.tailfb3ea.ts.net
+COPILOT_PROVIDER_API_KEY: unused-gateway-strips-auth
+COPILOT_PROVIDER_MODEL_ID: claude-opus-5-5
+```
+
+Standalone Copilot CLI invocations require `COPILOT_MODEL` or `--model <id>`; if `COPILOT_PROVIDER_MODEL_ID` is set, it overrides the wire model sent upstream (`--model` alone will not change it), so either match `COPILOT_PROVIDER_MODEL_ID` to the selected model or leave it unset when switching via `--model`. `gh-aw` workflows set `engine.model` (which compiles to `COPILOT_MODEL`) alongside matching `COPILOT_PROVIDER_MODEL_ID`. Use a non-empty placeholder key (avoid a bare `-`, which breaks `gh-aw` YAML generation). In `gh-aw` workflows, keep `model-catalog: false`: `gh-aw`'s pre-run catalogue probe requests OpenAI-style `/models` (without `/v1`), which Anthropic answers with `404`, unlike the Copilot desktop app's `GET /v1/models`.
 
 ## Authentication Mode
 
