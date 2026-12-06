@@ -33,10 +33,9 @@ permissions:
   # Tailscale's workload-identity login mints a GitHub OIDC token. Same pattern
   # as ci-failure-triage.md and openwiki-update.yml.
   id-token: write
-# BYOK over the tailnet, identical to ci-failure-triage.md (see its comments
-# and PR #67 for why each setting exists): env-only provider configuration, no
-# providers.json, a placeholder API key the gateway strips, and
-# model-catalog: false because the gateway has no /models route.
+# BYOK over the tailnet, identical to ci-failure-triage.md: env-only provider
+# configuration, no providers.json, a placeholder API key the gateway strips,
+# and model-catalog: false because the gateway has no /models route.
 engine:
   id: copilot
   model: claude-opus-5-5
@@ -50,8 +49,7 @@ engine:
     COPILOT_PROVIDER_MAX_PROMPT_TOKENS: "872000"
     COPILOT_PROVIDER_MAX_OUTPUT_TOKENS: "128000"
 # The agent and threat-detection jobs both call the model, so both join the
-# tailnet and put MagicDNS first for AWF's egress proxy (runs 46142756888 and
-# 46144142336 in PR #67 show what fails otherwise).
+# tailnet and put MagicDNS first for AWF's egress proxy.
 jobs:
   agent:
     setup-steps:
