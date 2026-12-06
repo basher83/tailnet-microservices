@@ -173,13 +173,13 @@ curl -s http://localhost:9090/admin/pool | jq .
 
 Returns per-account status, cooldown timers, and overall pool health.
 
-## Current Pool Composition (2026-11-07)
+## Current Pool Composition (2026-12-06)
 
 | Account | Provisioned via | Refresh-token lineage | Role / observed state |
 |---|---|---|---|
-| `claude-max-1794024529` | PKCE admin flow, 2026-11-07 04:10Z | proxy-owned (its own grant) | sole account; available |
+| `claude-max-1796599710` | PKCE admin flow, 2026-12-06 23:33:49Z | proxy-owned (its own grant) | sole account; available (Pi smoke test returned `ok`) |
 
-The expired `claude-max-1791092167` (PKCE, 2026-10-04) was removed on 2026-11-07 after the replacement was confirmed available. Earlier, `claude-max-1787733199` (PKCE) and `claude-max-local` (keychain) were removed on 2026-10-04; see the [2026-10-04 recovery audit](../audits/OAUTH_GRANT_EXPIRY_2026-10-04.md). A single-account pool has no account failover when that grant expires; provisioning a second account staggered ~2 weeks apart would avoid a full outage at each expiry.
+The expired `claude-max-1794024529` (PKCE, 2026-11-07) was removed on 2026-12-06 after the replacement was confirmed available. Before that, the expired `claude-max-1791092167` (PKCE, 2026-10-04) was removed on 2026-11-07. Earlier, `claude-max-1787733199` (PKCE) and `claude-max-local` (keychain) were removed on 2026-10-04; see the [2026-10-04 recovery audit](../audits/OAUTH_GRANT_EXPIRY_2026-10-04.md). A single-account pool has no account failover when that grant expires; provisioning a second account staggered ~2 weeks apart would avoid a full outage at each expiry.
 
 ## Refresh Token Lifetime and Re-auth
 
@@ -194,14 +194,15 @@ Observed lifetimes (dated pod-log evidence; older rows retained as history):
 | 2026-08-26 / keychain, `claude-max-local` | 2026-09-23 07:26:55Z (inline refresh) | ~28 days | `Refresh token expired` |
 | 2026-08-26 / PKCE, `claude-max-1787733199` | 2026-09-24 19:44:37Z (background refresh) | ~29.5 days | `Refresh token expired` |
 | 2026-10-04 05:36Z / PKCE, `claude-max-1791092167` | 2026-11-03 03:31:42Z (background refresh) | ~29.9 days | `Refresh token expired` |
+| 2026-11-07 04:10Z / PKCE, `claude-max-1794024529` | 2026-12-06 14:13:01Z (background refresh) | ~29.4 days | `Refresh token expired` |
 
 Two distinct descriptions have been seen. `Refresh token expired` reads as a server-side TTL. `Refresh token not found or invalid` is more consistent with the token having been rotated away by another client (Anthropic rotates the refresh token on every successful refresh; the local Claude Code that the credential was extracted from refreshes the *same* grant independently). Neither cause is confirmed. The September failures at similar ages support a ~30-day server-side grant lifetime as an inference from timing and error text; they do not prove a fixed vendor TTL or that PKCE grants last longer than keychain grants.
 
-Complete pool unavailability lasted from 2026-11-03 03:31:42Z to 2026-11-07 04:10:28Z (~4.0 days; replacement `claude-max-1794024529` added via PKCE, then `live:validate` passed end to end), and earlier from 2026-09-24 19:44:37Z to 2026-10-04 05:38:31Z (~9.4 days); these date credential/pool unavailability, not a count of failed requests. See the [recovery audit](../audits/OAUTH_GRANT_EXPIRY_2026-10-04.md) for per-account evidence and client verification.
+Complete pool unavailability lasted from 2026-12-06 14:13:01Z to 2026-12-06 23:33:49Z (~9.3 hours; replacement `claude-max-1796599710` added via PKCE, then a Pi smoke test returned `ok`), earlier from 2026-11-03 03:31:42Z to 2026-11-07 04:10:28Z (~4.0 days; replacement `claude-max-1794024529` added via PKCE, then `live:validate` passed end to end), and earlier from 2026-09-24 19:44:37Z to 2026-10-04 05:38:31Z (~9.4 days); these date credential/pool unavailability, not a count of failed requests. See the [recovery audit](../audits/OAUTH_GRANT_EXPIRY_2026-10-04.md) for per-account evidence and client verification.
 
 Practical guidance:
 
-- Plan for re-auth on roughly a 30-day cycle per account, regardless of PKCE or keychain lineage, and arrange browser consent before the observed expiry window. This is an operational estimate, not a guaranteed lifetime. For the November 7 grant, ~2026-12-06 is the next planning window (the October 4 grant expired on schedule, 2026-11-03). See the proposed `accounts_disabled` alert in [Monitoring](./monitoring.md#key-alerts); the proxy metrics endpoint was not scraped in the October 4 investigation, so this is not an active alerting guarantee.
+- Plan for re-auth on roughly a 30-day cycle per account, regardless of PKCE or keychain lineage, and arrange browser consent before the observed expiry window. This is an operational estimate, not a guaranteed lifetime. For the December 6 grant (`claude-max-1796599710`), the next planning window is ~2027-01-05. The two previous grants expired on schedule: the October 4 grant on 2026-11-03 (~29.9 days) and the November 7 grant on 2026-12-06 (~29.4 days). See the proposed `accounts_disabled` alert in [Monitoring](./monitoring.md#key-alerts); the proxy metrics endpoint was not scraped in the October 4 investigation, so this is not an active alerting guarantee.
 - Symptom on the client side is `503 … "type":"pool_exhausted"` with `accounts_disabled ≥ 1` in the embedded pool summary ([Troubleshooting](./troubleshooting.md#pool-exhausted-oauth-mode)).
 - Re-auth via [PKCE](#adding-an-account-pkce-flow): add the new account, confirm it is available in `/admin/pool`, then remove the disabled account by its exact ID. Verify `/health` body status and an end-to-end client request; a restart with the same credentials cannot restore an expired grant. Record the first rejection and its description before removing the old account.
 - The background task stops refreshing a `disabled` account, so `refresh token rejected, disabling account` appears once per account per process lifetime. Builds predating the issue #85 fix repeat it every 5 minutes (see [Known Issues](./troubleshooting.md#background-refresh-keeps-retrying-disabled-accounts)).
