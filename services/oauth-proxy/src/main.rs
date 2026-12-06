@@ -408,6 +408,9 @@ async fn shutdown_signal() {
 }
 
 #[cfg(test)]
+mod bodyless_and_rejection_tests;
+
+#[cfg(test)]
 mod tests {
     use super::*;
     use axum::body::Body;
@@ -2734,7 +2737,7 @@ mod tests {
     // --- OAuth provider integration tests ---
 
     /// Create a test credential store with accounts that have far-future expiry.
-    async fn test_oauth_credential_store(
+    pub(super) async fn test_oauth_credential_store(
         dir: &tempfile::TempDir,
         accounts: &[&str],
     ) -> Arc<anthropic_auth::CredentialStore> {
@@ -2763,7 +2766,7 @@ mod tests {
     }
 
     /// Build an AppState with the OAuth provider backed by a real pool.
-    fn test_oauth_app_state(
+    pub(super) fn test_oauth_app_state(
         upstream_url: &str,
         pool: Arc<anthropic_pool::Pool>,
         pool_size: usize,
