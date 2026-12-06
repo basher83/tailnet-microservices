@@ -1,0 +1,66 @@
+{
+  "cli_version": "0.13.6",
+  "checkpoint_id": "4fbc8c70b53b",
+  "session_id": "da54e5ee-adfd-48a4-95a5-8aa40d0f31b8",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-06T11:09:34.959366Z",
+  "branch": "basher83-repo-assist-workflow",
+  "checkpoints_count": 1,
+  "files_touched": [
+    ".github/workflows/repo-assist.lock.yml",
+    ".github/workflows/repo-assist.md"
+  ],
+  "agent": "Copilot CLI",
+  "model": "claude-opus-5-5",
+  "turn_id": "a6e4118ac189",
+  "checkpoint_transcript_start": 349,
+  "transcript_lines_at_start": 349,
+  "compact_transcript_start": 32,
+  "token_usage": {
+    "input_tokens": 10,
+    "cache_creation_tokens": 162249,
+    "cache_read_tokens": 473525,
+    "output_tokens": 2696,
+    "api_call_count": 4,
+    "subagent_tokens": {
+      "input_tokens": 10,
+      "cache_creation_tokens": 69907,
+      "cache_read_tokens": 205799,
+      "output_tokens": 806,
+      "api_call_count": 4
+    },
+    "subagent_tokens_complete": true
+  },
+  "session_token_usage": {
+    "input_tokens": 70,
+    "cache_creation_tokens": 319692,
+    "cache_read_tokens": 3682784,
+    "output_tokens": 21978,
+    "api_call_count": 31,
+    "subagent_tokens": {
+      "input_tokens": 10,
+      "cache_creation_tokens": 69907,
+      "cache_read_tokens": 205799,
+      "output_tokens": 806,
+      "api_call_count": 4
+    },
+    "subagent_tokens_complete": true
+  },
+  "redaction": {
+    "replacements": 16,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 327,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 2
+  }
+}
