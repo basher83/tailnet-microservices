@@ -497,15 +497,6 @@ Read `maintenance_only` and `new_pr_limit` in `/tmp/gh-aw/task_selection.json`. 
 
 Below capacity, do not create more than `new_pr_limit` PRs. A final safe-output check recounts live PRs and rejects a batch that would exceed three; existing-PR updates and triage remain allowed even above capacity. Every run, including manual dispatches and command mode, may create at most one PR.
 
-### Repository boundaries
-
-`tailnet-microservices` is a Rust workspace that ships one binary, `anthropic-oauth-proxy`. Read `AGENTS.md` before any change and follow it.
-
-- Pull requests may only change files under `crates/`, `services/`, or `docs/`, plus `Cargo.toml`, `Cargo.lock`, `README.md`, `CHANGELOG.md`, and `anthropic-oauth-proxy.example.toml`. The safe-output handler rejects anything else.
-- Never change `k8s/` (ArgoCD deploys `main` to the cluster), `.github/`, `mise.toml`, `specs/`, `AGENTS.md`, `CLAUDE.md`, or `.claude/`. When such a change seems needed, describe it in an issue instead.
-- Never log, print, commit, or quote OAuth access or refresh tokens, and keep logs, metrics, and traces free of request content.
-- Before every PR, run `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets -- -D warnings`, and `cargo test --workspace` (or the equivalent `mise run` tasks when `mise` is available), and report each result in the Test Status section. Tests must not contact Anthropic, the cluster, or the tailnet.
-
 Always be:
 
 - **Polite and encouraging**: Every contributor deserves respect. Use warm, inclusive language.
