@@ -247,16 +247,19 @@ pub async fn proxy_request(
     let body_bytes = match axum::body::to_bytes(request.into_body(), MAX_BODY_SIZE).await {
         Ok(b) => b,
         Err(e) => {
+            let elapsed = start.elapsed();
             state
                 .errors_total
                 .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-            error!(error = %e, "failed to read request body");
             let status = StatusCode::BAD_REQUEST;
-            crate::metrics::record_request(
-                status.as_u16(),
-                &method_str,
-                start.elapsed().as_secs_f64(),
+            warn!(
+                status = status.as_u16(),
+                latency_ms = elapsed.as_millis() as u64,
+                reason = "body_read_error",
+                error = %e,
+                "request rejected"
             );
+            crate::metrics::record_request(status.as_u16(), &method_str, elapsed.as_secs_f64());
             crate::metrics::record_upstream_error("invalid_request");
             span_recorder.status_code = status.as_u16();
             return error_response(status, &format!("invalid request body: {e}"), &request_id);
@@ -264,20 +267,29 @@ pub async fn proxy_request(
     };
 
     // Parse body JSON once if the provider needs it (OAuth mode needs body for
-    // system prompt injection). The parsed value is re-used across failover attempts.
-    let parsed_body = if state.provider.needs_body() {
+    // system prompt injection). Empty-body GET and HEAD requests (e.g.
+    // GET /v1/models) skip JSON parsing and forward an empty body with OAuth
+    // headers. The parsed value is re-used across failover attempts.
+    let parsed_body = if state.provider.needs_body()
+        && !(body_bytes.is_empty()
+            && matches!(method, axum::http::Method::GET | axum::http::Method::HEAD))
+    {
         match serde_json::from_slice::<serde_json::Value>(&body_bytes) {
             Ok(v) => Some(v),
             Err(e) => {
+                let elapsed = start.elapsed();
                 state
                     .errors_total
                     .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
                 let status = StatusCode::BAD_REQUEST;
-                crate::metrics::record_request(
-                    status.as_u16(),
-                    &method_str,
-                    start.elapsed().as_secs_f64(),
+                warn!(
+                    status = status.as_u16(),
+                    latency_ms = elapsed.as_millis() as u64,
+                    reason = "invalid_json",
+                    error = %e,
+                    "request rejected"
                 );
+                crate::metrics::record_request(status.as_u16(), &method_str, elapsed.as_secs_f64());
                 crate::metrics::record_upstream_error("invalid_request");
                 span_recorder.status_code = status.as_u16();
                 return error_response(status, &format!("Invalid JSON body: {e}"), &request_id);
@@ -312,16 +324,18 @@ pub async fn proxy_request(
         {
             Ok(id) => id,
             Err(e) => {
+                let elapsed = start.elapsed();
                 state
                     .errors_total
                     .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
                 let status = StatusCode::SERVICE_UNAVAILABLE;
-                crate::metrics::record_request(
-                    status.as_u16(),
-                    &method_str,
-                    start.elapsed().as_secs_f64(),
+                crate::metrics::record_request(status.as_u16(), &method_str, elapsed.as_secs_f64());
+                error!(
+                    status = status.as_u16(),
+                    latency_ms = elapsed.as_millis() as u64,
+                    error = %e,
+                    "provider prepare_request failed"
                 );
-                error!(error = %e, "provider prepare_request failed");
                 span_recorder.status_code = status.as_u16();
                 return error_response(status, &format!("provider error: {e}"), &request_id);
             }
@@ -330,7 +344,7 @@ pub async fn proxy_request(
         // Track the account used for this attempt in the span
         span_recorder.account_id = account_id.clone();
 
-        let final_body = if state.provider.needs_body() {
+        let final_body = if parsed_body.is_some() {
             serde_json::to_vec(&body_value)
                 .unwrap_or_else(|_| body_bytes.to_vec())
                 .into()
@@ -394,12 +408,17 @@ pub async fn proxy_request(
                                     break; // exit timeout retry loop, continue failover loop
                                 }
                                 provider::ErrorClassification::Permanent => {
-                                    warn!(account_id = acct, "permanent error, disabling account");
                                     let _ = state.provider.report_error(acct, classification).await;
                                     crate::metrics::record_upstream_error("permanent");
                                     crate::metrics::record_pool_account_status(acct, "disabled");
                                     // Return error to client immediately
                                     let elapsed = start.elapsed();
+                                    warn!(
+                                        account_id = acct,
+                                        status = status.as_u16(),
+                                        latency_ms = elapsed.as_millis() as u64,
+                                        "permanent error, disabling account"
+                                    );
                                     crate::metrics::record_request(
                                         status.as_u16(),
                                         &method_str,
@@ -490,6 +509,7 @@ pub async fn proxy_request(
                     );
                 }
                 Ok(Err(e)) => {
+                    let elapsed = start.elapsed();
                     state
                         .errors_total
                         .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
@@ -497,10 +517,15 @@ pub async fn proxy_request(
                     crate::metrics::record_request(
                         err_status.as_u16(),
                         &method_str,
-                        start.elapsed().as_secs_f64(),
+                        elapsed.as_secs_f64(),
                     );
                     crate::metrics::record_upstream_error("connection");
-                    error!(error = %e, "upstream request failed");
+                    error!(
+                        status = err_status.as_u16(),
+                        latency_ms = elapsed.as_millis() as u64,
+                        error = %e,
+                        "upstream request failed"
+                    );
                     span_recorder.status_code = err_status.as_u16();
                     return error_response(
                         err_status,
@@ -512,6 +537,7 @@ pub async fn proxy_request(
                     if attempt < MAX_UPSTREAM_ATTEMPTS - 1 {
                         continue;
                     }
+                    let elapsed = start.elapsed();
                     state
                         .errors_total
                         .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
@@ -519,10 +545,12 @@ pub async fn proxy_request(
                     crate::metrics::record_request(
                         err_status.as_u16(),
                         &method_str,
-                        start.elapsed().as_secs_f64(),
+                        elapsed.as_secs_f64(),
                     );
                     crate::metrics::record_upstream_error("timeout");
                     error!(
+                        status = err_status.as_u16(),
+                        latency_ms = elapsed.as_millis() as u64,
                         timeout_secs = state.timeout.as_secs(),
                         attempts = MAX_UPSTREAM_ATTEMPTS,
                         "upstream response timeout after all retries"
@@ -552,13 +580,16 @@ pub async fn proxy_request(
         // Last failover attempt exhausted — return the last error response.
         // span_recorder already has error_type/status_code from the break above.
         if let Some((status, resp_headers, error_body)) = last_error_response {
+            let elapsed = start.elapsed();
             state
                 .errors_total
                 .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-            crate::metrics::record_request(
-                status.as_u16(),
-                &method_str,
-                start.elapsed().as_secs_f64(),
+            crate::metrics::record_request(status.as_u16(), &method_str, elapsed.as_secs_f64());
+            warn!(
+                status = status.as_u16(),
+                latency_ms = elapsed.as_millis() as u64,
+                failovers = max_failovers,
+                "request failed (all accounts quota exhausted)"
             );
             return build_buffered_response(status, &resp_headers, error_body);
         }
