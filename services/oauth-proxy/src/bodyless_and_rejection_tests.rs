@@ -1,12 +1,67 @@
-//! Integration tests for OAuth bodyless GET/HEAD forwarding.
+//! Integration tests for OAuth bodyless GET/HEAD forwarding and structured
+//! logging on rejected requests and error exits.
 
 use super::*;
 use crate::tests::{test_oauth_app_state, test_oauth_credential_store};
 use axum::body::Body;
 use axum::http::{Request, StatusCode};
+use std::io::Write;
 use std::sync::Mutex;
 use std::sync::atomic::AtomicUsize;
 use tower::ServiceExt;
+use tracing::instrument::WithSubscriber;
+
+/// Thread-safe in-memory buffer that implements `tracing_subscriber::fmt::MakeWriter`.
+#[derive(Clone, Default)]
+struct LogBuffer(Arc<Mutex<Vec<u8>>>);
+
+struct LogBufferWriter(Arc<Mutex<Vec<u8>>>);
+
+impl Write for LogBufferWriter {
+    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+        self.0.lock().unwrap().extend_from_slice(buf);
+        Ok(buf.len())
+    }
+
+    fn flush(&mut self) -> std::io::Result<()> {
+        Ok(())
+    }
+}
+
+impl<'a> tracing_subscriber::fmt::MakeWriter<'a> for LogBuffer {
+    type Writer = LogBufferWriter;
+
+    fn make_writer(&'a self) -> Self::Writer {
+        LogBufferWriter(self.0.clone())
+    }
+}
+
+impl LogBuffer {
+    fn json_lines(&self) -> Vec<serde_json::Value> {
+        let bytes = self.0.lock().unwrap();
+        let text = String::from_utf8_lossy(&bytes);
+        text.lines()
+            .filter(|line| !line.trim().is_empty())
+            .map(|line| {
+                serde_json::from_str(line)
+                    .unwrap_or_else(|e| panic!("invalid JSON log line `{line}`: {e}"))
+            })
+            .collect()
+    }
+
+    fn raw_text(&self) -> String {
+        let bytes = self.0.lock().unwrap();
+        String::from_utf8_lossy(&bytes).into_owned()
+    }
+}
+
+fn json_log_subscriber(buf: LogBuffer) -> impl tracing::Subscriber + Send + Sync {
+    tracing_subscriber::fmt()
+        .json()
+        .with_max_level(tracing::Level::INFO)
+        .with_writer(buf)
+        .finish()
+}
 
 #[derive(Debug, Clone)]
 struct CapturedUpstreamRequest {
@@ -157,7 +212,11 @@ async fn oauth_bodyless_head_forwards_empty_body_with_oauth_headers_and_get_supp
                     body,
                 });
                 if method == "HEAD" {
-                    return (StatusCode::OK, [("x-models-ready", "true")], Body::empty())
+                    return (
+                        StatusCode::OK,
+                        [("x-models-ready", "true")],
+                        Body::empty(),
+                    )
                         .into_response();
                 }
                 let n = get_attempts.fetch_add(1, Ordering::SeqCst);
@@ -328,8 +387,11 @@ async fn oauth_non_empty_get_parses_json_and_rejects_malformed_json() {
     assert_eq!(upstream_hits.load(Ordering::SeqCst), 1);
     assert_eq!(received_bodies.lock().unwrap()[0], b"{}");
 
-    // Invalid JSON body on GET is rejected locally with 400
+    // Invalid JSON body on GET is rejected locally with 400 and logged at WARN
+    let logs = LogBuffer::default();
+    let subscriber = json_log_subscriber(logs.clone());
     let errors_before = state.metrics.errors_total.load(Ordering::Relaxed);
+
     let bad_resp = build_router(state.clone(), 1000)
         .oneshot(
             Request::builder()
@@ -339,6 +401,7 @@ async fn oauth_non_empty_get_parses_json_and_rejects_malformed_json() {
                 .body(Body::from("{bad"))
                 .unwrap(),
         )
+        .with_subscriber(subscriber)
         .await
         .unwrap();
 
@@ -364,10 +427,30 @@ async fn oauth_non_empty_get_parses_json_and_rejects_malformed_json() {
             .unwrap()
             .starts_with("Invalid JSON body:")
     );
+    let request_id = err_json["error"]["request_id"].as_str().unwrap();
+
+    let entries = logs.json_lines();
+    let rejected = entries
+        .iter()
+        .find(|e| e["fields"]["message"] == "request rejected")
+        .unwrap_or_else(|| panic!("expected `request rejected` log entry, got: {entries:?}"));
+    assert_eq!(rejected["level"], "WARN");
+    assert_eq!(rejected["fields"]["status"], 400);
+    assert!(rejected["fields"]["latency_ms"].is_u64());
+    assert_eq!(rejected["fields"]["reason"], "invalid_json");
+    assert!(
+        rejected["fields"]["error"]
+            .as_str()
+            .is_some_and(|s| !s.is_empty())
+    );
+    assert_eq!(rejected["span"]["name"], "proxy_request");
+    assert_eq!(rejected["span"]["method"], "GET");
+    assert_eq!(rejected["span"]["path"], "/v1/models");
+    assert_eq!(rejected["span"]["request_id"], request_id);
 }
 
 #[tokio::test]
-async fn oauth_empty_post_rejected_locally() {
+async fn oauth_empty_post_rejected_locally_and_logged_at_warn() {
     let upstream_hits = Arc::new(AtomicUsize::new(0));
     let upstream_hits_clone = upstream_hits.clone();
 
@@ -397,6 +480,9 @@ async fn oauth_empty_post_rejected_locally() {
     ));
     let state = test_oauth_app_state(&upstream_url, pool, 1);
 
+    let logs = LogBuffer::default();
+    let subscriber = json_log_subscriber(logs.clone());
+
     let response = build_router(state.clone(), 1000)
         .oneshot(
             Request::builder()
@@ -405,6 +491,7 @@ async fn oauth_empty_post_rejected_locally() {
                 .body(Body::empty())
                 .unwrap(),
         )
+        .with_subscriber(subscriber)
         .await
         .unwrap();
 
@@ -423,4 +510,180 @@ async fn oauth_empty_post_rejected_locally() {
             .unwrap()
             .contains("EOF while parsing a value")
     );
+    let request_id = err_json["error"]["request_id"].as_str().unwrap();
+
+    let entries = logs.json_lines();
+    let rejected = entries
+        .iter()
+        .find(|e| e["fields"]["message"] == "request rejected")
+        .unwrap_or_else(|| panic!("expected `request rejected` log entry, got: {entries:?}"));
+    assert_eq!(rejected["level"], "WARN");
+    assert_eq!(rejected["fields"]["status"], 400);
+    assert!(rejected["fields"]["latency_ms"].is_u64());
+    assert_eq!(rejected["fields"]["reason"], "invalid_json");
+    assert_eq!(rejected["span"]["method"], "POST");
+    assert_eq!(rejected["span"]["path"], "/v1/messages");
+    assert_eq!(rejected["span"]["request_id"], request_id);
+
+    // Verify invalid JSON containing secret-like prompt text never leaks body content into logs
+    let secret_marker = "TOP_SECRET_PROMPT_SENTINEL_987654";
+    let secret_logs = LogBuffer::default();
+    let secret_sub = json_log_subscriber(secret_logs.clone());
+    let resp2 = build_router(state, 1000)
+        .oneshot(
+            Request::builder()
+                .method("POST")
+                .uri("/v1/messages")
+                .body(Body::from(format!("{{{secret_marker}")))
+                .unwrap(),
+        )
+        .with_subscriber(secret_sub)
+        .await
+        .unwrap();
+    assert_eq!(resp2.status(), StatusCode::BAD_REQUEST);
+    assert!(
+        !secret_logs.raw_text().contains(secret_marker),
+        "rejection logs must remain content-free"
+    );
+}
+
+#[tokio::test]
+async fn oversized_body_rejected_and_logged_at_warn() {
+    let dir = tempfile::tempdir().unwrap();
+    let store = test_oauth_credential_store(&dir, &["acct-1"]).await;
+    let pool = Arc::new(anthropic_pool::Pool::new(
+        vec!["acct-1".into()],
+        Duration::from_secs(7200),
+        store,
+        reqwest::Client::new(),
+    ));
+    let state = test_oauth_app_state("http://127.0.0.1:1", pool, 1);
+
+    let logs = LogBuffer::default();
+    let subscriber = json_log_subscriber(logs.clone());
+
+    let oversized = vec![b'a'; proxy::MAX_BODY_SIZE + 1];
+    let response = build_router(state.clone(), 1000)
+        .oneshot(
+            Request::builder()
+                .method("POST")
+                .uri("/v1/messages")
+                .body(Body::from(oversized))
+                .unwrap(),
+        )
+        .with_subscriber(subscriber)
+        .await
+        .unwrap();
+
+    assert_eq!(response.status(), StatusCode::BAD_REQUEST);
+    assert_eq!(state.metrics.errors_total.load(Ordering::Relaxed), 1);
+
+    let entries = logs.json_lines();
+    let rejected = entries
+        .iter()
+        .find(|e| e["fields"]["message"] == "request rejected")
+        .unwrap_or_else(|| panic!("expected `request rejected` log entry, got: {entries:?}"));
+    assert_eq!(rejected["level"], "WARN");
+    assert_eq!(rejected["fields"]["status"], 400);
+    assert!(rejected["fields"]["latency_ms"].is_u64());
+    assert_eq!(rejected["fields"]["reason"], "body_read_error");
+    assert!(
+        rejected["fields"]["error"]
+            .as_str()
+            .is_some_and(|s| !s.is_empty())
+    );
+    assert_eq!(rejected["span"]["method"], "POST");
+    assert_eq!(rejected["span"]["path"], "/v1/messages");
+}
+
+#[tokio::test]
+async fn error_exits_include_status_and_latency_ms_in_logs() {
+    // 1. 503 pool_exhausted logs ERROR "provider prepare_request failed" with status & latency_ms
+    let dir_empty = tempfile::tempdir().unwrap();
+    let store_empty = test_oauth_credential_store(&dir_empty, &[]).await;
+    let pool_empty = Arc::new(anthropic_pool::Pool::new(
+        vec![],
+        Duration::from_secs(7200),
+        store_empty,
+        reqwest::Client::new(),
+    ));
+    let state_empty = test_oauth_app_state("http://127.0.0.1:1", pool_empty, 1);
+
+    let logs_503 = LogBuffer::default();
+    let resp_503 = build_router(state_empty, 1000)
+        .oneshot(
+            Request::builder()
+                .method("POST")
+                .uri("/v1/messages")
+                .body(Body::from(r#"{"model":"claude-sonnet-5-5","messages":[]}"#))
+                .unwrap(),
+        )
+        .with_subscriber(json_log_subscriber(logs_503.clone()))
+        .await
+        .unwrap();
+    assert_eq!(resp_503.status(), StatusCode::SERVICE_UNAVAILABLE);
+
+    let entries_503 = logs_503.json_lines();
+    let err_503 = entries_503
+        .iter()
+        .find(|e| e["fields"]["message"] == "provider prepare_request failed")
+        .unwrap_or_else(|| {
+            panic!("expected `provider prepare_request failed` log entry, got: {entries_503:?}")
+        });
+    assert_eq!(err_503["level"], "ERROR");
+    assert_eq!(err_503["fields"]["status"], 503);
+    assert!(err_503["fields"]["latency_ms"].is_u64());
+
+    // 2. Final 429 after exhausting all failover accounts logs WARN with status, latency_ms, failovers
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let addr = listener.local_addr().unwrap();
+    let upstream_url = format!("http://{addr}");
+
+    tokio::spawn(async move {
+        let app = Router::new().fallback(|| async {
+            (
+                StatusCode::TOO_MANY_REQUESTS,
+                r#"{"error":{"message":"You have reached your 5-hour rolling window usage limit"}}"#,
+            )
+        });
+        axum::serve(listener, app).await.unwrap();
+    });
+
+    let dir_429 = tempfile::tempdir().unwrap();
+    let store_429 = test_oauth_credential_store(&dir_429, &["acct-1"]).await;
+    let pool_429 = Arc::new(anthropic_pool::Pool::new(
+        vec!["acct-1".into()],
+        Duration::from_secs(7200),
+        store_429,
+        reqwest::Client::new(),
+    ));
+    let state_429 = test_oauth_app_state(&upstream_url, pool_429, 1);
+
+    let logs_429 = LogBuffer::default();
+    let resp_429 = build_router(state_429, 1000)
+        .oneshot(
+            Request::builder()
+                .method("POST")
+                .uri("/v1/messages")
+                .body(Body::from(r#"{"model":"claude-sonnet-5-5","messages":[]}"#))
+                .unwrap(),
+        )
+        .with_subscriber(json_log_subscriber(logs_429.clone()))
+        .await
+        .unwrap();
+    assert_eq!(resp_429.status(), StatusCode::TOO_MANY_REQUESTS);
+
+    let entries_429 = logs_429.json_lines();
+    let warn_429 = entries_429
+        .iter()
+        .find(|e| e["fields"]["message"] == "request failed (all accounts quota exhausted)")
+        .unwrap_or_else(|| {
+            panic!(
+                "expected `request failed (all accounts quota exhausted)` log entry, got: {entries_429:?}"
+            )
+        });
+    assert_eq!(warn_429["level"], "WARN");
+    assert_eq!(warn_429["fields"]["status"], 429);
+    assert!(warn_429["fields"]["latency_ms"].is_u64());
+    assert_eq!(warn_429["fields"]["failovers"], 1);
 }
