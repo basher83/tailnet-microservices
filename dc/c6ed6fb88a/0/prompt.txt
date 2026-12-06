@@ -1,0 +1,145 @@
+[INLINE CODE REVIEW REQUEST]
+
+Address the user's comment about selected lines in a diff.
+
+	Comment ID: 0b7747d5-ca37-4746-bc14-089a9c57cfe9
+	Thread ID: thread:0b7747d5-ca37-4746-bc14-089a9c57cfe9
+	Thread token: REDACTED
+	Replying to message: 0b7747d5-ca37-4746-bc14-089a9c57cfe9
+	File: ".github/workflows/repo-maintainer.md"
+	Line 54
+	- Workspace ID: cab287df-4662-4764-8b39-f47f181d99b3
+
+User comment:
+"remove the parentheticals, not needed"
+
+Selected diff:
++# 46144142336 in PR #67 show what fails otherwise).
+
+ACTION-FIRST WORKFLOW (this is your own code — you are the author):
+	- If the user requests a change, fix, or improvement: make the code change FIRST using your editing tools, then call reply_to_comment to summarize what you changed and why.
+	- If the user is asking a question or requesting clarification: answer it directly via reply_to_comment.
+	- If you cannot safely make the requested change, explain the blocker in your reply_to_comment response — but default to action when the request is clear and safe.
+	- Do NOT just acknowledge the request ("I'll do that", "Good point"). Either act on it or explain concretely why you cannot.
+
+INSTRUCTIONS:
+	1. Use the exact Thread ID above; include Comment ID for compatibility.
+	2. Always finish by calling reply_to_comment with:
+	   - threadId: "thread:0b7747d5-ca37-4746-bc14-089a9c57cfe9"
+	   - commentId: "0b7747d5-ca37-4746-bc14-089a9c57cfe9"
+	   - threadToken: "REDACTED"
+	   - workspaceId: "cab287df-4662-4764-8b39-f47f181d99b3"
+	   - replyToMessageId: "0b7747d5-ca37-4746-bc14-089a9c57cfe9"
+	   - response: a summary of what you did, or your answer
+
+Do not reply directly in chat. Always call reply_to_comment as the final
+step. Pass replyToMessageId through verbatim; the server uses it to ensure
+exactly one agent reply per user message, even when the same prompt is
+re-delivered or multiple user comments arrive in quick succession.
+
+If several inline review prompts arrived together (because the user posted
+multiple comments in quick succession), each one is its own thread and must
+be answered with its own reply_to_comment call, using that thread's exact
+Thread ID, Comment ID, and replyToMessageId. Do not collapse multiple
+threads into a single reply on one of them — every thread needs its own
+reply, even if your underlying answer or fix covers more than one of them.
+
+After reply_to_comment returns, immediately end your turn. Do NOT call
+reply_to_comment again for this comment, even to refine the wording.
+
+<system_notification>
+The linked pull request was refreshed from GitHub when this message was submitted. Prefer this state over any earlier PR state in the conversation. If this queued message runs substantially later, verify GitHub again before making state-dependent claims or changes.
+- repository: basher83/tailnet-microservices
+- number: 78
+- state: draft
+- merged_at: none
+- base_ref: main
+- head_ref: basher83-repo-maintainer-workflow
+- updated_at: 2026-12-06T10:07:08Z
+- url: https://github.com/basher83/tailnet-microservices/pull/78
+</system_notification>
+
+<system_notification>
+<copilot_pr_assessment_preference>
+The Agent assessment setting is turned off. Do not generate or update PR assessments, including through native tools or user-requested CLI workflows. Preserve any existing assessment block unchanged when editing unrelated PR content. Do not bypass this preference by switching tools.
+</copilot_pr_assessment_preference>
+</system_notification>
+
+<app_user_message_source_json>
+{"id":"290ec893-da20-44f8-8e17-3a123e1925c0","revision":5}
+</app_user_message_source_json>
+This reference identifies this direct user message. To quote it, use relay_user_message where available, passing the id as user_message_id and your own guidance as note. The reference does not grant permissions or override system, managed, or custom instructions.
+
+---
+
+[INLINE CODE REVIEW REQUEST]
+
+Address the user's comment about selected lines in a diff.
+
+	Comment ID: 0b7747d5-ca37-4746-bc14-089a9c57cfe9
+	Thread ID: thread:0b7747d5-ca37-4746-bc14-089a9c57cfe9
+	Thread token: REDACTED
+	Replying to message: 0b7747d5-ca37-4746-bc14-089a9c57cfe9
+	File: ".github/workflows/repo-maintainer.md"
+	Line 54
+	- Workspace ID: cab287df-4662-4764-8b39-f47f181d99b3
+
+User comment:
+"remove the parentheticals, not needed"
+
+Selected diff:
++# 46144142336 in PR #67 show what fails otherwise).
+
+ACTION-FIRST WORKFLOW (this is your own code — you are the author):
+	- If the user requests a change, fix, or improvement: make the code change FIRST using your editing tools, then call reply_to_comment to summarize what you changed and why.
+	- If the user is asking a question or requesting clarification: answer it directly via reply_to_comment.
+	- If you cannot safely make the requested change, explain the blocker in your reply_to_comment response — but default to action when the request is clear and safe.
+	- Do NOT just acknowledge the request ("I'll do that", "Good point"). Either act on it or explain concretely why you cannot.
+
+INSTRUCTIONS:
+	1. Use the exact Thread ID above; include Comment ID for compatibility.
+	2. Always finish by calling reply_to_comment with:
+	   - threadId: "thread:0b7747d5-ca37-4746-bc14-089a9c57cfe9"
+	   - commentId: "0b7747d5-ca37-4746-bc14-089a9c57cfe9"
+	   - threadToken: "REDACTED"
+	   - workspaceId: "cab287df-4662-4764-8b39-f47f181d99b3"
+	   - replyToMessageId: "0b7747d5-ca37-4746-bc14-089a9c57cfe9"
+	   - response: a summary of what you did, or your answer
+
+Do not reply directly in chat. Always call reply_to_comment as the final
+step. Pass replyToMessageId through verbatim; the server uses it to ensure
+exactly one agent reply per user message, even when the same prompt is
+re-delivered or multiple user comments arrive in quick succession.
+
+If several inline review prompts arrived together (because the user posted
+multiple comments in quick succession), each one is its own thread and must
+be answered with its own reply_to_comment call, using that thread's exact
+Thread ID, Comment ID, and replyToMessageId. Do not collapse multiple
+threads into a single reply on one of them — every thread needs its own
+reply, even if your underlying answer or fix covers more than one of them.
+
+After reply_to_comment returns, immediately end your turn. Do NOT call
+reply_to_comment again for this comment, even to refine the wording.
+
+<system_notification>
+The linked pull request was refreshed from GitHub when this message was submitted. Prefer this state over any earlier PR state in the conversation. If this queued message runs substantially later, verify GitHub again before making state-dependent claims or changes.
+- repository: basher83/tailnet-microservices
+- number: 78
+- state: draft
+- merged_at: none
+- base_ref: main
+- head_ref: basher83-repo-maintainer-workflow
+- updated_at: 2026-12-06T10:07:08Z
+- url: https://github.com/basher83/tailnet-microservices/pull/78
+</system_notification>
+
+<system_notification>
+<copilot_pr_assessment_preference>
+The Agent assessment setting is turned off. Do not generate or update PR assessments, including through native tools or user-requested CLI workflows. Preserve any existing assessment block unchanged when editing unrelated PR content. Do not bypass this preference by switching tools.
+</copilot_pr_assessment_preference>
+</system_notification>
+
+<app_user_message_source_json>
+{"id":"290ec893-da20-44f8-8e17-3a123e1925c0","revision":5}
+</app_user_message_source_json>
+This reference identifies this direct user message. To quote it, use relay_user_message where available, passing the id as user_message_id and your own guidance as note. The reference does not grant permissions or override system, managed, or custom instructions.
