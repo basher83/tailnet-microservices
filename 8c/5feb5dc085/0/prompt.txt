@@ -1,0 +1,75 @@
+<cross_session_message>
+from_project_session_id: 671483af-88fa-4093-a088-33c1573b9c3e
+from_session_id: 671483af-88fa-4093-a088-33c1573b9c3e
+from_project_session_name: Investigate OAuth pool token refresh fai
+from_display_name: Investigate OAuth pool token refresh fai
+from_project_session_branch: basher83-fix-oauth-pool-refresh-failures
+from_project_repo: basher83/tailnet-microservices
+forwarded_from_coordinator: true
+source_tool_call_id: toolu_01WP5UfzMkeVn4DcW3xvEuw2
+
+If a reply is needed, use the send_session_message tool with session_id: "671483af-88fa-4093-a088-33c1573b9c3e"
+</cross_session_message>
+
+Live re-auth is complete (user ran it, 2026-12-06): new `claude-max-1796599710` added via PKCE at 23:33:49Z, Pi smoke returned `ok`, old `claude-max-1794024529` removed; `/admin/pool` now healthy, 1/1 available. Its first `invalid_grant` was 2026-12-06T14:13Z, i.e. ~29.4 days after its 2026-11-07 04:10Z grant (matches the prior ~29.5-day observation). Please update `docs/runbook/accounts.md`: "Current Pool Composition" (date heading, table row for the new account, sentence noting the old one expired and was removed 2026-12-06 after the replacement was confirmed) and the "Refresh Token Lifetime and Re-auth" planning-window line (next window ~2027-01-05 for this grant; add this second observation). Docs-only; commit (Refs #85), push, reply with SHA.
+
+<system_reminder>
+Routine coordination replies are background updates and do not request the user's attention. Use ask_user when a human decision is needed. When delivering the final user-facing result, call task_complete with that result instead of ending with a routine coordination reply.
+</system_reminder>
+
+<system_notification>
+The linked pull request was refreshed from GitHub when this message was submitted. Prefer this state over any earlier PR state in the conversation. If this queued message runs substantially later, verify GitHub again before making state-dependent claims or changes.
+- repository: basher83/tailnet-microservices
+- number: 86
+- state: open
+- merged_at: none
+- base_ref: main
+- head_ref: basher83-skip-disabled-accounts-in-refresh
+- updated_at: 2026-12-06T23:45:22Z
+- url: https://github.com/basher83/tailnet-microservices/pull/86
+</system_notification>
+
+<system_notification>
+<copilot_pr_assessment_preference>
+The Agent assessment setting is turned off. Do not generate or update PR assessments, including through native tools or user-requested CLI workflows. Preserve any existing assessment block unchanged when editing unrelated PR content. Do not bypass this preference by switching tools.
+</copilot_pr_assessment_preference>
+</system_notification>
+
+---
+
+<cross_session_message>
+from_project_session_id: 671483af-88fa-4093-a088-33c1573b9c3e
+from_session_id: 671483af-88fa-4093-a088-33c1573b9c3e
+from_project_session_name: Investigate OAuth pool token refresh fai
+from_display_name: Investigate OAuth pool token refresh fai
+from_project_session_branch: basher83-fix-oauth-pool-refresh-failures
+from_project_repo: basher83/tailnet-microservices
+forwarded_from_coordinator: true
+source_tool_call_id: toolu_01WP5UfzMkeVn4DcW3xvEuw2
+
+If a reply is needed, use the send_session_message tool with session_id: "671483af-88fa-4093-a088-33c1573b9c3e"
+</cross_session_message>
+
+Live re-auth is complete (user ran it, 2026-12-06): new `claude-max-1796599710` added via PKCE at 23:33:49Z, Pi smoke returned `ok`, old `claude-max-1794024529` removed; `/admin/pool` now healthy, 1/1 available. Its first `invalid_grant` was 2026-12-06T14:13Z, i.e. ~29.4 days after its 2026-11-07 04:10Z grant (matches the prior ~29.5-day observation). Please update `docs/runbook/accounts.md`: "Current Pool Composition" (date heading, table row for the new account, sentence noting the old one expired and was removed 2026-12-06 after the replacement was confirmed) and the "Refresh Token Lifetime and Re-auth" planning-window line (next window ~2027-01-05 for this grant; add this second observation). Docs-only; commit (Refs #85), push, reply with SHA.
+
+<system_reminder>
+Routine coordination replies are background updates and do not request the user's attention. Use ask_user when a human decision is needed. When delivering the final user-facing result, call task_complete with that result instead of ending with a routine coordination reply.
+</system_reminder>
+
+<system_notification>
+The linked pull request was refreshed from GitHub when this message was submitted. Prefer this state over any earlier PR state in the conversation. If this queued message runs substantially later, verify GitHub again before making state-dependent claims or changes.
+- repository: basher83/tailnet-microservices
+- number: 86
+- state: open
+- merged_at: none
+- base_ref: main
+- head_ref: basher83-skip-disabled-accounts-in-refresh
+- updated_at: 2026-12-06T23:45:22Z
+- url: https://github.com/basher83/tailnet-microservices/pull/86
+</system_notification>
+
+<system_notification>
+<copilot_pr_assessment_preference>
+The Agent assessment setting is turned off. Do not generate or update PR assessments, including through native tools or user-requested CLI workflows. Preserve any existing assessment block unchanged when editing unrelated PR content. Do not bypass this preference by switching tools.
+</copilot_pr_assessment_preference>
+</system_notification>
