@@ -30,12 +30,9 @@ permissions:
   issues: read
   pull-requests: read
   actions: read
-  # Tailscale's workload-identity login mints a GitHub OIDC token. Same pattern
-  # as ci-failure-triage.md and openwiki-update.yml.
+  # Tailscale's workload-identity login mints a GitHub OIDC token.
   id-token: write
-# BYOK over the tailnet, identical to ci-failure-triage.md: env-only provider
-# configuration, no providers.json, a placeholder API key the gateway strips,
-# and model-catalog: false because the gateway has no /models route.
+# BYOK over the tailnet. The API key is a placeholder that the gateway strips.
 engine:
   id: copilot
   model: claude-opus-5-5
