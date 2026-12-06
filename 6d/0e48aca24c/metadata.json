@@ -1,0 +1,40 @@
+{
+  "cli_version": "0.13.6",
+  "checkpoint_id": "6d0e48aca24c",
+  "strategy": "manual-commit",
+  "branch": "basher83-skip-disabled-accounts-in-refresh",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "docs/runbook/accounts.md"
+  ],
+  "sessions": [
+    {
+      "metadata": "/6d/0e48aca24c/0/metadata.json",
+      "transcript": "/6d/0e48aca24c/0/full.jsonl",
+      "compact_transcript": "/6d/0e48aca24c/0/transcript.jsonl",
+      "content_hash": "/6d/0e48aca24c/0/content_hash.txt",
+      "prompt": "/6d/0e48aca24c/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 14,
+    "cache_creation_tokens": 134366,
+    "cache_read_tokens": 622159,
+    "output_tokens": 4765,
+    "api_call_count": 6
+  },
+  "redaction": {
+    "replacements": 19,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 290,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
