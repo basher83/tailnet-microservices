@@ -128,7 +128,9 @@ Log lines to grep for:
 | `refresh token rejected, disabling account` | WARN | Permanent failure; the **first** occurrence is the outage start. It repeats every 5 min for an already-disabled account (known issue) — do not read the latest one as "it just happened" |
 | `background refresh failed (transient), will retry next cycle` | WARN | Transient (network/5xx/429); account stays `available` |
 | `inline refresh rejected (permanent), disabling account` / `inline refresh failed (transient), skipping account this round` | WARN | Request-path refresh; same permanent/transient split |
-| `provider prepare_request failed` … `pool_exhausted` | ERROR | A client got a 503; one line per request |
+| `provider prepare_request failed` … `pool_exhausted` | ERROR | A client got a 503; one line per request (includes `status` and `latency_ms`) |
+| `request rejected` | WARN | Proxy rejected a client request with HTTP 400 before reaching upstream (`reason="invalid_json"` for malformed/empty non-`GET`/`HEAD` JSON, or `reason="body_read_error"` for unreadable/>10 MiB bodies); includes `status`, `latency_ms`, `reason`, and `error` |
+| `request failed (all accounts quota exhausted)` | WARN | Every failover account returned quota 429; final 429 returned to client (`status`, `latency_ms`, `failovers`) |
 
 Note `/health` returns HTTP 200 whenever the listener is up, including with every account disabled — alert on `pool_account_status`, or on `.status != "healthy"` in the JSON body, never on the HTTP code alone.
 

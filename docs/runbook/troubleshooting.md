@@ -43,7 +43,10 @@ For sustained 504s, check Anthropic API status. If the API is healthy, consider 
 
 **"You're out of extra usage" from a Pi/OpenClaw-style client while `curl` works.** The request was classified as extra usage, almost always because the client's system prompt reached Anthropic with content the classifier flags. See [Clients](./clients.md) for the Pi documentation-hint sanitizer and how to capture what the client actually sends. Do not reach for identity-header changes first; test the exact deployed proxy code locally with the failing client before blaming a proxy change.
 
-Either the request body exceeds the 10 MiB hardcoded limit, or the request is malformed. Check the `request_id` in the error response JSON and correlate with proxy logs.
+Either the request body exceeds the 10 MiB hardcoded limit, or the request is malformed. Check the `request_id` in the error response JSON and correlate with proxy logs:
+
+- **Proxy-rejected `400`** (`"type": "proxy_error"`, e.g. `Invalid JSON body: ...` or `invalid request body: ...`): logged at `WARN` with `message="request rejected"`, `status=400`, `latency_ms`, and `reason` (`invalid_json` or `body_read_error`). Empty-body `GET` and `HEAD` requests (such as `GET /v1/models`) skip JSON parsing in OAuth mode, while empty `POST`/`PUT`/`PATCH`/`DELETE` requests are rejected locally before touching the account pool.
+- **Upstream Anthropic `400`** (`"type": "invalid_request_error"`): logged at `INFO` with `message="request completed (transient error)"`.
 
 **`claude_code_version_too_old` (per-model minimum version).** If the body is
 `{"type":"error","error":{"type":"invalid_request_error","details":{"error_code":"claude_code_version_too_old"},"message":"Claude Code X does not support this model; version Y or newer is required. ..."}}`,
