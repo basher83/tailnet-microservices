@@ -1,0 +1,50 @@
+{
+  "cli_version": "0.13.6",
+  "checkpoint_id": "df9e8db1358a",
+  "session_id": "19aad3dd-8aeb-4952-bf51-da346e32cdb4",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-06T10:39:05.747919Z",
+  "branch": "docs/oauth-bodyless-and-copilot",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "docs/runbook/clients.md",
+    "docs/runbook/monitoring.md",
+    "docs/runbook/troubleshooting.md"
+  ],
+  "agent": "Antigravity",
+  "model": "gemini-4-carbon-medium",
+  "turn_id": "ff2d193a8205",
+  "checkpoint_transcript_start": 476,
+  "transcript_lines_at_start": 476,
+  "token_usage": {
+    "input_tokens": 100251,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 7954056,
+    "output_tokens": 10967,
+    "api_call_count": 20
+  },
+  "session_token_usage": {
+    "input_tokens": 2247785,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 48521443,
+    "output_tokens": 142968,
+    "api_call_count": 186
+  },
+  "redaction": {
+    "replacements": 23,
+    "layers": {
+      "betterleaks": 11,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 3,
+      "credentialed_uri": 0,
+      "entropy": 9,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 7
+  }
+}
