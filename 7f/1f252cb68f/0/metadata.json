@@ -1,0 +1,63 @@
+{
+  "cli_version": "0.13.6",
+  "checkpoint_id": "7f1f252cb68f",
+  "session_id": "da54e5ee-adfd-48a4-95a5-8aa40d0f31b8",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-06T23:26:37.175987Z",
+  "branch": "basher83-fictional-couscous",
+  "checkpoints_count": 2,
+  "files_touched": null,
+  "agent": "Copilot CLI",
+  "model": "7613cdb2-1580-4c1e-a95d-7d098f867b14/claude-opus-5-5",
+  "turn_id": "771d891dfb7c",
+  "checkpoint_transcript_start": 606,
+  "transcript_lines_at_start": 606,
+  "compact_transcript_start": 57,
+  "token_usage": {
+    "input_tokens": 12,
+    "cache_creation_tokens": 6504,
+    "cache_read_tokens": 998248,
+    "output_tokens": 3244,
+    "api_call_count": 5,
+    "subagent_tokens": {
+      "input_tokens": 16,
+      "cache_creation_tokens": 92079,
+      "cache_read_tokens": 481350,
+      "output_tokens": 7236,
+      "api_call_count": 7
+    },
+    "subagent_tokens_complete": true
+  },
+  "session_token_usage": {
+    "input_tokens": 112,
+    "cache_creation_tokens": 713865,
+    "cache_read_tokens": 6297909,
+    "output_tokens": 29064,
+    "api_call_count": 47,
+    "subagent_tokens": {
+      "input_tokens": 30,
+      "cache_creation_tokens": 163260,
+      "cache_read_tokens": 827391,
+      "output_tokens": 9126,
+      "api_call_count": 13
+    },
+    "subagent_tokens_complete": true
+  },
+  "redaction": {
+    "replacements": 21,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 399,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 7
+  }
+}
