@@ -422,11 +422,12 @@ The current proxy forwards request bodies as opaque bytes. OAuth mode requires b
 | Mode | Body Path | Cost |
 |------|-----------|------|
 | Passthrough | Opaque bytes forwarded unchanged | Zero overhead (existing behavior) |
-| OAuth | Deserialize → modify → serialize | JSON round-trip on every request |
+| OAuth (body present, or non-`GET`/`HEAD`) | Deserialize → modify → serialize | JSON round-trip on every request |
+| OAuth (empty-body `GET` / `HEAD`) | Skip JSON parse → inject OAuth headers → forward 0-byte body | Zero JSON overhead |
 
-Design choice: **always deserialize in OAuth mode.** The latency of an Anthropic API call (seconds) dwarfs JSON serde time (microseconds). Optimizing with string-scan peeking adds complexity for negligible gain at this scale.
+Design choice: **deserialize in OAuth mode whenever a body is present or expected, and skip JSON parsing only for empty-body `GET` and `HEAD` requests.** The latency of an Anthropic API call (seconds) dwarfs JSON serde time (microseconds), while bodyless `GET` and `HEAD` requests (such as `GET /v1/models` for client model discovery) still run OAuth account selection, header injection, and quota failover without failing JSON deserialization or emitting a `"null"` body. Non-empty `GET`/`HEAD` bodies still parse as JSON, and empty bodies on `POST`/`PUT`/`PATCH`/`DELETE` still fail locally with `400 Bad Request` (`Invalid JSON body`) before touching the pool.
 
-The `Provider` trait receives `&mut serde_json::Value` so providers that don't need body modification (future OpenAI provider) can simply no-op. The deserialization happens once in `proxy.rs` before calling `provider.prepare_request()`, only when the provider is in OAuth mode.
+The `Provider` trait receives `&mut serde_json::Value` (passing `serde_json::Value::Null` when no body was parsed) so providers that don't need body modification (future OpenAI provider) can simply no-op. The deserialization happens once in `proxy.rs` before calling `provider.prepare_request()`, only when the provider is in OAuth mode and the request is not an empty-body `GET`/`HEAD`.
 
 ---
 
