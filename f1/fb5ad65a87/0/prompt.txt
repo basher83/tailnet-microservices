@@ -1,0 +1,177 @@
+<agent_merge_state>
+Authorized actions this run: address review comments, fix CI, resolve conflicts
+This is the authoritative, complete list of the top-level actions you are permitted to take this run. Act only on those actions; do not start any top-level action that is not listed. You may still perform the substeps a listed action requires. These include installing the repository's declared dependencies, building the project, running its tests or linters, and whatever local Git and GitHub CLI (gh) work the action needs — inspecting history and CI status, reading and fetching the base branch to resolve conflicts, staging and committing, replying to review threads, and pushing to the branch this pull request already points at. Use whichever git or gh command fits; this describes the scope of the work, not a fixed list of allowed commands.
+
+The app evaluated this pull request's merge readiness for you this tick, from a GitHub sync taken this run. Act on these values directly rather than re-deriving them yourself — that is what this block is for. If something you observe directly contradicts a value here, trust your own observation and say so.
+
+Merge conditions (evaluated by the app this tick):
+- Reviews: needs work — there are unresolved review threads and/or a review requested changes.
+- Checks: unresolved — the app cannot establish a complete required-check status for the current head. The required-check rollup may be absent, or a visible check may be queued or running before its requiredness is resolved. This does NOT mean there are none: the repo may have none configured, required checks may not have reported yet, or GitHub may enforce them (e.g. via a ruleset) in a way the app cannot read locally. Without a complete required-status signal, merge readiness needs GitHub's mergebox to positively report clean commit status, so this PR will not auto-merge while the mergebox is `unstable` (mergeable, but some check is failing or still running).
+- Mergeable: satisfied — no merge conflicts, and GitHub does not require the branch to be updated before merging.
+- Approval: satisfied — GitHub authorizes this pull request to merge for you now.
+</agent_merge_state>
+
+Use the agent-merge skill as the how-to reference for this pull request. The app has evaluated this PR's merge readiness for you and injected it above in an `<agent_merge_state>` block: the current merge conditions plus the `Authorized actions this run:` line — the authoritative, complete list of the top-level actions you are permitted to take this run. Act only on those actions; do not start any top-level action that is not listed. You may still perform the substeps a listed action requires, including installing the repository's declared dependencies, building the project, running its tests or linters, and whatever local Git and GitHub CLI work the action needs — reading the base branch to resolve conflicts, committing, replying to review threads, and pushing to the branch this PR already points at. If a required check is still pending and nothing else is actionable, summarize and end the turn — the app re-evaluates every tick and will re-invoke you when there is work to do.
+
+[AGENT MERGE BACKGROUND UPDATES]
+Routine Agent merge replies are background updates and do not request the user's attention. Keep reporting progress in the transcript. If you cannot proceed without a human decision or action (including missing access, authentication, or an unfixable failure), you MUST use ask_user to explain the blocker and the concrete action needed. Do not escalate only in a plain-text reply: it will be treated as a background update. Waiting for checks, required review approval, or automatic merge is not a blocker and does not need ask_user.
+
+<system_notification>
+The linked pull request was refreshed from GitHub when this message was submitted. Prefer this state over any earlier PR state in the conversation. If this queued message runs substantially later, verify GitHub again before making state-dependent claims or changes.
+- repository: basher83/tailnet-microservices
+- number: 79
+- state: open
+- merged_at: none
+- base_ref: main
+- head_ref: basher83-repo-assist-workflow
+- updated_at: 2026-12-06T11:23:48Z
+- url: https://github.com/basher83/tailnet-microservices/pull/79
+</system_notification>
+
+<system_notification>
+<copilot_pr_assessment_preference>
+The Agent assessment setting is turned off. Do not generate or update PR assessments, including through native tools or user-requested CLI workflows. Preserve any existing assessment block unchanged when editing unrelated PR content. Do not bypass this preference by switching tools.
+</copilot_pr_assessment_preference>
+</system_notification>
+
+---
+
+<agent_merge_state>
+Authorized actions this run: address review comments, fix CI, resolve conflicts
+This is the authoritative, complete list of the top-level actions you are permitted to take this run. Act only on those actions; do not start any top-level action that is not listed. You may still perform the substeps a listed action requires. These include installing the repository's declared dependencies, building the project, running its tests or linters, and whatever local Git and GitHub CLI (gh) work the action needs — inspecting history and CI status, reading and fetching the base branch to resolve conflicts, staging and committing, replying to review threads, and pushing to the branch this pull request already points at. Use whichever git or gh command fits; this describes the scope of the work, not a fixed list of allowed commands.
+
+The app evaluated this pull request's merge readiness for you this tick, from a GitHub sync taken this run. Act on these values directly rather than re-deriving them yourself — that is what this block is for. If something you observe directly contradicts a value here, trust your own observation and say so.
+
+Merge conditions (evaluated by the app this tick):
+- Reviews: needs work — there are unresolved review threads and/or a review requested changes.
+- Checks: unresolved — the app cannot establish a complete required-check status for the current head. The required-check rollup may be absent, or a visible check may be queued or running before its requiredness is resolved. This does NOT mean there are none: the repo may have none configured, required checks may not have reported yet, or GitHub may enforce them (e.g. via a ruleset) in a way the app cannot read locally. Without a complete required-status signal, merge readiness needs GitHub's mergebox to positively report clean commit status, so this PR will not auto-merge while the mergebox is `unstable` (mergeable, but some check is failing or still running).
+- Mergeable: satisfied — no merge conflicts, and GitHub does not require the branch to be updated before merging.
+- Approval: satisfied — GitHub authorizes this pull request to merge for you now.
+</agent_merge_state>
+
+Use the agent-merge skill as the how-to reference for this pull request. The app has evaluated this PR's merge readiness for you and injected it above in an `<agent_merge_state>` block: the current merge conditions plus the `Authorized actions this run:` line — the authoritative, complete list of the top-level actions you are permitted to take this run. Act only on those actions; do not start any top-level action that is not listed. You may still perform the substeps a listed action requires, including installing the repository's declared dependencies, building the project, running its tests or linters, and whatever local Git and GitHub CLI work the action needs — reading the base branch to resolve conflicts, committing, replying to review threads, and pushing to the branch this PR already points at. If a required check is still pending and nothing else is actionable, summarize and end the turn — the app re-evaluates every tick and will re-invoke you when there is work to do.
+
+[AGENT MERGE BACKGROUND UPDATES]
+Routine Agent merge replies are background updates and do not request the user's attention. Keep reporting progress in the transcript. If you cannot proceed without a human decision or action (including missing access, authentication, or an unfixable failure), you MUST use ask_user to explain the blocker and the concrete action needed. Do not escalate only in a plain-text reply: it will be treated as a background update. Waiting for checks, required review approval, or automatic merge is not a blocker and does not need ask_user.
+
+<system_notification>
+The linked pull request was refreshed from GitHub when this message was submitted. Prefer this state over any earlier PR state in the conversation. If this queued message runs substantially later, verify GitHub again before making state-dependent claims or changes.
+- repository: basher83/tailnet-microservices
+- number: 79
+- state: open
+- merged_at: none
+- base_ref: main
+- head_ref: basher83-repo-assist-workflow
+- updated_at: 2026-12-06T11:23:48Z
+- url: https://github.com/basher83/tailnet-microservices/pull/79
+</system_notification>
+
+<system_notification>
+<copilot_pr_assessment_preference>
+The Agent assessment setting is turned off. Do not generate or update PR assessments, including through native tools or user-requested CLI workflows. Preserve any existing assessment block unchanged when editing unrelated PR content. Do not bypass this preference by switching tools.
+</copilot_pr_assessment_preference>
+</system_notification>
+
+---
+
+You have not yet marked the task as complete using the task_complete tool. If you were planning changes the user asked for, stop planning and start implementing. You aren't done until you have fully completed the task.
+
+IMPORTANT: Do NOT call task_complete if:
+- You have open questions or ambiguities - make good decisions and keep working
+- You encountered an error - try to resolve it or find an alternative approach
+- There are remaining steps - complete them first
+
+If the user asked only for a review, analysis or recommendation and you have already delivered it, the task is complete: call task_complete now. A follow-up you offered or recommended is not part of the task, so do not start it.
+
+Keep working autonomously until the task is truly finished, then call task_complete.
+
+---
+
+You have not yet marked the task as complete using the task_complete tool. If you were planning changes the user asked for, stop planning and start implementing. You aren't done until you have fully completed the task.
+
+IMPORTANT: Do NOT call task_complete if:
+- You have open questions or ambiguities - make good decisions and keep working
+- You encountered an error - try to resolve it or find an alternative approach
+- There are remaining steps - complete them first
+
+If the user asked only for a review, analysis or recommendation and you have already delivered it, the task is complete: call task_complete now. A follow-up you offered or recommended is not part of the task, so do not start it.
+
+Keep working autonomously until the task is truly finished, then call task_complete.
+
+---
+
+<cross_session_message>
+from_project_session_id: cab287df-4662-4764-8b39-f47f181d99b3
+from_session_id: cab287df-4662-4764-8b39-f47f181d99b3
+from_project_session_name: feat(aw): add manually dispatched repo-maintainer agentic workflow
+from_display_name: feat(aw): add manually dispatched repo-maintainer agentic workflow
+from_project_session_branch: basher83-repo-maintainer-workflow
+from_project_repo: basher83/tailnet-microservices
+forwarded_from_coordinator: true
+source_tool_call_id: toolu_01RdVM6Vj8F6YCdsrG15VGYS
+
+If a reply is needed, use the send_session_message tool with session_id: "cab287df-4662-4764-8b39-f47f181d99b3"
+</cross_session_message>
+
+User-directed: drop `model-catalog: false` from repo-assist.md in #79. The deployed proxy (sha-05ac91e) now answers GET /v1/models. I confirmed 200 with 14 models including claude-opus-5-5, using the placeholder `x-api-key: unused-gateway-strips-auth`, so gh-aw's catalogue check can run. Remove the line and any comment that mentions it, recompile with `gh aw compile repo-assist --strict` (expect `GH_AW_MODEL_CATALOG` to disappear from the lock and AWF's `models` alias table to appear), push, and add one line to the PR body saying a dispatch is still needed to confirm.
+
+<system_reminder>
+Routine coordination replies are background updates and do not request the user's attention. Use ask_user when a human decision is needed. When delivering the final user-facing result, call task_complete with that result instead of ending with a routine coordination reply.
+</system_reminder>
+
+<system_notification>
+The linked pull request was refreshed from GitHub when this message was submitted. Prefer this state over any earlier PR state in the conversation. If this queued message runs substantially later, verify GitHub again before making state-dependent claims or changes.
+- repository: basher83/tailnet-microservices
+- number: 79
+- state: open
+- merged_at: none
+- base_ref: main
+- head_ref: basher83-repo-assist-workflow
+- updated_at: 2026-12-06T11:25:14Z
+- url: https://github.com/basher83/tailnet-microservices/pull/79
+</system_notification>
+
+<system_notification>
+<copilot_pr_assessment_preference>
+The Agent assessment setting is turned off. Do not generate or update PR assessments, including through native tools or user-requested CLI workflows. Preserve any existing assessment block unchanged when editing unrelated PR content. Do not bypass this preference by switching tools.
+</copilot_pr_assessment_preference>
+</system_notification>
+
+---
+
+<cross_session_message>
+from_project_session_id: cab287df-4662-4764-8b39-f47f181d99b3
+from_session_id: cab287df-4662-4764-8b39-f47f181d99b3
+from_project_session_name: feat(aw): add manually dispatched repo-maintainer agentic workflow
+from_display_name: feat(aw): add manually dispatched repo-maintainer agentic workflow
+from_project_session_branch: basher83-repo-maintainer-workflow
+from_project_repo: basher83/tailnet-microservices
+forwarded_from_coordinator: true
+source_tool_call_id: toolu_01RdVM6Vj8F6YCdsrG15VGYS
+
+If a reply is needed, use the send_session_message tool with session_id: "cab287df-4662-4764-8b39-f47f181d99b3"
+</cross_session_message>
+
+User-directed: drop `model-catalog: false` from repo-assist.md in #79. The deployed proxy (sha-05ac91e) now answers GET /v1/models. I confirmed 200 with 14 models including claude-opus-5-5, using the placeholder `x-api-key: unused-gateway-strips-auth`, so gh-aw's catalogue check can run. Remove the line and any comment that mentions it, recompile with `gh aw compile repo-assist --strict` (expect `GH_AW_MODEL_CATALOG` to disappear from the lock and AWF's `models` alias table to appear), push, and add one line to the PR body saying a dispatch is still needed to confirm.
+
+<system_reminder>
+Routine coordination replies are background updates and do not request the user's attention. Use ask_user when a human decision is needed. When delivering the final user-facing result, call task_complete with that result instead of ending with a routine coordination reply.
+</system_reminder>
+
+<system_notification>
+The linked pull request was refreshed from GitHub when this message was submitted. Prefer this state over any earlier PR state in the conversation. If this queued message runs substantially later, verify GitHub again before making state-dependent claims or changes.
+- repository: basher83/tailnet-microservices
+- number: 79
+- state: open
+- merged_at: none
+- base_ref: main
+- head_ref: basher83-repo-assist-workflow
+- updated_at: 2026-12-06T11:25:14Z
+- url: https://github.com/basher83/tailnet-microservices/pull/79
+</system_notification>
+
+<system_notification>
+<copilot_pr_assessment_preference>
+The Agent assessment setting is turned off. Do not generate or update PR assessments, including through native tools or user-requested CLI workflows. Preserve any existing assessment block unchanged when editing unrelated PR content. Do not bypass this preference by switching tools.
+</copilot_pr_assessment_preference>
+</system_notification>

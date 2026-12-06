@@ -1,0 +1,49 @@
+{
+  "cli_version": "0.13.6",
+  "checkpoint_id": "f1fb5ad65a87",
+  "strategy": "manual-commit",
+  "branch": "basher83-repo-assist-workflow",
+  "checkpoints_count": 3,
+  "files_touched": [
+    ".github/workflows/repo-assist.lock.yml",
+    ".github/workflows/repo-assist.md"
+  ],
+  "sessions": [
+    {
+      "metadata": "/f1/fb5ad65a87/0/metadata.json",
+      "transcript": "/f1/fb5ad65a87/0/full.jsonl",
+      "compact_transcript": "/f1/fb5ad65a87/0/transcript.jsonl",
+      "content_hash": "/f1/fb5ad65a87/0/content_hash.txt",
+      "prompt": "/f1/fb5ad65a87/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 30,
+    "cache_creation_tokens": 387669,
+    "cache_read_tokens": 1616877,
+    "output_tokens": 3842,
+    "api_call_count": 11,
+    "subagent_tokens": {
+      "input_tokens": 4,
+      "cache_creation_tokens": 1274,
+      "cache_read_tokens": 140242,
+      "output_tokens": 1084,
+      "api_call_count": 2
+    },
+    "subagent_tokens_complete": true
+  },
+  "redaction": {
+    "replacements": 21,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 399,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
