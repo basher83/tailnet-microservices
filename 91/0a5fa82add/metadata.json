@@ -1,0 +1,42 @@
+{
+  "cli_version": "0.13.6",
+  "checkpoint_id": "910a5fa82add",
+  "strategy": "manual-commit",
+  "branch": "repo-assist/test-refresh-mock-token-endpoint-f8846ec3c50411c1",
+  "checkpoints_count": 3,
+  "files_touched": [
+    "crates/anthropic-pool/src/mock_token_endpoint.rs",
+    "crates/anthropic-pool/src/pool.rs",
+    "crates/anthropic-pool/src/refresh.rs"
+  ],
+  "sessions": [
+    {
+      "metadata": "/91/0a5fa82add/0/metadata.json",
+      "transcript": "/91/0a5fa82add/0/full.jsonl",
+      "compact_transcript": "/91/0a5fa82add/0/transcript.jsonl",
+      "content_hash": "/91/0a5fa82add/0/content_hash.txt",
+      "prompt": "/91/0a5fa82add/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 30453,
+    "cache_creation_tokens": 305206,
+    "cache_read_tokens": 3495468,
+    "output_tokens": 18928,
+    "api_call_count": 36
+  },
+  "redaction": {
+    "replacements": 42,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 8,
+      "credentialed_uri": 0,
+      "entropy": 240,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
