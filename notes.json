@@ -2,11 +2,54 @@
   "version": 1,
   "cursors": {
     "labelling_after": null,
-    "investigation_after": null
+    "investigation_after": 58
   },
-  "issues": [],
+  "issues": [
+    {
+      "number": 58,
+      "state": "commented",
+      "updated_at": "2026-12-06",
+      "note": "Digest-pin CI sketch posted; .github changes out of scope for Repo Assist PRs. Re-engage only on new human activity."
+    }
+  ],
   "fixes": [],
-  "checks": [],
+  "checks": [
+    {
+      "area": "tests",
+      "checked_at": "2026-12-07",
+      "result": "anthropic-auth token.rs network tests replaced with loopback mocks (draft PR repo-assist/test-auth-mock-token-endpoint). Pool refresh mocks merged in #80.",
+      "follow_up": null
+    },
+    {
+      "area": "docs",
+      "checked_at": "2026-12-07",
+      "result": "token.rs module doc named console.anthropic.com; fixed in the same auth-mock PR.",
+      "follow_up": null
+    },
+    {
+      "area": "build",
+      "checked_at": "2026-12-07",
+      "result": "rustc 1.100.1 clippy flags collapsible_if at services/oauth-proxy/src/main.rs:2553; CI on main still green (older stable).",
+      "follow_up": "Fix in a separate PR if CI starts failing on the new stable."
+    },
+    {
+      "area": "dependencies",
+      "checked_at": "2026-12-07",
+      "result": "Renovate owns deps; #89 cleared RUSTSEC-2026-0386 and yanked crates.",
+      "follow_up": null
+    }
+  ],
   "completed_actions": [],
-  "priorities": []
+  "priorities": [
+    {
+      "task": 6,
+      "item": "auth mock-endpoint PR",
+      "note": "Maintain draft PR from branch repo-assist/test-auth-mock-token-endpoint."
+    },
+    {
+      "task": 5,
+      "item": "main.rs collapsible_if (clippy 1.100)",
+      "note": "Collapse nested if at services/oauth-proxy/src/main.rs:2553 into let-chain; mise pins rust=stable."
+    }
+  ]
 }
