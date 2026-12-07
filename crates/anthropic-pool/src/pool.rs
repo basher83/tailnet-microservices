@@ -71,10 +71,10 @@ pub struct Pool {
 /// Whether a token-refresh failure is permanent (the refresh token is revoked or
 /// invalid) versus transient (network blip, 5xx, rate-limit).
 ///
-/// Permanent failures disable the account; transient failures leave it Available
-/// so a later request or the background refresh task can retry. This mirrors the
-/// Shared by the inline (`select`) and background (`refresh_cycle`) paths so
-/// they agree on what counts as fatal.
+/// Permanent failures disable the account; transient failures leave its status
+/// unchanged so a later request or the background refresh task can retry. The
+/// inline (`select`) and background (`refresh_cycle`) paths share this one
+/// classifier, so they always agree on what counts as fatal.
 pub(crate) fn refresh_failure_is_permanent(err: &anthropic_auth::Error) -> bool {
     matches!(err, anthropic_auth::Error::InvalidCredentials(_))
 }
