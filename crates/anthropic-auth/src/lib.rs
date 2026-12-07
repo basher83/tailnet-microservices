@@ -23,4 +23,4 @@ pub use constants::*;
 pub use credentials::{Credential, CredentialStore};
 pub use error::{Error, Result};
 pub use pkce::{build_authorization_url, compute_challenge, generate_state, generate_verifier};
-pub use token::{TokenResponse, exchange_code, refresh_token};
+pub use token::{TokenResponse, exchange_code, refresh_token, refresh_token_at};

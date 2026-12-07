@@ -66,6 +66,10 @@ pub struct Pool {
     cooldown_duration: Duration,
     credential_store: std::sync::Arc<CredentialStore>,
     http_client: reqwest::Client,
+    /// OAuth token endpoint used for inline and background refresh. Always
+    /// `anthropic_auth::TOKEN_ENDPOINT` in production; tests point it at a local
+    /// mock server.
+    token_endpoint: String,
 }
 
 /// Whether a token-refresh failure is permanent (the refresh token is revoked or
@@ -102,7 +106,20 @@ impl Pool {
             cooldown_duration,
             credential_store,
             http_client,
+            token_endpoint: anthropic_auth::TOKEN_ENDPOINT.to_string(),
         }
+    }
+
+    /// Redirect token refresh to a local mock endpoint.
+    #[cfg(test)]
+    pub(crate) fn with_token_endpoint(mut self, token_endpoint: impl Into<String>) -> Self {
+        self.token_endpoint = token_endpoint.into();
+        self
+    }
+
+    /// OAuth token endpoint used for refresh (for background refresh).
+    pub(crate) fn token_endpoint(&self) -> &str {
+        &self.token_endpoint
     }
 
     /// Select the next available account via round-robin.
@@ -180,7 +197,13 @@ impl Pool {
                     account_id = id,
                     "token expiring soon, attempting inline refresh"
                 );
-                match anthropic_auth::refresh_token(&self.http_client, &credential.refresh).await {
+                match anthropic_auth::refresh_token_at(
+                    &self.http_client,
+                    &self.token_endpoint,
+                    &credential.refresh,
+                )
+                .await
+                {
                     Ok(token_response) => {
                         let new_expires = now_millis + (token_response.expires_in * 1000);
                         if let Err(e) = self
@@ -436,6 +459,7 @@ impl Pool {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::mock_token_endpoint::{self, MockTokenEndpoint};
     use anthropic_auth::Credential;
     use std::sync::Arc;
 
@@ -844,40 +868,97 @@ mod tests {
         ));
     }
 
-    #[tokio::test]
-    async fn select_with_expired_token_skips_unrefreshable_account() {
-        // A past-expiry token triggers an inline refresh against the real token
-        // endpoint. That refresh fails, so "expired" is never returned and "valid"
-        // (future expiry, no refresh needed) is selected instead.
-        //
-        // Whether "expired" ends up Disabled or merely skipped depends on how the
-        // refresh failure is classified — a permanent rejection (invalid_grant /
-        // 401 / 403) disables it; a transient failure (e.g. offline) leaves it
-        // Available to retry. We assert only the network-robust invariant here; the
-        // classification decision is covered deterministically by the
-        // `refresh_failure_is_permanent` unit tests above.
-        let dir = tempfile::tempdir().unwrap();
+    /// Pool of an expiring account and a valid account, refreshing against `endpoint`.
+    async fn pool_with_expired_and_valid(
+        dir: &tempfile::TempDir,
+        endpoint: &MockTokenEndpoint,
+    ) -> (Pool, Arc<CredentialStore>) {
         let store = test_store(
-            &dir,
+            dir,
             &[("expired", past_expiry()), ("valid", future_expiry())],
         )
         .await;
         let pool = Pool::new(
             vec!["expired".into(), "valid".into()],
             Duration::from_secs(7200),
-            store,
-            reqwest::Client::new(),
+            store.clone(),
+            mock_token_endpoint::client(),
+        )
+        .with_token_endpoint(&endpoint.url);
+        (pool, store)
+    }
+
+    #[tokio::test]
+    async fn inline_refresh_success_returns_and_persists_new_token() {
+        let endpoint = MockTokenEndpoint::start(
+            200,
+            r#"{"access_token":"at_new","refresh_token":"rt_new","expires_in":3600}"#,
+        )
+        .await;
+        let dir = tempfile::tempdir().unwrap();
+        let (pool, store) = pool_with_expired_and_valid(&dir, &endpoint).await;
+
+        let now_millis = || {
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_millis() as u64
+        };
+        let before = now_millis();
+        let s = pool.select().await.unwrap();
+        let after = now_millis();
+        assert_eq!(
+            (s.id.as_str(), s.access_token.as_str()),
+            ("expired", "at_new")
         );
+
+        let cred = store.get("expired").await.unwrap();
+        assert_eq!(
+            (cred.access.as_str(), cred.refresh.as_str()),
+            ("at_new", "rt_new")
+        );
+        assert!((before + 3_600_000..=after + 3_600_000).contains(&cred.expires));
+        let bodies = endpoint.request_bodies();
+        assert_eq!(bodies.len(), 1);
+        assert!(bodies[0].contains("grant_type=refresh_token"));
+        assert!(bodies[0].contains("refresh_token=rt_expired"));
+    }
+
+    #[tokio::test]
+    async fn inline_refresh_invalid_grant_disables_account() {
+        // Anthropic reports a revoked refresh token as HTTP 400 invalid_grant.
+        let endpoint = MockTokenEndpoint::start(400, r#"{"error":"invalid_grant"}"#).await;
+        let dir = tempfile::tempdir().unwrap();
+        let (pool, _store) = pool_with_expired_and_valid(&dir, &endpoint).await;
 
         let s = pool.select().await.unwrap();
+        assert_eq!(s.id, "valid");
+        assert_eq!(endpoint.request_bodies().len(), 1);
         assert_eq!(
-            s.id, "valid",
-            "an unrefreshable account must not be selected"
+            pool.health().await["accounts"],
+            serde_json::json!([
+                {"id": "expired", "status": "disabled"},
+                {"id": "valid", "status": "available"}
+            ])
         );
+    }
 
-        // "valid" remains available regardless of how "expired" was handled.
-        let health = pool.health().await;
-        assert_eq!(health["accounts_total"], 2);
-        assert!(health["accounts_available"].as_u64().unwrap() >= 1);
+    #[tokio::test]
+    async fn inline_refresh_transient_failure_keeps_account_available() {
+        let endpoint = MockTokenEndpoint::start(503, r#"{"error":"overloaded"}"#).await;
+        let dir = tempfile::tempdir().unwrap();
+        let (pool, store) = pool_with_expired_and_valid(&dir, &endpoint).await;
+
+        let s = pool.select().await.unwrap();
+        assert_eq!(s.id, "valid");
+        assert_eq!(endpoint.request_bodies().len(), 1);
+        assert_eq!(
+            pool.health().await["accounts"],
+            serde_json::json!([
+                {"id": "expired", "status": "available"},
+                {"id": "valid", "status": "available"}
+            ])
+        );
+        assert_eq!(store.get("expired").await.unwrap().access, "at_expired");
     }
 }

@@ -75,8 +75,21 @@ pub async fn exchange_code(
 /// Called proactively by the background refresh task (before expiration)
 /// and reactively at request time (when token is about to expire).
 pub async fn refresh_token(client: &reqwest::Client, refresh: &str) -> Result<TokenResponse> {
+    refresh_token_at(client, TOKEN_ENDPOINT, refresh).await
+}
+
+/// Refresh an access token against an explicit token endpoint.
+///
+/// Identical to [`refresh_token`] except for the endpoint URL. Production code
+/// uses [`TOKEN_ENDPOINT`]; callers inject a local mock endpoint so refresh
+/// behavior can be tested without contacting Anthropic.
+pub async fn refresh_token_at(
+    client: &reqwest::Client,
+    token_endpoint: &str,
+    refresh: &str,
+) -> Result<TokenResponse> {
     let response = client
-        .post(TOKEN_ENDPOINT)
+        .post(token_endpoint)
         .form(&[
             ("grant_type", "refresh_token"),
             ("refresh_token", refresh),

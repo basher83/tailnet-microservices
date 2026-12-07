@@ -14,6 +14,8 @@
 //! 6. Background task refreshes tokens proactively before expiration
 
 pub mod error;
+#[cfg(test)]
+mod mock_token_endpoint;
 pub mod pool;
 pub mod quota;
 pub mod refresh;

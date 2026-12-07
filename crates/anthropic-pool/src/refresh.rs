@@ -77,7 +77,9 @@ async fn refresh_cycle(pool: &Pool, threshold: Duration) {
             "token expiring within threshold, refreshing"
         );
 
-        match anthropic_auth::refresh_token(client, &credential.refresh).await {
+        match anthropic_auth::refresh_token_at(client, pool.token_endpoint(), &credential.refresh)
+            .await
+        {
             Ok(token_response) => {
                 let new_expires = now_millis + (token_response.expires_in * 1000);
                 if let Err(e) = store
@@ -113,6 +115,7 @@ async fn refresh_cycle(pool: &Pool, threshold: Duration) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::mock_token_endpoint::{self, MockTokenEndpoint};
     use anthropic_auth::{Credential, CredentialStore};
 
     /// Create a test credential store.
@@ -239,52 +242,89 @@ mod tests {
         assert_eq!(pool.health().await["accounts_cooling_down"], 1);
     }
 
-    #[tokio::test]
-    async fn refresh_cycle_skips_valid_tokens() {
-        let dir = tempfile::tempdir().unwrap();
-        // Token expires far in the future — should not be refreshed
-        let store = test_store(&dir, &[("a", 4_102_444_800_000)]).await;
-        let pool = Arc::new(crate::Pool::new(
-            vec!["a".into()],
-            Duration::from_secs(7200),
-            store.clone(),
-            reqwest::Client::new(),
-        ));
-
-        // Run one cycle with 15-minute threshold
-        refresh_cycle(&pool, Duration::from_secs(900)).await;
-
-        // Token should be unchanged (no refresh attempted)
-        let cred = store.get("a").await.unwrap();
-        assert_eq!(cred.access, "at_a");
+    /// Single-account pool whose refresh requests go to `endpoint`.
+    fn test_pool(store: Arc<CredentialStore>, endpoint: &MockTokenEndpoint) -> Arc<Pool> {
+        Arc::new(
+            Pool::new(
+                vec!["a".into()],
+                Duration::from_secs(7200),
+                store,
+                mock_token_endpoint::client(),
+            )
+            .with_token_endpoint(&endpoint.url),
+        )
     }
 
     #[tokio::test]
-    async fn refresh_cycle_attempts_refresh_on_expiring_token() {
+    async fn refresh_cycle_skips_valid_tokens() {
+        let endpoint = MockTokenEndpoint::start(500, "{}").await;
         let dir = tempfile::tempdir().unwrap();
-        // Token expires very soon (1 second from now)
-        let now_millis = std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .unwrap()
-            .as_millis() as u64;
-        let store = test_store(&dir, &[("a", now_millis + 1000)]).await;
-        let pool = Arc::new(crate::Pool::new(
-            vec!["a".into()],
-            Duration::from_secs(7200),
-            store,
-            reqwest::Client::new(),
-        ));
+        let store = test_store(&dir, &[("a", 4_102_444_800_000)]).await;
+        let pool = test_pool(store.clone(), &endpoint);
 
-        // Run refresh cycle — will attempt to refresh with bogus token,
-        // which will fail. Account should be disabled since the token
-        // endpoint returns 401/403 for invalid refresh tokens.
         refresh_cycle(&pool, Duration::from_secs(900)).await;
 
-        // Account may or may not be disabled depending on the exact error
-        // from the real endpoint. The important thing is the cycle ran
-        // without panicking.
-        let health = pool.health().await;
-        let total = health["accounts_total"].as_u64().unwrap();
-        assert_eq!(total, 1);
+        assert!(endpoint.request_bodies().is_empty());
+        assert_eq!(store.get("a").await.unwrap().access, "at_a");
+    }
+
+    #[tokio::test]
+    async fn refresh_cycle_persists_refreshed_token() {
+        let endpoint = MockTokenEndpoint::start(
+            200,
+            r#"{"access_token":"at_new","refresh_token":"rt_new","expires_in":3600}"#,
+        )
+        .await;
+        let dir = tempfile::tempdir().unwrap();
+        let store = test_store(&dir, &[("a", now_millis() + 1000)]).await;
+        let pool = test_pool(store.clone(), &endpoint);
+
+        let before = now_millis();
+        refresh_cycle(&pool, Duration::from_secs(900)).await;
+        let after = now_millis();
+
+        let cred = store.get("a").await.unwrap();
+        assert_eq!(
+            (cred.access.as_str(), cred.refresh.as_str()),
+            ("at_new", "rt_new")
+        );
+        assert!((before + 3_600_000..=after + 3_600_000).contains(&cred.expires));
+        let bodies = endpoint.request_bodies();
+        assert_eq!(bodies.len(), 1);
+        assert!(bodies[0].contains("refresh_token=rt_a"));
+        assert_eq!(pool.health().await["accounts_available"], 1);
+    }
+
+    #[tokio::test]
+    async fn refresh_cycle_disables_account_on_invalid_grant() {
+        let endpoint = MockTokenEndpoint::start(400, r#"{"error":"invalid_grant"}"#).await;
+        let dir = tempfile::tempdir().unwrap();
+        let store = test_store(&dir, &[("a", now_millis() + 1000)]).await;
+        let pool = test_pool(store.clone(), &endpoint);
+
+        refresh_cycle(&pool, Duration::from_secs(900)).await;
+
+        assert_eq!(
+            pool.health().await["accounts"],
+            serde_json::json!([{"id": "a", "status": "disabled"}])
+        );
+        assert_eq!(store.get("a").await.unwrap().access, "at_a");
+    }
+
+    #[tokio::test]
+    async fn refresh_cycle_leaves_account_available_on_transient_failure() {
+        let endpoint = MockTokenEndpoint::start(503, r#"{"error":"overloaded"}"#).await;
+        let dir = tempfile::tempdir().unwrap();
+        let store = test_store(&dir, &[("a", now_millis() + 1000)]).await;
+        let pool = test_pool(store.clone(), &endpoint);
+
+        refresh_cycle(&pool, Duration::from_secs(900)).await;
+
+        assert_eq!(endpoint.request_bodies().len(), 1);
+        assert_eq!(
+            pool.health().await["accounts"],
+            serde_json::json!([{"id": "a", "status": "available"}])
+        );
+        assert_eq!(store.get("a").await.unwrap().access, "at_a");
     }
 }
