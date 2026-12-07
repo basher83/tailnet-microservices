@@ -1,0 +1,53 @@
+{
+  "cli_version": "0.13.6",
+  "checkpoint_id": "2d588d41fa4b",
+  "session_id": "360f196a-d163-4d13-9b39-c60cb349d486",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-07T01:52:48.458901Z",
+  "branch": "basher83-open-queue-triage",
+  "checkpoints_count": 2,
+  "files_touched": [
+    "AGENTS.md",
+    "docs/runbook/monitoring.md",
+    "services/oauth-proxy/src/main.rs",
+    "services/oauth-proxy/src/metrics.rs",
+    "services/oauth-proxy/src/proxy.rs"
+  ],
+  "agent": "Copilot CLI",
+  "model": "claude-opus-5-5",
+  "turn_id": "2d131f7fb94a",
+  "checkpoint_transcript_start": 725,
+  "transcript_lines_at_start": 725,
+  "compact_transcript_start": 66,
+  "token_usage": {
+    "input_tokens": 34,
+    "cache_creation_tokens": 199629,
+    "cache_read_tokens": 2563372,
+    "output_tokens": 10199,
+    "api_call_count": 15
+  },
+  "session_token_usage": {
+    "input_tokens": 41991,
+    "cache_creation_tokens": 693133,
+    "cache_read_tokens": 9251286,
+    "output_tokens": 48364,
+    "api_call_count": 72
+  },
+  "redaction": {
+    "replacements": 109,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 775,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 5
+  }
+}

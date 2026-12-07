@@ -1,0 +1,44 @@
+{
+  "cli_version": "0.13.6",
+  "checkpoint_id": "2d588d41fa4b",
+  "strategy": "manual-commit",
+  "branch": "basher83-open-queue-triage",
+  "checkpoints_count": 2,
+  "files_touched": [
+    "AGENTS.md",
+    "docs/runbook/monitoring.md",
+    "services/oauth-proxy/src/main.rs",
+    "services/oauth-proxy/src/metrics.rs",
+    "services/oauth-proxy/src/proxy.rs"
+  ],
+  "sessions": [
+    {
+      "metadata": "/2d/588d41fa4b/0/metadata.json",
+      "transcript": "/2d/588d41fa4b/0/full.jsonl",
+      "compact_transcript": "/2d/588d41fa4b/0/transcript.jsonl",
+      "content_hash": "/2d/588d41fa4b/0/content_hash.txt",
+      "prompt": "/2d/588d41fa4b/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 34,
+    "cache_creation_tokens": 199629,
+    "cache_read_tokens": 2563372,
+    "output_tokens": 10199,
+    "api_call_count": 15
+  },
+  "redaction": {
+    "replacements": 109,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 775,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
