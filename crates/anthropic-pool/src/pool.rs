@@ -25,7 +25,10 @@ use crate::error::{Error, Result};
 /// - Available → Disabled (401/403 permanent error)
 /// - CoolingDown → Available (cooldown expired)
 /// - CoolingDown → Disabled (refresh failure while cooling)
-/// - Disabled → (removed by admin)
+/// - Disabled → Available (`add_account` with the same ID) or removed by admin
+///
+/// The background refresh task never retries a Disabled account's refresh
+/// token; only `add_account` (or a process restart) makes it Available again.
 #[derive(Debug, Clone)]
 pub enum AccountStatus {
     Available,
@@ -68,11 +71,11 @@ pub struct Pool {
 /// Whether a token-refresh failure is permanent (the refresh token is revoked or
 /// invalid) versus transient (network blip, 5xx, rate-limit).
 ///
-/// Permanent failures disable the account; transient failures leave it Available
-/// so a later request or the background refresh task can retry. This mirrors the
-/// background refresh task's classification so the inline and background paths
-/// agree on what counts as fatal.
-fn refresh_failure_is_permanent(err: &anthropic_auth::Error) -> bool {
+/// Permanent failures disable the account; transient failures leave its status
+/// unchanged so a later request or the background refresh task can retry. The
+/// inline (`select`) and background (`refresh_cycle`) paths share this one
+/// classifier, so they always agree on what counts as fatal.
+pub(crate) fn refresh_failure_is_permanent(err: &anthropic_auth::Error) -> bool {
     matches!(err, anthropic_auth::Error::InvalidCredentials(_))
 }
 
@@ -365,6 +368,11 @@ impl Pool {
     /// Get a snapshot of all account IDs.
     pub async fn account_ids(&self) -> Vec<String> {
         self.account_ids.read().await.clone()
+    }
+
+    /// Current status of an account, or `None` if the pool does not track it.
+    pub(crate) async fn status(&self, account_id: &str) -> Option<AccountStatus> {
+        self.statuses.read().await.get(account_id).cloned()
     }
 
     /// Set an account's status directly (used by background refresh on failure).

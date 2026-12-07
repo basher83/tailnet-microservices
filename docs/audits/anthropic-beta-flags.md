@@ -130,5 +130,5 @@ flag, not seven:
 - Extended thinking / interleaved: <https://platform.claude.com/docs/en/build-with-claude/extended-thinking>
 - Advisor tool (model-pairing 400): <https://platform.claude.com/docs/en/agents-and-tools/tool-use/advisor-tool>
 - `thinking-token-count` `estimated_tokens`: anthropic-sdk-python commit 80d0fdf
-- Gateway beta-rejection / `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS`: claude-code issues #49370, #49648, #30926, #21644; higress PR #3904; vercel/ai #16245
+- Gateway beta-rejection / `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS`: claude-code issues [claude-code #49370](https://github.com/anthropics/claude-code/issues/49370), [claude-code #49648](https://github.com/anthropics/claude-code/issues/49648), [claude-code #30926](https://github.com/anthropics/claude-code/issues/30926), [claude-code #21644](https://github.com/anthropics/claude-code/issues/21644); higress PR [alibaba/higress #3904](https://github.com/alibaba/higress/pull/3904); [vercel/ai #16245](https://github.com/vercel/ai/issues/16245)
 - On-wire ground truth: `docs/audits/header-provenance.md` (2026-07-02 capture)

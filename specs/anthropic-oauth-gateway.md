@@ -279,6 +279,7 @@ pub enum AccountStatus {
 | `CoolingDown` | Token refresh permanently rejected | `Disabled` | Log error |
 | `CoolingDown` | Token refresh fails transiently | `CoolingDown` | Log warning, retry next cycle |
 | `Disabled` | Admin removes | (removed) | Persist credential file |
+| `Disabled` | Pool `add_account` with the same ID, or process restart | `Available` | Background refresh resumes |
 
 State transitions apply uniformly: a *permanent* token-refresh rejection — HTTP 401/403, or an OAuth `invalid_grant` (which Anthropic returns as HTTP **400**) — transitions the account to `Disabled` regardless of previous state, from both the request-time (inline) and background refresh paths. A *transient* refresh failure (network error, 5xx, 429) does **not** disable the account: the inline path skips it for that selection and the background task leaves it unchanged, so it is retried on the next request or refresh cycle.
 
@@ -454,7 +455,7 @@ A background tokio task runs independently of request flow:
 | Check interval | 5 minutes | `refresh_interval_secs` |
 | Refresh threshold | 15 minutes | `refresh_threshold_secs` |
 
-The task iterates all accounts, refreshing any token expiring within the threshold. This prevents mid-request refresh latency under normal operation. A permanent rejection (`invalid_grant` / 401 / 403) marks the account `Disabled`; a transient failure leaves the account unchanged and is retried on the next cycle, so a temporary token-endpoint outage never disables an otherwise-valid account.
+The task iterates all `Available` and `CoolingDown` accounts, refreshing any token expiring within the threshold. `Disabled` accounts are skipped: their refresh token is known to be dead, so retrying would only repeat the vendor call, the WARN, and the failure metric every cycle. `CoolingDown` accounts are still refreshed so they hold a valid token when the cooldown expires. PKCE re-auth adds a *new* `Available` account (fresh `claude-max-<timestamp>` ID); the old `Disabled` account stays skipped until removed. Background attempts stop while an account remains `Disabled`. A restart resets every account to `Available`, so a dead grant is retried and disabled again after each restart. This prevents mid-request refresh latency under normal operation. A permanent rejection (`invalid_grant` / 401 / 403) marks the account `Disabled`; a transient failure leaves the account unchanged and is retried on the next cycle, so a temporary token-endpoint outage never disables an otherwise-valid account.
 
 ---
 

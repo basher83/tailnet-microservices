@@ -9,7 +9,7 @@ use std::time::Duration;
 
 use tracing::{debug, info, warn};
 
-use crate::pool::{AccountStatus, Pool};
+use crate::pool::{AccountStatus, Pool, refresh_failure_is_permanent};
 
 /// Spawn a background task that proactively refreshes expiring tokens.
 ///
@@ -18,6 +18,13 @@ use crate::pool::{AccountStatus, Pool};
 /// `invalid_grant` — which Anthropic returns as HTTP 400), the account is marked
 /// Disabled. On transient errors, the account is left unchanged (next cycle will
 /// retry).
+///
+/// Disabled accounts are skipped: their refresh token is known to be dead, so
+/// retrying would only repeat the vendor call, the WARN log, and the
+/// `pool_token_refreshes_total{result="failure"}` increment every cycle.
+/// `Pool::add_account` with the same ID returns it to Available and resumes
+/// refresh. CoolingDown accounts are still refreshed so they hold a valid token
+/// when their cooldown expires.
 ///
 /// Returns a `JoinHandle` for the spawned task.
 pub fn spawn_refresh_task(
@@ -50,6 +57,11 @@ async fn refresh_cycle(pool: &Pool, threshold: Duration) {
         .as_millis() as u64;
 
     for id in &ids {
+        match pool.status(id).await {
+            Some(AccountStatus::Available) | Some(AccountStatus::CoolingDown { .. }) => {}
+            Some(AccountStatus::Disabled) | None => continue,
+        }
+
         let credential = match store.get(id).await {
             Some(c) => c,
             None => continue,
@@ -83,10 +95,10 @@ async fn refresh_cycle(pool: &Pool, threshold: Duration) {
                     .increment(1);
                 info!(account_id = id, "background token refresh succeeded");
             }
-            Err(anthropic_auth::Error::InvalidCredentials(msg)) => {
+            Err(e) if refresh_failure_is_permanent(&e) => {
                 metrics::counter!("pool_token_refreshes_total", "account_id" => id.to_string(), "result" => "failure")
                     .increment(1);
-                warn!(account_id = id, error = %msg, "refresh token rejected, disabling account");
+                warn!(account_id = id, error = %e, "refresh token rejected, disabling account");
                 pool.set_status(id, AccountStatus::Disabled).await;
             }
             Err(e) => {
@@ -122,6 +134,109 @@ mod tests {
                 .unwrap();
         }
         Arc::new(store)
+    }
+
+    fn now_millis() -> u64 {
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_millis() as u64
+    }
+
+    /// An HTTP client whose every request goes to a local proxy that counts
+    /// connections and then hangs up. A non-zero count means a refresh was
+    /// attempted; no traffic ever leaves the machine.
+    async fn counting_client() -> (reqwest::Client, Arc<std::sync::atomic::AtomicUsize>) {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        let connections = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let counter = connections.clone();
+        tokio::spawn(async move {
+            while let Ok((socket, _)) = listener.accept().await {
+                counter.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+                drop(socket);
+            }
+        });
+        let client = reqwest::Client::builder()
+            .proxy(reqwest::Proxy::all(format!("http://{addr}")).unwrap())
+            .build()
+            .unwrap();
+        (client, connections)
+    }
+
+    #[tokio::test]
+    async fn refresh_cycle_skips_disabled_accounts() {
+        let dir = tempfile::tempdir().unwrap();
+        let store = test_store(&dir, &[("dead", now_millis() + 1000)]).await;
+        let (client, connections) = counting_client().await;
+        let pool = Arc::new(crate::Pool::new(
+            vec!["dead".into()],
+            Duration::from_secs(7200),
+            store,
+            client,
+        ));
+        pool.set_status("dead", AccountStatus::Disabled).await;
+
+        refresh_cycle(&pool, Duration::from_secs(900)).await;
+
+        assert_eq!(
+            connections.load(std::sync::atomic::Ordering::SeqCst),
+            0,
+            "a Disabled account's refresh token must not be sent to the token endpoint"
+        );
+        assert_eq!(pool.health().await["accounts_disabled"], 1);
+    }
+
+    #[tokio::test]
+    async fn refresh_resumes_after_disabled_account_is_re_added() {
+        let dir = tempfile::tempdir().unwrap();
+        let store = test_store(&dir, &[("reauth", now_millis() + 1000)]).await;
+        let (client, connections) = counting_client().await;
+        let pool = Arc::new(crate::Pool::new(
+            vec!["reauth".into()],
+            Duration::from_secs(7200),
+            store,
+            client,
+        ));
+        pool.set_status("reauth", AccountStatus::Disabled).await;
+        refresh_cycle(&pool, Duration::from_secs(900)).await;
+        assert_eq!(connections.load(std::sync::atomic::Ordering::SeqCst), 0);
+
+        pool.add_account("reauth".into()).await;
+        refresh_cycle(&pool, Duration::from_secs(900)).await;
+
+        assert_eq!(connections.load(std::sync::atomic::Ordering::SeqCst), 1);
+        assert_eq!(pool.health().await["accounts_available"], 1);
+    }
+
+    #[tokio::test]
+    async fn refresh_cycle_refreshes_cooling_down_accounts() {
+        let dir = tempfile::tempdir().unwrap();
+        let store = test_store(&dir, &[("cool", now_millis() + 1000)]).await;
+        let (client, connections) = counting_client().await;
+        let pool = Arc::new(crate::Pool::new(
+            vec!["cool".into()],
+            Duration::from_secs(7200),
+            store,
+            client,
+        ));
+        pool.set_status(
+            "cool",
+            AccountStatus::CoolingDown {
+                until: std::time::Instant::now() + Duration::from_secs(3600),
+            },
+        )
+        .await;
+
+        refresh_cycle(&pool, Duration::from_secs(900)).await;
+
+        assert_eq!(
+            connections.load(std::sync::atomic::Ordering::SeqCst),
+            1,
+            "a CoolingDown account must keep its token fresh for when cooldown ends"
+        );
+        // The proxy hang-up is a transient error: the account stays CoolingDown.
+        assert_eq!(pool.health().await["accounts_cooling_down"], 1);
     }
 
     #[tokio::test]
