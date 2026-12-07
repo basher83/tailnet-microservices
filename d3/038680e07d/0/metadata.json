@@ -1,0 +1,49 @@
+{
+  "cli_version": "0.13.6",
+  "checkpoint_id": "d3038680e07d",
+  "session_id": "360f196a-d163-4d13-9b39-c60cb349d486",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-07T01:02:21.660596Z",
+  "branch": "basher83-openwiki-add-paths",
+  "checkpoints_count": 1,
+  "files_touched": [
+    ".github/workflows/openwiki-update.yml"
+  ],
+  "agent": "Copilot CLI",
+  "model": "claude-opus-5-5",
+  "turn_id": "6cdb92a9c6c1",
+  "checkpoint_transcript_start": 476,
+  "transcript_lines_at_start": 476,
+  "compact_transcript_start": 43,
+  "token_usage": {
+    "input_tokens": 12,
+    "cache_creation_tokens": 5419,
+    "cache_read_tokens": 695850,
+    "output_tokens": 2725,
+    "api_call_count": 5
+  },
+  "session_token_usage": {
+    "input_tokens": 41923,
+    "cache_creation_tokens": 358821,
+    "cache_read_tokens": 4591700,
+    "output_tokens": 26636,
+    "api_call_count": 43
+  },
+  "redaction": {
+    "replacements": 29,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 393,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 2
+  }
+}
