@@ -1,0 +1,79 @@
+<cross_session_message>
+from_session_id: 812ce14d-1a91-48b2-a1e1-bba40ac8016e
+from_display_name: Agent
+forwarded_from_coordinator: true
+source_tool_call_id: toolu_01HvK4i58n9T3hP1xn5dERgm
+assignment_id: assignment:812ce14d-1a91-48b2-a1e1-bba40ac8016e:toolu_01HvK4i58n9T3hP1xn5dERgm
+Use this assignment_id when reporting this work; other assignments may overlap.
+
+If a reply is needed, use the send_session_message tool with session_id: "812ce14d-1a91-48b2-a1e1-bba40ac8016e"
+</cross_session_message>
+
+New work. The user approved this: "trim `add-paths` in all three repos and line up their versions". Do it for this repo, on a new branch from main, not on #87's branch:
+1. In `.github/workflows/openwiki-update.yml`, remove the workflow file from `add-paths`. Keep `openwiki`, `AGENTS.md`, and `CLAUDE.md` only when it exists. Before the create-PR step, add `git checkout -- .github/workflows/openwiki-update.yml` with `if: ${{ !cancelled() }}`, so the OpenWiki run can't rewrite the workflow file. That's the pattern from upstream's `examples/openwiki-update-auto-merge.yml`.
+2. Add `concurrency: {group: openwiki-update, cancel-in-progress: false}`.
+3. Match mothership-gitops's current versions, pinned by SHA: actions/checkout v7 `3d3c42e5aac5ba805825da76410c181273ba90b1`, setup-node v7 `8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce` with Node "26", peter-evans/create-pull-request v8 `3ffccacd46053766916f087ce41d627c0b8cf2d1`, tailscale/github-action `064b10558093f38325e838ddea35486bdc6b1d5c`, and openwiki@0.9.0.
+Keep the provider, gateway, and Tailscale settings unchanged. Before editing, check whether any open Renovate PR touches this file, and report any overlap. Run `mise run check`. Don't merge. Report back.
+
+<system_reminder>
+Routine coordination replies are background updates and do not request the user's attention. Use ask_user when a human decision is needed. When delivering the final user-facing result, call task_complete with that result instead of ending with a routine coordination reply.
+</system_reminder>
+
+<system_notification>
+The linked pull request was refreshed from GitHub when this message was submitted. Prefer this state over any earlier PR state in the conversation. If this queued message runs substantially later, verify GitHub again before making state-dependent claims or changes.
+- repository: basher83/tailnet-microservices
+- number: 87
+- state: open
+- merged_at: none
+- base_ref: main
+- head_ref: basher83-open-queue-triage
+- updated_at: 2026-12-07T00:37:00Z
+- url: https://github.com/basher83/tailnet-microservices/pull/87
+</system_notification>
+
+<system_notification>
+<copilot_pr_assessment_preference>
+The Agent assessment setting is turned off. Do not generate or update PR assessments, including through native tools or user-requested CLI workflows. Preserve any existing assessment block unchanged when editing unrelated PR content. Do not bypass this preference by switching tools.
+</copilot_pr_assessment_preference>
+</system_notification>
+
+---
+
+<cross_session_message>
+from_session_id: 812ce14d-1a91-48b2-a1e1-bba40ac8016e
+from_display_name: Agent
+forwarded_from_coordinator: true
+source_tool_call_id: toolu_01HvK4i58n9T3hP1xn5dERgm
+assignment_id: assignment:812ce14d-1a91-48b2-a1e1-bba40ac8016e:toolu_01HvK4i58n9T3hP1xn5dERgm
+Use this assignment_id when reporting this work; other assignments may overlap.
+
+If a reply is needed, use the send_session_message tool with session_id: "812ce14d-1a91-48b2-a1e1-bba40ac8016e"
+</cross_session_message>
+
+New work. The user approved this: "trim `add-paths` in all three repos and line up their versions". Do it for this repo, on a new branch from main, not on #87's branch:
+1. In `.github/workflows/openwiki-update.yml`, remove the workflow file from `add-paths`. Keep `openwiki`, `AGENTS.md`, and `CLAUDE.md` only when it exists. Before the create-PR step, add `git checkout -- .github/workflows/openwiki-update.yml` with `if: ${{ !cancelled() }}`, so the OpenWiki run can't rewrite the workflow file. That's the pattern from upstream's `examples/openwiki-update-auto-merge.yml`.
+2. Add `concurrency: {group: openwiki-update, cancel-in-progress: false}`.
+3. Match mothership-gitops's current versions, pinned by SHA: actions/checkout v7 `3d3c42e5aac5ba805825da76410c181273ba90b1`, setup-node v7 `8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce` with Node "26", peter-evans/create-pull-request v8 `3ffccacd46053766916f087ce41d627c0b8cf2d1`, tailscale/github-action `064b10558093f38325e838ddea35486bdc6b1d5c`, and openwiki@0.9.0.
+Keep the provider, gateway, and Tailscale settings unchanged. Before editing, check whether any open Renovate PR touches this file, and report any overlap. Run `mise run check`. Don't merge. Report back.
+
+<system_reminder>
+Routine coordination replies are background updates and do not request the user's attention. Use ask_user when a human decision is needed. When delivering the final user-facing result, call task_complete with that result instead of ending with a routine coordination reply.
+</system_reminder>
+
+<system_notification>
+The linked pull request was refreshed from GitHub when this message was submitted. Prefer this state over any earlier PR state in the conversation. If this queued message runs substantially later, verify GitHub again before making state-dependent claims or changes.
+- repository: basher83/tailnet-microservices
+- number: 87
+- state: open
+- merged_at: none
+- base_ref: main
+- head_ref: basher83-open-queue-triage
+- updated_at: 2026-12-07T00:37:00Z
+- url: https://github.com/basher83/tailnet-microservices/pull/87
+</system_notification>
+
+<system_notification>
+<copilot_pr_assessment_preference>
+The Agent assessment setting is turned off. Do not generate or update PR assessments, including through native tools or user-requested CLI workflows. Preserve any existing assessment block unchanged when editing unrelated PR content. Do not bypass this preference by switching tools.
+</copilot_pr_assessment_preference>
+</system_notification>
