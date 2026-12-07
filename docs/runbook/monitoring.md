@@ -125,7 +125,7 @@ Log lines to grep for:
 | `message` | Level | Meaning |
 |---|---|---|
 | `background token refresh succeeded` | INFO | Normal; expect one every ~7h45m per account |
-| `refresh token rejected, disabling account` | WARN | Permanent failure; the **first** occurrence is the outage start. Logged once per account per process lifetime; builds predating the [issue #85](https://github.com/basher83/tailnet-microservices/issues/85) fix ([PR #86](https://github.com/basher83/tailnet-microservices/pull/86)) repeat it every 5 min for an already-disabled account, so do not read the latest one as "it just happened" |
+| `refresh token rejected, disabling account` | WARN | Permanent failure; the **first** occurrence is the outage start. Not repeated while the account remains disabled, and absent if an inline refresh disabled it first (`inline refresh rejected (permanent), disabling account`); builds predating the [issue #85](https://github.com/basher83/tailnet-microservices/issues/85) fix ([PR #86](https://github.com/basher83/tailnet-microservices/pull/86)) repeat it every 5 min for an already-disabled account, so do not read the latest one as "it just happened" |
 | `background refresh failed (transient), will retry next cycle` | WARN | Transient (network/5xx/429); account stays `available` |
 | `inline refresh rejected (permanent), disabling account` / `inline refresh failed (transient), skipping account this round` | WARN | Request-path refresh; same permanent/transient split |
 | `provider prepare_request failed` … `pool_exhausted` | ERROR | A client got a 503; one line per request (includes `status` and `latency_ms`) |

@@ -64,14 +64,14 @@ Use this checklist to add an account, or to re-auth one that went `disabled`. Ru
 
    Expected: `/admin/accounts` lists the new ID as `available`, and `/admin/pool` shows `"accounts_available"` of 1 or more. Both log lines (`OAuth flow completed, account added to pool` and `account added to pool`) appear with the new ID. Until step 7, the old account still shows as `disabled`.
 
-7. **Remove the old account** using the ID from step 2:
+7. **Remove the old account** using the ID from step 2. Skip this step if step 2 found no `disabled` account (for example, a first account).
 
    ```bash
    curl -s -X DELETE localhost:9090/admin/accounts/<disabled id from step 2> | jq .
    curl -s localhost:9090/admin/pool | jq .
    ```
 
-   Expected: `{"account_id": "<old id>", "status": "removed"}`, then `/admin/pool` shows `"accounts_disabled": 0` and `"status": "healthy"`.
+   Expected: `{"account_id": "<old id>", "status": "removed"}`. If no other accounts are `disabled` or cooling down, `/admin/pool` then shows `"accounts_disabled": 0` and `"status": "healthy"`. Otherwise those accounts still count, and the pool can stay degraded.
 
 8. **Smoke test a real request through the proxy.** This uses Pi with the `anthropic-proxy` provider; [Clients](./clients.md#pi--openclaw-client-semantics) covers Pi setup.
 
@@ -205,7 +205,7 @@ Practical guidance:
 - Plan for re-auth on roughly a 30-day cycle per account, regardless of PKCE or keychain lineage, and arrange browser consent before the observed expiry window. This is an operational estimate, not a guaranteed lifetime. For the December 6 grant (`claude-max-1796599710`), the next planning window is ~2027-01-05. The two previous grants expired on schedule: the October 4 grant on 2026-11-03 (~29.9 days) and the November 7 grant on 2026-12-06 (~29.4 days). See the proposed `accounts_disabled` alert in [Monitoring](./monitoring.md#key-alerts); the proxy metrics endpoint was not scraped in the October 4 investigation, so this is not an active alerting guarantee.
 - Symptom on the client side is `503 … "type":"pool_exhausted"` with `accounts_disabled ≥ 1` in the embedded pool summary ([Troubleshooting](./troubleshooting.md#pool-exhausted-oauth-mode)).
 - Re-auth via [PKCE](#adding-an-account-pkce-flow): add the new account, confirm it is available in `/admin/pool`, then remove the disabled account by its exact ID. Verify `/health` body status and an end-to-end client request; a restart with the same credentials cannot restore an expired grant. Record the first rejection and its description before removing the old account.
-- The background task stops refreshing a `disabled` account, so `refresh token rejected, disabling account` appears once per account per process lifetime. Builds predating the [issue #85](https://github.com/basher83/tailnet-microservices/issues/85) fix ([PR #86](https://github.com/basher83/tailnet-microservices/pull/86)) repeat it every 5 minutes (see [Known Issues](./troubleshooting.md#background-refresh-keeps-retrying-disabled-accounts)).
+- The background task stops refreshing an account while it remains `disabled`, so `refresh token rejected, disabling account` does not repeat for it. It may not appear at all: if an inline refresh rejects the token first, the log shows `inline refresh rejected (permanent), disabling account` instead. Builds predating the [issue #85](https://github.com/basher83/tailnet-microservices/issues/85) fix ([PR #86](https://github.com/basher83/tailnet-microservices/pull/86)) repeat it every 5 minutes (see [Known Issues](./troubleshooting.md#background-refresh-keeps-retrying-disabled-accounts)).
 
 ## Credential Persistence
 
