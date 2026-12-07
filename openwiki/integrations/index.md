@@ -1,3 +1,3 @@
 # Files
 
-- [Anthropic Request Contract and Client Compatibility](anthropic-client-contract.md) - Explains which headers and system fields the Anthropic OAuth provider changes for generic clients, and how to distinguish local mutation regressions from live acceptance and plan usage.
+- [Anthropic Client and Wire Contract](anthropic-client-contract.md) - Defines Anthropic-compatible client setup, proxy-owned OAuth identity and body mutations, and safe checks that separate synthetic regressions from live upstream acceptance.

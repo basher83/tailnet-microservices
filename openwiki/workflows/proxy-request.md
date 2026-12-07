@@ -1,11 +1,11 @@
 ---
 type: request workflow
-title: Proxy Requests, Retries, and Streaming
+title: Trace a Proxy Request
 description: Trace an inbound proxy request from header and body preparation through OAuth account selection, timeout retries, quota failover, and response delivery. Distinguish proxy-generated errors from upstream HTTP errors and a stream that ends after headers have been sent.
 tags: [proxy, oauth, retries, failover, streaming]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-26T08:08:48.465Z
+    at: 2026-12-06T17:46:07.901Z
 sources:
   - id: openwiki-source-ec887a3675112afd94d6663b
     resource: repo://crates/anthropic-pool/src/pool.rs
@@ -19,24 +19,34 @@ sources:
     resource: repo://k8s/config.toml
   - id: openwiki-source-12c638addc0c5618eddcb3ee
     resource: repo://services/oauth-proxy/src/admin.rs
+  - id: openwiki-source-c0563a6d9ba77c0a588dd047
+    resource: repo://services/oauth-proxy/src/bodyless_and_rejection_tests.rs
   - id: openwiki-source-4d1e56cae3ae14999c81b6cd
     resource: repo://services/oauth-proxy/src/config.rs
   - id: openwiki-source-d3bd7a03738f70416156dc9b
     resource: repo://services/oauth-proxy/src/main.rs
   - id: openwiki-source-74ef110b1894f3dbb2c2d3b8
     resource: repo://services/oauth-proxy/src/metrics.rs
+  - id: openwiki-source-29bcf00f6acd22f879896896
+    resource: repo://services/oauth-proxy/src/params_tests.rs
+  - id: openwiki-source-429abb7758a1039c6c97f283
+    resource: repo://services/oauth-proxy/src/params.rs
   - id: openwiki-source-40df2f7564b01a441385749e
     resource: repo://services/oauth-proxy/src/provider_impl.rs
   - id: openwiki-source-d4f0ea705063a137812f11b7
     resource: repo://services/oauth-proxy/src/proxy.rs
+  - id: openwiki-source-19c5675f24d7a14eae573e3c
+    resource: repo://services/oauth-proxy/src/telemetry_tests.rs
+  - id: openwiki-source-73343b6d775ff60ab885254f
+    resource: repo://services/oauth-proxy/src/telemetry.rs
   - id: openwiki-source-a1332098b686097cb3d4782f
     resource: repo://services/oauth-proxy/tests/inc_2026_001_seam.rs
   - id: openwiki-source-dd4c50d78b5a6680973870f0
     resource: repo://specs/streaming-timeout-fix.md
-generated: { by: "openwiki/0.9.0", at: "2026-11-30T07:11:13.192Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-06T17:46:07.901Z" }
 ---
 
-# Proxy Requests, Retries, and Streaming
+# Trace a Proxy Request
 
 The proxy has two separate attempt loops. An **initial-response timeout** replays the prepared request on the same credentials. A **subscription-quota response** can start a new account attempt. Once the proxy returns a streaming response, neither loop can restart it.
 
@@ -49,8 +59,13 @@ flowchart TD
     Entry["Proxy fallback generates req_ ID"] --> Target["Keep method and append path and query to upstream URL"]
     Target --> Headers["Copy headers without hop-by-hop, Host, or Content-Length"]
     Headers --> Buffer["Buffer request body up to 10 MiB"]
-    Buffer --> Input["Keep opaque bytes or parse OAuth JSON once"]
-    Input --> Prep["Clone pristine inputs and call provider preparation"]
+    Buffer -->|Read or size failure| Invalid["400 proxy error"]
+    Buffer --> Input{"OAuth and not empty GET or HEAD?"}
+    Input -->|Yes| Parse["Parse JSON once"]
+    Parse -->|Invalid JSON| Invalid
+    Parse -->|Valid JSON| Prep["Clone pristine headers and JSON or Null for preparation"]
+    Input -->|No| Original["Keep original bytes and use Null for preparation"]
+    Original --> Prep
     Prep -->|Preparation fails| ProviderErr["503 proxy error"]
     Prep -->|Prepared| Send["Send with per-attempt initial-response deadline"]
     Send -->|Deadline elapsed with retries left| Delay["Wait 100 ms and reuse prepared request"]
@@ -65,14 +80,14 @@ flowchart TD
 ```
 *Figure: The proxy reuses prepared bytes for timeout retries, starts fresh for quota failover, and only applies the idle timeout to the streamed response path. Request body or JSON errors return 400 before provider preparation.*
 
-[`proxy_request`](../../services/oauth-proxy/src/proxy.rs) appends the original path and query to `[proxy].upstream_url` after trimming trailing slashes from the base. It copies header values with `append` so repeated values survive the initial copy. It removes the fixed hop-by-hop header list, `Host`, and `Content-Length`: the HTTP client constructs the upstream host and frames the actual outgoing body rather than reusing a length that OAuth rewriting could invalidate. In either mode, the request body is fully buffered with an inclusive **10 MiB** cap. Read failures or an oversized body get **400**, not 413; an OAuth body that cannot be parsed as JSON also gets 400 before any upstream send.
+[`proxy_request`](../../services/oauth-proxy/src/proxy.rs) appends the original path and query to `[proxy].upstream_url` after trimming trailing slashes from the base. It copies header values with `append` so repeated values survive the initial copy. It removes the fixed hop-by-hop header list, `Host`, and `Content-Length`: the HTTP client constructs the upstream host and frames the actual outgoing body rather than reusing a length that OAuth rewriting could invalidate. In either mode, the request body is fully buffered with an inclusive **10 MiB** cap. Read failures or an oversized body get **400**, not 413; an OAuth body that requires parsing but is not valid JSON also gets 400 before account selection or any upstream send. The only OAuth parsing exemption is **zero body bytes with method GET or HEAD**, regardless of path or `Content-Type`. Whitespace is non-empty: non-empty GET/HEAD still parse JSON, while an empty POST still rejects with 400.
 
 | Mode | Preparation and outgoing body |
 | --- | --- |
 | **Passthrough** (no `[oauth]`) | Keeps the body as opaque bytes, even if it is not JSON. Applies configured `[[headers]]` but never injects or replaces `Authorization`. Returns no account ID. |
-| **OAuth pool** (`[oauth]` present) | Ignores static `[[headers]]`. Parses the original JSON once. On each account attempt, selects a pool token, removes client `Authorization` and `x-api-key`, injects the selected Bearer token, merges Anthropic beta flags, applies the provider's compatibility headers and system-prompt edits, and sends the reserialized body. See the [Anthropic Client Contract](../integrations/anthropic-client-contract.md) for the wire rules. |
+| **OAuth pool** (`[oauth]` present) | Ignores static `[[headers]]`. Parses the original JSON once unless this is an empty GET/HEAD. On each account attempt, selects a pool token, removes client `Authorization` and `x-api-key`, injects the selected Bearer token, merges Anthropic beta flags, applies the provider's compatibility headers and system-prompt edits, and sends the reserialized body when JSON was parsed. For exempt bodyless requests it still prepares OAuth headers but forwards the original **zero bytes**, not serialized `null` or `{}`. See the [Anthropic Client Contract](../integrations/anthropic-client-contract.md) for the wire rules. |
 
-The [`Provider` interface](../../crates/provider/src/lib.rs) separates request preparation and account/error policy from HTTP mechanics. `needs_body` controls parsing; `prepare_request` mutates per-attempt copies of the filtered headers and, in OAuth mode, the original parsed JSON. Mutations from a previous account attempt never become input to the next. The optional account ID from preparation determines whether the proxy invokes `classify_error` and which account it passes to `report_error`.
+The [`Provider` interface](../../crates/provider/src/lib.rs) separates request preparation and account/error policy from HTTP mechanics. `needs_body` controls whether JSON parsing is needed, subject to the empty GET/HEAD exception. Each outer attempt clones the pristine filtered headers and parsed JSON; when no JSON was parsed, it passes `Value::Null` to `prepare_request` instead. Only a present parsed value selects serialization of the mutated body; otherwise the original bytes are used, even if preparation changed the placeholder. Mutations from a previous account attempt never become input to the next. The optional account ID from preparation determines whether the proxy invokes `classify_error` and which account it passes to `report_error`.
 
 ## Initial-response retries and quota failover
 
@@ -90,6 +105,24 @@ Both response builders preserve the upstream status and copy headers except for 
 
 Other responses, including successful SSE and passthrough HTTP errors, go through `bytes_stream()` and `IdleTimeoutStream`. The same `timeout_secs` value (180 seconds by default and in the [committed Kubernetes configuration](../../k8s/config.toml)) now acts as a **body idle window**, not a total stream lifetime. Each successful byte chunk resets the deadline, independent of SSE event boundaries. After the original status and headers are handed back, an idle expiry logs `upstream idle timeout` and ends the body with EOF: no replacement 504, injected SSE error event, or replay. A body transport error is propagated as a stream error, not converted into that idle EOF.
 
+### Logs, metrics, and span boundaries
+
+The `proxy_request` tracing span carries the proxy-generated `request_id`, inbound method, and path. An upstream request ID in a forwarded response header or error body belongs to the upstream service: it is not the generated `req_` ID, and the proxy does not translate between the two.
+
+| Exit or event | Structured log and accounting |
+| --- | --- |
+| Body read/size or JSON rejection | WARN `request rejected` with `status`, `latency_ms`, `reason` (`body_read_error` or `invalid_json`), and parser/read `error`; increments local `errors_total` and `proxy_upstream_errors_total{error_type="invalid_request"}` even though no upstream send occurred. No request body is logged. |
+| Preparation failure | ERROR `provider prepare_request failed` with `status=503`, `latency_ms`, and `error`; increments local `errors_total`. |
+| Send error / final send deadline | ERROR `upstream request failed` / `upstream response timeout after all retries`, with status and latency; the timeout exit also records `timeout_secs` and `attempts`. Each increments local `errors_total`. Retry warnings carry the retry `attempt`. |
+| Classified HTTP error | Quota warns with account and failover index and emits quota/cooldown/failover metrics; a final quota return warns `request failed (all accounts quota exhausted)` with status, latency, and `failovers`. Permanent errors warn with account, status, and latency. Final quota and permanent returns increment local `errors_total`; transient returns log INFO `request completed (transient error)` and do not increment that local counter. |
+| Streamed response returned | INFO `request completed` with upstream status and handler latency, including passthrough HTTP errors; later idle expiry is a separate warning, not another request completion. |
+
+All normal exit branches record `proxy_requests_total` by status/method and `proxy_request_duration_seconds` by status. The health endpoint's local `errors_total` is branch-specific, not a count of every HTTP status >=400.
+
+When `OTEL_EXPORTER_OTLP_ENDPOINT` is set, a drop guard records the span's HTTP method/status, path, upstream server address, and JSON `metadata`: account ID, pool mode, proxy request ID, zero-based outer failover index, and classification error type. The classification field is **not** a copy of the upstream-error metric label: invalid-request, preparation, connection, and timeout exits do not set it; classified quota/permanent/transient exits do, and a later successful failover clears it. OTel status is derived from the final HTTP status (>=400 is error). Recording occurs when the handler exits, not when its returned body finishes.
+
+[`ProxyParams`](../../services/oauth-proxy/src/params.rs) extracts content-free parameters from the pristine parsed JSON before provider mutation without reparsing: model, thinking/token/sampling/stream settings, presence flags, counts, and tool-choice type, never messages, system text, or tool schemas. Missing/wrong-shaped optional fields remain null; a shape mismatch sets `proxy.body_parse_error` without rejecting the request. Passthrough, exempt bodyless requests, non-object JSON, and early validation failures keep default null parameters with the flag false. This flag is distinct from the 400-producing JSON syntax failure.
+
 For a partial stream with a 200, check the idle warning even if the request metrics show success: the handler records request duration and releases its in-flight counter at response return, not at the end of body streaming. For 502 versus 504, look at `proxy_upstream_errors_total` (`connection` versus `timeout`). For provider 503, check OAuth pool health and the `provider prepare_request failed` log. A quota event can increment `pool_failovers_total` even on the final slot, so the counter alone does not prove a second account was reached. See [Diagnose the Proxy](../operations/diagnose-the-proxy.md) for operational checks and the [streaming timeout spec](../../specs/streaming-timeout-fix.md) for why the old whole-response timeout was removed.
 
 ## Regression checks
@@ -99,6 +132,8 @@ The [local mock-upstream tests](../../services/oauth-proxy/src/main.rs) exercise
 | What to check | Representative evidence |
 | --- | --- |
 | Request integrity | [`proxy_query_string_forwarded_to_upstream`](../../services/oauth-proxy/src/main.rs#L954-L983) checks the path and query; the [over-limit](../../services/oauth-proxy/src/main.rs#L1303-L1346) and [exact-limit](../../services/oauth-proxy/src/main.rs#L1694-L1723) cases pin the body cap. The [OAuth preparation seam test](../../services/oauth-proxy/tests/inc_2026_001_seam.rs) checks credential replacement and preservation of non-system JSON. |
+| Empty OAuth bodies and rejection observability | [`bodyless_and_rejection_tests.rs`](../../services/oauth-proxy/src/bodyless_and_rejection_tests.rs) verifies empty GET/HEAD forwarding with OAuth headers, query preservation, quota failover retaining zero bytes, non-empty GET JSON parsing/rejection, empty POST rejection even with an empty pool, oversized-body rejection, content-free WARN logs and matching proxy request IDs, and structured 503/final-429 logs. The GET/HEAD parsing rule itself is in [`proxy.rs`](../../services/oauth-proxy/src/proxy.rs). |
+| Span parameters | [`params_tests.rs`](../../services/oauth-proxy/src/params_tests.rs) and [`telemetry_tests.rs`](../../services/oauth-proxy/src/telemetry_tests.rs) pin typed/null parameter extraction and metadata serialization. |
 | 502 versus 504 | [`proxy_does_not_retry_non_timeout_errors`](../../services/oauth-proxy/src/main.rs#L1472-L1519) closes the socket and asserts one connection and 502. [`proxy_retries_timeout_exactly_three_attempts`](../../services/oauth-proxy/src/main.rs#L1406-L1470) stalls before headers and asserts three attempts and 504. [`proxy_resends_body_on_timeout_retry`](../../services/oauth-proxy/src/main.rs#L2263-L2367) checks that the repeated POST carries the original body. |
 | OAuth classification | [`oauth_provider_quota_failover`](../../services/oauth-proxy/src/main.rs#L3188-L3266) asserts two calls for a quota 429 followed by a 200; the [permanent-error case](../../services/oauth-proxy/src/main.rs#L3268-L3325) asserts one call and a returned 401. Despite its name, [`oauth_provider_pool_exhausted_returns_503`](../../services/oauth-proxy/src/main.rs#L3327-L3378) asserts **429** on the one-account final slot. The [pool selection test](../../crates/anthropic-pool/src/pool.rs#L558-L583) separately checks selection failure with no eligible account. |
 | Idle after headers | [`proxy_stream_idle_timeout_terminates_stalled_stream`](../../services/oauth-proxy/src/main.rs#L3418-L3533) sends 200 and two SSE chunks, then holds the upstream socket open. The proxy keeps the 200 and both chunks, and the body finishes without waiting for the upstream socket to close. |
