@@ -4,7 +4,7 @@
 
 ## Context
 
-Renovate PR #3 bumps `rand` from 0.9 to 0.10 in `Cargo.toml`. rand 0.10 contains breaking API renames that require code changes before the version bump compiles.
+Renovate [PR #3](https://github.com/basher83/tailnet-microservices/pull/3) bumps `rand` from 0.9 to 0.10 in `Cargo.toml`. rand 0.10 contains breaking API renames that require code changes before the version bump compiles.
 
 ## Scope
 

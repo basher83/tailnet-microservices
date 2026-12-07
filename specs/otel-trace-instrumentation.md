@@ -20,7 +20,7 @@ The source implementation is complete. Existing Prometheus metrics are unchanged
 | Constraint | Source | Impact |
 |-----------|--------|--------|
 | No request body parsing | D5a Option C | Proxy remains a transparent body relay. No session.id extraction. |
-| Metadata JSON dict for custom attributes | Phoenix issue #8969 | Custom attributes stored in metadata dict, not top-level dot-separated OTLP attributes. |
+| Metadata JSON dict for custom attributes | [Phoenix issue #8969](https://github.com/Arize-ai/phoenix/issues/8969) | Custom attributes stored in metadata dict, not top-level dot-separated OTLP attributes. |
 | Runtime toggle via env var | adversarial-review-7-forge F2 | Zero overhead when disabled. No OTel SDK initialization. |
 | Spec before code | adversarial-review-7-forge F1 | This document. |
 | Uniform client treatment | adversarial-review-7-forge F4, D5a Option C | All clients (CC, forgeflare-hooks, future) produce identical spans. No client-aware logic. |
@@ -61,7 +61,7 @@ Request duration is captured by the OTLP span's intrinsic timing (end_time minus
 
 ### Metadata JSON Dict
 
-Custom proxy-specific attributes are emitted as a single OTLP string attribute named `metadata` whose value is a JSON-serialized dict containing the keys defined below. Phoenix's `load_json_strings` deserializes this attribute, making keys queryable via `metadata["key"] == "value"` DSL syntax (PR #2268). This is the same encoding used by Q42's trace daemon. Top-level dot-separated custom attributes are not filterable in Phoenix (issue #8969) — the single-string JSON approach avoids this limitation.
+Custom proxy-specific attributes are emitted as a single OTLP string attribute named `metadata` whose value is a JSON-serialized dict containing the keys defined below. Phoenix's `load_json_strings` deserializes this attribute, making keys queryable via `metadata["key"] == "value"` DSL syntax ([Phoenix PR #2268](https://github.com/Arize-ai/phoenix/pull/2268)). This is the same encoding used by Q42's trace daemon. Top-level dot-separated custom attributes are not filterable in Phoenix ([Phoenix issue #8969](https://github.com/Arize-ai/phoenix/issues/8969)) — the single-string JSON approach avoids this limitation.
 
 | Key | Type | Value Source | Notes |
 |-----|------|-------------|-------|
@@ -233,4 +233,4 @@ Forge must prove these when implementing. Each criterion names what to observe a
 | Q42-gate.md (workshop, CLEARED) | Hook trace producer, E4 deterministic trace_id, operational validation |
 | adversarial-review-4-lab | Single-replica deployment risk, blast-radius containment |
 | adversarial-review-7-forge | Spec-before-code, runtime toggle, multi-client traffic, single responsibility |
-| Phoenix issue #8969 | Dot-separated custom attributes not filterable in Phoenix DSL |
+| [Phoenix issue #8969](https://github.com/Arize-ai/phoenix/issues/8969) | Dot-separated custom attributes not filterable in Phoenix DSL |
