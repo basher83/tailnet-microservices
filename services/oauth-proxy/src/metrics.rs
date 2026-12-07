@@ -5,6 +5,7 @@
 //! - `proxy_requests_total` (counter): labels `status`, `method`
 //! - `proxy_request_duration_seconds` (histogram): label `status`
 //! - `proxy_upstream_errors_total` (counter): label `error_type`
+//! - `proxy_build_info` (gauge): label `version`, always 1, registered at startup
 
 use metrics_exporter_prometheus::{PrometheusBuilder, PrometheusHandle};
 
@@ -32,6 +33,49 @@ pub fn install_recorder() -> PrometheusHandle {
         .expect("failed to install Prometheus recorder")
 }
 
+/// Register metric descriptions and an always-present series at startup.
+///
+/// Without this, `/metrics` renders an empty body until the first request, and
+/// scrapers that reject an empty first probe (Netdata's prometheus collector)
+/// may never retry the target. `proxy_build_info` guarantees a usable series
+/// in every mode.
+pub fn register_startup_metrics() {
+    use metrics::{Unit, describe_counter, describe_gauge, describe_histogram};
+
+    describe_gauge!(
+        "proxy_build_info",
+        "Build information for the running proxy; always 1"
+    );
+    describe_counter!("proxy_requests_total", "Completed proxy requests");
+    describe_histogram!(
+        "proxy_request_duration_seconds",
+        Unit::Seconds,
+        "Proxy request duration"
+    );
+    describe_counter!(
+        "proxy_upstream_errors_total",
+        "Upstream errors by classification"
+    );
+    describe_gauge!(
+        "pool_account_status",
+        "Current status of each pool account (1 for the active status)"
+    );
+    describe_counter!(
+        "pool_failovers_total",
+        "Account failovers due to quota exhaustion"
+    );
+    describe_counter!(
+        "pool_quota_exhaustions_total",
+        "Quota exhaustion events per account"
+    );
+    describe_counter!(
+        "pool_token_refreshes_total",
+        "OAuth token refresh attempts by result"
+    );
+
+    metrics::gauge!("proxy_build_info", "version" => env!("CARGO_PKG_VERSION")).set(1.0);
+}
+
 /// Record a completed proxy request with status code and HTTP method labels.
 pub fn record_request(status: u16, method: &str, duration_secs: f64) {
     let status_str = status.to_string();
@@ -57,6 +101,21 @@ pub fn record_pool_account_status(account_id: &str, status: &str) {
     }
     metrics::gauge!("pool_account_status", "account_id" => account_id.to_string(), "status" => status.to_string())
         .set(1.0);
+}
+
+/// Publish `pool_account_status` for every account in a pool health snapshot.
+///
+/// Takes the JSON from `anthropic_pool::Pool::health()` so a fresh pod exposes
+/// each account's status before its first state transition.
+pub fn seed_pool_account_status(health: &serde_json::Value) {
+    let Some(accounts) = health["accounts"].as_array() else {
+        return;
+    };
+    for account in accounts {
+        if let (Some(id), Some(status)) = (account["id"].as_str(), account["status"].as_str()) {
+            record_pool_account_status(id, status);
+        }
+    }
 }
 
 /// Record a pool failover event (account switch due to quota exhaustion).
@@ -166,6 +225,61 @@ mod tests {
         assert!(
             output.contains("error_type=\"connection\""),
             "distinct error_type values must appear separately"
+        );
+    }
+
+    #[test]
+    fn startup_registration_renders_usable_series_before_any_traffic() {
+        // Scrapers such as Netdata's prometheus collector reject an empty
+        // /metrics body on their first probe and may never retry (issue #84).
+        let (recorder, handle) = isolated_recorder();
+        let _guard = metrics::set_default_local_recorder(&recorder);
+
+        register_startup_metrics();
+
+        let output = handle.render();
+        let version = env!("CARGO_PKG_VERSION");
+        assert!(
+            output.contains("# TYPE proxy_build_info gauge"),
+            "build info must render with a TYPE line.\nRendered:\n{output}"
+        );
+        assert!(
+            output.contains(&format!("proxy_build_info{{version=\"{version}\"}} 1")),
+            "build info must be set to 1 with the crate version.\nRendered:\n{output}"
+        );
+    }
+
+    #[test]
+    fn seed_pool_account_status_publishes_each_account_from_health() {
+        // A fresh pod must expose pool_account_status for every account so
+        // alerts like sum(pool_account_status{status="available"}) == 0 have
+        // series to evaluate before the first state transition.
+        let (recorder, handle) = isolated_recorder();
+        let _guard = metrics::set_default_local_recorder(&recorder);
+
+        seed_pool_account_status(&serde_json::json!({
+            "accounts": [
+                {"id": "acct-a", "status": "available"},
+                {"id": "acct-b", "status": "disabled"}
+            ]
+        }));
+
+        let output = handle.render();
+        let mut lines: Vec<&str> = output
+            .lines()
+            .filter(|l| l.starts_with("pool_account_status{"))
+            .collect();
+        lines.sort_unstable();
+        assert_eq!(
+            lines,
+            vec![
+                "pool_account_status{account_id=\"acct-a\",status=\"available\"} 1",
+                "pool_account_status{account_id=\"acct-a\",status=\"cooling_down\"} 0",
+                "pool_account_status{account_id=\"acct-a\",status=\"disabled\"} 0",
+                "pool_account_status{account_id=\"acct-b\",status=\"available\"} 0",
+                "pool_account_status{account_id=\"acct-b\",status=\"cooling_down\"} 0",
+                "pool_account_status{account_id=\"acct-b\",status=\"disabled\"} 1",
+            ]
         );
     }
 

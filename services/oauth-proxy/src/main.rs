@@ -105,6 +105,7 @@ async fn main() -> Result<()> {
 
     // Install Prometheus metrics recorder before any metrics are emitted
     let prometheus_handle = metrics::install_recorder();
+    metrics::register_startup_metrics();
 
     // --- State: Initializing ---
     let mut state = ServiceState::Initializing;
@@ -205,6 +206,7 @@ async fn main() -> Result<()> {
                 credential_store,
                 client.clone(),
             ));
+            metrics::seed_pool_account_status(&pool.health().await);
 
             // Spawn background proactive refresh task
             let _refresh_handle = anthropic_pool::spawn_refresh_task(
