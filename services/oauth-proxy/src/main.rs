@@ -361,13 +361,23 @@ async fn health_handler(State(state): State<AppState>) -> impl IntoResponse {
     )
 }
 
+/// Upper bound on waiting for pool state during a scrape. Pool locks can be
+/// held across an inline token refresh; a scrape must not stall behind them.
+const METRICS_POOL_HEALTH_TIMEOUT: Duration = Duration::from_secs(1);
+
 /// Prometheus metrics endpoint — returns metrics in text exposition format.
 ///
 /// In OAuth mode, `pool_account_status` is re-derived from pool state before
-/// rendering so it matches `/health`.
+/// rendering so it matches `/health`. If pool state is not available within
+/// `METRICS_POOL_HEALTH_TIMEOUT`, the previously published values are served.
 async fn metrics_handler(State(state): State<AppState>) -> impl IntoResponse {
-    if let Some(pool) = state.proxy.provider.health().await.pool {
-        metrics::sync_pool_account_status(&pool);
+    match tokio::time::timeout(METRICS_POOL_HEALTH_TIMEOUT, state.proxy.provider.health()).await {
+        Ok(health) => {
+            if let Some(pool) = health.pool {
+                metrics::sync_pool_account_status(&pool);
+            }
+        }
+        Err(_) => warn!("pool health timed out; serving last pool_account_status values"),
     }
     (
         axum::http::StatusCode::OK,
@@ -2842,6 +2852,68 @@ mod tests {
                 env!("CARGO_PKG_VERSION")
             )),
             "build info must be present with no prior traffic.\nRendered:\n{rendered}"
+        );
+    }
+
+    /// Provider whose health check never completes, standing in for a pool
+    /// whose locks are held across a slow inline token refresh.
+    struct StalledHealthProvider;
+
+    impl provider::Provider for StalledHealthProvider {
+        fn id(&self) -> &str {
+            "stalled"
+        }
+
+        fn needs_body(&self) -> bool {
+            false
+        }
+
+        fn prepare_request<'a>(
+            &'a self,
+            _headers: &'a mut reqwest::header::HeaderMap,
+            _body: &'a mut serde_json::Value,
+        ) -> std::pin::Pin<
+            Box<dyn std::future::Future<Output = provider::Result<Option<String>>> + Send + 'a>,
+        > {
+            Box::pin(async { Ok(None) })
+        }
+
+        fn classify_error(&self, _status: u16, _body: &str) -> provider::ErrorClassification {
+            provider::ErrorClassification::Transient
+        }
+
+        fn report_error(
+            &self,
+            _account_id: &str,
+            _classification: provider::ErrorClassification,
+        ) -> std::pin::Pin<Box<dyn std::future::Future<Output = provider::Result<()>> + Send + '_>>
+        {
+            Box::pin(async { Ok(()) })
+        }
+
+        fn health(
+            &self,
+        ) -> std::pin::Pin<
+            Box<dyn std::future::Future<Output = provider::ProviderHealth> + Send + '_>,
+        > {
+            Box::pin(std::future::pending())
+        }
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn metrics_endpoint_renders_when_pool_health_stalls() {
+        // A scrape must not hang behind pool locks; it serves the existing
+        // series (including build info) once the bounded health wait expires.
+        let mut state = test_app_state("http://unused", vec![]);
+        state.proxy.provider = Arc::new(StalledHealthProvider);
+        state.prometheus = global_prometheus_handle();
+
+        let rendered = tokio::time::timeout(Duration::from_secs(30), scrape_metrics(state))
+            .await
+            .expect("/metrics must respond even when pool health stalls");
+        assert!(
+            rendered.contains("proxy_build_info"),
+            "stalled scrape must still render existing series.\nRendered:\n{rendered}"
         );
     }
 

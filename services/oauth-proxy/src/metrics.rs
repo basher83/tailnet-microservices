@@ -103,8 +103,11 @@ pub fn record_upstream_error(error_type: &str) {
         .increment(1);
 }
 
-/// Record a pool account status change (gauge, 1 for current status).
-pub fn record_pool_account_status(account_id: &str, status: &str) {
+/// Set one account's status gauge (1 for current status, 0 for the others).
+///
+/// Only `sync_pool_account_status` calls this, so a single writer derives the
+/// gauge from pool state and request paths cannot interleave stale values.
+fn record_pool_account_status(account_id: &str, status: &str) {
     // Set all status variants to 0 first, then set the current one to 1.
     // This ensures only one status variant is active per account at any time.
     for s in POOL_ACCOUNT_STATUSES {

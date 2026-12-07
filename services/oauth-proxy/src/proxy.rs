@@ -396,10 +396,6 @@ pub async fn proxy_request(
                                     crate::metrics::record_upstream_error("quota_exhausted");
                                     crate::metrics::record_pool_quota_exhaustion(acct);
                                     crate::metrics::record_pool_failover(acct, "quota_exhausted");
-                                    crate::metrics::record_pool_account_status(
-                                        acct,
-                                        "cooling_down",
-                                    );
                                     // Track for span in case this is the last failover
                                     span_recorder.error_type = Some("quota_exhausted");
                                     span_recorder.status_code = status.as_u16();
@@ -410,7 +406,6 @@ pub async fn proxy_request(
                                 provider::ErrorClassification::Permanent => {
                                     let _ = state.provider.report_error(acct, classification).await;
                                     crate::metrics::record_upstream_error("permanent");
-                                    crate::metrics::record_pool_account_status(acct, "disabled");
                                     // Return error to client immediately
                                     let elapsed = start.elapsed();
                                     warn!(
