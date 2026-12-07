@@ -276,18 +276,19 @@ mod tests {
         )
         .await;
         let dir = tempfile::tempdir().unwrap();
-        let now = now_millis();
-        let store = test_store(&dir, &[("a", now + 1000)]).await;
+        let store = test_store(&dir, &[("a", now_millis() + 1000)]).await;
         let pool = test_pool(store.clone(), &endpoint);
 
+        let before = now_millis();
         refresh_cycle(&pool, Duration::from_secs(900)).await;
+        let after = now_millis();
 
         let cred = store.get("a").await.unwrap();
         assert_eq!(
             (cred.access.as_str(), cred.refresh.as_str()),
             ("at_new", "rt_new")
         );
-        assert!(cred.expires >= now + 3_600_000);
+        assert!((before + 3_600_000..=after + 3_600_000).contains(&cred.expires));
         let bodies = endpoint.request_bodies();
         assert_eq!(bodies.len(), 1);
         assert!(bodies[0].contains("refresh_token=rt_a"));

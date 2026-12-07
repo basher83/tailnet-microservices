@@ -898,11 +898,15 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let (pool, store) = pool_with_expired_and_valid(&dir, &endpoint).await;
 
-        let now_millis = std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .unwrap()
-            .as_millis() as u64;
+        let now_millis = || {
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_millis() as u64
+        };
+        let before = now_millis();
         let s = pool.select().await.unwrap();
+        let after = now_millis();
         assert_eq!(
             (s.id.as_str(), s.access_token.as_str()),
             ("expired", "at_new")
@@ -913,7 +917,7 @@ mod tests {
             (cred.access.as_str(), cred.refresh.as_str()),
             ("at_new", "rt_new")
         );
-        assert!(cred.expires >= now_millis + 3_600_000);
+        assert!((before + 3_600_000..=after + 3_600_000).contains(&cred.expires));
         let bodies = endpoint.request_bodies();
         assert_eq!(bodies.len(), 1);
         assert!(bodies[0].contains("grant_type=refresh_token"));
@@ -929,6 +933,7 @@ mod tests {
 
         let s = pool.select().await.unwrap();
         assert_eq!(s.id, "valid");
+        assert_eq!(endpoint.request_bodies().len(), 1);
         assert_eq!(
             pool.health().await["accounts"],
             serde_json::json!([
@@ -946,6 +951,7 @@ mod tests {
 
         let s = pool.select().await.unwrap();
         assert_eq!(s.id, "valid");
+        assert_eq!(endpoint.request_bodies().len(), 1);
         assert_eq!(
             pool.health().await["accounts"],
             serde_json::json!([

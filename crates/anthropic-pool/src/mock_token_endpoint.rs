@@ -36,9 +36,14 @@ impl MockTokenEndpoint {
 }
 
 /// HTTP client that bypasses any proxy configured in the environment, so
-/// requests reach the loopback mock.
+/// requests reach the loopback mock. The timeout turns a stalled mock into a
+/// test failure instead of a hang.
 pub(crate) fn client() -> reqwest::Client {
-    reqwest::Client::builder().no_proxy().build().unwrap()
+    reqwest::Client::builder()
+        .no_proxy()
+        .timeout(std::time::Duration::from_secs(5))
+        .build()
+        .unwrap()
 }
 
 /// Read one HTTP/1.1 request, record its body, then write the fixed response.
