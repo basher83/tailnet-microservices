@@ -105,7 +105,6 @@ async fn main() -> Result<()> {
 
     // Install Prometheus metrics recorder before any metrics are emitted
     let prometheus_handle = metrics::install_recorder();
-    metrics::register_startup_metrics();
 
     // --- State: Initializing ---
     let mut state = ServiceState::Initializing;
@@ -206,7 +205,6 @@ async fn main() -> Result<()> {
                 credential_store,
                 client.clone(),
             ));
-            metrics::seed_pool_account_status(&pool.health().await);
 
             // Spawn background proactive refresh task
             let _refresh_handle = anthropic_pool::spawn_refresh_task(
@@ -364,7 +362,13 @@ async fn health_handler(State(state): State<AppState>) -> impl IntoResponse {
 }
 
 /// Prometheus metrics endpoint — returns metrics in text exposition format.
+///
+/// In OAuth mode, `pool_account_status` is re-derived from pool state before
+/// rendering so it matches `/health`.
 async fn metrics_handler(State(state): State<AppState>) -> impl IntoResponse {
+    if let Some(pool) = state.proxy.provider.health().await.pool {
+        metrics::sync_pool_account_status(&pool);
+    }
     (
         axum::http::StatusCode::OK,
         [(
@@ -2790,6 +2794,104 @@ mod tests {
             metrics,
             prometheus: test_prometheus_handle(),
         }
+    }
+
+    async fn scrape_metrics(state: AppState) -> String {
+        let response = build_router(state, 1000)
+            .oneshot(
+                Request::builder()
+                    .uri("/metrics")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::OK);
+        let body = axum::body::to_bytes(response.into_body(), usize::MAX)
+            .await
+            .unwrap();
+        String::from_utf8(body.to_vec()).unwrap()
+    }
+
+    fn pool_status_lines(rendered: &str, account_id: &str) -> Vec<String> {
+        let prefix = format!("pool_account_status{{account_id=\"{account_id}\",");
+        let mut lines: Vec<String> = rendered
+            .lines()
+            .filter(|l| l.starts_with(&prefix))
+            .map(str::to_string)
+            .collect();
+        lines.sort_unstable();
+        lines
+    }
+
+    #[tokio::test]
+    async fn metrics_endpoint_exposes_build_info_before_any_traffic() {
+        // Issue #84: the installed recorder must already carry a series so the
+        // first scrape of a fresh process is never an empty body.
+        let mut state = test_app_state("http://unused", vec![]);
+        state.prometheus = global_prometheus_handle();
+
+        let rendered = scrape_metrics(state).await;
+        assert!(
+            rendered.contains("# HELP proxy_build_info "),
+            "build info must carry HELP text.\nRendered:\n{rendered}"
+        );
+        assert!(
+            rendered.contains(&format!(
+                "proxy_build_info{{version=\"{}\"}} 1",
+                env!("CARGO_PKG_VERSION")
+            )),
+            "build info must be present with no prior traffic.\nRendered:\n{rendered}"
+        );
+    }
+
+    #[tokio::test]
+    async fn metrics_endpoint_derives_pool_account_status_from_pool_state() {
+        // pool_account_status must follow pool-internal transitions (refresh
+        // disables, cooldown expiry, admin removal), not just the proxy paths.
+        let dir = tempfile::tempdir().unwrap();
+        let store = test_oauth_credential_store(&dir, &["scrape-a", "scrape-b"]).await;
+        let pool = Arc::new(anthropic_pool::Pool::new(
+            vec!["scrape-a".into(), "scrape-b".into()],
+            Duration::from_secs(60),
+            store,
+            reqwest::Client::new(),
+        ));
+        let mut state = test_oauth_app_state("http://unused", pool.clone(), 2);
+        state.prometheus = global_prometheus_handle();
+
+        let rendered = scrape_metrics(state.clone()).await;
+        assert_eq!(
+            pool_status_lines(&rendered, "scrape-a"),
+            vec![
+                "pool_account_status{account_id=\"scrape-a\",status=\"available\"} 1",
+                "pool_account_status{account_id=\"scrape-a\",status=\"cooling_down\"} 0",
+                "pool_account_status{account_id=\"scrape-a\",status=\"disabled\"} 0",
+            ]
+        );
+
+        pool.set_status("scrape-a", anthropic_pool::AccountStatus::Disabled)
+            .await;
+        pool.remove_account("scrape-b").await;
+
+        let rendered = scrape_metrics(state).await;
+        assert_eq!(
+            pool_status_lines(&rendered, "scrape-a"),
+            vec![
+                "pool_account_status{account_id=\"scrape-a\",status=\"available\"} 0",
+                "pool_account_status{account_id=\"scrape-a\",status=\"cooling_down\"} 0",
+                "pool_account_status{account_id=\"scrape-a\",status=\"disabled\"} 1",
+            ]
+        );
+        assert_eq!(
+            pool_status_lines(&rendered, "scrape-b"),
+            vec![
+                "pool_account_status{account_id=\"scrape-b\",status=\"available\"} 0",
+                "pool_account_status{account_id=\"scrape-b\",status=\"cooling_down\"} 0",
+                "pool_account_status{account_id=\"scrape-b\",status=\"disabled\"} 0",
+            ],
+            "a removed account must not keep reporting a status"
+        );
     }
 
     #[tokio::test]

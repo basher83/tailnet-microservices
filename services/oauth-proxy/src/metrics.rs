@@ -7,7 +7,16 @@
 //! - `proxy_upstream_errors_total` (counter): label `error_type`
 //! - `proxy_build_info` (gauge): label `version`, always 1, registered at startup
 
+use std::collections::BTreeSet;
+use std::sync::Mutex;
+
 use metrics_exporter_prometheus::{PrometheusBuilder, PrometheusHandle};
+
+const POOL_ACCOUNT_STATUSES: [&str; 3] = ["available", "cooling_down", "disabled"];
+
+/// Accounts this process has published `pool_account_status` for, so accounts
+/// removed from the pool can be zeroed on the next sync.
+static REPORTED_POOL_ACCOUNTS: Mutex<BTreeSet<String>> = Mutex::new(BTreeSet::new());
 
 /// Install the Prometheus recorder and return a handle for rendering metrics.
 ///
@@ -17,9 +26,10 @@ use metrics_exporter_prometheus::{PrometheusBuilder, PrometheusHandle};
 /// from 5ms to 60s, matching the proxy's configurable timeout range.
 ///
 /// The handle's `render()` method produces the Prometheus text exposition format
-/// suitable for serving on a `/metrics` endpoint.
+/// suitable for serving on a `/metrics` endpoint. Startup series are registered
+/// immediately so the first scrape is never empty.
 pub fn install_recorder() -> PrometheusHandle {
-    PrometheusBuilder::new()
+    let handle = PrometheusBuilder::new()
         .set_buckets_for_metric(
             metrics_exporter_prometheus::Matcher::Full(
                 "proxy_request_duration_seconds".to_string(),
@@ -30,7 +40,9 @@ pub fn install_recorder() -> PrometheusHandle {
         )
         .expect("failed to set histogram buckets")
         .install_recorder()
-        .expect("failed to install Prometheus recorder")
+        .expect("failed to install Prometheus recorder");
+    register_startup_metrics();
+    handle
 }
 
 /// Register metric descriptions and an always-present series at startup.
@@ -39,7 +51,7 @@ pub fn install_recorder() -> PrometheusHandle {
 /// scrapers that reject an empty first probe (Netdata's prometheus collector)
 /// may never retry the target. `proxy_build_info` guarantees a usable series
 /// in every mode.
-pub fn register_startup_metrics() {
+fn register_startup_metrics() {
     use metrics::{Unit, describe_counter, describe_gauge, describe_histogram};
 
     describe_gauge!(
@@ -95,7 +107,7 @@ pub fn record_upstream_error(error_type: &str) {
 pub fn record_pool_account_status(account_id: &str, status: &str) {
     // Set all status variants to 0 first, then set the current one to 1.
     // This ensures only one status variant is active per account at any time.
-    for s in &["available", "cooling_down", "disabled"] {
+    for s in POOL_ACCOUNT_STATUSES {
         metrics::gauge!("pool_account_status", "account_id" => account_id.to_string(), "status" => s.to_string())
             .set(0.0);
     }
@@ -103,18 +115,42 @@ pub fn record_pool_account_status(account_id: &str, status: &str) {
         .set(1.0);
 }
 
-/// Publish `pool_account_status` for every account in a pool health snapshot.
+/// Publish `pool_account_status` from a pool health snapshot.
 ///
-/// Takes the JSON from `anthropic_pool::Pool::health()` so a fresh pod exposes
-/// each account's status before its first state transition.
-pub fn seed_pool_account_status(health: &serde_json::Value) {
-    let Some(accounts) = health["accounts"].as_array() else {
-        return;
-    };
-    for account in accounts {
-        if let (Some(id), Some(status)) = (account["id"].as_str(), account["status"].as_str()) {
-            record_pool_account_status(id, status);
+/// Called on every `/metrics` scrape with the JSON from
+/// `anthropic_pool::Pool::health()`, so the gauge follows pool-internal
+/// transitions (refresh disables, cooldown expiry, admin changes) that the
+/// proxy request path never sees. Accounts reported earlier but absent from
+/// the snapshot have every status zeroed.
+pub fn sync_pool_account_status(health: &serde_json::Value) {
+    sync_pool_account_status_with(health, &REPORTED_POOL_ACCOUNTS);
+}
+
+fn sync_pool_account_status_with(health: &serde_json::Value, reported: &Mutex<BTreeSet<String>>) {
+    let current: Vec<(&str, &str)> = health["accounts"]
+        .as_array()
+        .map(|accounts| {
+            accounts
+                .iter()
+                .filter_map(|a| Some((a["id"].as_str()?, a["status"].as_str()?)))
+                .collect()
+        })
+        .unwrap_or_default();
+
+    let mut reported = reported.lock().unwrap_or_else(|e| e.into_inner());
+    for removed in reported
+        .iter()
+        .filter(|id| !current.iter().any(|(c, _)| c == id))
+    {
+        for s in POOL_ACCOUNT_STATUSES {
+            metrics::gauge!("pool_account_status", "account_id" => removed.clone(), "status" => s)
+                .set(0.0);
         }
+    }
+    reported.clear();
+    for (id, status) in current {
+        record_pool_account_status(id, status);
+        reported.insert(id.to_string());
     }
 }
 
@@ -240,6 +276,10 @@ mod tests {
         let output = handle.render();
         let version = env!("CARGO_PKG_VERSION");
         assert!(
+            output.contains("# HELP proxy_build_info "),
+            "build info must render with HELP text.\nRendered:\n{output}"
+        );
+        assert!(
             output.contains("# TYPE proxy_build_info gauge"),
             "build info must render with a TYPE line.\nRendered:\n{output}"
         );
@@ -250,19 +290,31 @@ mod tests {
     }
 
     #[test]
-    fn seed_pool_account_status_publishes_each_account_from_health() {
-        // A fresh pod must expose pool_account_status for every account so
-        // alerts like sum(pool_account_status{status="available"}) == 0 have
-        // series to evaluate before the first state transition.
+    fn sync_pool_account_status_follows_snapshots_and_zeroes_removed_accounts() {
+        // pool_account_status must reflect the pool's current state on every
+        // scrape, including accounts removed since the previous snapshot.
         let (recorder, handle) = isolated_recorder();
         let _guard = metrics::set_default_local_recorder(&recorder);
+        let reported = Mutex::new(BTreeSet::new());
 
-        seed_pool_account_status(&serde_json::json!({
-            "accounts": [
-                {"id": "acct-a", "status": "available"},
-                {"id": "acct-b", "status": "disabled"}
-            ]
-        }));
+        sync_pool_account_status_with(
+            &serde_json::json!({
+                "accounts": [
+                    {"id": "acct-a", "status": "available"},
+                    {"id": "acct-c", "status": "available"}
+                ]
+            }),
+            &reported,
+        );
+        sync_pool_account_status_with(
+            &serde_json::json!({
+                "accounts": [
+                    {"id": "acct-a", "status": "available"},
+                    {"id": "acct-b", "status": "disabled"}
+                ]
+            }),
+            &reported,
+        );
 
         let output = handle.render();
         let mut lines: Vec<&str> = output
@@ -279,6 +331,9 @@ mod tests {
                 "pool_account_status{account_id=\"acct-b\",status=\"available\"} 0",
                 "pool_account_status{account_id=\"acct-b\",status=\"cooling_down\"} 0",
                 "pool_account_status{account_id=\"acct-b\",status=\"disabled\"} 1",
+                "pool_account_status{account_id=\"acct-c\",status=\"available\"} 0",
+                "pool_account_status{account_id=\"acct-c\",status=\"cooling_down\"} 0",
+                "pool_account_status{account_id=\"acct-c\",status=\"disabled\"} 0",
             ]
         );
     }
