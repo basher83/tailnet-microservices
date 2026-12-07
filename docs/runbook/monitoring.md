@@ -60,7 +60,9 @@ Status mapping: all available = `healthy`, some cooling/disabled = `degraded`, a
 
 ### Prometheus Metrics
 
-Scrape `GET /metrics` on port 8080. Metrics emitted:
+Scrape `GET /metrics` on port 8080. The endpoint is never empty: at startup the proxy registers `proxy_build_info`, and in OAuth mode every scrape includes `pool_account_status` for each pool account. HELP/TYPE text for the other metrics appears with their first series. Metrics emitted:
+
+`proxy_build_info` (gauge) with label `version`, always 1. Use it to confirm a pod is being scraped before it has served traffic. `version` is the crate version, not the image tag, so it does not identify a deploy.
 
 `proxy_requests_total` (counter) with labels `status` and `method` tracks completed proxy requests. Use this for request rate and error rate calculations.
 
@@ -70,7 +72,7 @@ Scrape `GET /metrics` on port 8080. Metrics emitted:
 
 OAuth mode adds four additional metrics:
 
-`pool_account_status` (gauge) with labels `account_id` and `status`. Tracks the current state of each account in the pool (available, cooling_down, disabled).
+`pool_account_status` (gauge) with labels `account_id` and `status`. Tracks the current state of each account in the pool (available, cooling_down, disabled). Re-derived from pool state on every scrape, so it matches `/health` and follows background or inline refresh disables, cooldown expiry, and admin changes. Accounts removed from the pool report 0 for every status. If pool state is not available within 1 second (for example, behind a slow inline token refresh), the scrape serves the previous values and the proxy logs a warning.
 
 `pool_failovers_total` (counter) with labels `from_account` and `reason`. Incremented when the proxy fails over from one account to the next due to quota exhaustion.
 

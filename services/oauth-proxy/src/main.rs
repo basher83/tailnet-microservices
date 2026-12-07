@@ -361,8 +361,24 @@ async fn health_handler(State(state): State<AppState>) -> impl IntoResponse {
     )
 }
 
+/// Upper bound on waiting for pool state during a scrape. Pool locks can be
+/// held across an inline token refresh; a scrape must not stall behind them.
+const METRICS_POOL_HEALTH_TIMEOUT: Duration = Duration::from_secs(1);
+
 /// Prometheus metrics endpoint — returns metrics in text exposition format.
+///
+/// In OAuth mode, `pool_account_status` is re-derived from pool state before
+/// rendering so it matches `/health`. If pool state is not available within
+/// `METRICS_POOL_HEALTH_TIMEOUT`, the previously published values are served.
 async fn metrics_handler(State(state): State<AppState>) -> impl IntoResponse {
+    match tokio::time::timeout(METRICS_POOL_HEALTH_TIMEOUT, state.proxy.provider.health()).await {
+        Ok(health) => {
+            if let Some(pool) = health.pool {
+                metrics::sync_pool_account_status(&pool);
+            }
+        }
+        Err(_) => warn!("pool health timed out; serving last pool_account_status values"),
+    }
     (
         axum::http::StatusCode::OK,
         [(
@@ -2788,6 +2804,166 @@ mod tests {
             metrics,
             prometheus: test_prometheus_handle(),
         }
+    }
+
+    async fn scrape_metrics(state: AppState) -> String {
+        let response = build_router(state, 1000)
+            .oneshot(
+                Request::builder()
+                    .uri("/metrics")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::OK);
+        let body = axum::body::to_bytes(response.into_body(), usize::MAX)
+            .await
+            .unwrap();
+        String::from_utf8(body.to_vec()).unwrap()
+    }
+
+    fn pool_status_lines(rendered: &str, account_id: &str) -> Vec<String> {
+        let prefix = format!("pool_account_status{{account_id=\"{account_id}\",");
+        let mut lines: Vec<String> = rendered
+            .lines()
+            .filter(|l| l.starts_with(&prefix))
+            .map(str::to_string)
+            .collect();
+        lines.sort_unstable();
+        lines
+    }
+
+    #[tokio::test]
+    async fn metrics_endpoint_exposes_build_info_before_any_traffic() {
+        // Issue #84: the installed recorder must already carry a series so the
+        // first scrape of a fresh process is never an empty body.
+        let mut state = test_app_state("http://unused", vec![]);
+        state.prometheus = global_prometheus_handle();
+
+        let rendered = scrape_metrics(state).await;
+        assert!(
+            rendered.contains("# HELP proxy_build_info "),
+            "build info must carry HELP text.\nRendered:\n{rendered}"
+        );
+        assert!(
+            rendered.contains(&format!(
+                "proxy_build_info{{version=\"{}\"}} 1",
+                env!("CARGO_PKG_VERSION")
+            )),
+            "build info must be present with no prior traffic.\nRendered:\n{rendered}"
+        );
+    }
+
+    /// Provider whose health check never completes, standing in for a pool
+    /// whose locks are held across a slow inline token refresh.
+    struct StalledHealthProvider;
+
+    impl provider::Provider for StalledHealthProvider {
+        fn id(&self) -> &str {
+            "stalled"
+        }
+
+        fn needs_body(&self) -> bool {
+            false
+        }
+
+        fn prepare_request<'a>(
+            &'a self,
+            _headers: &'a mut reqwest::header::HeaderMap,
+            _body: &'a mut serde_json::Value,
+        ) -> std::pin::Pin<
+            Box<dyn std::future::Future<Output = provider::Result<Option<String>>> + Send + 'a>,
+        > {
+            Box::pin(async { Ok(None) })
+        }
+
+        fn classify_error(&self, _status: u16, _body: &str) -> provider::ErrorClassification {
+            provider::ErrorClassification::Transient
+        }
+
+        fn report_error(
+            &self,
+            _account_id: &str,
+            _classification: provider::ErrorClassification,
+        ) -> std::pin::Pin<Box<dyn std::future::Future<Output = provider::Result<()>> + Send + '_>>
+        {
+            Box::pin(async { Ok(()) })
+        }
+
+        fn health(
+            &self,
+        ) -> std::pin::Pin<
+            Box<dyn std::future::Future<Output = provider::ProviderHealth> + Send + '_>,
+        > {
+            Box::pin(std::future::pending())
+        }
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn metrics_endpoint_renders_when_pool_health_stalls() {
+        // A scrape must not hang behind pool locks; it serves the existing
+        // series (including build info) once the bounded health wait expires.
+        let mut state = test_app_state("http://unused", vec![]);
+        state.proxy.provider = Arc::new(StalledHealthProvider);
+        state.prometheus = global_prometheus_handle();
+
+        let rendered = tokio::time::timeout(Duration::from_secs(30), scrape_metrics(state))
+            .await
+            .expect("/metrics must respond even when pool health stalls");
+        assert!(
+            rendered.contains("proxy_build_info"),
+            "stalled scrape must still render existing series.\nRendered:\n{rendered}"
+        );
+    }
+
+    #[tokio::test]
+    async fn metrics_endpoint_derives_pool_account_status_from_pool_state() {
+        // pool_account_status must follow pool-internal transitions (refresh
+        // disables, cooldown expiry, admin removal), not just the proxy paths.
+        let dir = tempfile::tempdir().unwrap();
+        let store = test_oauth_credential_store(&dir, &["scrape-a", "scrape-b"]).await;
+        let pool = Arc::new(anthropic_pool::Pool::new(
+            vec!["scrape-a".into(), "scrape-b".into()],
+            Duration::from_secs(60),
+            store,
+            reqwest::Client::new(),
+        ));
+        let mut state = test_oauth_app_state("http://unused", pool.clone(), 2);
+        state.prometheus = global_prometheus_handle();
+
+        let rendered = scrape_metrics(state.clone()).await;
+        assert_eq!(
+            pool_status_lines(&rendered, "scrape-a"),
+            vec![
+                "pool_account_status{account_id=\"scrape-a\",status=\"available\"} 1",
+                "pool_account_status{account_id=\"scrape-a\",status=\"cooling_down\"} 0",
+                "pool_account_status{account_id=\"scrape-a\",status=\"disabled\"} 0",
+            ]
+        );
+
+        pool.set_status("scrape-a", anthropic_pool::AccountStatus::Disabled)
+            .await;
+        pool.remove_account("scrape-b").await;
+
+        let rendered = scrape_metrics(state).await;
+        assert_eq!(
+            pool_status_lines(&rendered, "scrape-a"),
+            vec![
+                "pool_account_status{account_id=\"scrape-a\",status=\"available\"} 0",
+                "pool_account_status{account_id=\"scrape-a\",status=\"cooling_down\"} 0",
+                "pool_account_status{account_id=\"scrape-a\",status=\"disabled\"} 1",
+            ]
+        );
+        assert_eq!(
+            pool_status_lines(&rendered, "scrape-b"),
+            vec![
+                "pool_account_status{account_id=\"scrape-b\",status=\"available\"} 0",
+                "pool_account_status{account_id=\"scrape-b\",status=\"cooling_down\"} 0",
+                "pool_account_status{account_id=\"scrape-b\",status=\"disabled\"} 0",
+            ],
+            "a removed account must not keep reporting a status"
+        );
     }
 
     #[tokio::test]
