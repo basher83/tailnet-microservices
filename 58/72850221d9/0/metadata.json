@@ -1,0 +1,52 @@
+{
+  "cli_version": "0.13.6",
+  "checkpoint_id": "5872850221d9",
+  "session_id": "52ee1f7c-1f4d-4b2c-8f30-0a331e92a07c",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-07T00:10:43.006282Z",
+  "branch": "basher83-skip-disabled-accounts-in-refresh",
+  "checkpoints_count": 2,
+  "files_touched": [
+    "IMPLEMENTATION_PLAN_v1.md",
+    "docs/audits/anthropic-beta-flags.md",
+    "specs/otel-trace-instrumentation.md",
+    "specs/rand-0.10-migration.md"
+  ],
+  "agent": "Copilot CLI",
+  "model": "claude-opus-5-5",
+  "turn_id": "73b7d5c0f007",
+  "checkpoint_transcript_start": 570,
+  "transcript_lines_at_start": 570,
+  "compact_transcript_start": 55,
+  "token_usage": {
+    "input_tokens": 24,
+    "cache_creation_tokens": 11785,
+    "cache_read_tokens": 1612848,
+    "output_tokens": 4066,
+    "api_call_count": 10
+  },
+  "session_token_usage": {
+    "input_tokens": 130,
+    "cache_creation_tokens": 445410,
+    "cache_read_tokens": 6980552,
+    "output_tokens": 34011,
+    "api_call_count": 58
+  },
+  "redaction": {
+    "replacements": 54,
+    "layers": {
+      "betterleaks": 16,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 464,
+      "key_context": 5,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 6
+  }
+}
