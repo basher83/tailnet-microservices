@@ -41,14 +41,11 @@ permissions:
 # the value never matters. Avoid a bare "-": gh-aw emits it unquoted and the
 # generated YAML breaks.
 #
-# model-catalog: false passes the model through verbatim. The gateway has no
-# /models route, so gh-aw's pre-run catalogue lookup would stop the run with
-# catalog_unavailable. Needs gh-aw v1.4.0 or later. No fallback-models: gh-aw's
-# fallback only retries the same provider with another model name.
+# No fallback-models: gh-aw's fallback only retries the same provider with
+# another model name.
 engine:
   id: copilot
   model: claude-opus-5-5
-  model-catalog: false
   env:
     COPILOT_PROVIDER_BASE_URL: https://anthropic-oauth-proxy.tailfb3ea.ts.net
     COPILOT_PROVIDER_TYPE: anthropic
