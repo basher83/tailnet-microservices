@@ -186,8 +186,8 @@ safe-outputs:
     hide-older-comments: true
   # openwiki/ has its own generation harness. excluded-files silently strips
   # matches from the patch; protected-files cannot add custom patterns, so
-  # there is no hard-fail option. Workflow-file changes would need
-  # allow-workflows plus a GitHub App token, which is not configured.
+  # there is no hard-fail option. allow-workflows: true on both PR outputs
+  # lands with safe-outputs.github-app (#106); the compiler rejects it without.
   create-pull-request:
     draft: true
     title-prefix: "[repo-assist] "
