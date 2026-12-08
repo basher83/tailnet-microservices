@@ -4,7 +4,9 @@
 
 ## How Deployments Work
 
-Runtime-affecting commits to `main` trigger `.github/workflows/ci.yml`, which runs Rust lint, audit, test, and release build before building a container image and pushing it to GHCR as `sha-<7char>`. The deploy job then updates `k8s/kustomization.yaml` with the new tag and pushes a `[skip ci]` commit to `main`.
+Runtime-affecting commits to `main` trigger `.github/workflows/ci.yml`, which runs Rust lint, audit, test, and release build before building a container image and pushing it to GHCR as `sha-<7char>`. The deploy job then runs `scripts/pin-image.sh`, which writes both the tag (`newTag`) and the pushed image's digest (`digest`) to `k8s/kustomization.yaml`, renders the kustomization, and fails unless the Deployment image is pinned to that digest. It then pushes a `[skip ci]` commit to `main`. The job also fails if the Docker job reports no digest, rather than committing a tag-only reference.
+
+The digest is the one `docker/build-push-action` reports: the OCI image index GHCR serves for the tag (one `linux/amd64` manifest plus a buildx attestation). A `sha-<7char>` tag can be overwritten by a rebuild of the same commit; the digest pins exactly the image the Docker job pushed.
 
 Changes under `k8s/` trigger the separate `.github/workflows/manifests.yml` workflow, which only renders and validates the manifests. A commit containing both runtime and Kubernetes changes triggers both workflows. Markdown-only changes trigger neither workflow.
 
@@ -32,7 +34,7 @@ Capture the current pod's logs **before** syncing (see [Monitoring](./monitoring
 runtime commit on main
   → CI required by docker: lint + audit + test + release build
   → CI docker job: build + push to ghcr.io (tagged sha-<7char>)
-  → CI deploy job: update kustomization.yaml newTag, commit [skip ci]
+  → CI deploy job: pin kustomization.yaml newTag + digest, commit [skip ci]
   → ArgoCD: Application goes OutOfSync; manual sync promotes (see above)
 
 k8s-only commit on main
@@ -40,7 +42,9 @@ k8s-only commit on main
   → ArgoCD: Application goes OutOfSync; manual sync promotes
 ```
 
-The `newTag` field in `k8s/kustomization.yaml` is machine-managed by CI. Do not edit it manually — the next CI run will overwrite it.
+The `newTag` and `digest` fields in `k8s/kustomization.yaml` are machine-managed by CI. Do not edit them manually — the next CI run will overwrite them. `newTag` is kept for people reading the file; the digest is what pins the image.
+
+The manifests workflow runs `scripts/pin-image.sh --check` on a scratch copy of `k8s/` with a synthetic digest, so a change to the script or the kustomization that breaks the pin fails on the pull request.
 
 ## Bootstrap Deploy
 
@@ -122,12 +126,49 @@ ArgoCD will not revert a manual restart — the Deployment spec hasn't changed, 
 
 ## Rollback
 
-To roll back, revert the code commit on `main` and push. CI builds the previous code and updates the image tag; then sync the Application as above. Without auto-sync, a manual `rollout undo` is not reverted by ArgoCD, but it is also invisible to Git, so prefer the revert path.
+There are two Git rollback paths. Without auto-sync, a manual `rollout undo` is not reverted by ArgoCD, but it is also invisible to Git, so prefer one of these.
+
+**Restore the exact previous image** (fastest, no rebuild). Revert the `deploy:` commit that pinned the bad image. The revert re-pins the previous `newTag` and `digest`. It touches only `k8s/`, so CI does not run, but the manifests workflow validates it on push. The deploy commit's message carries `[skip ci]`, and `git revert`'s default message would copy it and skip that validation too, so write your own message:
 
 ```bash
-git revert HEAD
+git log --oneline -- k8s/kustomization.yaml | head -3   # find the bad "deploy: pin image ..." commit
+git revert --no-commit <deploy-commit>
+git commit -m "revert: restore previous proxy image pin"
 git push origin main
 ```
+
+Before syncing, confirm GHCR still serves the restored digest itself (not what the tag points to now; a rebuild can move the tag while the old digest stays pullable). Expect `HTTP/2 200`:
+
+```bash
+IMAGE=basher83/tailnet-microservices/anthropic-oauth-proxy
+DIGEST=$(awk '/digest:/ {print $2}' k8s/kustomization.yaml)
+TOKEN=$(curl -s "https://ghcr.io/token?scope=repository:${IMAGE}:pull" | jq -r .token)
+curl -sI -H "Authorization: Bearer ${TOKEN}" \
+  -H 'Accept: application/vnd.oci.image.index.v1+json, application/vnd.oci.image.manifest.v1+json' \
+  "https://ghcr.io/v2/${IMAGE}/manifests/${DIGEST}" | head -1
+```
+
+One exception: reverting the *first* digest-pinned deploy commit restores a tag-only pin, because the commit before it had no `digest:`. In that case look up the previous tag's digest and pin it in the same revert commit, so the restored deploy is still pinned. Run this between `git revert --no-commit` and `git commit`, with `IMAGE` and `TOKEN` set as in the check above (it needs standalone `kustomize` and `kubectl`):
+
+```bash
+TAG=$(awk '/newTag:/ {print $2}' k8s/kustomization.yaml)   # after `git revert --no-commit`
+DIGEST=$(curl -sI -H "Authorization: Bearer ${TOKEN}" \
+  -H 'Accept: application/vnd.oci.image.index.v1+json, application/vnd.oci.image.manifest.v1+json' \
+  "https://ghcr.io/v2/${IMAGE}/manifests/${TAG}" | awk 'tolower($1) == "docker-content-digest:" {print $2}' | tr -d '\r')
+scripts/pin-image.sh k8s "$TAG" "$DIGEST"
+git add k8s/kustomization.yaml
+```
+
+That digest is whatever the tag points to now. It matches the image that ran before unless the tag was overwritten by a rebuild after that deploy.
+
+**Revert the code.** Revert the code commit on `main` and push. CI rebuilds the previous code and pins the new build. The rebuild is not bit-reproducible, so this produces a *new* digest, not the one that ran before. Then sync the Application as above.
+
+```bash
+git revert <code-commit>
+git push origin main
+```
+
+If you take the first path, follow up with a code revert or fix as well: the next runtime commit on `main` pins a fresh build of whatever code is there.
 
 For emergencies where you need to act faster than the CI pipeline:
 
