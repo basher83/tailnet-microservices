@@ -119,7 +119,7 @@ if [ "$STATUS" != "200" ]; then
 fi
 echo "Tailnet health HTTP $STATUS"
 jq -c . /tmp/anthropic-oauth-proxy-health.json
-PI_OUT=$(pi -p --provider anthropic-proxy --model claude-haiku-5-5 --thinking off --no-tools --no-context-files --no-session 'Reply exactly: live-proxy-ok' | tail -1)
+PI_OUT=$(pi -p --provider anthropic-proxy --model claude-haiku-5-5 --thinking off --no-tools --no-context-files --no-session 'Reply exactly: live-proxy-ok' </dev/null | tail -1)
 if [ "$PI_OUT" != "live-proxy-ok" ]; then
   echo "FAIL: Pi proxy smoke returned: $PI_OUT"
   exit 1
