@@ -111,9 +111,13 @@ impl Inspection {
 
 #[derive(Default)]
 struct EventParser {
-    /// Decoded, CR-stripped bytes not yet parsed into complete events.
+    /// Decoded bytes, line endings normalized to LF, not yet parsed into
+    /// complete events.
     pending: Vec<u8>,
     decoded_total: usize,
+    /// The previous byte was CR, so an immediately following LF is part of
+    /// the same CRLF line ending (possibly split across chunks).
+    after_cr: bool,
 }
 
 impl EventParser {
@@ -122,8 +126,17 @@ impl EventParser {
         let room = MAX_INSPECT_BYTES.saturating_sub(self.decoded_total);
         let take = decoded.len().min(room);
         self.decoded_total += take;
-        self.pending
-            .extend(decoded[..take].iter().copied().filter(|&b| b != b'\r'));
+        for &byte in &decoded[..take] {
+            if std::mem::take(&mut self.after_cr) && byte == b'\n' {
+                continue;
+            }
+            if byte == b'\r' {
+                self.after_cr = true;
+                self.pending.push(b'\n');
+            } else {
+                self.pending.push(byte);
+            }
+        }
 
         while let Some(end) = find_event_end(&self.pending) {
             let event: Vec<u8> = self.pending.drain(..end + 2).collect();
@@ -135,6 +148,14 @@ impl EventParser {
         }
         (self.decoded_total >= MAX_INSPECT_BYTES).then_some(Verdict::Done(None))
     }
+}
+
+/// Media types are case-insensitive; parameters such as `charset` are ignored.
+fn is_event_stream(content_type: &str) -> bool {
+    content_type
+        .split(';')
+        .next()
+        .is_some_and(|media| media.trim().eq_ignore_ascii_case("text/event-stream"))
 }
 
 fn find_event_end(buf: &[u8]) -> Option<usize> {
@@ -235,7 +256,7 @@ impl<S> SseErrorInspector<S> {
         let is_sse = headers
             .get(reqwest::header::CONTENT_TYPE)
             .and_then(|v| v.to_str().ok())
-            .is_some_and(|ct| ct.trim_start().starts_with("text/event-stream"));
+            .is_some_and(is_event_stream);
         if !is_sse {
             return Self {
                 inner,

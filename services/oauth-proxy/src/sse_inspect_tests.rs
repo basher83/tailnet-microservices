@@ -130,3 +130,31 @@ async fn corrupt_gzip_reports_uninspected_and_passes_through() {
     assert_eq!(bytes, body);
     assert_eq!(outcomes, vec![InspectionOutcome::Uninspected]);
 }
+
+#[tokio::test]
+async fn cr_only_and_split_crlf_line_endings_are_recognised() {
+    for body in [
+        OVERLOADED_EVENT.replace('\n', "\r"),
+        OVERLOADED_EVENT.replace('\n', "\r\n"),
+    ] {
+        let (_, outcomes) = inspect(split_every(body.as_bytes(), 1), None).await;
+        assert_eq!(
+            outcomes,
+            vec![InspectionOutcome::Error(StreamErrorKind::Overloaded)],
+            "{body:?}"
+        );
+    }
+}
+
+#[test]
+fn event_stream_media_type_matches_case_insensitively_and_exactly() {
+    for (content_type, expected) in [
+        ("text/event-stream", true),
+        ("Text/Event-Stream; charset=utf-8", true),
+        (" TEXT/EVENT-STREAM ;charset=utf-8", true),
+        ("text/event-streamx", false),
+        ("application/json", false),
+    ] {
+        assert_eq!(is_event_stream(content_type), expected, "{content_type}");
+    }
+}
