@@ -1,0 +1,31 @@
+[[PLAN]] I want to create an implementation plan. Please:
+1. Analyze the codebase to understand the current state
+2. Ask clarifying questions if my request is ambiguous
+3. Create a structured plan and save it to the plan file in the session folder
+
+My request: issue 91 address and resolve
+
+---
+
+[[PLAN]] I want to create an implementation plan. Please:
+1. Analyze the codebase to understand the current state
+2. Ask clarifying questions if my request is ambiguous
+3. Create a structured plan and save it to the plan file in the session folder
+
+My request: issue 91 address and resolve
+
+---
+
+Separately, that run's memory saves failed with Unable to inspect staged Git blobs. That's a gh-aw problem and isn't fixed here. - telling me in chat does nothing for anyone, open a in repo issue to document
+
+---
+
+Separately, that run's memory saves failed with Unable to inspect staged Git blobs. That's a gh-aw problem and isn't fixed here. - telling me in chat does nothing for anyone, open a in repo issue to document
+
+---
+
+pr in the work, don't mix proxy and aw keep they seperate
+
+---
+
+pr in the work, don't mix proxy and aw keep they seperate

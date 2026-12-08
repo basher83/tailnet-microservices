@@ -1,0 +1,41 @@
+{
+  "cli_version": "0.13.6",
+  "checkpoint_id": "efdf4cc2295c",
+  "strategy": "manual-commit",
+  "branch": "aw/repo-assist-memory-schema",
+  "checkpoints_count": 2,
+  "files_touched": [
+    ".github/workflows/repo-assist.lock.yml",
+    ".github/workflows/repo-assist.md"
+  ],
+  "sessions": [
+    {
+      "metadata": "/ef/df4cc2295c/0/metadata.json",
+      "transcript": "/ef/df4cc2295c/0/full.jsonl",
+      "compact_transcript": "/ef/df4cc2295c/0/transcript.jsonl",
+      "content_hash": "/ef/df4cc2295c/0/content_hash.txt",
+      "prompt": "/ef/df4cc2295c/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 2,
+    "cache_creation_tokens": 941,
+    "cache_read_tokens": 144866,
+    "output_tokens": 593,
+    "api_call_count": 1
+  },
+  "redaction": {
+    "replacements": 137,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 912,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}

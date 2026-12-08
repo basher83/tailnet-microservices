@@ -1,0 +1,57 @@
+{
+  "cli_version": "0.13.6",
+  "checkpoint_id": "efdf4cc2295c",
+  "session_id": "72da8dba-a8ba-418a-b131-cd23d564e21a",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-08T19:45:21.957627Z",
+  "branch": "aw/repo-assist-memory-schema",
+  "checkpoints_count": 2,
+  "save_step_count": 1,
+  "files_touched": [
+    ".github/workflows/repo-assist.lock.yml",
+    ".github/workflows/repo-assist.md"
+  ],
+  "agent": "Copilot CLI",
+  "model": "claude-opus-5-5",
+  "turn_id": "bf0665a5ce2d",
+  "compact_transcript_start": 0,
+  "token_usage": {
+    "input_tokens": 2,
+    "cache_creation_tokens": 941,
+    "cache_read_tokens": 144866,
+    "output_tokens": 593,
+    "api_call_count": 1
+  },
+  "session_token_usage": {
+    "input_tokens": 52658,
+    "cache_creation_tokens": 205968,
+    "cache_read_tokens": 6680889,
+    "output_tokens": 49985,
+    "api_call_count": 68,
+    "subagent_tokens": {
+      "input_tokens": 60,
+      "cache_creation_tokens": 73435,
+      "cache_read_tokens": 1557105,
+      "output_tokens": 10800,
+      "api_call_count": 27
+    },
+    "subagent_tokens_complete": true
+  },
+  "redaction": {
+    "replacements": 137,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 912,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 2
+  }
+}
