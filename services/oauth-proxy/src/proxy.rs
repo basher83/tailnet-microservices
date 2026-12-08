@@ -471,7 +471,7 @@ pub async fn proxy_request(
                             return build_streaming_response(
                                 status,
                                 &resp_headers,
-                                upstream_response,
+                                upstream_response.bytes_stream(),
                                 &request_id,
                                 state.timeout,
                             );
@@ -495,10 +495,17 @@ pub async fn proxy_request(
                     );
                     span_recorder.status_code = status.as_u16();
                     span_recorder.error_type = None;
+                    // The span is finalized before the body streams, so an
+                    // in-stream error event is recorded only as a metric/log.
+                    let body = crate::sse_inspect::SseErrorInspector::for_upstream(
+                        upstream_response.bytes_stream(),
+                        &resp_headers,
+                        &request_id,
+                    );
                     return build_streaming_response(
                         status,
                         &resp_headers,
-                        upstream_response,
+                        body,
                         &request_id,
                         state.timeout,
                     );
@@ -619,20 +626,23 @@ fn build_buffered_response(
 /// Build a streaming response (used for success and passthrough error responses).
 /// Wraps the upstream byte stream with an idle timeout that terminates the stream
 /// if no data arrives within the given duration.
-fn build_streaming_response(
+fn build_streaming_response<S>(
     status: StatusCode,
     resp_headers: &reqwest::header::HeaderMap,
-    upstream_response: reqwest::Response,
+    body: S,
     request_id: &str,
     idle_timeout: Duration,
-) -> Response {
+) -> Response
+where
+    S: Stream<Item = Result<Bytes, reqwest::Error>> + Send + 'static,
+{
     let mut response = Response::builder().status(status);
     for (name, value) in resp_headers {
         if !is_hop_by_hop(name.as_str()) {
             response = response.header(name, value);
         }
     }
-    let idle_stream = IdleTimeoutStream::new(upstream_response.bytes_stream(), idle_timeout);
+    let idle_stream = IdleTimeoutStream::new(body, idle_timeout);
     response
         .body(axum::body::Body::from_stream(idle_stream))
         .unwrap_or_else(|e| {

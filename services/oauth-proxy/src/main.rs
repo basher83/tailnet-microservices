@@ -14,6 +14,7 @@ mod params;
 mod provider_impl;
 mod proxy;
 mod service;
+mod sse_inspect;
 pub mod telemetry;
 
 use anyhow::{Context, Result};
@@ -1841,6 +1842,56 @@ mod tests {
         assert_eq!(
             json["echoed_headers"]["anthropic-beta"], "oauth-2025-04-20",
             "case-insensitive header replacement must work"
+        );
+    }
+
+    #[tokio::test]
+    async fn proxy_records_in_stream_overloaded_error_without_altering_body() {
+        // Anthropic can return HTTP 200 and report overload as an SSE error
+        // event (issue #91). The client must receive the bytes unchanged while
+        // the proxy counts the event as an upstream error.
+        let sse_body = "event: error\ndata: {\"type\":\"error\",\"error\":{\"type\":\"overloaded_error\",\"message\":\"Overloaded\"}}\n\n";
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let upstream_url = format!("http://{}", listener.local_addr().unwrap());
+        let _server = tokio::spawn(async move {
+            let app = axum::Router::new().fallback(move || async move {
+                (
+                    StatusCode::OK,
+                    [("content-type", "text/event-stream; charset=utf-8")],
+                    sse_body,
+                )
+            });
+            axum::serve(listener, app).await.unwrap();
+        });
+
+        let handle = global_prometheus_handle();
+        let mut state = test_app_state(&upstream_url, vec![]);
+        state.prometheus = handle.clone();
+        let app = build_router(state, 1000);
+
+        let response = app
+            .oneshot(
+                Request::builder()
+                    .method("POST")
+                    .uri("/v1/messages")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::OK);
+        let body = axum::body::to_bytes(response.into_body(), 1024 * 1024)
+            .await
+            .unwrap();
+        assert_eq!(body, sse_body.as_bytes());
+
+        let rendered = handle.render();
+        assert!(
+            rendered
+                .lines()
+                .any(|line| line.starts_with("proxy_upstream_errors_total")
+                    && line.contains(r#"error_type="stream_overloaded_error""#)),
+            "in-stream overload must be counted.\nRendered:\n{rendered}"
         );
     }
 
