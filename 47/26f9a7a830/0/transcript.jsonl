@@ -1,0 +1,2 @@
+{"v":1,"agent":"pi","cli_version":"0.13.6","type":"user","ts":"2026-12-08T08:53:48.348Z","content":[{"text":"Reply exactly: ok"}]}
+{"v":1,"agent":"pi","cli_version":"0.13.6","type":"assistant","ts":"2026-12-08T08:53:49.107Z","id":"8fc35f11","model":"claude-haiku-5-5","input_tokens":4,"output_tokens":4,"cache_write_tokens":513,"cache_write_5m_tokens":513,"cache_write_1h_tokens":0,"content":[{"type":"text","text":"ok"}]}
