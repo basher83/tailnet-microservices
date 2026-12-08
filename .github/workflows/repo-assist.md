@@ -325,6 +325,20 @@ pre-agent-steps:
         || { echo "::error::MagicDNS is no longer the first resolver; AWF's egress proxy would fail to resolve *.ts.net"; exit 1; }
 
 steps:
+  # Interim workaround for #99, removed by #103. gh-aw-actions/setup v1.4.8 does
+  # not copy staged_blob_reader.cjs next to the safe-outputs server's
+  # git_patch_utils.cjs, so in-run push_repo_memory fails with "Unable to inspect
+  # staged Git blobs". Fixed upstream by github/gh-aw@aac084a, not yet released.
+  - name: Work around gh-aw staged_blob_reader packaging bug
+    run: |
+      src="$RUNNER_TEMP/gh-aw/actions/staged_blob_reader.cjs"
+      dest="$RUNNER_TEMP/gh-aw/safeoutputs/staged_blob_reader.cjs"
+      if [[ -f "$dest" ]]; then
+        echo "::notice::staged_blob_reader.cjs is already packaged; remove this step (#103)"
+      elif [[ -f "$src" ]]; then
+        cp "$src" "$dest"
+      fi
+
   - name: Initialize Repo Assist memory
     env:
       MEMORY_DIR: /tmp/gh-aw/repo-memory/default
