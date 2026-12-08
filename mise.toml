@@ -88,12 +88,18 @@ kubectl -n argocd get app "$APP" \
 # so Healthy+OutOfSync can mean main's image tag has not been promoted. Warn, don't fail.
 git fetch -q origin main
 WANT_TAG=$(git show origin/main:k8s/kustomization.yaml | awk '/newTag:/ {print $2; exit}')
+WANT_DIGEST=$(git show origin/main:k8s/kustomization.yaml | awk '/digest:/ {print $2; exit}')
 LIVE_IMAGE=$(kubectl -n "$NS" get deploy "$APP" -o 'jsonpath={.spec.template.spec.containers[0].image}')
 LAST_SYNC=$(kubectl -n argocd get app "$APP" -o 'jsonpath={.status.operationState.finishedAt} rev={.status.operationState.syncResult.revision}')
-echo "Image on origin/main: $WANT_TAG"
+echo "Image on origin/main: $WANT_TAG${WANT_DIGEST:+@$WANT_DIGEST}"
 echo "Image deployed:       $LIVE_IMAGE"
 echo "Last ArgoCD sync:     $LAST_SYNC"
-if [ -z "$WANT_TAG" ]; then
+# CI pins tag@digest (scripts/pin-image.sh); the rendered image then ends in @<digest>.
+if [ -n "$WANT_DIGEST" ]; then
+  if [ "${LIVE_IMAGE##*@}" != "$WANT_DIGEST" ]; then
+    echo "WARN: deployed image is not main's digest; promote with a manual ArgoCD sync"
+  fi
+elif [ -z "$WANT_TAG" ]; then
   echo "WARN: could not read newTag from origin/main k8s/kustomization.yaml"
 elif [ "${LIVE_IMAGE##*:}" != "$WANT_TAG" ]; then
   echo "WARN: deployed image is not main's tag; promote with a manual ArgoCD sync"
