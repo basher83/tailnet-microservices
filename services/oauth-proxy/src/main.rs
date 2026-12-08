@@ -2550,11 +2550,11 @@ mod tests {
             // /proc/self/statm fields: size resident shared text lib data dt (in pages)
             if let Ok(statm) = std::fs::read_to_string("/proc/self/statm") {
                 let fields: Vec<&str> = statm.split_whitespace().collect();
-                if fields.len() >= 2 {
-                    if let Ok(resident_pages) = fields[1].parse::<usize>() {
-                        let page_size = unsafe { libc::sysconf(libc::_SC_PAGESIZE) as usize };
-                        return Some(resident_pages * page_size);
-                    }
+                if fields.len() >= 2
+                    && let Ok(resident_pages) = fields[1].parse::<usize>()
+                {
+                    let page_size = unsafe { libc::sysconf(libc::_SC_PAGESIZE) as usize };
+                    return Some(resident_pages * page_size);
                 }
             }
             None
