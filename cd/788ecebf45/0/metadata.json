@@ -1,0 +1,47 @@
+{
+  "cli_version": "0.13.6",
+  "checkpoint_id": "cd788ecebf45",
+  "session_id": "d2540f56-ae1a-46b5-8098-f37189e90745",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-08T21:27:01.466411Z",
+  "checkpoints_count": 1,
+  "save_step_count": 1,
+  "files_touched": [
+    "small.txt"
+  ],
+  "agent": "Copilot CLI",
+  "model": "auto",
+  "turn_id": "2a8d05449153",
+  "compact_transcript_start": 0,
+  "token_usage": {
+    "input_tokens": 8794,
+    "cache_creation_tokens": 10806,
+    "cache_read_tokens": 39238,
+    "output_tokens": 683,
+    "api_call_count": 2
+  },
+  "session_token_usage": {
+    "input_tokens": 8794,
+    "cache_creation_tokens": 10806,
+    "cache_read_tokens": 39238,
+    "output_tokens": 683,
+    "api_call_count": 2
+  },
+  "redaction": {
+    "replacements": 353,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 573,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 1
+  }
+}
