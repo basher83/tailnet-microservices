@@ -122,3 +122,11 @@ async fn unsupported_encoding_reports_uninspected_and_passes_through() {
     assert_eq!(bytes, body);
     assert_eq!(outcomes, vec![InspectionOutcome::Uninspected]);
 }
+
+#[tokio::test]
+async fn corrupt_gzip_reports_uninspected_and_passes_through() {
+    let body = b"not a gzip stream at all".to_vec();
+    let (bytes, outcomes) = inspect(vec![body.clone()], Some("gzip")).await;
+    assert_eq!(bytes, body);
+    assert_eq!(outcomes, vec![InspectionOutcome::Uninspected]);
+}

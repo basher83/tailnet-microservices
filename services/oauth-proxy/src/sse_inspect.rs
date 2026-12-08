@@ -30,7 +30,7 @@ const GZIP_FEED_STEP: usize = 64;
 
 /// Bounded classification of an in-stream upstream error event.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum StreamErrorKind {
+enum StreamErrorKind {
     Overloaded,
     Api,
     RateLimit,
@@ -46,27 +46,25 @@ impl StreamErrorKind {
             _ => Self::Other,
         }
     }
+
+    /// `error_type` label for `proxy_upstream_errors_total`.
+    fn metric_label(self) -> &'static str {
+        match self {
+            Self::Overloaded => "stream_overloaded_error",
+            Self::Api => "stream_api_error",
+            Self::RateLimit => "stream_rate_limit_error",
+            Self::Other => "stream_other",
+        }
+    }
 }
 
 /// What the inspector reports, at most once per stream.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum InspectionOutcome {
+enum InspectionOutcome {
     Error(StreamErrorKind),
-    /// The body uses a content encoding the inspector cannot decode.
+    /// The body uses a content encoding the inspector cannot decode, or the
+    /// encoded data is corrupt.
     Uninspected,
-}
-
-impl InspectionOutcome {
-    /// `error_type` label for `proxy_upstream_errors_total`.
-    pub(crate) fn metric_label(self) -> &'static str {
-        match self {
-            Self::Error(StreamErrorKind::Overloaded) => "stream_overloaded_error",
-            Self::Error(StreamErrorKind::Api) => "stream_api_error",
-            Self::Error(StreamErrorKind::RateLimit) => "stream_rate_limit_error",
-            Self::Error(StreamErrorKind::Other) => "stream_other",
-            Self::Uninspected => "stream_uninspected",
-        }
-    }
 }
 
 type OutcomeSink = Box<dyn FnOnce(InspectionOutcome) + Send>;
@@ -79,6 +77,7 @@ enum Decoder {
 enum Verdict {
     Continue,
     Done(Option<StreamErrorKind>),
+    Uninspected,
 }
 
 struct Inspection {
@@ -97,7 +96,7 @@ impl Inspection {
             Decoder::Gzip(gz) => {
                 for step in chunk.chunks(GZIP_FEED_STEP) {
                     if gz.write_all(step).is_err() {
-                        return Verdict::Done(None);
+                        return Verdict::Uninspected;
                     }
                     let decoded = std::mem::take(gz.get_mut());
                     if let Some(v) = self.parser.absorb(&decoded) {
@@ -196,7 +195,7 @@ impl<S> SseErrorInspector<S> {
     /// Build an inspector for a body with the given `Content-Encoding`.
     /// Unsupported encodings report [`InspectionOutcome::Uninspected`]
     /// immediately and pass the body through untouched.
-    pub(crate) fn new(inner: S, content_encoding: Option<&str>, sink: OutcomeSink) -> Self {
+    fn new(inner: S, content_encoding: Option<&str>, sink: OutcomeSink) -> Self {
         let encoding = content_encoding.map(|e| e.trim().to_ascii_lowercase());
         let decoder = match encoding.as_deref() {
             None | Some("") | Some("identity") => Some(Decoder::Identity),
@@ -226,7 +225,8 @@ impl<S> SseErrorInspector<S> {
     }
 
     /// Wrap a successful upstream body. Non-SSE responses pass through without
-    /// inspection; SSE outcomes are recorded as `proxy_upstream_errors_total`.
+    /// inspection. SSE error events are recorded in `proxy_upstream_errors_total`;
+    /// undecodable bodies in `proxy_sse_uninspected_total`.
     pub(crate) fn for_upstream(
         inner: S,
         headers: &reqwest::header::HeaderMap,
@@ -250,20 +250,19 @@ impl<S> SseErrorInspector<S> {
         Self::new(
             inner,
             encoding,
-            Box::new(move |outcome| {
-                let label = outcome.metric_label();
-                crate::metrics::record_upstream_error(label);
-                match outcome {
-                    InspectionOutcome::Error(_) => {
-                        warn!(
-                            request_id = %request_id,
-                            error_type = label,
-                            "upstream stream reported an error event"
-                        );
-                    }
-                    InspectionOutcome::Uninspected => {
-                        debug!(request_id = %request_id, "upstream stream encoding not inspectable");
-                    }
+            Box::new(move |outcome| match outcome {
+                InspectionOutcome::Error(kind) => {
+                    let label = kind.metric_label();
+                    crate::metrics::record_upstream_error(label);
+                    warn!(
+                        request_id = %request_id,
+                        error_type = label,
+                        "upstream stream reported an error event"
+                    );
+                }
+                InspectionOutcome::Uninspected => {
+                    crate::metrics::record_sse_uninspected();
+                    debug!(request_id = %request_id, "upstream stream not inspectable");
                 }
             }),
         )
@@ -288,6 +287,12 @@ where
                             *this.inspection = None;
                             if let (Some(kind), Some(sink)) = (kind, this.sink.take()) {
                                 sink(InspectionOutcome::Error(kind));
+                            }
+                        }
+                        Verdict::Uninspected => {
+                            *this.inspection = None;
+                            if let Some(sink) = this.sink.take() {
+                                sink(InspectionOutcome::Uninspected);
                             }
                         }
                     }

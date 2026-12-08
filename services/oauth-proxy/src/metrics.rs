@@ -5,6 +5,8 @@
 //! - `proxy_requests_total` (counter): labels `status`, `method`
 //! - `proxy_request_duration_seconds` (histogram): label `status`
 //! - `proxy_upstream_errors_total` (counter): label `error_type`
+//! - `proxy_sse_uninspected_total` (counter): successful SSE bodies the
+//!   in-stream error inspector could not decode (coverage gap, not an error)
 //! - `proxy_build_info` (gauge): label `version`, always 1, registered at startup
 
 use std::collections::BTreeSet;
@@ -68,6 +70,10 @@ fn register_startup_metrics() {
         "proxy_upstream_errors_total",
         "Upstream errors by classification"
     );
+    describe_counter!(
+        "proxy_sse_uninspected_total",
+        "Successful SSE responses whose encoding the in-stream error inspector could not decode"
+    );
     describe_gauge!(
         "pool_account_status",
         "Current status of each pool account (1 for the active status)"
@@ -101,6 +107,13 @@ pub fn record_request(status: u16, method: &str, duration_secs: f64) {
 pub fn record_upstream_error(error_type: &str) {
     metrics::counter!("proxy_upstream_errors_total", "error_type" => error_type.to_string())
         .increment(1);
+}
+
+/// Record a successful SSE response that could not be inspected for
+/// in-stream errors. Kept out of `proxy_upstream_errors_total` because it is a
+/// coverage gap in the proxy, not an upstream failure.
+pub fn record_sse_uninspected() {
+    metrics::counter!("proxy_sse_uninspected_total").increment(1);
 }
 
 /// Set one account's status gauge (1 for current status, 0 for the others).

@@ -1896,6 +1896,58 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn proxy_counts_uninspectable_sse_outside_upstream_errors() {
+        // A coverage gap (undecodable encoding) is not an upstream error and
+        // must not feed the proxy_upstream_errors_total alert.
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let upstream_url = format!("http://{}", listener.local_addr().unwrap());
+        let _server = tokio::spawn(async move {
+            let app = axum::Router::new().fallback(|| async {
+                (
+                    StatusCode::OK,
+                    [
+                        ("content-type", "text/event-stream"),
+                        ("content-encoding", "br"),
+                    ],
+                    &b"\x0b\x02opaque"[..],
+                )
+            });
+            axum::serve(listener, app).await.unwrap();
+        });
+
+        let handle = global_prometheus_handle();
+        let mut state = test_app_state(&upstream_url, vec![]);
+        state.prometheus = handle.clone();
+        let app = build_router(state, 1000);
+        let response = app
+            .oneshot(
+                Request::builder()
+                    .method("POST")
+                    .uri("/v1/messages")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::OK);
+        let _ = axum::body::to_bytes(response.into_body(), 1024 * 1024)
+            .await
+            .unwrap();
+
+        let rendered = handle.render();
+        assert!(
+            rendered
+                .lines()
+                .any(|line| line.starts_with("proxy_sse_uninspected_total")),
+            "uninspectable SSE must be counted separately.\nRendered:\n{rendered}"
+        );
+        assert!(
+            !rendered.contains(r#"error_type="stream_uninspected""#),
+            "coverage gaps must not be upstream errors.\nRendered:\n{rendered}"
+        );
+    }
+
+    #[tokio::test]
     async fn proxy_streams_response_body() {
         // Verify that the proxy streams the upstream response body rather than
         // buffering it. We use a chunked upstream that sends data in parts.
