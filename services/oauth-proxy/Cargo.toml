@@ -39,4 +39,4 @@ flate2 = "1.1.11"
 [dev-dependencies]
 tokio = { workspace = true, features = ["test-util"] }
 libc = "=0.2.191"
-tempfile = "=3.24.0"
+tempfile = "=3.27.0"
