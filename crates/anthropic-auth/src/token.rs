@@ -5,8 +5,8 @@
 //! 2. Token refresh (proactive and request-time refresh)
 //!
 //! Both operations POST to `TOKEN_ENDPOINT` with different grant types.
-//! The token endpoint is Anthropic's console (`console.anthropic.com`),
-//! not the inference API (`api.anthropic.com`).
+//! The token endpoint is on `platform.claude.com`, not the inference API
+//! (`api.anthropic.com`).
 
 use serde::{Deserialize, Serialize};
 
@@ -37,10 +37,22 @@ pub async fn exchange_code(
     state: &str,
     verifier: &str,
 ) -> Result<TokenResponse> {
+    exchange_code_at(client, TOKEN_ENDPOINT, code, state, verifier).await
+}
+
+/// [`exchange_code`] against an explicit token endpoint, so tests can use a
+/// local mock instead of contacting Anthropic.
+async fn exchange_code_at(
+    client: &reqwest::Client,
+    token_endpoint: &str,
+    code: &str,
+    state: &str,
+    verifier: &str,
+) -> Result<TokenResponse> {
     // `state` is echoed to the token endpoint alongside the code, matching
     // what Claude Code and pi send (pi: packages/ai/src/auth/oauth/anthropic.ts).
     let response = client
-        .post(TOKEN_ENDPOINT)
+        .post(token_endpoint)
         .form(&[
             ("grant_type", "authorization_code"),
             ("code", code),
@@ -266,21 +278,165 @@ mod tests {
         );
     }
 
+    /// Serve exactly one request on a loopback port with a fixed response.
+    /// Returns the endpoint URL and a handle resolving to the request body.
+    async fn mock_token_endpoint(
+        status: u16,
+        body: &'static str,
+    ) -> (String, tokio::task::JoinHandle<String>) {
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let url = format!("http://{}/v1/oauth/token", listener.local_addr().unwrap());
+        let handle = tokio::spawn(async move {
+            let (mut stream, _) = listener.accept().await.unwrap();
+            let mut buf = Vec::new();
+            let mut chunk = [0u8; 4096];
+            let header_end = loop {
+                let n = stream.read(&mut chunk).await.unwrap();
+                assert!(n > 0, "connection closed before request headers completed");
+                buf.extend_from_slice(&chunk[..n]);
+                if let Some(pos) = buf.windows(4).position(|w| w == b"\r\n\r\n") {
+                    break pos + 4;
+                }
+            };
+            let headers = String::from_utf8_lossy(&buf[..header_end]).to_ascii_lowercase();
+            let content_length: usize = headers
+                .lines()
+                .find_map(|line| line.strip_prefix("content-length:"))
+                .map(|v| v.trim().parse().unwrap())
+                .unwrap_or(0);
+            while buf.len() < header_end + content_length {
+                let n = stream.read(&mut chunk).await.unwrap();
+                assert!(n > 0, "connection closed before request body completed");
+                buf.extend_from_slice(&chunk[..n]);
+            }
+            let response = format!(
+                "HTTP/1.1 {status} Mock\r\ncontent-type: application/json\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{body}",
+                body.len()
+            );
+            stream.write_all(response.as_bytes()).await.unwrap();
+            stream.shutdown().await.unwrap();
+            String::from_utf8_lossy(&buf[header_end..]).into_owned()
+        });
+        (url, handle)
+    }
+
+    /// Bypasses any environment proxy so requests reach the loopback mock; the
+    /// timeout turns a stalled mock into a failure instead of a hang.
+    fn mock_client() -> reqwest::Client {
+        reqwest::Client::builder()
+            .no_proxy()
+            .timeout(std::time::Duration::from_secs(5))
+            .build()
+            .unwrap()
+    }
+
+    fn form_pairs(body: &str) -> Vec<(String, String)> {
+        fn decode(s: &str) -> String {
+            let bytes = s.as_bytes();
+            let mut out = Vec::with_capacity(bytes.len());
+            let mut i = 0;
+            while i < bytes.len() {
+                match bytes[i] {
+                    b'+' => out.push(b' '),
+                    b'%' => {
+                        out.push(u8::from_str_radix(&s[i + 1..i + 3], 16).unwrap());
+                        i += 2;
+                    }
+                    b => out.push(b),
+                }
+                i += 1;
+            }
+            String::from_utf8(out).unwrap()
+        }
+        body.split('&')
+            .map(|pair| {
+                let (k, v) = pair.split_once('=').unwrap();
+                (decode(k), decode(v))
+            })
+            .collect()
+    }
+
+    #[tokio::test]
+    async fn exchange_code_sends_pkce_form_and_parses_tokens() {
+        let (url, request) = mock_token_endpoint(
+            200,
+            r#"{"access_token":"at_new","refresh_token":"rt_new","expires_in":28800}"#,
+        )
+        .await;
+
+        let token = exchange_code_at(
+            &mock_client(),
+            &url,
+            "the-code",
+            "the-state",
+            "the-verifier",
+        )
+        .await
+        .unwrap();
+
+        assert_eq!(
+            (
+                token.access_token.as_str(),
+                token.refresh_token.as_str(),
+                token.expires_in
+            ),
+            ("at_new", "rt_new", 28800)
+        );
+        assert_eq!(
+            form_pairs(&request.await.unwrap()),
+            [
+                ("grant_type", "authorization_code"),
+                ("code", "the-code"),
+                ("state", "the-state"),
+                ("code_verifier", "the-verifier"),
+                ("client_id", ANTHROPIC_CLIENT_ID),
+                ("redirect_uri", REDIRECT_URI),
+            ]
+            .map(|(k, v)| (k.to_owned(), v.to_owned()))
+        );
+    }
+
     #[tokio::test]
     async fn exchange_code_rejects_invalid_code() {
-        // Sending a bogus authorization code to the real token endpoint
-        // returns a non-success error (400 or similar)
-        let client = reqwest::Client::new();
+        let (url, _request) = mock_token_endpoint(
+            400,
+            r#"{"error":"invalid_grant","error_description":"Invalid code"}"#,
+        )
+        .await;
+
         let result =
-            exchange_code(&client, "invalid-code", "invalid-state", "invalid-verifier").await;
-        assert!(result.is_err(), "invalid code must return error");
+            exchange_code_at(&mock_client(), &url, "invalid-code", "state", "verifier").await;
+
+        assert!(
+            matches!(result, Err(Error::TokenExchange(ref msg)) if msg.contains("400")),
+            "rejected code must surface as TokenExchange, got {result:?}"
+        );
     }
 
     #[tokio::test]
     async fn refresh_token_rejects_invalid_token() {
-        // Sending a bogus refresh token returns a non-success error
-        let client = reqwest::Client::new();
-        let result = refresh_token(&client, "rt_invalid").await;
-        assert!(result.is_err(), "invalid refresh token must return error");
+        let (url, request) = mock_token_endpoint(
+            400,
+            r#"{"error":"invalid_grant","error_description":"Refresh token not found or invalid"}"#,
+        )
+        .await;
+
+        let result = refresh_token_at(&mock_client(), &url, "rt_invalid").await;
+
+        assert!(
+            matches!(result, Err(Error::InvalidCredentials(_))),
+            "invalid_grant refresh must be permanent, got {result:?}"
+        );
+        assert_eq!(
+            form_pairs(&request.await.unwrap()),
+            [
+                ("grant_type", "refresh_token"),
+                ("refresh_token", "rt_invalid"),
+                ("client_id", ANTHROPIC_CLIENT_ID),
+            ]
+            .map(|(k, v)| (k.to_owned(), v.to_owned()))
+        );
     }
 }
