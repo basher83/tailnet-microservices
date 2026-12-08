@@ -1,0 +1,70 @@
+{
+  "cli_version": "0.13.6",
+  "checkpoint_id": "edbcab4193d9",
+  "session_id": "72da8dba-a8ba-418a-b131-cd23d564e21a",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-08T19:45:11.414379Z",
+  "branch": "issue-91-aw-repo-assist-engine-driver-crashed",
+  "checkpoints_count": 2,
+  "save_step_count": 2,
+  "files_touched": [
+    "Cargo.lock",
+    "docs/runbook/monitoring.md",
+    "services/oauth-proxy/Cargo.toml",
+    "services/oauth-proxy/src/main.rs",
+    "services/oauth-proxy/src/proxy.rs",
+    "services/oauth-proxy/src/sse_inspect.rs",
+    "services/oauth-proxy/src/sse_inspect_tests.rs"
+  ],
+  "agent": "Copilot CLI",
+  "model": "claude-opus-5-5",
+  "turn_id": "bf0665a5ce2d",
+  "compact_transcript_start": 0,
+  "token_usage": {
+    "input_tokens": 52656,
+    "cache_creation_tokens": 205027,
+    "cache_read_tokens": 6536023,
+    "output_tokens": 49392,
+    "api_call_count": 67,
+    "subagent_tokens": {
+      "input_tokens": 60,
+      "cache_creation_tokens": 73435,
+      "cache_read_tokens": 1557105,
+      "output_tokens": 10800,
+      "api_call_count": 27
+    },
+    "subagent_tokens_complete": true
+  },
+  "session_token_usage": {
+    "input_tokens": 52656,
+    "cache_creation_tokens": 205027,
+    "cache_read_tokens": 6536023,
+    "output_tokens": 49392,
+    "api_call_count": 67,
+    "subagent_tokens": {
+      "input_tokens": 60,
+      "cache_creation_tokens": 73435,
+      "cache_read_tokens": 1557105,
+      "output_tokens": 10800,
+      "api_call_count": 27
+    },
+    "subagent_tokens_complete": true
+  },
+  "redaction": {
+    "replacements": 136,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 895,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 2
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "cli_version": "0.13.6",
+  "checkpoint_id": "edbcab4193d9",
+  "strategy": "manual-commit",
+  "branch": "issue-91-aw-repo-assist-engine-driver-crashed",
+  "checkpoints_count": 2,
+  "files_touched": [
+    "Cargo.lock",
+    "docs/runbook/monitoring.md",
+    "services/oauth-proxy/Cargo.toml",
+    "services/oauth-proxy/src/main.rs",
+    "services/oauth-proxy/src/proxy.rs",
+    "services/oauth-proxy/src/sse_inspect.rs",
+    "services/oauth-proxy/src/sse_inspect_tests.rs"
+  ],
+  "sessions": [
+    {
+      "metadata": "/ed/bcab4193d9/0/metadata.json",
+      "transcript": "/ed/bcab4193d9/0/full.jsonl",
+      "compact_transcript": "/ed/bcab4193d9/0/transcript.jsonl",
+      "content_hash": "/ed/bcab4193d9/0/content_hash.txt",
+      "prompt": "/ed/bcab4193d9/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 52656,
+    "cache_creation_tokens": 205027,
+    "cache_read_tokens": 6536023,
+    "output_tokens": 49392,
+    "api_call_count": 67,
+    "subagent_tokens": {
+      "input_tokens": 60,
+      "cache_creation_tokens": 73435,
+      "cache_read_tokens": 1557105,
+      "output_tokens": 10800,
+      "api_call_count": 27
+    },
+    "subagent_tokens_complete": true
+  },
+  "redaction": {
+    "replacements": 136,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 895,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
