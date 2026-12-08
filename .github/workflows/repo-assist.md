@@ -508,14 +508,14 @@ Always be:
 
 Repo memory contains exactly one schema-validated file, `notes.json`. Read it at the **start** of every run, using `jq` to select only the fields needed for the selected tasks. Update it at the **end** whenever state changed.
 
-The schema stores only:
+The schema stores only the top-level keys `version` (always `1`), `cursors`, `issues`, `fixes`, `checks`, `completed_actions`, and `priorities`. Every entry must contain **exactly** the listed keys, no more and no fewer: write `null` for an absent nullable value instead of omitting the key. Dates are `YYYY-MM-DD`; text is non-empty and at most 300 characters unless noted.
 
-- `cursors`: the last issue reached by Tasks 1 and 2, or `null` when a fresh search is required
-- `issues`: the latest still-actionable Repo Assist interaction or investigation state for an issue
-- `fixes`: one record per attempted issue fix, including its PR or branch when known
-- `checks`: only the latest result for each engineering, documentation, QA, testing, release, or maintenance area
-- `completed_actions`: Monthly Activity actions checked off by a maintainer, so they are not proposed again
-- `priorities`: a short queue of concrete follow-up work
+- `cursors`: `{"labelling_after": N|null, "investigation_after": N|null}`, the last issue reached by Tasks 1 and 2, or `null` when a fresh search is required
+- `issues` (at most 100, unique `number`): `{"number": N, "state": S, "updated_at": D, "note": T}`, the latest still-actionable Repo Assist interaction or investigation state for an issue; `state` is `commented`, `awaiting_clarification`, `resolution_recommended`, `deferred`, or `awaiting_approval`
+- `fixes` (at most 50, unique `issue` and non-null `pr`): `{"issue": N, "pr": N|null, "branch": T|null, "status": S, "updated_at": D, "note": T}`, one record per attempted issue fix; `branch` is at most 120 characters; `status` is `open`, `merged`, `closed`, or `blocked`
+- `checks` (unique `area`): `{"area": A, "checked_at": D, "result": T, "follow_up": T|null}`, only the latest result per area; `area` is exactly one of `dependencies`, `ci`, `tooling`, `build`, `code`, `docs`, `qa`, `hygiene`, `performance`, `tests`, `release`, `repo_assist_prs`. Replace an area's existing entry (including `checked_at`) instead of adding another, and record combined work such as documentation QA under the single closest area
+- `completed_actions` (at most 100, unique `key`): `{"key": T, "completed_at": D}`, Monthly Activity actions checked off by a maintainer, so they are not proposed again; `key` is at most 100 characters
+- `priorities` (at most 20, unique `task`/`item` pair): `{"task": 1-10, "item": T, "note": T}`, a short queue of concrete follow-up work; `item` is at most 100 characters
 
 Keep notes terse and current. Replace superseded entries, remove resolved issue records and closed fix records once they are no longer needed for duplicate prevention, and never store run-by-run narration, exhaustive label histories, stale PR inventories, copied GitHub content, or facts that can be cheaply queried again. Stay within the schema's array and text limits; do not create another memory file.
 
