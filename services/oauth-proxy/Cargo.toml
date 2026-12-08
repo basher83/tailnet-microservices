@@ -34,6 +34,7 @@ tracing-opentelemetry = { workspace = true }
 futures-util = "0.3"
 bytes = "1"
 pin-project-lite = "0.2"
+flate2 = "1.1.11"
 
 [dev-dependencies]
 tokio = { workspace = true, features = ["test-util"] }
