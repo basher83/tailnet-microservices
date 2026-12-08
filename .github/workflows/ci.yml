@@ -83,6 +83,8 @@ jobs:
     name: Docker
     needs: [lint, audit, test, build]
     runs-on: ubuntu-latest
+    outputs:
+      digest: ${{ steps.build.outputs.digest }}
     permissions:
       contents: read
       packages: write
@@ -105,6 +107,7 @@ jobs:
             type=semver,pattern={{major}}.{{minor}}
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        id: build
         with:
           context: .
           push: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) }}
@@ -122,14 +125,16 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-      - run: |
-          SHA_TAG="sha-${GITHUB_SHA::7}"
-          cd k8s
-          sed -i "s/newTag: .*/newTag: ${SHA_TAG}/" kustomization.yaml
-      - run: |
+      - name: Pin image tag and digest
+        env:
+          DIGEST: ${{ needs.docker.outputs.digest }}
+        run: scripts/pin-image.sh k8s "sha-${GITHUB_SHA::7}" "$DIGEST"
+      - env:
+          DIGEST: ${{ needs.docker.outputs.digest }}
+        run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add k8s/kustomization.yaml
           git diff --cached --quiet && exit 0
-          git commit -m "deploy: update image tag to sha-${GITHUB_SHA::7} [skip ci]"
+          git commit -m "deploy: pin image to sha-${GITHUB_SHA::7}@${DIGEST:0:19} [skip ci]"
           git push

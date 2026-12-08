@@ -7,12 +7,14 @@ on:
       - "k8s/**"
       - "mise.toml"
       - ".github/workflows/manifests.yml"
+      - "scripts/pin-image.sh"
   pull_request:
     branches: [main]
     paths:
       - "k8s/**"
       - "mise.toml"
       - ".github/workflows/manifests.yml"
+      - "scripts/pin-image.sh"
 
 jobs:
   validate:
@@ -24,3 +26,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
       - uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4.3.0
       - run: mise run k8s:validate
+      - name: Check tag@digest pin renders a digest-pinned image
+        run: >-
+          scripts/pin-image.sh --check k8s sha-0000000
+          sha256:0000000000000000000000000000000000000000000000000000000000000000
