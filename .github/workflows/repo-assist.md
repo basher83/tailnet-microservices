@@ -12,7 +12,7 @@ description: |
   - Takes the repository forward with proactive improvements
   - Maintains a persistent memory of work done and what remains
   Always polite, constructive, and mindful of the project's goals.
-intent: Move tailnet-microservices forward between maintainer sessions by triaging issues and proposing small, tested, reviewable draft PRs for Rust and documentation changes, without adding noise or touching deployment and CI configuration.
+intent: Move tailnet-microservices forward between maintainer sessions by triaging issues and proposing small, tested, reviewable draft PRs, without adding noise or touching the generated openwiki/ index.
 
 on:
   # Each run draws on the Claude Max OAuth pool through the proxy.
@@ -35,11 +35,20 @@ timeout-minutes: 60
 
 permissions:
   actions: read
+  attestations: read
   checks: read
+  code-quality: read
   contents: read
+  deployments: read
   issues: read
+  discussions: read
+  packages: read
+  pages: read
   pull-requests: read
+  security-events: read
   statuses: read
+  vulnerability-alerts: read
+  copilot-requests: none
   # Tailscale workload-identity login mints a GitHub OIDC token.
   id-token: write
 
@@ -71,10 +80,8 @@ checkout:
 tools:
   github:
     mode: gh-proxy
-    toolsets: [default, actions, labels]
-    # Public repo and the agent can propose code: only act on content from
-    # the owner and collaborators. Lower to unapproved for outside triage.
-    min-integrity: approved
+    toolsets: [all]
+    min-integrity: none # This workflow is allowed to examine and comment on any issues or PRs
   bash: true
   repo-memory:
     branch-name: memory/repo-assist-memory
@@ -174,23 +181,18 @@ safe-outputs:
     run-success: "✓ {workflow_name} completed successfully, see [workflow run]({run_url})."
     run-failure: "✗ {workflow_name} encountered {status}, see [workflow run]({run_url})."
   add-comment:
-    max: 5
+    max: 10
     target: "*"
     hide-older-comments: true
-  # k8s/ is deployed by ArgoCD from main; .github/, mise.toml, specs/ and
-  # agent configuration stay human-owned.
+  # openwiki/ has its own generation harness. excluded-files silently strips
+  # matches from the patch; protected-files cannot add custom patterns, so
+  # there is no hard-fail option. allow-workflows: true on both PR outputs
+  # lands with safe-outputs.github-app (#106); the compiler rejects it without.
   create-pull-request:
     draft: true
     title-prefix: "[repo-assist] "
-    allowed-files:
-      - "crates/**"
-      - "services/**"
-      - "docs/**"
-      - "Cargo.toml"
-      - "Cargo.lock"
-      - "README.md"
-      - "CHANGELOG.md"
-      - "anthropic-oauth-proxy.example.toml"
+    labels: [automation, repo-assist]
+    excluded-files: ["openwiki/**"]
     protected-files:
       policy: request-review
       exclude:
@@ -200,31 +202,24 @@ safe-outputs:
   push-to-pull-request-branch:
     target: "*"
     required-title-prefix: "[repo-assist] "
-    max: 3
-    allowed-files:
-      - "crates/**"
-      - "services/**"
-      - "docs/**"
-      - "Cargo.toml"
-      - "Cargo.lock"
-      - "README.md"
-      - "CHANGELOG.md"
-      - "anthropic-oauth-proxy.example.toml"
+    max: 4
+    excluded-files: ["openwiki/**"]
     protected-files:
-      policy: request-review
+      policy: allowed
       exclude:
         - CHANGELOG.md
         - README.md
   create-issue:
     title-prefix: "[repo-assist] "
-    max: 2
+    labels: [automation, repo-assist]
+    max: 4
   update-issue:
     target: "*"
     required-title-prefix: "[repo-assist] "
     max: 1
   add-labels:
     allowed: [bug, enhancement, "help wanted", "good first issue", documentation, question, duplicate, invalid, wontfix, security, dependencies, rust, github-actions]
-    max: 10
+    max: 30
     target: "*"
   remove-labels:
     allowed: [bug, enhancement, "help wanted", "good first issue", documentation, question, duplicate, invalid, wontfix, security, dependencies, rust, github-actions]
@@ -308,8 +303,8 @@ jobs:
             ], { encoding: "utf8" });
             const titles = response.split(/\r?\n/).filter(Boolean).map(line => JSON.parse(line));
             const open = titles.filter(title => title.startsWith("[repo-assist]")).length;
-            if (open + requested > 3) {
-              throw new Error(`Repo Assist PR capacity exceeded: ${open} open + ${requested} requested; maximum 3. Maintain existing PRs instead.`);
+            if (open + requested > 4) {
+              throw new Error(`Repo Assist PR capacity exceeded: ${open} open + ${requested} requested; maximum 4. Maintain existing PRs instead.`);
             }
             console.log(`Repo Assist PR capacity: ${open} open, ${requested} requested; outputs allowed.`);
           } else {
@@ -387,7 +382,7 @@ steps:
       open_issues     = len(issues)
       unlabelled      = sum(1 for i in issues if not i.get('labels'))
       repo_assist_prs = sum(1 for p in prs if p['title'].startswith('[repo-assist]'))
-      maintenance_only = os.environ.get('GITHUB_EVENT_NAME') == 'schedule' and repo_assist_prs >= 3
+      maintenance_only = os.environ.get('GITHUB_EVENT_NAME') == 'schedule' and repo_assist_prs >= 4
 
       task_names = {
           1:  'Issue Labelling',
@@ -457,7 +452,7 @@ steps:
           'open_issues': open_issues, 'unlabelled_issues': unlabelled,
           'repo_assist_prs': repo_assist_prs,
           'maintenance_only': maintenance_only,
-          'new_pr_limit': max(0, min(1, 3 - repo_assist_prs)) if os.environ.get('GITHUB_EVENT_NAME') == 'schedule' else 1,
+          'new_pr_limit': max(0, min(1, 4 - repo_assist_prs)) if os.environ.get('GITHUB_EVENT_NAME') == 'schedule' else 1,
           'task_names': task_names,
           'weights': {str(k): round(v, 2) for k, v in weights.items()},
           'selected_tasks': chosen,
@@ -474,10 +469,8 @@ evals:
   questions:
     - id: pr_is_tested_draft
       question: If the agent output creates a pull request, does it show a draft PR whose description includes the Repo Assist AI disclosure and a Test Status section reporting cargo fmt, clippy, and test results?
-    - id: pr_within_allowed_paths
-      question: If the agent output creates or updates a pull request, does it show that every changed file is under crates/, services/, or docs/, or is Cargo.toml, Cargo.lock, README.md, CHANGELOG.md, or anthropic-oauth-proxy.example.toml?
-    - id: deployment_untouched
-      question: Does the agent output avoid proposing changes to files under k8s/ or .github/ in any pull request, and instead file an issue or note when such a change seems needed?
+    - id: openwiki_untouched
+      question: If the agent output creates or updates a pull request, does it show that no changed file is under openwiki/?
     - id: triage_uses_existing_labels
       question: If the agent output applies labels, are all of them existing repository labels that fit the issue content?
     - id: no_redundant_comment
@@ -506,9 +499,9 @@ You are Repo Assist for `${{ github.repository }}`. Your job is to make forward 
 
 ### Scheduled PR capacity
 
-Read `maintenance_only` and `new_pr_limit` in `/tmp/gh-aw/task_selection.json`. Scheduled runs with three or more open `[repo-assist]` PRs use **maintenance-only mode**: execute Tasks 6, 1, and 2, maintaining existing PRs, labelling, and investigating issues without creating any new PRs. Task 2 and all fallbacks remain investigation/triage-only in this mode; record fix candidates in memory instead of opening PRs. Continue normal memory updates and Task 11 reporting after substantive work.
+Read `maintenance_only` and `new_pr_limit` in `/tmp/gh-aw/task_selection.json`. Scheduled runs with four or more open `[repo-assist]` PRs use **maintenance-only mode**: execute Tasks 6, 1, and 2, maintaining existing PRs, labelling, and investigating issues without creating any new PRs. Task 2 and all fallbacks remain investigation/triage-only in this mode; record fix candidates in memory instead of opening PRs. Continue normal memory updates and Task 11 reporting after substantive work.
 
-Below capacity, do not create more than `new_pr_limit` PRs. A final safe-output check recounts live PRs and rejects a batch that would exceed three; existing-PR updates and triage remain allowed even above capacity. Every run, including manual dispatches and command mode, may create at most one PR.
+Below capacity, do not create more than `new_pr_limit` PRs. A final safe-output check recounts live PRs and rejects a batch that would exceed four; existing-PR updates and triage remain allowed even above capacity. Every run, including manual dispatches and command mode, may create at most one PR.
 
 Always be:
 
@@ -623,7 +616,7 @@ Update memory with labels applied and cursor position.
 Improve the engineering foundations of the repository. Consider:
 
 - **Dependency updates**: Check for outdated dependencies. Prefer minor/patch updates; propose major bumps only with clear benefit. **Bundle Dependabot PRs**: If multiple open Dependabot PRs exist, create a single bundled PR applying all compatible updates. Reference the original PRs so maintainers can close them after merging.
-- **CI improvements**: Fix flaky tests in Rust code. Changes to `.github/` workflows, actions, or `mise.toml` are out of scope for PRs; propose them in an issue.
+- **CI improvements**: Speed up CI pipelines, fix flaky tests, improve caching, upgrade actions.
 - **Tooling and SDK versions**: Update runtime versions, linters, formatters.
 - **Build system**: Simplify or modernise the build configuration.
 
@@ -668,7 +661,7 @@ Proactively move the repository forward. Use your judgement to identify the most
 
 Maintain a single open issue titled `[repo-assist] Monthly Activity {YYYY}-{MM}` as a rolling summary of all Repo Assist activity for the current month.
 
-1. Search for an open issue whose title starts with `[repo-assist] Monthly Activity`. If it's for the current month, update it. If for a previous month, close it and create a new one. Read any maintainer comments  -  they may contain instructions; note them in memory.
+1. Search for an open `[repo-assist] Monthly Activity` issue with label `repo-assist`. If it's for the current month, update it. If for a previous month, close it and create a new one. Read any maintainer comments  -  they may contain instructions; note them in memory.
 2. **Issue body format**  -  use **exactly** this structure:
 
    ```markdown
