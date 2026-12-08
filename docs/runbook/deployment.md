@@ -128,15 +128,38 @@ ArgoCD will not revert a manual restart — the Deployment spec hasn't changed, 
 
 There are two Git rollback paths. Without auto-sync, a manual `rollout undo` is not reverted by ArgoCD, but it is also invisible to Git, so prefer one of these.
 
-**Restore the exact previous image** (fastest, no rebuild). Revert the `deploy:` commit that pinned the bad image. The revert re-pins the previous `newTag` and `digest`, which still exist in GHCR. It touches only `k8s/`, so CI does not run; the manifests workflow validates it. Then sync the Application as above.
+**Restore the exact previous image** (fastest, no rebuild). Revert the `deploy:` commit that pinned the bad image. The revert re-pins the previous `newTag` and `digest`. It touches only `k8s/`, so CI does not run, but the manifests workflow validates it on push. The deploy commit's message carries `[skip ci]`, and `git revert`'s default message would copy it and skip that validation too, so write your own message:
 
 ```bash
 git log --oneline -- k8s/kustomization.yaml | head -3   # find the bad "deploy: pin image ..." commit
-git revert <deploy-commit>
+git revert --no-commit <deploy-commit>
+git commit -m "revert: restore previous proxy image pin"
 git push origin main
 ```
 
-Confirm the restored pin matches the registry before syncing: the `digest:` in `k8s/kustomization.yaml` should equal the `docker-content-digest` GHCR returns for that tag.
+Before syncing, confirm GHCR still serves the restored digest itself (not what the tag points to now; a rebuild can move the tag while the old digest stays pullable). Expect `HTTP/2 200`:
+
+```bash
+IMAGE=basher83/tailnet-microservices/anthropic-oauth-proxy
+DIGEST=$(awk '/digest:/ {print $2}' k8s/kustomization.yaml)
+TOKEN=$(curl -s "https://ghcr.io/token?scope=repository:${IMAGE}:pull" | jq -r .token)
+curl -sI -H "Authorization: Bearer ${TOKEN}" \
+  -H 'Accept: application/vnd.oci.image.index.v1+json, application/vnd.oci.image.manifest.v1+json' \
+  "https://ghcr.io/v2/${IMAGE}/manifests/${DIGEST}" | head -1
+```
+
+One exception: reverting the *first* digest-pinned deploy commit restores a tag-only pin, because the commit before it had no `digest:`. In that case look up the previous tag's digest and pin it in the same revert commit, so the restored deploy is still pinned. Run this between `git revert --no-commit` and `git commit`, with `IMAGE` and `TOKEN` set as in the check above (it needs standalone `kustomize` and `kubectl`):
+
+```bash
+TAG=$(awk '/newTag:/ {print $2}' k8s/kustomization.yaml)   # after `git revert --no-commit`
+DIGEST=$(curl -sI -H "Authorization: Bearer ${TOKEN}" \
+  -H 'Accept: application/vnd.oci.image.index.v1+json, application/vnd.oci.image.manifest.v1+json' \
+  "https://ghcr.io/v2/${IMAGE}/manifests/${TAG}" | awk 'tolower($1) == "docker-content-digest:" {print $2}' | tr -d '\r')
+scripts/pin-image.sh k8s "$TAG" "$DIGEST"
+git add k8s/kustomization.yaml
+```
+
+That digest is whatever the tag points to now. It matches the image that ran before unless the tag was overwritten by a rebuild after that deploy.
 
 **Revert the code.** Revert the code commit on `main` and push. CI rebuilds the previous code and pins the new build. The rebuild is not bit-reproducible, so this produces a *new* digest, not the one that ran before. Then sync the Application as above.
 
