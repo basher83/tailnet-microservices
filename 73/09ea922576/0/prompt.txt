@@ -1,0 +1,1 @@
+Use the create tool to create small.txt containing the single word hello. Do not use bash.
