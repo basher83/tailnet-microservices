@@ -1,8 +1,8 @@
 {
   "version": 1,
   "cursors": {
-    "labelling_after": null,
-    "investigation_after": 58
+    "labelling_after": 103,
+    "investigation_after": 102
   },
   "issues": [
     {
@@ -10,6 +10,12 @@
       "state": "commented",
       "updated_at": "2026-12-06",
       "note": "Digest-pin CI sketch posted; .github changes out of scope for Repo Assist PRs. Re-engage only on new human activity."
+    },
+    {
+      "number": 102,
+      "state": "commented",
+      "updated_at": "2026-12-08",
+      "note": "Confirmed --all-targets clippy clean on main 8b07a76 after #97; remaining change is mise.toml (out of scope). Re-engage on human activity."
     }
   ],
   "fixes": [],
@@ -28,28 +34,17 @@
     },
     {
       "area": "build",
-      "checked_at": "2026-12-07",
-      "result": "rustc 1.100.1 clippy flags collapsible_if at services/oauth-proxy/src/main.rs:2553; CI on main still green (older stable).",
-      "follow_up": "Fix in a separate PR if CI starts failing on the new stable."
+      "checked_at": "2026-12-08",
+      "result": "cargo clippy --workspace --all-targets -D warnings clean on main 8b07a76 (clippy 1.100.1).",
+      "follow_up": "#102: add --all-targets in mise.toml (maintainer)."
     },
     {
       "area": "dependencies",
-      "checked_at": "2026-12-07",
-      "result": "Renovate owns deps; #89 cleared RUSTSEC-2026-0386 and yanked crates.",
+      "checked_at": "2026-12-08",
+      "result": "cargo audit clean except allowed pin-utils unmaintained warning (RUSTSEC-2026-0441); no open Renovate PRs.",
       "follow_up": null
     }
   ],
   "completed_actions": [],
-  "priorities": [
-    {
-      "task": 6,
-      "item": "auth mock-endpoint PR",
-      "note": "Maintain draft PR from branch repo-assist/test-auth-mock-token-endpoint."
-    },
-    {
-      "task": 5,
-      "item": "main.rs collapsible_if (clippy 1.100)",
-      "note": "Collapse nested if at services/oauth-proxy/src/main.rs:2553 into let-chain; mise pins rust=stable."
-    }
-  ]
+  "priorities": []
 }
