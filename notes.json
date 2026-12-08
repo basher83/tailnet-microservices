@@ -6,16 +6,16 @@
   },
   "issues": [
     {
-      "number": 58,
-      "state": "commented",
-      "updated_at": "2026-12-06",
-      "note": "Digest-pin CI sketch posted; .github changes out of scope for Repo Assist PRs. Re-engage only on new human activity."
-    },
-    {
       "number": 102,
       "state": "commented",
       "updated_at": "2026-12-08",
       "note": "Confirmed --all-targets clippy clean on main 8b07a76 after #97; remaining change is mise.toml (out of scope). Re-engage on human activity."
+    },
+    {
+      "number": 58,
+      "state": "commented",
+      "updated_at": "2026-12-08",
+      "note": "Maintainer PR #107 implements digest pinning. Re-engage only on new human activity."
     }
   ],
   "fixes": [],
@@ -24,12 +24,6 @@
       "area": "tests",
       "checked_at": "2026-12-07",
       "result": "anthropic-auth token.rs network tests replaced with loopback mocks (draft PR repo-assist/test-auth-mock-token-endpoint). Pool refresh mocks merged in #80.",
-      "follow_up": null
-    },
-    {
-      "area": "docs",
-      "checked_at": "2026-12-07",
-      "result": "token.rs module doc named console.anthropic.com; fixed in the same auth-mock PR.",
       "follow_up": null
     },
     {
@@ -42,6 +36,18 @@
       "area": "dependencies",
       "checked_at": "2026-12-08",
       "result": "cargo audit clean except allowed pin-utils unmaintained warning (RUSTSEC-2026-0441); no open Renovate PRs.",
+      "follow_up": null
+    },
+    {
+      "area": "docs",
+      "checked_at": "2026-12-08",
+      "result": "monitoring.md omitted quota_exhausted/permanent upstream error_type labels; draft PR repo-assist/basics-runbook-upstream-error-labels.",
+      "follow_up": null
+    },
+    {
+      "area": "performance",
+      "checked_at": "2026-12-08",
+      "result": "sse_inspect bounded to 8 KiB; per-failover parsed_body clone in proxy.rs negligible vs upstream latency. No change.",
       "follow_up": null
     }
   ],
