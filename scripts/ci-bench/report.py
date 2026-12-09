@@ -10,6 +10,7 @@ Reads the JSON files written by measure.sh, one per job, and writes:
 Exits 1 when a sanity check fails, so a broken bench cannot look like a result.
 """
 import json
+import random
 import re
 import statistics
 import sys
@@ -54,6 +55,33 @@ def fmt(v, unit):
     return f"{v:.0f} {unit}" if unit == "MB" else f"{v:.2f} {unit}"
 
 
+# A change smaller than this, with the whole 95% interval inside it, counts as "no meaningful change".
+EQUIVALENCE_PCT = 5.0
+BOOTSTRAP_RESAMPLES = 10000
+
+
+def bootstrap_ci(base, cand, seed=113):
+    """95% bootstrap interval for the % change in median (candidate vs baseline)."""
+    rng = random.Random(seed)
+    diffs = []
+    for _ in range(BOOTSTRAP_RESAMPLES):
+        b = statistics.median(rng.choices(base, k=len(base)))
+        c = statistics.median(rng.choices(cand, k=len(cand)))
+        diffs.append((c - b) / b * 100 if b else 0.0)
+    diffs.sort()
+    return diffs[int(0.025 * len(diffs))], diffs[int(0.975 * len(diffs)) - 1]
+
+
+def verdict(lo, hi):
+    if hi < 0:
+        return "lower (proven)"
+    if lo > 0:
+        return "higher (proven)"
+    if -EQUIVALENCE_PCT <= lo and hi <= EQUIVALENCE_PCT:
+        return f"no change beyond ±{EQUIVALENCE_PCT:.0f}% (proven)"
+    return "inconclusive"
+
+
 def summarize(rows):
     out = []
     for phase, key, label, unit in METRICS:
@@ -62,10 +90,10 @@ def summarize(rows):
             continue
         mb, mc = statistics.median(base), statistics.median(cand)
         change = (mc - mb) / mb * 100 if mb else 0.0
-        overlap = min(cand) <= max(base) and min(base) <= max(cand)
+        lo, hi = bootstrap_ci(base, cand)
         out.append(dict(label=label, unit=unit, n=(len(base), len(cand)), base=mb, cand=mc,
                         base_range=(min(base), max(base)), cand_range=(min(cand), max(cand)),
-                        change=change, overlap=overlap))
+                        change=change, ci=(lo, hi), verdict=verdict(lo, hi)))
     return out
 
 
@@ -166,14 +194,14 @@ def main():
         "then a warm job restoring that exact cache, both running the CI Test job's `mise run test` on `ubuntu-latest`.",
         f"- **Run:** {run_url} (attempt {rows[0]['attempt']}). Raw per-job JSON and light/dark SVG charts are in the `ci-bench-report` artifact.",
         "",
-        "| Metric | Baseline median (range) | Candidate median (range) | Change | Ranges overlap |",
-        "| --- | --- | --- | --- | --- |",
+        "| Metric | Baseline median (range) | Candidate median (range) | Change | 95% CI | Verdict |",
+        "| --- | --- | --- | --- | --- | --- |",
     ]
     for s in summary:
         lines.append(
             f"| {s['label']} | {fmt(s['base'], s['unit'])} ({fmt(s['base_range'][0], s['unit'])}–{fmt(s['base_range'][1], s['unit'])}) "
             f"| {fmt(s['cand'], s['unit'])} ({fmt(s['cand_range'][0], s['unit'])}–{fmt(s['cand_range'][1], s['unit'])}) "
-            f"| **{s['change']:+.1f}%** | {'yes' if s['overlap'] else 'no'} |"
+            f"| **{s['change']:+.1f}%** | {s['ci'][0]:+.1f}% to {s['ci'][1]:+.1f}% | {s['verdict']} |"
         )
     if summary:
         lines += ["", mermaid(summary)]
@@ -183,7 +211,9 @@ def main():
         "",
         "Test step = wall time of `mise run test`; compile = cargo's own `Finished` time; "
         "restored cache content = uncompressed `target/` plus cargo registry and git dirs after rust-cache restore. "
-        "Medians of small samples on shared runners: treat a change whose ranges overlap as unproven.",
+        f"95% CI = bootstrap interval ({BOOTSTRAP_RESAMPLES} resamples) for the % change in median. "
+        "A verdict is \"proven\" only when the whole interval is below 0, above 0, "
+        f"or inside ±{EQUIVALENCE_PCT:.0f}%; otherwise it is inconclusive and needs more reps.",
         "",
         "<!-- ci-bench-report -->",
     ]

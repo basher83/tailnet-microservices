@@ -17,9 +17,9 @@ on:
         type: string
         default: "CARGO_PROFILE_DEV_DEBUG=0"
       reps:
-        description: "Cold+warm job pairs per variant (1-10)"
+        description: "Cold+warm job pairs per variant (1-15)"
         type: number
-        default: 5
+        default: 10
       pr:
         description: "PR number to comment the report on (optional)"
         type: string
@@ -50,7 +50,7 @@ jobs:
         env:
           BASELINE: ${{ inputs.baseline || 'CARGO_PROFILE_DEV_DEBUG=2' }}
           CANDIDATE: ${{ inputs.candidate || 'CARGO_PROFILE_DEV_DEBUG=0' }}
-          REPS: ${{ inputs.reps || 5 }}
+          REPS: ${{ inputs.reps || 10 }}
           PR: ${{ inputs.pr || github.event.pull_request.number || '' }}
         run: |
           for spec in "$BASELINE" "$CANDIDATE"; do
@@ -61,7 +61,7 @@ jobs:
                 echo "::error::${pair%%=*} is not supported by this bench"; exit 1;; esac
             done
           done
-          [[ $REPS =~ ^([1-9]|10)$ ]] || { echo "::error::reps must be 1-10"; exit 1; }
+          [[ $REPS =~ ^([1-9]|1[0-5])$ ]] || { echo "::error::reps must be 1-15"; exit 1; }
           [[ -z $PR || $PR =~ ^[0-9]+$ ]] || { echo "::error::pr must be a number"; exit 1; }
           {
             echo "reps=$(seq -s, 1 "$REPS" | sed 's/^/[/;s/$/]/')"
