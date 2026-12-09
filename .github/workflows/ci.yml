@@ -31,9 +31,8 @@ on:
 
 env:
   CARGO_TERM_COLOR: always
-  # CI never debugs dev/test binaries; skipping debuginfo shrinks the
-  # rust-cache payload (~28%) and cold test builds (~11%); warm-cache
-  # test time is unchanged. Release profile is unaffected.
+  # CI never debugs dev/test binaries, so skip their debuginfo. Release
+  # profile is unaffected. Measured effect: run ci-bench.yml (see PR 113).
   # Evidence: docs/audits/CI_DEV_DEBUGINFO_2026-12-09.md
   CARGO_PROFILE_DEV_DEBUG: "0"
   REGISTRY: ghcr.io
