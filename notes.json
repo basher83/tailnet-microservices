@@ -1,8 +1,8 @@
 {
   "version": 1,
   "cursors": {
-    "labelling_after": 103,
-    "investigation_after": 102
+    "labelling_after": 114,
+    "investigation_after": 114
   },
   "issues": [
     {
@@ -10,22 +10,10 @@
       "state": "commented",
       "updated_at": "2026-12-08",
       "note": "Confirmed --all-targets clippy clean on main 8b07a76 after #97; remaining change is mise.toml (out of scope). Re-engage on human activity."
-    },
-    {
-      "number": 58,
-      "state": "commented",
-      "updated_at": "2026-12-08",
-      "note": "Maintainer PR #107 implements digest pinning. Re-engage only on new human activity."
     }
   ],
   "fixes": [],
   "checks": [
-    {
-      "area": "tests",
-      "checked_at": "2026-12-07",
-      "result": "anthropic-auth token.rs network tests replaced with loopback mocks (draft PR repo-assist/test-auth-mock-token-endpoint). Pool refresh mocks merged in #80.",
-      "follow_up": null
-    },
     {
       "area": "build",
       "checked_at": "2026-12-08",
@@ -39,18 +27,36 @@
       "follow_up": null
     },
     {
-      "area": "docs",
-      "checked_at": "2026-12-08",
-      "result": "monitoring.md omitted quota_exhausted/permanent upstream error_type labels; draft PR repo-assist/basics-runbook-upstream-error-labels.",
-      "follow_up": null
-    },
-    {
       "area": "performance",
       "checked_at": "2026-12-08",
       "result": "sse_inspect bounded to 8 KiB; per-failover parsed_body clone in proxy.rs negligible vs upstream latency. No change.",
       "follow_up": null
+    },
+    {
+      "area": "docs",
+      "checked_at": "2026-12-09",
+      "result": "#109 merged. anthropic-oauth-gateway.md metric names/labels and admin routes match source; generic-client-support.md has one stale test name (see priorities).",
+      "follow_up": null
+    },
+    {
+      "area": "tests",
+      "checked_at": "2026-12-09",
+      "result": "Auth (#92) and pool (#80) mock tests merged. provider crate root is types-only; no worthwhile gap found.",
+      "follow_up": null
+    },
+    {
+      "area": "repo_assist_prs",
+      "checked_at": "2026-12-09",
+      "result": "Open: #112 (drop uuid). #111 fallback issue superseded by maintainer PR #113. Monthly #81 update_issue call lacked issue_number; posted summary comment instead.",
+      "follow_up": "Always pass issue_number 81 to update_issue (limit 1 per run)."
     }
   ],
   "completed_actions": [],
-  "priorities": []
+  "priorities": [
+    {
+      "task": 7,
+      "item": "Fix stale test name in specs/generic-client-support.md R3",
+      "note": "inject_haiku_with_existing_system_gets_prefix -> inject_haiku_with_existing_string_system_gets_prefix (provider_impl.rs:637). Bundle with next spec cleanup."
+    }
+  ]
 }
