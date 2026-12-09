@@ -84,5 +84,6 @@ debuginfo shrinks the cache but barely helps compile time.
   `RUST_BACKTRACE`, and assertion messages still include the source location.
 - **One-time cache miss:** rust-cache hashes `CARGO_*` env vars into its key, so the
   first run after the change rebuilds from cold.
-- Hosted-runner timings were not measured; GitHub Actions numbers include cache
-  download and upload, which should benefit further from the smaller payload.
+- Hosted-runner timings were not measured by Repo Assist. Superseded: hosted
+  results come from the CI bench (see "Hosted-runner reproduction" above), and its
+  report, not this document's local table, is the hosted result.

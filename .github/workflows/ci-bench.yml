@@ -56,6 +56,9 @@ jobs:
           for spec in "$BASELINE" "$CANDIDATE"; do
             for pair in $spec; do
               [[ $pair =~ ^CARGO_[A-Z0-9_]+=[A-Za-z0-9_.-]*$ ]] || { echo "::error::invalid env pair: $pair"; exit 1; }
+              # rust-cache forces CARGO_INCREMENTAL=0 and caches only target/, so these would be mislabelled.
+              case ${pair%%=*} in CARGO_INCREMENTAL|CARGO_TARGET_DIR|CARGO_HOME)
+                echo "::error::${pair%%=*} is not supported by this bench"; exit 1;; esac
             done
           done
           [[ $REPS =~ ^([1-9]|10)$ ]] || { echo "::error::reps must be 1-10"; exit 1; }
@@ -156,9 +159,10 @@ jobs:
         id: report
         env:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          REPS: ${{ needs.plan.outputs.reps }}
         run: |
           set +e
-          python3 scripts/ci-bench/report.py results report "$RUN_URL"
+          python3 scripts/ci-bench/report.py results report "$RUN_URL" "$REPS"
           echo "status=$?" >> "$GITHUB_OUTPUT"
           cat report/summary.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Aggregate CI bench job results into a Markdown report and light/dark SVG charts.
 
-Usage: report.py <results-dir> <out-dir> <run-url>
+Usage: report.py <results-dir> <out-dir> <run-url> <planned-reps-json>
 
 Reads the JSON files written by measure.sh, one per job, and writes:
   summary.md    table, Mermaid chart and sanity checks (job summary and PR comment)
@@ -69,10 +69,15 @@ def summarize(rows):
     return out
 
 
-def sanity(rows, reps):
+def sanity(rows, planned_reps):
     checks = []
-    expected = 4 * reps
-    checks.append((len(rows) == expected, f"{len(rows)} of {expected} job results present"))
+    expected = {(p, v, r) for p in ("cold", "warm") for v in ("baseline", "candidate") for r in planned_reps}
+    present = {(r["phase"], r["variant"], r["rep"]) for r in rows}
+    missing = sorted(expected - present)
+    msg = f"{len(expected & present)} of {len(expected)} planned job results present"
+    if missing:
+        msg += "; missing: " + ", ".join(f"{p} {v} r{r}" for p, v, r in missing)
+    checks.append((not missing, msg))
     checks.append((all(r["exit_code"] == 0 for r in rows), "every `mise run test` passed"))
     warm = [r for r in rows if r["phase"] == "warm"]
     cold = [r for r in rows if r["phase"] == "cold"]
@@ -137,16 +142,19 @@ def svg(summary, theme, title):
 
 def main():
     results_dir, out_dir, run_url = sys.argv[1:4]
+    planned_reps = json.loads(sys.argv[4])
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     rows = load(results_dir)
     if not rows:
         (out / "summary.md").write_text(f"## CI bench\n\nNo job results found. Run: {run_url}\n")
         return 1
-    reps = max(r["rep"] for r in rows)
+    reps = len(planned_reps)
     env = {r["variant"]: r["env"] for r in rows}
     summary = summarize(rows)
-    checks = sanity(rows, reps)
+    checks = sanity(rows, planned_reps)
+    if not summary:
+        checks.append((False, "no metric has results for both variants"))
     ok = all(c for c, _ in checks)
 
     lines = [
@@ -167,7 +175,9 @@ def main():
             f"| {fmt(s['cand'], s['unit'])} ({fmt(s['cand_range'][0], s['unit'])}–{fmt(s['cand_range'][1], s['unit'])}) "
             f"| **{s['change']:+.1f}%** | {'yes' if s['overlap'] else 'no'} |"
         )
-    lines += ["", mermaid(summary), "", "### Sanity checks", ""]
+    if summary:
+        lines += ["", mermaid(summary)]
+    lines += ["", "### Sanity checks", ""]
     lines += [f"- {'✅' if c else '❌'} {msg}" for c, msg in checks]
     lines += [
         "",
@@ -180,8 +190,9 @@ def main():
     (out / "summary.md").write_text("\n".join(lines) + "\n")
     (out / "results.json").write_text(json.dumps(rows, indent=1) + "\n")
     title = f"{env.get('candidate', 'candidate')} vs {env.get('baseline', 'baseline')}"
-    for theme in THEMES:
-        (out / f"chart-{theme}.svg").write_text(svg(summary, theme, title))
+    if summary:
+        for theme in THEMES:
+            (out / f"chart-{theme}.svg").write_text(svg(summary, theme, title))
     return 0 if ok else 1
 
 
