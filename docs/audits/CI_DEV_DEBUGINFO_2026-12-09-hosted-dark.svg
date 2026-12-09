@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="420" viewBox="0 0 760 420" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" role="img" aria-label="Reduction versus debug=2: agent claim vs hosted-runner reproduction">
+<rect width="760" height="420" fill="#191919"/>
+<text x="20" y="30" font-size="16" font-weight="600" fill="#efefef">CARGO_PROFILE_DEV_DEBUG=0: claimed vs reproduced</text>
+<text x="20" y="50" font-size="12" fill="#9c9c9c">Reduction vs debug=2, % (higher is better). Hosted: median of 9 ubuntu-latest jobs per variant.</text>
+<rect x="20" y="64" width="12" height="12" rx="2" fill="#e76624"/><text x="38" y="74" font-size="12" fill="#efefef">Agent claim (its in-job bench)</text>
+<rect x="230" y="64" width="12" height="12" rx="2" fill="#338ced"/><text x="248" y="74" font-size="12" fill="#efefef">Hosted reproduction (this PR)</text>
+<line x1="190.0" y1="90" x2="190.0" y2="376" stroke="#333333" stroke-width="1"/>
+<text x="190.0" y="392" font-size="11" fill="#9c9c9c" text-anchor="middle">0%</text>
+<line x1="275.0" y1="90" x2="275.0" y2="376" stroke="#333333" stroke-width="1"/>
+<text x="275.0" y="392" font-size="11" fill="#9c9c9c" text-anchor="middle">10%</text>
+<line x1="360.0" y1="90" x2="360.0" y2="376" stroke="#333333" stroke-width="1"/>
+<text x="360.0" y="392" font-size="11" fill="#9c9c9c" text-anchor="middle">20%</text>
+<line x1="445.0" y1="90" x2="445.0" y2="376" stroke="#333333" stroke-width="1"/>
+<text x="445.0" y="392" font-size="11" fill="#9c9c9c" text-anchor="middle">30%</text>
+<line x1="530.0" y1="90" x2="530.0" y2="376" stroke="#333333" stroke-width="1"/>
+<text x="530.0" y="392" font-size="11" fill="#9c9c9c" text-anchor="middle">40%</text>
+<line x1="615.0" y1="90" x2="615.0" y2="376" stroke="#333333" stroke-width="1"/>
+<text x="615.0" y="392" font-size="11" fill="#9c9c9c" text-anchor="middle">50%</text>
+<line x1="700.0" y1="90" x2="700.0" y2="376" stroke="#333333" stroke-width="1"/>
+<text x="700.0" y="392" font-size="11" fill="#9c9c9c" text-anchor="middle">60%</text>
+<text x="180" y="122" font-size="12" fill="#efefef" text-anchor="end">Cold target/ size</text>
+<path d="M190,104 h483.9 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-483.9 z" fill="#e76624"/>
+<text x="683.9" y="116" font-size="11" fill="#efefef">57.4%</text>
+<path d="M190,122 h483.9 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-483.9 z" fill="#338ced"/>
+<text x="683.9" y="134" font-size="11" fill="#efefef">57.4%</text>
+<text x="180" y="178" font-size="12" fill="#efefef" text-anchor="end">rust-cache payload</text>
+<path d="M190,160 h358.1 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-358.1 z" fill="#e76624"/>
+<text x="558.1" y="172" font-size="11" fill="#efefef">42.6%</text>
+<path d="M190,178 h232.3 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-232.3 z" fill="#338ced"/>
+<text x="432.3" y="190" font-size="11" fill="#efefef">27.8%</text>
+<text x="180" y="234" font-size="12" fill="#efefef" text-anchor="end">Cold test step</text>
+<path d="M190,216 h132.0 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-132.0 z" fill="#e76624"/>
+<text x="332.0" y="228" font-size="11" fill="#efefef">16.0%</text>
+<path d="M190,234 h92.1 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-92.1 z" fill="#338ced"/>
+<text x="292.1" y="246" font-size="11" fill="#efefef">11.3%</text>
+<text x="180" y="290" font-size="12" fill="#efefef" text-anchor="end">Warm test compile</text>
+<path d="M190,272 h242.5 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-242.5 z" fill="#e76624"/>
+<text x="442.5" y="284" font-size="11" fill="#efefef">29.0%</text>
+<path d="M190,290 h32.6 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-32.6 z" fill="#338ced"/>
+<text x="232.6" y="302" font-size="11" fill="#efefef">4.3%</text>
+<text x="180" y="346" font-size="12" fill="#efefef" text-anchor="end">Warm test step</text>
+<path d="M190,328 h227.2 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-227.2 z" fill="#e76624"/>
+<text x="427.2" y="340" font-size="11" fill="#efefef">27.2%</text>
+<rect x="190" y="346" width="2" height="16" fill="#338ced"/>
+<text x="196.0" y="358" font-size="11" fill="#efefef">0.0%</text>
+<line x1="190" y1="90" x2="190" y2="376" stroke="#9c9c9c" stroke-width="1"/>
+<text x="20" y="406" font-size="11" fill="#9c9c9c">Bench: actions/runs/48229840192 (3 attempts). Claim: issue #111. Payload = rust-cache upload bytes; claim measured pruned target/ MB.</text>
+</svg>
