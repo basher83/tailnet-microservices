@@ -31,6 +31,10 @@ on:
 
 env:
   CARGO_TERM_COLOR: always
+  # CI never debugs dev/test binaries; skipping debuginfo shrinks the
+  # rust-cache and test link time. Release profile is unaffected.
+  # Evidence: docs/audits/CI_DEV_DEBUGINFO_2026-12-09.md
+  CARGO_PROFILE_DEV_DEBUG: "0"
   REGISTRY: ghcr.io
   IMAGE_NAME: ${{ github.repository }}/anthropic-oauth-proxy
 

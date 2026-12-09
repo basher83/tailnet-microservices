@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="500" viewBox="0 0 760 500" font-family="Helvetica,Arial,sans-serif">
+<rect width="760" height="500" fill="#ffffff"/>
+<text x="20" y="32" font-size="18" font-weight="bold" fill="#1f2328">CI Test job: CARGO_PROFILE_DEV_DEBUG=0 (median of 3, lower is better)</text>
+<text x="20" y="54" font-size="12" fill="#57606a">cargo test --workspace, CARGO_INCREMENTAL=0, 4 vCPU runner, rustc 1.100.1. Release profile unchanged.</text>
+<rect x="20" y="66" width="12" height="12" fill="#8c959f"/><text x="38" y="77" font-size="12" fill="#1f2328">baseline (debug=2)</text>
+<rect x="170" y="66" width="12" height="12" fill="#1a7f37"/><text x="188" y="77" font-size="12" fill="#1f2328">debug=0 in CI</text>
+<text x="20" y="122" font-size="13" fill="#1f2328">rust-cache target size</text>
+<rect x="230" y="106" width="400.0" height="20" fill="#8c959f" rx="2"/>
+<text x="636.0" y="121" font-size="12" fill="#1f2328">937 MB</text>
+<rect x="230" y="130" width="229.7" height="20" fill="#1a7f37" rx="2"/>
+<text x="465.7" y="145" font-size="12" fill="#1f2328">538 MB</text>
+<text x="740" y="134" font-size="16" font-weight="bold" text-anchor="end" fill="#1a7f37">-43%</text>
+<text x="20" y="192" font-size="13" fill="#1f2328">Cold target/ size</text>
+<rect x="230" y="176" width="400.0" height="20" fill="#8c959f" rx="2"/>
+<text x="636.0" y="191" font-size="12" fill="#1f2328">1595 MB</text>
+<rect x="230" y="200" width="170.3" height="20" fill="#1a7f37" rx="2"/>
+<text x="406.3" y="215" font-size="12" fill="#1f2328">679 MB</text>
+<text x="740" y="204" font-size="16" font-weight="bold" text-anchor="end" fill="#1a7f37">-57%</text>
+<text x="20" y="262" font-size="13" fill="#1f2328">Warm-cache test compile</text>
+<rect x="230" y="246" width="400.0" height="20" fill="#8c959f" rx="2"/>
+<text x="636.0" y="261" font-size="12" fill="#1f2328">10.1 s</text>
+<rect x="230" y="270" width="284.0" height="20" fill="#1a7f37" rx="2"/>
+<text x="520.0" y="285" font-size="12" fill="#1f2328">7.2 s</text>
+<text x="740" y="274" font-size="16" font-weight="bold" text-anchor="end" fill="#1a7f37">-29%</text>
+<text x="20" y="332" font-size="13" fill="#1f2328">Warm-cache Test job</text>
+<rect x="230" y="316" width="400.0" height="20" fill="#8c959f" rx="2"/>
+<text x="636.0" y="331" font-size="12" fill="#1f2328">15.4 s</text>
+<rect x="230" y="340" width="291.2" height="20" fill="#1a7f37" rx="2"/>
+<text x="527.2" y="355" font-size="12" fill="#1f2328">11.2 s</text>
+<text x="740" y="344" font-size="16" font-weight="bold" text-anchor="end" fill="#1a7f37">-27%</text>
+<text x="20" y="402" font-size="13" fill="#1f2328">Cold Test job</text>
+<rect x="230" y="386" width="400.0" height="20" fill="#8c959f" rx="2"/>
+<text x="636.0" y="401" font-size="12" fill="#1f2328">71.2 s</text>
+<rect x="230" y="410" width="335.9" height="20" fill="#1a7f37" rx="2"/>
+<text x="571.9" y="425" font-size="12" fill="#1f2328">59.7 s</text>
+<text x="740" y="414" font-size="16" font-weight="bold" text-anchor="end" fill="#1a7f37">-16%</text>
+</svg>
