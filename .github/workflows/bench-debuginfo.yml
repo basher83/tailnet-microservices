@@ -1,0 +1,62 @@
+# TEMPORARY: A/B measurement for PR 113 (CARGO_PROFILE_DEV_DEBUG=0).
+# Remove before merge. Each matrix cell runs the real Test job steps
+# (checkout, mise, Swatinem/rust-cache, `mise run test`) twice: a cold
+# job with an empty cache that saves it, then a warm job that restores it.
+name: Bench debuginfo (temporary)
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/bench-debuginfo.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  cold:
+    name: cold ${{ matrix.variant }} r${{ matrix.rep }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [debug2, debug0]
+        rep: [1, 2, 3]
+    env:
+      CARGO_TERM_COLOR: always
+      # debug2 = Cargo's dev default (Cargo.toml sets no [profile.dev]).
+      CARGO_PROFILE_DEV_DEBUG: ${{ matrix.variant == 'debug0' && '0' || '2' }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4.3.0
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          prefix-key: bench-${{ github.run_id }}-${{ github.run_attempt }}
+          shared-key: ${{ matrix.variant }}-r${{ matrix.rep }}
+      - name: mise run test
+        run: mise run test
+      - name: target size
+        run: du -sm target | tee -a "$GITHUB_STEP_SUMMARY"
+
+  warm:
+    name: warm ${{ matrix.variant }} r${{ matrix.rep }}
+    needs: cold
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [debug2, debug0]
+        rep: [1, 2, 3]
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_PROFILE_DEV_DEBUG: ${{ matrix.variant == 'debug0' && '0' || '2' }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4.3.0
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          prefix-key: bench-${{ github.run_id }}-${{ github.run_attempt }}
+          shared-key: ${{ matrix.variant }}-r${{ matrix.rep }}
+          save-if: false
+      - name: mise run test
+        run: mise run test
