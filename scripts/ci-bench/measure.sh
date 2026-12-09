@@ -6,7 +6,7 @@
 set -euo pipefail
 phase=$1 variant=$2 rep=$3 spec=$4 cache_hit=$5 out=$6
 
-dir_mb() { du -scm "$@" 2>/dev/null | tail -1 | cut -f1; }
+dir_mb() { { du -scm "$@" 2>/dev/null || true; } | tail -1 | cut -f1; }
 cargo_home=${CARGO_HOME:-$HOME/.cargo}
 
 # Uncompressed size of what rust-cache restored (warm) or found (cold), before the build.
