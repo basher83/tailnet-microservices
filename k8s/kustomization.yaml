@@ -1,21 +1,22 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 images:
-  - name: ghcr.io/basher83/tailnet-microservices/anthropic-oauth-proxy
-    newTag: sha-2455e56
+- digest: sha256:4b89a0167aada5960873700686bc62c8f06c273b9dd55d056c3cf56fe7b372d8
+  name: ghcr.io/basher83/tailnet-microservices/anthropic-oauth-proxy
+  newTag: sha-7823682
 namespace: anthropic-oauth-proxy
 configMapGenerator:
-  - name: anthropic-oauth-proxy
-    files:
-      - config.toml
-    options:
-      labels:
-        app: anthropic-oauth-proxy
+- files:
+  - config.toml
+  name: anthropic-oauth-proxy
+  options:
+    labels:
+      app: anthropic-oauth-proxy
 resources:
-  - namespace.yaml
-  - serviceaccount.yaml
-  - pvc.yaml
-  - deployment.yaml
-  - service.yaml
-  - admin-service.yaml
-  - ingress.yaml
+- namespace.yaml
+- serviceaccount.yaml
+- pvc.yaml
+- deployment.yaml
+- service.yaml
+- admin-service.yaml
+- ingress.yaml
