@@ -11,7 +11,7 @@ The OAuth proxy was built to sit in front of Claude Code specifically. Claude Co
 
 Non-Claude-Code clients (forgeflare, curl, custom agents) send requests through the same proxy but produce different request shapes. Anthropic validates that Claude Max OAuth credentials are used exclusively by Claude Code, rejecting requests that don't match the expected shape. The validation goes beyond headers — there's likely request body fingerprinting (system field format, tool schemas, or other structural checks).
 
-Observed behavior during the investigation: the proxy injected Bearer token, user-agent, system prompt prefix, beta flags, and the browser-access header, but Anthropic still returned 400 with "This credential is only authorized for use with Claude Code." The proxy later also kept the Claude Code billing attribution marker used for Max-plan routing. Empirical testing isolated PascalCase Claude Code tool names as the remaining validation gate for generic clients that send tools.
+Observed behavior during the investigation: the proxy injected Bearer token, user-agent, system prompt prefix, beta flags, and the browser-access header, but Anthropic still returned 400 with "This credential is only authorized for use with Claude Code." The proxy later also sent the Claude Code billing attribution header used for Max-plan routing (retired 2026-09-23; see item 7 below). Empirical testing isolated PascalCase Claude Code tool names as the remaining validation gate for generic clients that send tools.
 
 ---
 
@@ -24,8 +24,9 @@ The proxy now injects the required Claude Code credential markers:
 3. `anthropic-dangerous-direct-browser-access: true` — injected
 4. `user-agent: claude-cli/2.1.332 (external, sdk-cli)` — injected; Anthropic enforces per-model Claude Code minimum versions on this header (bumped 2026-12-05, see `docs/audits/header-provenance.md`)
 5. `anthropic-version: 2023-06-01` — injected
-6. `x-anthropic-billing-header` — **not sent** (retired 2026-09-23; client-supplied values are stripped). Not used by the server for the per-model version floor, and not required for acceptance per the D003 A/B
-7. System prompt prefix: "You are Claude Code..." — injected for all requests with a string `model` field
+6. `x-app: cli` — injected to mirror genuine Claude Code wire behaviour (see `docs/audits/header-provenance.md`)
+7. `x-anthropic-billing-header` — **not sent** (retired 2026-09-23; client-supplied values are stripped). Not used by the server for the per-model version floor, and not required for acceptance per the D003 A/B
+8. System prompt prefix: "You are Claude Code..." — injected for all requests with a string `model` field
 
 Header provenance caveat: a Claude Code v2.1.132 local MITM capture saw the billing-header debug attribution line but did not see `x-anthropic-billing-header` on the actual `/v1/messages` request. As of 2.1.280 genuine Claude Code sends the attribution string as the first `system` block with conversation-derived `cch` and version suffix, not as a header. The proxy's header injection was removed on 2026-09-23 after a present/absent A/B returned 200 both ways (Lab Operations `incidents/2026/INC-2026-001/references/D003-attribution-decision.md`); mirroring the body-block fingerprint is rejected until something observably requires it.
 
@@ -69,7 +70,7 @@ Anthropic validates tool names against Claude Code's known PascalCase set (`Bash
 - The proxy should make any client's request look like a Claude Code request from Anthropic's perspective
 
 **R3. Haiku System Prompt Audit** (Resolved)
-- Haiku skip removed. `inject_system_prompt()` now applies to all models including Haiku, with explicit tests (`inject_haiku_gets_prefix`, `inject_haiku_case_insensitive`, `inject_haiku_with_existing_system_gets_prefix`).
+- Haiku skip removed. `inject_system_prompt()` now applies to all models including Haiku, with explicit tests (`inject_haiku_gets_prefix`, `inject_haiku_case_insensitive`, `inject_haiku_with_existing_string_system_gets_prefix`).
 
 **R4. System Field Format Handling** (Resolved)
 - Missing `system`: the gateway creates an array-format system prompt containing the required Claude Code prefix.
@@ -114,8 +115,9 @@ Client (forgeflare, curl, Claude Code)
     ▼
 AnthropicOAuthProvider::prepare_request()
     │
-    ├── inject: Bearer token, user-agent, beta flags, browser-access, billing attribution marker
-    ├── normalize: system prompt prefix for supported body shapes
+    ├── strip: client Authorization, x-api-key, x-anthropic-billing-header
+    ├── inject: Bearer token, user-agent, beta flags, browser-access, anthropic-version, x-app
+    ├── normalize: system prompt prefix for supported body shapes; sanitize Pi's documentation-routing hint
     ├── preserve: model, messages, tools, parameters, streaming flag
     │
     ▼
@@ -126,6 +128,6 @@ api.anthropic.com
 
 Implemented code:
 
-1. `services/oauth-proxy/src/provider_impl.rs` — `prepare_request` injects OAuth headers, required beta flags, the current billing attribution marker, and calls system prompt normalization for OAuth mode.
+1. `services/oauth-proxy/src/provider_impl.rs` — `prepare_request` strips client credentials and the retired billing header, injects OAuth headers and required beta flags, and calls system prompt normalization and sanitization for OAuth mode.
 2. `crates/anthropic-auth/src/constants.rs` — shared OAuth constants, including the Claude Code system prompt prefix.
 3. Tests cover required header injection, Haiku handling, string and array system prompts, cache-control preservation, and prefix de-duplication.
