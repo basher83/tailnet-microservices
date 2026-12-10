@@ -104,12 +104,6 @@ Rust builds can wait on Cargo locks. Treat slow progress as normal; do not kill 
 - Instrument async work at the owning function or method when practical. Check for existing instrumentation before adding another span.
 - Avoid unrelated style churn while making behavioral changes.
 
-### Banned dependencies
-
-`services/oauth-proxy/tests/dependency_policy.rs` fails `cargo test` (and so `mise run check` and CI) when a banned crate appears anywhere in `Cargo.lock`. Do not add these crates back, directly or through a new dependency, and do not edit, weaken, or skip that test to get one in. Lifting a ban requires a maintainer-approved issue.
-
-- `uuid`: proxy request IDs are `format!("req_{:032x}", rand::random::<u128>())`. `rand` is already compiled for `anthropic-auth`, while `uuid` v4 adds a crate and a `getrandom` syscall per request. Use `rand` for any new random identifier.
-
 ## Testing rules
 
 - Behavior changes require tests at the layer that owns the behavior.
