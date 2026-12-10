@@ -33,12 +33,6 @@
       "follow_up": null
     },
     {
-      "area": "docs",
-      "checked_at": "2026-12-09",
-      "result": "#109 merged. anthropic-oauth-gateway.md metric names/labels and admin routes match source; generic-client-support.md has one stale test name (see priorities).",
-      "follow_up": null
-    },
-    {
       "area": "tests",
       "checked_at": "2026-12-09",
       "result": "Auth (#92) and pool (#80) mock tests merged. provider crate root is types-only; no worthwhile gap found.",
@@ -49,14 +43,25 @@
       "checked_at": "2026-12-09",
       "result": "Open: #112 (drop uuid). #111 fallback issue superseded by maintainer PR #113. Monthly #81 update_issue call lacked issue_number; posted summary comment instead.",
       "follow_up": "Always pass issue_number 81 to update_issue (limit 1 per run)."
+    },
+    {
+      "area": "docs",
+      "checked_at": "2026-12-10",
+      "result": "Spec/runbook identifier sweep: only generic-client-support drift, fixed in draft PR (branch repo-assist/basics-generic-client-spec-drift).",
+      "follow_up": null
     }
   ],
   "completed_actions": [],
   "priorities": [
     {
+      "task": 6,
+      "item": "PR #112 (drop uuid) vs Renovate #116 (uuid bump)",
+      "note": "Overlap in Cargo.lock; if #116 merges first, rebase/merge main into #112 branch."
+    },
+    {
       "task": 7,
-      "item": "Fix stale test name in specs/generic-client-support.md R3",
-      "note": "inject_haiku_with_existing_system_gets_prefix -> inject_haiku_with_existing_string_system_gets_prefix (provider_impl.rs:637). Bundle with next spec cleanup."
+      "item": "Check anthropic-oauth-gateway.md drift",
+      "note": "specs/README.md marks it needs drift cleanup. Generic-client-support spec drift PR opened 2026-12-10."
     }
   ]
 }
