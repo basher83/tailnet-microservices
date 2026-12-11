@@ -33,7 +33,7 @@ dependencies = [
 name = "anthropic-auth"
 version = "0.1.0"
 dependencies = [
- "base64 0.22.1",
+ "base64 0.23.1",
  "rand 0.10.4",
  "reqwest",
  "serde",
