@@ -132,7 +132,7 @@ pub trait Provider: Send + Sync {
 ### Error Classification
 
 ```rust
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ErrorClassification {
     /// Transient error, retry on same account (via existing retry loop)
     Transient,
@@ -330,11 +330,12 @@ The gateway modifies both headers and body before forwarding.
 
 | Header | Value | Notes |
 |--------|-------|-------|
-| `Authorization` | `Bearer {access_token}` | From selected pool account. Client-provided Authorization is **ignored** (stripped before injection). |
-| `anthropic-beta` | `oauth-2025-04-20,interleaved-thinking-2025-05-14,context-management-2025-06-27` | Must include `oauth-2025-04-20` |
+| `Authorization` | `Bearer {access_token}` | From selected pool account. Client-provided `Authorization` and `x-api-key` are **ignored** (both stripped before injection). |
+| `anthropic-beta` | The 10 flags in `REQUIRED_BETA_FLAGS` (`provider_impl.rs`), starting `oauth-2025-04-20,interleaved-thinking-2025-05-14,context-management-2025-06-27,claude-code-20250219,…` | Must include `oauth-2025-04-20`. Mirrors Claude Code's beta set; see `docs/audits/anthropic-beta-flags.md` |
 | `anthropic-dangerous-direct-browser-access` | `true` | Required for OAuth |
 | `user-agent` | `claude-cli/2.1.332 (external, sdk-cli)` | Captured from Claude CLI traffic; the server enforces per-model Claude Code minimum versions on this header. See `docs/audits/header-provenance.md` |
 | `anthropic-version` | `2023-06-01` | API version |
+| `x-app` | `cli` | Sent by genuine Claude Code on every `/v1/messages` request. See `docs/audits/header-provenance.md` |
 | `x-anthropic-billing-header` | *(not sent; stripped if client-supplied)* | Injected May–September 2026 as an attribution marker. Retired 2026-09-23: genuine Claude Code never sends it as a header (2.1.280 sends the string as the first `system` block), and a present/absent A/B returned 200 both ways. See `docs/audits/header-provenance.md`. |
 
 Client-provided `anthropic-beta` values are merged (deduplicated) with the required set. No billing attribution is sent: the server does not use it for the per-model Claude Code version floor (that is `user-agent`), genuine Claude Code 2.1.280 sends the attribution as the first `system` block rather than a header with conversation-derived digests the proxy does not mirror, and the pre-specified present/absent A/B returned 200 both ways. Decision and evidence: Lab Operations `incidents/2026/INC-2026-001/references/D003-attribution-decision.md` (2026-09-23).
@@ -405,6 +406,8 @@ fn inject_system_prompt(body: &mut serde_json::Value) {
     }
 }
 ```
+
+After prefix injection, the gateway removes Pi's local documentation-routing hint (`Pi documentation (read only when…`) from string and text-block `system` content, because Anthropic's Max-plan classifier treats it as extra-usage traffic. See `docs/runbook/clients.md` for the supported prompt shapes and regression tests.
 
 ### Model Extraction
 
@@ -496,8 +499,9 @@ When `[oauth]` is absent, the gateway falls back to passthrough mode using `[[he
 | Variable | Description |
 |----------|-------------|
 | `CONFIG_PATH` | Config file path (existing) |
-| `LOG_LEVEL` | Logging verbosity (existing) |
+| `LOG_LEVEL` | Logging verbosity (existing; falls back to `RUST_LOG`, then `info`) |
 | `CREDENTIAL_FILE` | Override credential file path |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | Enables OpenTelemetry trace export when set |
 
 ---
 
@@ -573,12 +577,13 @@ The existing `/health` endpoint expands to include pool status:
 
 ```json
 {
-  "status": "healthy",
+  "status": "degraded",
   "mode": "anthropic",
   "uptime_seconds": 3600,
   "requests_served": 12345,
   "errors_total": 0,
   "pool": {
+    "status": "degraded",
     "accounts_total": 3,
     "accounts_available": 2,
     "accounts_cooling_down": 1,
@@ -611,6 +616,8 @@ Existing metrics are preserved. New metrics for OAuth:
 | `proxy_requests_total` | Counter | `status`, `method` (existing) |
 | `proxy_request_duration_seconds` | Histogram | `status` (existing) |
 | `proxy_upstream_errors_total` | Counter | `error_type` (existing) |
+| `proxy_build_info` | Gauge | `version` (always 1) |
+| `proxy_sse_uninspected_total` | Counter | none |
 | `pool_account_status` | Gauge | `account_id`, `status` |
 | `pool_failovers_total` | Counter | `from_account`, `reason` |
 | `pool_token_refreshes_total` | Counter | `account_id`, `result` |

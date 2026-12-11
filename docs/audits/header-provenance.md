@@ -301,6 +301,14 @@ These are not security issues (requests succeed) but are fidelity gaps if exact 
 > `[DEBUG] attribution header` line and the real on-wire `/v1/messages` headers and
 > diffs them against the proxy constants in `services/oauth-proxy/src/provider_impl.rs`.
 
+> **Update 2026-12-11 (`x-app` correction, no new capture).** The 2026-07-02 update above lists
+> `x-app: cli` as "still not injected". The gap closed the
+> same day: commit `438561d` ("inject x-app: cli to match genuine CC wire", 2026-07-02 13:14 -0400)
+> added the `X_APP` constant and injects it alongside the other Claude Code identity headers
+> (`provider_impl.rs`, `prepare_request`). The proxy has sent `x-app: cli` on every OAuth request
+> since. The 2026-07-02 text is left as written; `specs/anthropic-oauth-gateway.md` reflects the
+> current behavior.
+
 ---
 
 ## Sources reviewed
