@@ -57,7 +57,7 @@ jobs:
             for pair in $spec; do
               [[ $pair =~ ^CARGO_[A-Z0-9_]+=[A-Za-z0-9_.-]*$ ]] || { echo "::error::invalid env pair: $pair"; exit 1; }
               # rust-cache forces CARGO_INCREMENTAL=0 and caches only target/, so these would be mislabelled.
-              case ${pair%%=*} in CARGO_INCREMENTAL|CARGO_TARGET_DIR|CARGO_HOME)
+              case ${pair%%=*} in CARGO_INCREMENTAL|CARGO_BUILD_INCREMENTAL|CARGO_PROFILE_*_INCREMENTAL|CARGO_TARGET_DIR|CARGO_BUILD_TARGET_DIR|CARGO_HOME)
                 echo "::error::${pair%%=*} is not supported by this bench"; exit 1;; esac
             done
           done
@@ -108,7 +108,7 @@ jobs:
   warm:
     name: warm ${{ matrix.variant }} r${{ matrix.rep }}
     needs: [plan, cold]
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -144,7 +144,7 @@ jobs:
   report:
     name: Report
     needs: [plan, cold, warm]
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -171,7 +171,7 @@ jobs:
           path: report/
           retention-days: 90
       - name: Comment on PR
-        if: needs.plan.outputs.pr != ''
+        if: needs.plan.outputs.pr != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ needs.plan.outputs.pr }}

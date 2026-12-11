@@ -72,7 +72,12 @@ def bootstrap_ci(base, cand, seed=113):
     return diffs[int(0.025 * len(diffs))], diffs[int(0.975 * len(diffs)) - 1]
 
 
-def verdict(lo, hi):
+MIN_REPS_FOR_PROOF = 5
+
+
+def verdict(lo, hi, n):
+    if n < MIN_REPS_FOR_PROOF:
+        return f"inconclusive (n<{MIN_REPS_FOR_PROOF})"
     if hi < 0:
         return "lower (proven)"
     if lo > 0:
@@ -93,7 +98,7 @@ def summarize(rows):
         lo, hi = bootstrap_ci(base, cand)
         out.append(dict(label=label, unit=unit, n=(len(base), len(cand)), base=mb, cand=mc,
                         base_range=(min(base), max(base)), cand_range=(min(cand), max(cand)),
-                        change=change, ci=(lo, hi), verdict=verdict(lo, hi)))
+                        change=change, ci=(lo, hi), verdict=verdict(lo, hi, min(len(base), len(cand)))))
     return out
 
 
@@ -213,7 +218,7 @@ def main():
         "restored cache content = uncompressed `target/` plus cargo registry and git dirs after rust-cache restore. "
         f"95% CI = bootstrap interval ({BOOTSTRAP_RESAMPLES} resamples) for the % change in median. "
         "A verdict is \"proven\" only when the whole interval is below 0, above 0, "
-        f"or inside ±{EQUIVALENCE_PCT:.0f}%; otherwise it is inconclusive and needs more reps.",
+        f"or inside ±{EQUIVALENCE_PCT:.0f}%; otherwise, or with fewer than {MIN_REPS_FOR_PROOF} reps per variant, it is inconclusive and needs more reps.",
         "",
         "<!-- ci-bench-report -->",
     ]

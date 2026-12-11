@@ -60,7 +60,7 @@ All test runs passed in both variants.
 
 ## Variants considered
 
-Warm `--no-run` compile medians, same method:
+Warm `--no-run` compile medians from a separate set of local runs (not the raw runs above, which time the full warm Test job), same method:
 
 | Variant | Warm compile | Cached target |
 | --- | --- | --- |
