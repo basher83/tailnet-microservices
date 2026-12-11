@@ -172,12 +172,15 @@ jobs:
           retention-days: 90
       - name: Comment on PR
         if: needs.plan.outputs.pr != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        # Same-repo bot PRs (e.g. Dependabot) still get a read-only token. A
+        # failed comment must not skip the sanity check below.
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ needs.plan.outputs.pr }}
         run: gh api "repos/${{ github.repository }}/issues/$PR/comments" -F body=@report/summary.md --jq .html_url
       - name: Fail on sanity check
-        if: steps.report.outputs.status != '0'
+        if: ${{ !cancelled() && steps.report.outputs.status != '0' }}
         run: |
           echo "::error::report sanity checks failed; see the job summary"
           exit 1
