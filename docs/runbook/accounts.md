@@ -16,6 +16,8 @@ All admin commands below assume port-forwarding is active.
 
 Use this checklist to add an account, or to re-auth one that went `disabled`. Run every step in order, and don't skip the smoke test. Never print `/data/credentials.json` or any token.
 
+**macOS shortcut:** Run `mise run oauth:reauth` from the repository. It opens a loopback-only port-forward in your current Kubernetes context, starts the existing flow, and opens the provider sign-in page. It prints the local admin URL and new account ID. Use that address instead of `localhost:9090` below and skip the manual port-forward and start-flow steps (1 and 3). Approve in the browser and complete the existing manual exchange. The task doesn't read or submit the authentication code, remove any account, or restart the proxy. Leave it running until verification is done, then press Ctrl-C. It requires `kubectl`, `curl`, `jq`, and the macOS `open` command.
+
 1. **Port-forward the admin API.** This command blocks, so run it in its own terminal and leave it running until step 9:
 
    ```bash
