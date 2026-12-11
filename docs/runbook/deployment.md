@@ -8,6 +8,8 @@
 
 After a qualifying `main` image is pushed to GHCR, the deploy job runs `scripts/pin-image.sh`. It writes both the tag (`newTag`) and the pushed image's digest (`digest`) to `k8s/kustomization.yaml`, renders it, and fails unless the Deployment image is pinned to that digest. It then pushes a `[skip ci]` commit to `main`. A missing digest fails the job instead of creating a tag-only reference.
 
+`scripts/push-image-pin.sh` builds that commit on the current tip of `main`, not on the release commit, because a CI-only push can land while the image builds and its run will not pin. A rejected push is retried on the new tip, up to five attempts. If `main` already holds newer image inputs by then, the job stands down: that later run publishes and pins its own image, and an older pin must not overwrite it. If the newer run fails before publishing, the pin stays on the previous image until the next release input lands. A job that is still rejected after the last attempt fails, and re-running it is safe.
+
 The digest is the one `docker/build-push-action` reports: the OCI image index GHCR serves for the tag (one `linux/amd64` manifest plus a buildx attestation). A `sha-<7char>` tag can be overwritten by a rebuild of the same commit; the digest pins exactly the image the Docker job pushed.
 
 Changes under `k8s/` trigger the separate `.github/workflows/manifests.yml` workflow, which only renders and validates the manifests. A commit containing both runtime and Kubernetes changes triggers both workflows. Markdown-only changes trigger neither workflow.
