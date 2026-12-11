@@ -1,0 +1,41 @@
+{
+  "cli_version": "0.13.7",
+  "checkpoint_id": "57405d05614d",
+  "strategy": "manual-commit",
+  "branch": "claude/project-thread-1lro1d",
+  "checkpoints_count": 1,
+  "files_touched": [
+    ".github/workflows/repo-assist.lock.yml",
+    ".github/workflows/repo-assist.md"
+  ],
+  "sessions": [
+    {
+      "metadata": "/57/405d05614d/0/metadata.json",
+      "transcript": "/57/405d05614d/0/full.jsonl",
+      "compact_transcript": "/57/405d05614d/0/transcript.jsonl",
+      "content_hash": "/57/405d05614d/0/content_hash.txt",
+      "prompt": "/57/405d05614d/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 22,
+    "cache_creation_tokens": 138584,
+    "cache_read_tokens": 1289715,
+    "output_tokens": 3648,
+    "api_call_count": 11
+  },
+  "redaction": {
+    "replacements": 11,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 9,
+      "key_context": 2,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
