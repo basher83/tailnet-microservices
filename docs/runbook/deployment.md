@@ -4,7 +4,11 @@
 
 ## How Deployments Work
 
-Runtime-affecting commits to `main` trigger `.github/workflows/ci.yml`, which runs Rust lint, audit, test, and release build before building a container image and pushing it to GHCR as `sha-<7char>`. The deploy job then runs `scripts/pin-image.sh`, which writes both the tag (`newTag`) and the pushed image's digest (`digest`) to `k8s/kustomization.yaml`, renders the kustomization, and fails unless the Deployment image is pinned to that digest. It then pushes a `[skip ci]` commit to `main`. The job also fails if the Docker job reports no digest, rather than committing a tag-only reference.
+`.github/workflows/ci.yml` runs Rust lint, audit, test, release build and Docker validation for qualifying PRs and pushes. Passing CI is not permission to ship: a push to `main` publishes only if its full pushed range changes the Dockerfile, its context exclusions, the Cargo manifests or lockfile, the workspace crates, or the proxy service (Markdown files excepted, since the Docker context excludes them). A CI-only change still validates but does not publish. If Git cannot establish the range, the policy fails without publishing. A `v*` release tag may publish explicitly but does not update the Kubernetes pin.
+
+After a qualifying `main` image is pushed to GHCR, the deploy job runs `scripts/pin-image.sh`. It writes both the tag (`newTag`) and the pushed image's digest (`digest`) to `k8s/kustomization.yaml`, renders it, and fails unless the Deployment image is pinned to that digest. It then pushes a `[skip ci]` commit to `main`. A missing digest fails the job instead of creating a tag-only reference.
+
+`scripts/push-image-pin.sh` builds that commit on the current tip of `main`, not on the release commit, because a CI-only push can land while the image builds and its run will not pin. A rejected push is retried on the new tip, up to five attempts. If `main` already holds newer image inputs by then, the job stands down: that later run publishes and pins its own image, and an older pin must not overwrite it. If the newer run fails before publishing, or its push carried `[skip ci]`, the pin stays on the previous image until the next release input lands. A job that is still rejected after the last attempt fails, and re-running it is safe.
 
 The digest is the one `docker/build-push-action` reports: the OCI image index GHCR serves for the tag (one `linux/amd64` manifest plus a buildx attestation). A `sha-<7char>` tag can be overwritten by a rebuild of the same commit; the digest pins exactly the image the Docker job pushed.
 
@@ -36,6 +40,10 @@ runtime commit on main
   → CI docker job: build + push to ghcr.io (tagged sha-<7char>)
   → CI deploy job: pin kustomization.yaml newTag + digest, commit [skip ci]
   → ArgoCD: Application goes OutOfSync; manual sync promotes (see above)
+
+CI-only commit on main
+  → CI validation, including Docker build without push
+  → no image publication or Kubernetes image-pin change
 
 k8s-only commit on main
   → Kubernetes Manifests: render + validate
