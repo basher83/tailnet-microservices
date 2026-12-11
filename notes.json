@@ -1,7 +1,7 @@
 {
   "version": 1,
   "cursors": {
-    "labelling_after": 114,
+    "labelling_after": 128,
     "investigation_after": 114
   },
   "issues": [
@@ -12,7 +12,16 @@
       "note": "Confirmed --all-targets clippy clean on main 8b07a76 after #97; remaining change is mise.toml (out of scope). Re-engage on human activity."
     }
   ],
-  "fixes": [],
+  "fixes": [
+    {
+      "issue": 128,
+      "pr": null,
+      "branch": "repo-assist/fix-issue-128-ci-bench-report",
+      "status": "open",
+      "updated_at": "2026-12-11",
+      "note": "Draft PR: usable() filter, zero-baseline not measurable, warning banner, test_report.py + Report tests job. Item 3 stricter bar and MiB/time nits left to maintainer."
+    }
+  ],
   "checks": [
     {
       "area": "build",
@@ -21,21 +30,9 @@
       "follow_up": "#102: add --all-targets in mise.toml (maintainer)."
     },
     {
-      "area": "dependencies",
-      "checked_at": "2026-12-08",
-      "result": "cargo audit clean except allowed pin-utils unmaintained warning (RUSTSEC-2026-0441); no open Renovate PRs.",
-      "follow_up": null
-    },
-    {
       "area": "performance",
       "checked_at": "2026-12-08",
       "result": "sse_inspect bounded to 8 KiB; per-failover parsed_body clone in proxy.rs negligible vs upstream latency. No change.",
-      "follow_up": null
-    },
-    {
-      "area": "tests",
-      "checked_at": "2026-12-09",
-      "result": "Auth (#92) and pool (#80) mock tests merged. provider crate root is types-only; no worthwhile gap found.",
       "follow_up": null
     },
     {
@@ -49,15 +46,22 @@
       "checked_at": "2026-12-11",
       "result": "anthropic-oauth-gateway.md: header table, ErrorClassification derive, health example, metrics, env vars fixed in draft PR.",
       "follow_up": "Structure/Phases/Deployment sections still unchecked."
+    },
+    {
+      "area": "dependencies",
+      "checked_at": "2026-12-11",
+      "result": "Renovate active; #112 merged, #116 closed. No pending bundle work.",
+      "follow_up": null
+    },
+    {
+      "area": "tests",
+      "checked_at": "2026-12-11",
+      "result": "Added scripts/ci-bench/test_report.py (12 cases, mutation-checked) in #128 fix PR.",
+      "follow_up": null
     }
   ],
   "completed_actions": [],
   "priorities": [
-    {
-      "task": 6,
-      "item": "PR #112 (drop uuid) vs Renovate #116 (uuid bump)",
-      "note": "Overlap in Cargo.lock; if #116 merges first, rebase/merge main into #112 branch."
-    },
     {
       "task": 7,
       "item": "Finish anthropic-oauth-gateway.md drift",
