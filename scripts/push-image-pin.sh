@@ -11,7 +11,8 @@
 #
 # Usage: scripts/push-image-pin.sh <release-commit-sha> <digest>
 # Env:   PIN_ATTEMPTS (default 5), PIN_BACKOFF seconds (default 5),
-#        PIN_IMAGE (default scripts/pin-image.sh; tests substitute a stub).
+#        PIN_IMAGE, PIN_POLICY (default scripts/pin-image.sh and
+#        scripts/image-publication.sh; tests substitute stubs).
 # Needs: a full-history checkout with push credentials, and git user config.
 set -euo pipefail
 
@@ -32,7 +33,11 @@ tag="sha-${release::7}"
 here="$(cd "$(dirname "$0")" && pwd)"
 tools="$(mktemp -d)"
 trap 'rm -rf "$tools"' EXIT
-cp "$here/image-publication.sh" "$tools/"
+policy="${PIN_POLICY:-}"
+if [[ -z "$policy" ]]; then
+  cp "$here/image-publication.sh" "$tools/"
+  policy="$tools/image-publication.sh"
+fi
 pin="${PIN_IMAGE:-}"
 if [[ -z "$pin" ]]; then
   cp "$here/pin-image.sh" "$tools/"
@@ -47,7 +52,7 @@ for ((attempt = 1; ; attempt++)); do
     exit 1
   fi
   # Fails closed: a policy error stops the job rather than pinning.
-  newer="$("$tools/image-publication.sh" push refs/heads/main "$release" "$tip")"
+  newer="$("$policy" push refs/heads/main "$release" "$tip")"
   if [[ "$newer" == true ]]; then
     echo "Release $tag superseded: main has newer image inputs, whose run pins its own image."
     exit 0

@@ -60,6 +60,16 @@ git add .
 git commit -qm "manifest validation only"
 check false push refs/heads/main "$ci" "$(git rev-parse HEAD)"
 
+# Markdown is excluded from the Docker context and from CI triggers, so a
+# README under an image-input directory neither changes nor publishes the image.
+git reset -q --hard "$ci"
+mkdir -p crates/common services/oauth-proxy
+echo 'docs' >crates/common/README.md
+echo 'docs' >services/oauth-proxy/NOTES.md
+git add .
+git commit -qm "docs under image inputs"
+check false push refs/heads/main "$ci" "$(git rev-parse HEAD)"
+
 # Missing or invalid history must stop publication rather than guess.
 for before in '' "$(printf '%040d' 0)" "$(printf '%040d' 1)"; do
   if "$repo/scripts/image-publication.sh" push refs/heads/main "$before" "$ci" >out 2>err; then

@@ -115,4 +115,25 @@ git -C "$scratch/other" push -q -f origin HEAD:main
 if run_pin >/dev/null 2>&1; then fail "pinned a release missing from main"; fi
 [[ -z "$(pinned_tag)" ]] || fail "pinned a release missing from main"
 
+# 7. A docs-only push under an image-input directory starts no CI run and
+# publishes nothing, so it must not make the release stand down.
+setup
+echo '"$SCRATCH/advance.sh" crates/common/README.md; : >"$RACE"' >"$RACE"
+run_pin >/dev/null 2>&1 || fail "docs-only push under crates/ broke the pin push"
+[[ "$(pinned_tag)" == "sha-${release:0:7}" ]] || fail "docs-only push under crates/ suppressed the pin"
+
+# 8. Re-running a job whose pin already landed succeeds without a new commit.
+setup
+run_pin >/dev/null || fail "first pin failed"
+before="$(git --git-dir="$scratch/origin.git" rev-parse main)"
+run_pin >/dev/null || fail "re-run after a successful pin failed"
+[[ "$(git --git-dir="$scratch/origin.git" rev-parse main)" == "$before" ]] || fail "re-run added a commit"
+
+# 9. A policy error must stop the job, not be read as "not superseded".
+setup
+printf '#!/usr/bin/env bash\necho broken >&2\nexit 3\n' >"$scratch/broken-policy"
+chmod +x "$scratch/broken-policy"
+if PIN_POLICY="$scratch/broken-policy" run_pin >/dev/null 2>&1; then fail "policy error reported success"; fi
+[[ -z "$(pinned_tag)" ]] || fail "policy error still pinned"
+
 echo 'Image pin push tests passed'

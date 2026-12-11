@@ -24,9 +24,12 @@ done
 
 # Keep this inventory aligned with the builder's explicit COPY sources.
 # The Dockerfile and its context-exclusion rules also affect the image.
+# Markdown is excluded from the Docker context (.dockerignore) and from CI
+# triggers (paths-ignore), so it neither changes nor publishes an image.
 status=0
 git diff --no-ext-diff --no-renames --quiet "$before" "$after" -- \
-  Dockerfile .dockerignore Cargo.toml Cargo.lock crates/ services/oauth-proxy/ || status=$?
+  Dockerfile .dockerignore Cargo.toml Cargo.lock crates/ services/oauth-proxy/ \
+  ':(exclude)*.md' || status=$?
 case "$status" in
   0) echo false ;;
   1) echo true ;;
