@@ -395,7 +395,7 @@ async fn proxy_handler(
     State(state): State<AppState>,
     request: axum::http::Request<axum::body::Body>,
 ) -> Response {
-    let request_id = format!("req_{}", uuid::Uuid::new_v4().as_simple());
+    let request_id = format!("req_{:032x}", rand::random::<u128>());
     proxy::proxy_request(&state.proxy, request, request_id).await
 }
 
@@ -768,9 +768,15 @@ mod tests {
             "error response must include request_id"
         );
         let request_id = error["request_id"].as_str().unwrap();
+        let suffix = request_id
+            .strip_prefix("req_")
+            .unwrap_or_else(|| panic!("request_id must start with 'req_', got: {request_id}"));
         assert!(
-            request_id.starts_with("req_"),
-            "request_id must start with 'req_' prefix, got: {request_id}"
+            suffix.len() == 32
+                && suffix
+                    .bytes()
+                    .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b)),
+            "request_id must be req_ + 32 lowercase hex chars, got: {request_id}"
         );
     }
 
