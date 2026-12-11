@@ -72,6 +72,10 @@ kubeconform -summary -output json /tmp/rendered.yaml
 echo "Kubeconform validate: OK"
 """
 
+[tasks."oauth:reauth"]
+description = "Open the local admin tunnel and start browser reauthorization (macOS)"
+run = "bash scripts/oauth-reauth.sh"
+
 # Local/operator live gate. GitHub CI cannot run this because it needs
 # kube/Tailscale credentials; deterministic source gates remain in `ci`.
 [tasks."live:validate"]
