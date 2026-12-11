@@ -33,6 +33,11 @@ concurrency:
 
 timeout-minutes: 60
 
+# BYOK inference never reports AI Credits, so the guardrail charges each
+# agent run a 1K fallback estimate. The 5K default blocked the agent after
+# five runs in 24h (#115). 20K allows twenty.
+max-daily-ai-credits: 20K
+
 permissions:
   actions: read
   attestations: read

@@ -143,7 +143,7 @@ Note `/health` returns HTTP 200 whenever the listener is up, including with ever
 All log output is JSON. Key fields to filter on:
 
 - `message`: human-readable event description
-- `request_id`: `req_<uuid>` correlating a proxy request through its lifecycle
+- `request_id`: `req_<32 hex chars>` correlating a proxy request through its lifecycle
 - `error`: error message when something fails
 
 Set log verbosity via the `LOG_LEVEL` environment variable in the deployment. Accepts standard tracing directives: `error`, `warn`, `info`, `debug`, `trace`. Defaults to `info`.

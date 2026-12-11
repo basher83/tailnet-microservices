@@ -79,9 +79,33 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
       - run: mise run build:release
 
+  image_policy:
+    name: Image publication policy
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      publish: ${{ steps.policy.outputs.publish }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          fetch-depth: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && '0' || '1' }}
+      - run: scripts/test-image-publication.sh
+      - run: scripts/test-push-image-pin.sh
+      - id: policy
+        env:
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          publish=$(scripts/image-publication.sh "$EVENT" "$REF" "$BEFORE" "$AFTER")
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+
   docker:
     name: Docker
-    needs: [lint, audit, test, build]
+    needs: [lint, audit, test, build, image_policy]
     runs-on: ubuntu-latest
     outputs:
       digest: ${{ steps.build.outputs.digest }}
@@ -91,7 +115,7 @@ jobs:
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-        if: github.event_name == 'push'
+        if: needs.image_policy.outputs.publish == 'true'
         with:
           registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
@@ -110,7 +134,7 @@ jobs:
         id: build
         with:
           context: .
-          push: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) }}
+          push: ${{ needs.image_policy.outputs.publish == 'true' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
@@ -118,23 +142,20 @@ jobs:
 
   deploy:
     name: Update K8s Tag
-    needs: [docker]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [docker, image_policy]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.image_policy.outputs.publish == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-      - name: Pin image tag and digest
+        with:
+          # The pin is rebuilt on main's current tip, which may be past this commit.
+          fetch-depth: 0
+      - name: Pin image tag and digest on main
         env:
-          DIGEST: ${{ needs.docker.outputs.digest }}
-        run: scripts/pin-image.sh k8s "sha-${GITHUB_SHA::7}" "$DIGEST"
-      - env:
           DIGEST: ${{ needs.docker.outputs.digest }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add k8s/kustomization.yaml
-          git diff --cached --quiet && exit 0
-          git commit -m "deploy: pin image to sha-${GITHUB_SHA::7}@${DIGEST:0:19} [skip ci]"
-          git push
+          scripts/push-image-pin.sh "$GITHUB_SHA" "$DIGEST"

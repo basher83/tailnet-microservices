@@ -33,9 +33,6 @@ tracing-subscriber = { version = "0.3", features = ["json", "env-filter"] }
 # Serialization
 serde_json = "1"
 
-# Identifiers
-uuid = { version = "1", features = ["v4"] }
-
 # Metrics
 metrics = "0.24"
 metrics-exporter-prometheus = "0.18"

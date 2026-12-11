@@ -11,7 +11,10 @@
 FROM rust:1-bookworm@sha256:e8e9a26557403bec5a37ba8b0c3f57ec0992f984ade7dee820071ab418a86b85 AS builder
 
 WORKDIR /src
-COPY . .
+# Keep these builder inputs aligned with scripts/image-publication.sh.
+COPY Cargo.toml Cargo.lock ./
+COPY crates/ crates/
+COPY services/oauth-proxy/ services/oauth-proxy/
 
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/src/target \
