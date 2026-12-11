@@ -1,0 +1,41 @@
+{
+  "cli_version": "0.13.7",
+  "checkpoint_id": "1bb8e0191c5a",
+  "strategy": "manual-commit",
+  "branch": "claude/project-thread-lmjsh4",
+  "checkpoints_count": 11,
+  "files_touched": [
+    "scripts/test-image-publication.sh",
+    "scripts/test-push-image-pin.sh"
+  ],
+  "sessions": [
+    {
+      "metadata": "/1b/b8e0191c5a/0/metadata.json",
+      "transcript": "/1b/b8e0191c5a/0/full.jsonl",
+      "compact_transcript": "/1b/b8e0191c5a/0/transcript.jsonl",
+      "content_hash": "/1b/b8e0191c5a/0/content_hash.txt",
+      "prompt": "/1b/b8e0191c5a/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 98,
+    "cache_creation_tokens": 102136,
+    "cache_read_tokens": 3719492,
+    "output_tokens": 22746,
+    "api_call_count": 49
+  },
+  "redaction": {
+    "replacements": 14,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 14,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}

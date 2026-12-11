@@ -1,0 +1,41 @@
+lets get back to main
+
+---
+
+delete the old claude/project-thread-j464ej branch
+
+---
+
+delete the other merged local branches too, flag any that have edits
+
+---
+
+basher83-repo-maintainer-workflow: 7 commits ahead of main. It adds the repo-maintainer agentic workflow (5 files, about 3.4k lines). PR #78 was closed without merging, but the branch still exists on GitHub, so the work isn't lost - this pr was overriden by 79? pls verify first. entire branches are out of scope and to be left alone for this task. I should be clarified the task as worktree audit and clean up of work already on main or potentially in flight, or someother disposition flagged so that I may give guidance on status if I know it. basher83-openwiki-add-paths - so this commit is already on main? I'll address the other 14 next rd
+
+---
+
+delete repo-maintainer branch local and remote, basher83-openwiki-add-paths - does entire track this commit? I'm wondering where it came from as I don't remember it explictly
+
+---
+
+check the other repos pls
+
+---
+
+rebase each branch onto main and open PRs.
+
+---
+
+14 merged branches that are checked out in worktrees - right what are these again?
+
+---
+
+bb, Copilot or Antigravity all clear
+
+---
+
+Should I remove these six too? yes. there may be other open workers right now they can stay
+
+---
+
+/session-to-skill I want to turn this worktree triage into a skill
