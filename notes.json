@@ -46,9 +46,9 @@
     },
     {
       "area": "docs",
-      "checked_at": "2026-12-10",
-      "result": "Spec/runbook identifier sweep: only generic-client-support drift, fixed in draft PR (branch repo-assist/basics-generic-client-spec-drift).",
-      "follow_up": null
+      "checked_at": "2026-12-11",
+      "result": "anthropic-oauth-gateway.md: header table, ErrorClassification derive, health example, metrics, env vars fixed in draft PR.",
+      "follow_up": "Structure/Phases/Deployment sections still unchecked."
     }
   ],
   "completed_actions": [],
@@ -60,8 +60,8 @@
     },
     {
       "task": 7,
-      "item": "Check anthropic-oauth-gateway.md drift",
-      "note": "specs/README.md marks it needs drift cleanup. Generic-client-support spec drift PR opened 2026-12-10."
+      "item": "Finish anthropic-oauth-gateway.md drift",
+      "note": "2026-12-11 draft PR (branch repo-assist/basics-oauth-gateway-spec-drift) fixed headers/health/metrics/env. Remaining: Project Structure tree, Phases, Deployment; then README status."
     }
   ]
 }
