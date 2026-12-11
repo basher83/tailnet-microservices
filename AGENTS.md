@@ -92,6 +92,12 @@ Validation escalation:
 
 Rust builds can wait on Cargo locks. Treat slow progress as normal; do not kill compiler or test processes solely because they are quiet.
 
+## Dependency decisions
+
+- Keep the external dependency footprint to what the task needs. Before adding a direct dependency (including build and dev dependencies), get explicit maintainer approval. Explain what it solves, why the standard library, local code, and existing dependencies are insufficient, and what it adds to the build or runtime footprint, transitive graph, security exposure, and ongoing maintenance.
+- Put that decision and its tradeoffs in the PR description. For removals, say what replaces the dependency and what behavior was verified to stay the same.
+- Routine updates to existing dependencies follow the normal review process. Call out relevant transitive additions or removals in the PR; those changes are not automatically blocked.
+
 ## Rust and API conventions
 
 - Follow rustfmt and Clippy with warnings denied.
