@@ -16,10 +16,10 @@
     {
       "issue": 128,
       "pr": null,
-      "branch": "repo-assist/fix-issue-128-ci-bench-report",
+      "branch": "repo-assist/fix-issue-128-ci-bench-report-b5fa9b8654ed3753",
       "status": "open",
-      "updated_at": "2026-12-11",
-      "note": "Draft PR: usable() filter, zero-baseline not measurable, warning banner, test_report.py + Report tests job. Item 3 stricter bar and MiB/time nits left to maintainer."
+      "updated_at": "2026-12-12",
+      "note": "Protected-file change (ci-bench.yml) filed as issue #130 instead of PR; branch pushed. Awaiting maintainer to open PR. Item 3 stricter bar left to maintainer."
     }
   ],
   "checks": [
@@ -30,22 +30,10 @@
       "follow_up": "#102: add --all-targets in mise.toml (maintainer)."
     },
     {
-      "area": "performance",
-      "checked_at": "2026-12-08",
-      "result": "sse_inspect bounded to 8 KiB; per-failover parsed_body clone in proxy.rs negligible vs upstream latency. No change.",
-      "follow_up": null
-    },
-    {
       "area": "repo_assist_prs",
       "checked_at": "2026-12-09",
       "result": "Open: #112 (drop uuid). #111 fallback issue superseded by maintainer PR #113. Monthly #81 update_issue call lacked issue_number; posted summary comment instead.",
       "follow_up": "Always pass issue_number 81 to update_issue (limit 1 per run)."
-    },
-    {
-      "area": "docs",
-      "checked_at": "2026-12-11",
-      "result": "anthropic-oauth-gateway.md: header table, ErrorClassification derive, health example, metrics, env vars fixed in draft PR.",
-      "follow_up": "Structure/Phases/Deployment sections still unchecked."
     },
     {
       "area": "dependencies",
@@ -58,14 +46,20 @@
       "checked_at": "2026-12-11",
       "result": "Added scripts/ci-bench/test_report.py (12 cases, mutation-checked) in #128 fix PR.",
       "follow_up": null
+    },
+    {
+      "area": "docs",
+      "checked_at": "2026-12-12",
+      "result": "anthropic-oauth-gateway.md drift pass finished: Structure tree, dep graph, Deployment section updated in draft PR (branch repo-assist/basics-oauth-gateway-structure-deploy); specs/README status updated.",
+      "follow_up": null
+    },
+    {
+      "area": "performance",
+      "checked_at": "2026-12-12",
+      "result": "No new measurable opportunity since 2026-12-08 check (sse_inspect bounded, failover clone negligible).",
+      "follow_up": null
     }
   ],
   "completed_actions": [],
-  "priorities": [
-    {
-      "task": 7,
-      "item": "Finish anthropic-oauth-gateway.md drift",
-      "note": "2026-12-11 draft PR (branch repo-assist/basics-oauth-gateway-spec-drift) fixed headers/health/metrics/env. Remaining: Project Structure tree, Phases, Deployment; then README status."
-    }
-  ]
+  "priorities": []
 }
