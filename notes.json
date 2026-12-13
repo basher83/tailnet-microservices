@@ -10,6 +10,12 @@
       "state": "commented",
       "updated_at": "2026-12-08",
       "note": "Confirmed --all-targets clippy clean on main 8b07a76 after #97; remaining change is mise.toml (out of scope). Re-engage on human activity."
+    },
+    {
+      "number": 129,
+      "state": "commented",
+      "updated_at": "2026-12-13",
+      "note": "AGENTS.md:132 item addressed by draft PR branch repo-assist/basics-agents-netdata-line. Remaining items need live/settings checks."
     }
   ],
   "fixes": [
@@ -36,28 +42,28 @@
       "follow_up": "Always pass issue_number 81 to update_issue (limit 1 per run)."
     },
     {
-      "area": "dependencies",
-      "checked_at": "2026-12-11",
-      "result": "Renovate active; #112 merged, #116 closed. No pending bundle work.",
-      "follow_up": null
-    },
-    {
-      "area": "tests",
-      "checked_at": "2026-12-11",
-      "result": "Added scripts/ci-bench/test_report.py (12 cases, mutation-checked) in #128 fix PR.",
-      "follow_up": null
-    },
-    {
-      "area": "docs",
-      "checked_at": "2026-12-12",
-      "result": "anthropic-oauth-gateway.md drift pass finished: Structure tree, dep graph, Deployment section updated in draft PR (branch repo-assist/basics-oauth-gateway-structure-deploy); specs/README status updated.",
-      "follow_up": null
-    },
-    {
       "area": "performance",
       "checked_at": "2026-12-12",
       "result": "No new measurable opportunity since 2026-12-08 check (sse_inspect bounded, failover clone negligible).",
       "follow_up": null
+    },
+    {
+      "area": "dependencies",
+      "checked_at": "2026-12-13",
+      "result": "Renovate #136 tokio, #137 base64 0.23 green. sha2 0.11 branch (no PR yet) passes anthropic-auth tests + workspace clippy locally; no duplicate digest crates.",
+      "follow_up": "Recommend approving sha2 0.11 in dashboard #2."
+    },
+    {
+      "area": "tests",
+      "checked_at": "2026-12-13",
+      "result": "Reviewed refresh.rs, sse_inspect_tests, pkce tests: thorough; no gap worth a PR.",
+      "follow_up": null
+    },
+    {
+      "area": "docs",
+      "checked_at": "2026-12-13",
+      "result": "Draft PR (branch repo-assist/basics-agents-netdata-line) applies maintainer #129 recommendation for AGENTS.md:132.",
+      "follow_up": "Other #129 items need live/settings checks (maintainer)."
     }
   ],
   "completed_actions": [],
