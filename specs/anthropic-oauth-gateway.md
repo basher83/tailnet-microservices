@@ -625,28 +625,33 @@ Existing metrics are preserved. New metrics for OAuth:
 
 ---
 
-## Project Structure (Target)
+## Project Structure
 
 ```text
 crates/
-  common/               # Shared types: error types (existing)
-  provider/             # NEW: Provider trait, ErrorClassification
-  anthropic-auth/       # NEW: OAuth PKCE, token refresh, credential storage
-  anthropic-pool/       # NEW: Subscription pool, round-robin, failover
+  common/               # Shared configuration/error support
+  provider/             # Provider trait, ErrorClassification, PassthroughProvider
+  anthropic-auth/       # OAuth PKCE, token exchange/refresh, credential storage
+  anthropic-pool/       # Subscription pool, round-robin, quota detection, cooldown, background refresh
 services/
-  oauth-proxy/          # Existing binary, upgraded
+  oauth-proxy/
     src/
-      main.rs           # Entry point (existing, extended)
-      config.rs         # Config (existing, extended with [oauth] section)
-      service.rs        # Service state machine (existing)
-      proxy.rs          # HTTP proxy (existing, call provider.prepare_request())
-      metrics.rs        # Metrics (existing, extended)
-      admin.rs          # NEW: Admin API routes
-      provider_impl.rs  # NEW: AnthropicProvider implementing Provider trait
-specs/
-  oauth-proxy.md              # Historical passthrough spec, preserved
-  anthropic-oauth-gateway.md  # This spec
+      main.rs           # Process assembly and listener startup
+      config.rs         # Config loading, [oauth]/[admin] sections, mode detection
+      service.rs        # Service lifecycle state machine
+      proxy.rs          # Proxy transaction loop: provider.prepare_request(), retry, failover, streaming
+      provider_impl.rs  # AnthropicOAuthProvider implementing Provider
+      admin.rs          # Admin API routes
+      metrics.rs        # Prometheus metrics
+      telemetry.rs      # OpenTelemetry span export (see otel-trace-instrumentation.md)
+      params.rs         # Content-free request-parameter span attributes
+      sse_inspect.rs    # Content-free inspection of the head of SSE responses
+    tests/              # INC-2026-001 request-mutation seam regression
 ```
+
+Most service tests live in each module's `tests` submodule or a sibling `*_tests.rs` file.
+
+See `specs/README.md` for the status of each spec.
 
 ### Crate Dependency Graph
 
@@ -656,16 +661,19 @@ oauth-proxy (binary)
   ├── provider          (trait definition)
   ├── anthropic-auth    (PKCE, token refresh, credentials)
   └── anthropic-pool    (pool state, selection, failover)
-        └── anthropic-auth
+        ├── anthropic-auth
+        └── provider
 ```
 
 ---
 
-## Deployment Changes
+## Deployment
+
+The manifests in `k8s/` are assembled by `k8s/kustomization.yaml` and synced by ArgoCD. Operator procedures live in `docs/runbook/`.
 
 ### PersistentVolumeClaim
 
-Credential file must survive pod restarts. Add a PVC mounted at `/data/`:
+The credential file must survive pod restarts. `k8s/pvc.yaml` defines the PVC, which the Deployment mounts at `/data/`:
 
 ```yaml
 apiVersion: v1
@@ -673,24 +681,29 @@ kind: PersistentVolumeClaim
 metadata:
   name: anthropic-oauth-credentials
   namespace: anthropic-oauth-proxy
+  labels:
+    app: anthropic-oauth-proxy
 spec:
-  accessModes: [ReadWriteOnce]
+  accessModes:
+    - ReadWriteOnce
   resources:
     requests:
       storage: 1Mi
 ```
 
-### ConfigMap Update
+Because the volume is `ReadWriteOnce` and PKCE state is in memory, the Deployment runs one replica with the `Recreate` strategy.
 
-Add `[oauth]` section to the existing ConfigMap. Backward compatible — removing the section reverts to passthrough mode.
+### ConfigMap
+
+Kustomize's `configMapGenerator` builds the `anthropic-oauth-proxy` ConfigMap from `k8s/config.toml`, which includes the `[oauth]` and `[admin]` sections. Removing `[oauth]` reverts to passthrough mode.
 
 ### Service (Admin)
 
-Optional second Service on port 9090 for admin API. Not exposed via Ingress. Accessible via `kubectl port-forward` or from within the cluster.
+`k8s/admin-service.yaml` defines the ClusterIP Service `anthropic-oauth-proxy-admin` on port 9090. It is not exposed through Ingress. Operators reach it with `kubectl port-forward` (see `docs/runbook/accounts.md`).
 
-### No Other Changes
+### Image
 
-Same Deployment, same Ingress, same MagicDNS hostname, same container image tag pattern. The binary detects its mode from config.
+`k8s/kustomization.yaml` pins the image by tag and digest. CI rewrites that pin on `main` after a release image is published. The binary detects its mode from config. The Ingress and MagicDNS hostname are unchanged.
 
 ---
 
