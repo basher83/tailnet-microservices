@@ -1,14 +1,18 @@
 ---
 type: integration contract
-title: Anthropic Client and Wire Contract
+title: Anthropic Client Compatibility Contract
 description: Defines Anthropic-compatible client setup, proxy-owned OAuth identity and body mutations, and safe checks that separate synthetic regressions from live upstream acceptance.
 tags: [anthropic, oauth, client compatibility, request contract]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-06T17:46:07.901Z
+    at: 2026-12-14T00:35:00.924Z
 sources:
+  - id: openwiki-source-ff41e795bd69490f19c541dd
+    resource: repo://.github/workflows/ci-failure-triage.lock.yml
   - id: openwiki-source-7e557f213bd767975baa4dce
     resource: repo://.github/workflows/ci-failure-triage.md
+  - id: openwiki-source-af524729ce28fd8758122104
+    resource: repo://.github/workflows/repo-assist.lock.yml
   - id: openwiki-source-05bdb3714010f18bcb185276
     resource: repo://.github/workflows/repo-assist.md
   - id: openwiki-source-ec4f1f87f5041613a707a769
@@ -45,9 +49,11 @@ sources:
     resource: repo://services/oauth-proxy/tests/inc_2026_001_seam.rs
   - id: openwiki-source-712e06938d93b80f1eb19575
     resource: repo://specs/generic-client-support.md
+  - id: openwiki-source-930a9e3e8f704b71c21551df
+    resource: repo://specs/openclaw-tool-rewrite.md
   - id: openwiki-source-041a906960c3a2419b4580ad
     resource: repo://specs/README.md
-generated: { by: "openwiki/0.9.0", at: "2026-12-06T17:46:07.901Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-14T00:35:00.924Z" }
 ---
 
 For changes to what OAuth mode sends upstream, start at [`AnthropicOAuthProvider::prepare_request`](../../services/oauth-proxy/src/provider_impl.rs). This is the mutation boundary: it owns credential replacement and compatibility edits; the [proxy handler](../../services/oauth-proxy/src/proxy.rs) owns HTTP forwarding and retries. A request that passes the local contract can still be rejected by Anthropic, and a live HTTP 200 does not tell you which plan paid for it.
@@ -55,6 +61,10 @@ For changes to what OAuth mode sends upstream, start at [`AnthropicOAuthProvider
 ## Supported client request shapes
 
 The gateway forwards the incoming path and query to the configured upstream. It is **not an OpenAI protocol translator or a local model catalogue**: model discovery is an upstream request, not a proxy-maintained list. Use Anthropic request shapes, especially `POST /v1/messages` for chat and bodyless `GET /v1/models` for model discovery. OpenAI-style `/chat/completions`, `/responses`, or `/models` are not remapped to Anthropic endpoints. See the [client runbook](../../docs/runbook/clients.md) for detailed setup and smoke procedures.
+
+### Pi: explicit Anthropic-compatible provider
+
+The [Pi runbook](../../docs/runbook/clients.md) uses a separate provider named `anthropic-proxy` with `type: anthropic`, a gateway base URL such as `https://gateway.example.invalid`, and the fake key `sk-ant-oat-proxy-placeholder`. The OAuth-looking key is a Pi/pi-ai **client-shaping hint**, not an upstream credential: it influences the headers and tool naming Pi emits, while the proxy replaces authentication. Select it explicitly with `--provider anthropic-proxy --model <model-id>`; redirecting Pi's built-in `anthropic` provider would change the default Anthropic route. The Pi configuration files are local to the client, not shipped repository configuration.
 
 ### Copilot Desktop: Anthropic custom provider
 
@@ -85,7 +95,11 @@ COPILOT_PROVIDER_MODEL_ID: claude-opus-5-5
 
 In gh-aw, `engine.model` compiles to `COPILOT_MODEL`; the committed workflows pair it with matching `COPILOT_PROVIDER_MODEL_ID`. BYOK uses environment configuration, with AWF's API-proxy sidecar holding the gateway address and rewriting the sandbox's base URL. Use a non-empty placeholder key: the sidecar refuses keyless upstreams, and a bare `-` breaks gh-aw YAML generation.
 
-**Catalogue configuration differs today.** [`ci-failure-triage.md`](../../.github/workflows/ci-failure-triage.md) explicitly sets `engine.model-catalog: false` to bypass gh-aw's OpenAI-style `/models` preflight, which otherwise fails with `catalog_unavailable` on this path (the workflow notes gh-aw v1.4.0+ is required). [`repo-assist.md`](../../.github/workflows/repo-assist.md) currently **omits** that setting. The client runbook recommends `model-catalog: false` for gh-aw generally, but that recommendation is not reflected in both workflows. Treat this as a runbook/workflow discrepancy to check when compiling or diagnosing repo-assist, not as evidence that every BYOK workflow disables the catalogue. This preflight is distinct from Desktop's supported `GET /v1/models`.
+**Keep inference, catalogue discovery, and evaluation separate.** The current [`ci-failure-triage.md`](../../.github/workflows/ci-failure-triage.md) and [`repo-assist.md`](../../.github/workflows/repo-assist.md) both omit `engine.model-catalog`; neither generated lock workflow contains a catalogue setting or explicit catalogue probe. The [client runbook](../../docs/runbook/clients.md) still recommends `model-catalog: false` to avoid an OpenAI-style `/models` probe. That recommendation is not the committed configuration, and absence of a generated probe is not proof about discovery inside the external runtime. When diagnosing `catalog_unavailable`, check the compiler/runtime version and actual requested path rather than assuming either workflow disables discovery. Anthropic bodyless `GET /v1/models` forwarding does not add OpenAI-style `/models` support or prove `POST /v1/messages` acceptance.
+
+The generated [triage workflow](../../.github/workflows/ci-failure-triage.lock.yml) and [repo-assist workflow](../../.github/workflows/repo-assist.lock.yml) preserve the matching `COPILOT_MODEL` / `COPILOT_PROVIDER_MODEL_ID` and Anthropic provider environment for the agent and provider configuration for detection. Their AWF configuration enables the API proxy and targets the gateway host. Do not infer the actual inference destination from `GH_AW_LLM_PROVIDER: github` alone: the provider environment and AWF target define this BYOK route.
+
+Both workflows also configure a **separate external evaluation judge**, outside the agent sandbox, for OpenAI `/v1/decisions`. The generated evaluation steps set `GH_AW_DECISIONS_BASE_URL: https://api.openai.com/v1`, provider `openai`, model `openai/gpt-6-luna`, and obtain a real evaluation credential from repository secrets (Codex key with OpenAI-key fallback). This is not Anthropic inference, a model-catalogue preflight, or traffic authenticated by the gateway's placeholder key. The source comments mention the OpenAI key; consult the generated steps for the actual secret-selection expression.
 
 ## Where the mutation contract applies
 
@@ -124,7 +138,7 @@ The pool selects round-robin among usable accounts and can refresh a near-expiry
 | `anthropic-version`, `anthropic-dangerous-direct-browser-access` | Overwrite with `2023-06-01` and `true`, respectively. |
 | `x-anthropic-billing-header` | Strip any client value and do not inject a replacement. The proxy does not synthesize the attribution system block observed in genuine Claude Code. |
 
-The identity and version values are source constants, not settings supplied by generic clients. The current User-Agent matches the **2026-12-05 on-wire capture of Claude Code 2.1.332**. The ten forced betas still mirror the 2.1.198 capture, in this implementation order:
+The identity and version values are source constants, not settings supplied by generic clients. Read audit entries as dated observations rather than current implementation descriptions: the provenance audit's **2026-12-11 correction** supersedes the July note that `x-app` was missing. Injection actually shipped on 2026-07-02, and the current provider and seam test both require `x-app: cli`. The current User-Agent matches the **2026-12-05 on-wire capture of Claude Code 2.1.332**. The ten forced betas still mirror the 2.1.198 capture, in this implementation order:
 
 ```text
 oauth-2025-04-20
@@ -147,7 +161,7 @@ The two additional flags seen in both 2.1.280 and 2.1.332, `thinking-binding-con
 
 Next, the Pi sanitizer checks only `system` strings and text blocks, not the user messages or tools. It removes the recognized Pi documentation-routing hint. For Pi 0.87.1's tagged shape it removes the matching `<docs>` element while keeping surrounding sections such as `<cwd>` and extension notes. For the older bare paragraph it retains the preceding text and the subsequent `Current date:` and `Current working directory:` lines, not the rest of the tail. Unmatched text is unchanged. If Pi alone starts getting an extra-usage 400 while a minimal client works, check the client version and whether the hint still matches before changing identity headers. The [client runbook](../../docs/runbook/clients.md) covers Pi's client-shaping placeholder and the observed prompt-layout regression.
 
-The provider otherwise leaves the JSON values for model, messages, tools, parameters, and `stream` alone; this is not byte-for-byte preservation of the serialized body. The [generic-client spec](../../specs/generic-client-support.md) records a tool-name compatibility fix made **client-side** for Forgeflare. [OpenClaw tool rewriting](../../specs/openclaw-tool-rewrite.md) is a [deferred draft](../../specs/README.md), not a supported proxy profile or a guarantee that arbitrary tool sets are accepted.
+The provider otherwise leaves the JSON values for model, messages, tools, parameters, and `stream` alone; this is not byte-for-byte preservation of the serialized body. The current [generic-client spec](../../specs/generic-client-support.md) explicitly limits its claims to local request handling: it does not establish arbitrary-client authorization or current Anthropic acceptance. There is no shipped tool-name mapping in this provider. [OpenClaw tool rewriting](../../specs/openclaw-tool-rewrite.md) is a [deferred draft](../../specs/README.md), not a supported proxy profile or a guarantee that arbitrary tool sets are accepted.
 
 ## Validate the right thing
 

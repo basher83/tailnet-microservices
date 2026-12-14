@@ -5,10 +5,12 @@ description: Explains how the proxy binary selects and assembles its provider, h
 tags: [runtime, architecture, kubernetes, tailscale, oauth]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-06T17:46:07.901Z
+    at: 2026-12-14T00:35:00.924Z
 sources:
   - id: openwiki-source-a68657f2e9f62ccb5e5dd7d1
     resource: repo://crates/anthropic-auth/src/credentials.rs
+  - id: openwiki-source-b1d6d4c402655017c5a9b1e7
+    resource: repo://crates/anthropic-auth/src/token.rs
   - id: openwiki-source-ec887a3675112afd94d6663b
     resource: repo://crates/anthropic-pool/src/pool.rs
   - id: openwiki-source-1b45624694f39f2a3c659d33
@@ -41,6 +43,8 @@ sources:
     resource: repo://services/oauth-proxy/src/config.rs
   - id: openwiki-source-d3bd7a03738f70416156dc9b
     resource: repo://services/oauth-proxy/src/main.rs
+  - id: openwiki-source-74ef110b1894f3dbb2c2d3b8
+    resource: repo://services/oauth-proxy/src/metrics.rs
   - id: openwiki-source-40df2f7564b01a441385749e
     resource: repo://services/oauth-proxy/src/provider_impl.rs
   - id: openwiki-source-d4f0ea705063a137812f11b7
@@ -53,7 +57,7 @@ sources:
     resource: repo://specs/operator-migration-addendum.md
   - id: openwiki-source-041a906960c3a2419b4580ad
     resource: repo://specs/README.md
-generated: { by: "openwiki/0.9.0", at: "2026-12-06T17:46:07.901Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-14T00:35:00.924Z" }
 ---
 
 `anthropic-oauth-proxy` is a single Tokio/Axum binary. It owns upstream request forwarding, serves health and metrics on the proxy listener, and can run an OAuth account-management listener in the same process. The Tailscale Operator, not the binary, owns tailnet exposure.
@@ -69,6 +73,12 @@ generated: { by: "openwiki/0.9.0", at: "2026-12-06T17:46:07.901Z" }
 [`Provider`](../../crates/provider/src/lib.rs) is the extension boundary for upstream auth: the router does not choose credentials per request. The proxy uses `needs_body()` to decide whether to parse request JSON, delegates request preparation and upstream error classification/reporting, and gets provider-specific status for `/health`. The OAuth implementation selects a pool account, replaces client auth with its Bearer token, and can rewrite request JSON.
 
 `needs_body()` is not an unconditional JSON requirement: empty `GET` and `HEAD` requests skip parsing even in OAuth mode. The proxy still calls `prepare_request` with `Value::Null`, so account selection and OAuth header injection still happen, while the outgoing body remains zero bytes. Non-empty `GET`/`HEAD` bodies still require valid JSON in OAuth mode, as do other methods; an empty `POST`, for example, fails locally with 400 before account selection. Passthrough skips JSON parsing and forwards the original body bytes. See [Proxy request workflow](../workflows/proxy-request.md) for detailed timeout, streaming, and failover branches.
+
+### Background refresh ownership
+
+The [refresh task](../../crates/anthropic-pool/src/refresh.rs) skips the immediate interval tick and first checks after `refresh_interval_secs` (300 seconds in the committed config), refreshing tokens expiring within `refresh_threshold_secs` (900 seconds). Each cycle snapshots the live pool IDs, so later enrollment is visible to refresh even though the proxy's startup failover budget stays fixed. It checks both available and cooling-down accounts, but skips disabled accounts and IDs without stored credentials.
+
+Permanent refresh rejection (HTTP 401/403 or OAuth `invalid_grant`, including HTTP 400) disables the account; transient failures leave its status unchanged for retry on a later cycle. Re-adding the same account ID returns it to available and resumes refresh. See [Account pool](../concepts/account-pool.md) for selection and account-state behavior. The task is spawned, not supervised or joined by the proxy server's shutdown path.
 
 ## Traffic boundaries in the committed deployment
 
@@ -95,6 +105,8 @@ sequenceDiagram
 | Data | [`tailscale` Ingress](../../k8s/ingress.yaml), prefix `/` → plain [proxy ClusterIP Service](../../k8s/service.yaml) `:80` → pod `:8080` | The Axum fallback proxies to the configured upstream (`https://api.anthropic.com` in the committed config). `max_connections` limits concurrent fallback handling, not the whole listener. |
 | Monitoring | Same proxy listener `:8080`; startup, readiness, and liveness probes use `/health`, and pod annotations advertise `/metrics` to Prometheus | `GET /health` returns HTTP 200 with JSON status, mode, uptime and counters, plus pool details in OAuth mode. It does not prove upstream reachability or usable accounts: an empty pool can report `unhealthy` with HTTP 200 while a valid proxy request fails with 503. `GET /metrics` renders Prometheus text. Both routes bypass the fallback concurrency limit and are also reachable through the Ingress prefix route, subject to tailnet access. |
 | Admin | Separate [admin ClusterIP Service](../../k8s/admin-service.yaml) `:9090` → separate Axum router on pod `:9090`; no Ingress backend | Lists accounts and pool state, enrolls accounts via PKCE, and removes accounts. These handlers share the live OAuth pool with the proxy. The router does not add request authentication, so restrict network access and use an authorized `kubectl port-forward` for operator work. The proxy router does not mount the admin handlers; an `/admin/...` URL sent there hits the upstream fallback, not the local admin API. |
+
+On each `/metrics` scrape, the handler waits at most **one second** for provider/pool health before rendering Prometheus text. A successful snapshot resynchronizes `pool_account_status` from the live pool, including changes made by refresh or admin operations, and zeroes all status series for previously reported accounts that have been removed. If pool health stalls (for example behind locks held during inline refresh), it logs a warning and serves the **last-published gauge values**, not a fresh account-state guarantee. Other recorded metrics still render. Unlike this bounded scrape lookup, `/health` directly awaits provider health without that one-second timeout; bypassing the fallback concurrency limit does not make it independent of pool locks. See the [handlers](../../services/oauth-proxy/src/main.rs) and [gauge synchronization](../../services/oauth-proxy/src/metrics.rs).
 
 The admin listener starts only inside the OAuth branch and only with `[admin].enabled = true` (default `false`; default address `0.0.0.0:9090`). It starts in its own task. A bind failure is logged without taking down the main listener, so a green proxy probe does not imply admin is reachable. See [OAuth enrollment](../workflows/oauth-enrollment.md).
 
@@ -124,4 +136,5 @@ In production, SIGINT or Unix SIGTERM causes `main` to send a one-shot notificat
 - Config tests cover CLI-over-env path selection, required fields and invalid values, OAuth precedence, and the credential-file override.
 - Router tests exercise a slow upstream with one proxy slot to check the monitoring bypass, and verify that OAuth health includes pool details. The admin-router test checks that `/v1/messages` returns 404 on the admin router; it is not an Ingress test.
 - [Bodyless-request integration tests](../../services/oauth-proxy/src/bodyless_and_rejection_tests.rs) verify empty OAuth `GET`/`HEAD` forwarding with account headers, bodyless `GET` failover, JSON validation for non-empty `GET`, and local rejection of empty `POST` before account selection.
+- Metrics tests exercise a stalled provider-health future and verify that scrapes still render existing series; live-pool tests verify gauge resynchronization after disabling and removing accounts. [Refresh tests](../../crates/anthropic-pool/src/refresh.rs) cover skipping disabled accounts, resuming after re-addition, refreshing cooling-down accounts, token persistence, permanent rejection, and transient failure.
 - State-model tests exercise the drain timeout, redundant shutdown, and terminal `Stopped` behavior. They do not send OS signals or test exporter flush. Check live routing and rollout behavior separately using [Deploy and roll back](../operations/deploy-and-roll-back.md) and [Diagnose the proxy](../operations/diagnose-the-proxy.md).

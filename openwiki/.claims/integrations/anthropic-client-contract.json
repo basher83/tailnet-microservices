@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:fcaf81e40a4471fd7eccdad36dcf596e762ff65e9e32dc4d0849ab64af778428",
+  "pageVersion": "sha256:dc09a5d284112ea3d85d765f9556f340cc94f148d17f3300cc76fc66b2ef0b3b",
   "claims": [
     {
       "id": "claim_a4b6c1bae0d9411c880ec7ea1f435ff2",
@@ -16,7 +16,7 @@
         },
         {
           "resource": "repo://services/oauth-proxy/src/proxy.rs",
-          "version": "repo-file-v1:sha256:178a9fa831680e5b9585f4e1924113ae471d67e9ed3ecd6b97c413e0fd02a489"
+          "version": "repo-file-v1:sha256:f5c55135dac495106729167631d3b69bea9b040e2677d8ab6c1cf1fc3dccc890"
         }
       ]
     },
@@ -33,11 +33,11 @@
           "version": "repo-lines-v1:sha256:2c81a599b25eff81bb98b67a2ed01ec4e73b848c4d363c7c03ca3e0ab3335eba:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ4MDc5NGE2MDA2MzNhZTY5ZGFlMWYzOThjYTk3ZTc5Yzg3NDc5ZDFjNjE3MDg0ZTRkMTgyODZmMTlkODFjMTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI1MGM5MGMzNzY4NDYyYjU4MWM0Y2NhYjRjZjdlNWU1NjViODIxMDFjMzU2MmJjMWI5OTFhN2QxNGI2OWIzZDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdkODgxMzliZjA2YjQ5ZjViNDgyMTUxOTNlZmYwZmQ5Mjc2NDc3OWIwZDFmNjRjYzQxYmZhZjE1YThiY2UzZTQifQ"
         },
         {
-          "resource": "repo://services/oauth-proxy/src/main.rs#L158-L177",
+          "resource": "repo://services/oauth-proxy/src/main.rs#L159-L178",
           "version": "repo-lines-v1:sha256:ed752f8e32e9df26c0bcfaa5c482926d7be8d3da030770e8c54f3aa619ce6d2a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkNWYxMjI0YzZkNDJlNjVhZWMzNmY2ZGNiMGIxNzZjYWQwYmNiNTQzZTVmMzcwMzM4ZDhmNjNmOTRkYTBlYzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY3ZDE5YTJlMWIzNmE1MDg2MTdjOWYzY2FjNDg3NTM0Mjg3M2Q5NGRhMGQzNmJiNmUxMjAzNTM1ZWFlN2VmMTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ4ZDRkZWFiZDQ0ZTU3NmU3OTlmMWJlODBhMzNmY2YwOWRkMWYwZDk2NTQxMzdjNDdhYzI5NDZiNTA4MGY0OWQifQ"
         },
         {
-          "resource": "repo://services/oauth-proxy/src/main.rs#L233-L236",
+          "resource": "repo://services/oauth-proxy/src/main.rs#L234-L237",
           "version": "repo-lines-v1:sha256:873931cb575a06ce89f9c1b8eb1b64e1ca1af73b1ed27b6f7d55f2dd55573715:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzYwOWFhOTFjODIwNDNiOWRmZjlkY2YzYmJkN2JlOGI3ZGE2M2IzNWViZjFiZWI2MWRhMTVmMmIzOWMyNzlmMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2Q5OWU3YzQ5NzEzYzMzNzY2NzcxMjkxZGJjY2MzNzY0YzQ5OTU3ZTk3ZTQ2ODI3ZTc4MjEzOWIzYWJmOTk0MiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGM3Zjc1NjA2MjAyMjI3OTcxNGVjOTk2YjdlMzY2N2U0MmRhNDBlZGY5MTkzMjQyNjA2M2IxMWQyZWY3YjA5ZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTlmNGEzNjk4YTZhNTZmNmUwZTQ3YjRmZmZmNzM3MDU2MjZkOWNlOTBkOGYxMjM3NTMzNzlmZWY4NGJjYTU3MSJ9"
         }
       ]
@@ -52,7 +52,7 @@
         },
         {
           "resource": "repo://services/oauth-proxy/src/proxy.rs",
-          "version": "repo-file-v1:sha256:178a9fa831680e5b9585f4e1924113ae471d67e9ed3ecd6b97c413e0fd02a489"
+          "version": "repo-file-v1:sha256:f5c55135dac495106729167631d3b69bea9b040e2677d8ab6c1cf1fc3dccc890"
         }
       ]
     },
@@ -80,7 +80,7 @@
         },
         {
           "resource": "repo://services/oauth-proxy/src/proxy.rs",
-          "version": "repo-file-v1:sha256:178a9fa831680e5b9585f4e1924113ae471d67e9ed3ecd6b97c413e0fd02a489"
+          "version": "repo-file-v1:sha256:f5c55135dac495106729167631d3b69bea9b040e2677d8ab6c1cf1fc3dccc890"
         }
       ]
     },
@@ -89,8 +89,8 @@
       "statement": "The pool selects usable accounts by round-robin scan and can refresh a near-expiry credential inline before giving it to the provider.",
       "evidence": [
         {
-          "resource": "repo://crates/anthropic-pool/src/pool.rs#L105-L222",
-          "version": "repo-lines-v1:sha256:d0b1cad2994a498d4eec04426ead4b6e7685296196a4b209a9322ae1a26de534:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMzY3OTA4YTI4N2JkYTA4Yjk2ZmIzOTIxYjhhYThlN2U0NzY1NWRjY2U0MWVmYTg3M2VjMjAwMmMxOWE5Yjg1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0ZTQ2MmJkODVlYTM1MjI4MjJhOWFkM2ViMjQwOTliMDMyYTFiNjI3YmVjZmQ3YzU4MzFlOTkyN2Q0YmFjNDBlIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI5OTliZGVmZWVhY2E2MzQwZTAyOTBkYzg2ZTg4OWM4OWQ1ZTE4OWFhNWJhNDRiNTg1YjNiNzA3MzRmNGE2MmQ4IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJjZjE1YTJhMzE4OTE1NmRmMzI1ZjA2NGJiMWM2YjQyMTJiMWZlOWIyMGE4YjE2NzJhM2ZlMGI5YmQ2NjBlMWMwIn0"
+          "resource": "repo://crates/anthropic-pool/src/pool.rs#L113-L248",
+          "version": "repo-lines-v1:sha256:920a9b8b61fc1f66842658d86f35110f216340e0600f55809de751dd09e05c6c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTM2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJjNjVjMTcwOTQyOThhODMxNWU3YTdmNWNlOGQ3OWNkM2ZhMDQyYzFhMDUxYmViYWVjNGRkNzY1NzBmMmI4YTEzIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0ZTQ2MmJkODVlYTM1MjI4MjJhOWFkM2ViMjQwOTliMDMyYTFiNjI3YmVjZmQ3YzU4MzFlOTkyN2Q0YmFjNDBlIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI5OTliZGVmZWVhY2E2MzQwZTAyOTBkYzg2ZTg4OWM4OWQ1ZTE4OWFhNWJhNDRiNTg1YjNiNzA3MzRmNGE2MmQ4IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJjZjE1YTJhMzE4OTE1NmRmMzI1ZjA2NGJiMWM2YjQyMTJiMWZlOWIyMGE4YjE2NzJhM2ZlMGI5YmQ2NjBlMWMwIn0"
         }
       ]
     },
@@ -100,7 +100,7 @@
       "evidence": [
         {
           "resource": "repo://crates/anthropic-pool/src/pool.rs",
-          "version": "repo-file-v1:sha256:b3492dba8688165af42f6575b69c2e4a7805ed5d70e5646b3de516a64e735dea"
+          "version": "repo-file-v1:sha256:0a378abfe42d80539daa18d0a1d80e0fa51cea408bdb250c23b8d8cb9f21f505"
         },
         {
           "resource": "repo://services/oauth-proxy/src/provider_impl.rs",
@@ -108,7 +108,7 @@
         },
         {
           "resource": "repo://services/oauth-proxy/src/proxy.rs",
-          "version": "repo-file-v1:sha256:178a9fa831680e5b9585f4e1924113ae471d67e9ed3ecd6b97c413e0fd02a489"
+          "version": "repo-file-v1:sha256:f5c55135dac495106729167631d3b69bea9b040e2677d8ab6c1cf1fc3dccc890"
         }
       ]
     },
@@ -158,7 +158,7 @@
       "evidence": [
         {
           "resource": "repo://docs/audits/anthropic-beta-flags.md",
-          "version": "repo-file-v1:sha256:8b8e5bd5464058f55ee6d27ccbd6aaf5916b9fd64fa0a389e6811f4ac20e24e9"
+          "version": "repo-file-v1:sha256:88ac6b8cec58d80dda5946dc8198c31347ffa32ced4fedfe6f682f54f8f5e2b2"
         },
         {
           "resource": "repo://docs/runbook/header-parity.md",
@@ -236,7 +236,7 @@
       "evidence": [
         {
           "resource": "repo://docs/audits/header-provenance.md",
-          "version": "repo-file-v1:sha256:7ff1b66e039dcb26acb5d0718f8e18062a128194202631aecccb16ce668ce8ee"
+          "version": "repo-file-v1:sha256:c04cbf25f65454adea5c4d3277ec5fcd258446d08036c481d685a99b42e2a2ac"
         },
         {
           "resource": "repo://docs/runbook/header-parity.md",
@@ -308,7 +308,7 @@
       "evidence": [
         {
           "resource": "repo://docs/runbook/clients.md",
-          "version": "repo-file-v1:sha256:04585f59262b96e9b32d51e714fa1381311763f9924a402474d5ef0f0ee60d4d"
+          "version": "repo-file-v1:sha256:26eff4dc45e6e30627419bac1d950b364269d79a5e33e7310c6bc58b760eb2a9"
         },
         {
           "resource": "repo://services/oauth-proxy/src/provider_impl.rs",
@@ -340,7 +340,7 @@
     },
     {
       "id": "claim_e909bcb4917647ddb4ef261c8c44c03a",
-      "statement": "Forgeflare's historical tool-name compatibility fix was client-side, while the proposed OpenClaw tool rewrite profile remains a deferred draft, not an implemented OAuth request transformation.",
+      "statement": "The shipped OAuth provider does not map tool names; OpenClaw tool rewriting remains a deferred draft rather than an implemented request profile. The current generic-client specification limits its conclusions to local request handling and does not establish arbitrary-client upstream authorization or current acceptance.",
       "evidence": [
         {
           "resource": "repo://services/oauth-proxy/src/provider_impl.rs#L99-L154",
@@ -348,11 +348,15 @@
         },
         {
           "resource": "repo://specs/README.md#L3-L7",
-          "version": "repo-lines-v1:sha256:b5ca5d66b8e8a9b15a693f2e76e07164dc5fc6c26af5b7c13ab9666d65d296fd:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjdhNGU4ZTBjMjcwYTYwYmM2MzYzMDk0Mzc2MTBhMzVmZWQ2OTYzOWVjYWUzMjAyNWZjZmRlNDRlYTg0YjBjZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjEyMzc1YjBmZGIxMTA2ZDk3MDdmODY4MjNlNzI5N2Y3NmM0MjU4NTRjNmNlYmQxZDRhOTQyM2VlNWIxZDZkOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjIsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjhhZjIwNDk3ZWJkODI4OGY0ZDIxYWE5ODM5Y2U2MDJkOTBkOWVhZDdkOWI2ZmRkOWI5MGRjNTU0OGI5OGM3NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjA1ZDJhMzA3ZjI4YzUyNWQyMThlNjEzN2I0NjkzNWFhMTFmNTY5N2UyNjBiODMzMGEzYjBiZTgyYjhhOWVjYiJ9"
+          "version": "repo-lines-v1:sha256:f689c62b23f23240c4ce56e25740e362de036a44131fde72e0baea0d3bc5a9d8:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjdhNGU4ZTBjMjcwYTYwYmM2MzYzMDk0Mzc2MTBhMzVmZWQ2OTYzOWVjYWUzMjAyNWZjZmRlNDRlYTg0YjBjZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjEyMzc1YjBmZGIxMTA2ZDk3MDdmODY4MjNlNzI5N2Y3NmM0MjU4NTRjNmNlYmQxZDRhOTQyM2VlNWIxZDZkOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjIsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjhhZjIwNDk3ZWJkODI4OGY0ZDIxYWE5ODM5Y2U2MDJkOTBkOWVhZDdkOWI2ZmRkOWI5MGRjNTU0OGI5OGM3NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjA1ZDJhMzA3ZjI4YzUyNWQyMThlNjEzN2I0NjkzNWFhMTFmNTY5N2UyNjBiODMzMGEzYjBiZTgyYjhhOWVjYiJ9"
         },
         {
-          "resource": "repo://specs/generic-client-support.md#L40-L54",
-          "version": "repo-lines-v1:sha256:588ba7f9a8f260406c73de823e19d213f87d0aa32f334365cfe65b3076ba954e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc2MTFkNzRlMTg3ZGNhZmZmZDE5ODUyYTc2NTQxMzNhYjkyNGRiNzk2YjQ1MGJkZDg4NTAzZWE3YzQ0OGJkNmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAyZGI5MTNkNmZiZjhiNmI4NjI4ZWE4ZDhmODI4MGFmNTQwYWY2OTY3M2I1ZDdkNGE3OTMwZTU0ZTI1YmQ0ZTAifQ"
+          "resource": "repo://specs/generic-client-support.md",
+          "version": "repo-file-v1:sha256:d33bc948d09fd1b63d865c532d6938beb9acfd4360f2ca0d6b80cc3227bbac31"
+        },
+        {
+          "resource": "repo://specs/openclaw-tool-rewrite.md#L1-L5",
+          "version": "repo-lines-v1:sha256:70bd13a2368266a5cbb707377bde0c09f4de8a98a279b5994870dcb42854635a:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmU4NTFkYzQxZmVkOGJlYTA5NTIyN2JhM2Y5OWI0MTg2NWZjNmQ0NDUxMmFlZjhkMTA2Nzc1ODdhZWVkYjNlZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTlmNWE5NDE1YTZhY2JmYjdkMTk5Mzc1YzQyNzliNTA1NWRhM2VmODYxM2VhZWVlMjY3YmZlMGM0MDczMGI5NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDAxZjJlYzE3NTkzYzEwNTRlYjQ2MzY3ZDg0NTNlZjI0YTE3M2NlOTZiNzExN2Q5MWY5YTY4ZDQ0ZmVmOGIwMSJ9"
         }
       ]
     },
@@ -393,7 +397,7 @@
       "statement": "Pi sanitizer cases are covered separately from the no-system D002 fixture, and service tests with a local upstream echo server check billing-header stripping and beta merging after forwarding through the handler.",
       "evidence": [
         {
-          "resource": "repo://services/oauth-proxy/src/main.rs#L2986-L3087",
+          "resource": "repo://services/oauth-proxy/src/main.rs#L3271-L3372",
           "version": "repo-lines-v1:sha256:e4b38cb6909cbef150904437d43110da729a94840df589164fb7a8fcd9b790c7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5MWNjNDA2ODdkMjQ0ZTlkYWY5MWNlZDQ2NTIzMjY1NjlhNGZiNmRmYzgxZDAzZmJlNzIzYTVlYTNjY2JlOWRmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0ODkzZjQwZTM3ODFlYjg5NmM4MmQwNDZhMDgwNjdhMTFlMzVjZGYyZjFkZmFmMjZmZWE5MGI4ZGI2Njc2NDEzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJmMmQ4MjhhMDM3YWMxYzgxNTM1YjFkNTUwMDgzMjMyM2JmYmI4NjZhM2EzZjg3ZTdhNjhjMTNhMmJhZTU2ZmZmIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJiMjBjNjcxYWVjNGMyOTJmYzFiYmQyNjg2NWMxZmNiNDY4MWUwZDlkMjg3ZDhhODNlOTIwNzcxZTgwMTg1Mzc2In0"
         },
         {
@@ -412,7 +416,7 @@
       "evidence": [
         {
           "resource": "repo://docs/runbook/clients.md",
-          "version": "repo-file-v1:sha256:04585f59262b96e9b32d51e714fa1381311763f9924a402474d5ef0f0ee60d4d"
+          "version": "repo-file-v1:sha256:26eff4dc45e6e30627419bac1d950b364269d79a5e33e7310c6bc58b760eb2a9"
         },
         {
           "resource": "repo://services/oauth-proxy/src/bodyless_and_rejection_tests.rs",
@@ -420,7 +424,7 @@
         },
         {
           "resource": "repo://services/oauth-proxy/src/proxy.rs",
-          "version": "repo-file-v1:sha256:178a9fa831680e5b9585f4e1924113ae471d67e9ed3ecd6b97c413e0fd02a489"
+          "version": "repo-file-v1:sha256:f5c55135dac495106729167631d3b69bea9b040e2677d8ab6c1cf1fc3dccc890"
         }
       ]
     },
@@ -446,37 +450,57 @@
     },
     {
       "id": "claim_1cedabefcc6d40efa02ff0d55065a881",
-      "statement": "The committed gh-aw BYOK workflows use engine.model with a matching COPILOT_PROVIDER_MODEL_ID and Anthropic provider environment configuration; AWF's API-proxy sidecar holds the gateway URL and rewrites the sandbox address. Their API key is a non-empty placeholder because the sidecar rejects keyless upstreams and OAuth mode strips client auth; a bare dash breaks gh-aw YAML generation.",
+      "statement": "The gh-aw workflow sources and generated agent steps align engine.model, COPILOT_MODEL, and COPILOT_PROVIDER_MODEL_ID with Anthropic BYOK provider environment; generated AWF configuration enables the API proxy targeting the gateway, whose address the sidecar holds and rewrites inside the sandbox. GH_AW_LLM_PROVIDER: github alone does not identify the inference destination. The nonempty API key is a placeholder because the sidecar rejects keyless upstreams and OAuth mode replaces client auth; a bare dash breaks gh-aw YAML generation.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/ci-failure-triage.md#L23-L64",
-          "version": "repo-lines-v1:sha256:4f35491e295fe1336226f21aafcc85b96039f85e4fd4e3f40bf379c1facee3b4:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1NTMyMDQ1ZjM3NTk3MWZhYzVjMjBlMGNiODVjODM4Yzk0YjU5MmJlMTNlZWM5YzY4MDczY2NjNDFlOTVhMDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxNzg5YWY3YjZhOGNiMWM5ZjE5MGRkM2RlYTRiY2JjYzI2Y2FhOWU4ZjYyNzJlYmU3N2JkYTY5NjNhNTY3ZWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQxYjAxNWU1YWMxM2U1Yzc5N2Q3MzQ2Y2E5NmJmMDU3MWZjMTQxYjc1N2Q2Yzc5ODlkYjQ2YWVkNTQ5MWZjYjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM4MmEyMDQxZmQ1YTEyYjdjYjVkNGM5MGIwZjI3YTZmODhhMzE5ZjZlZTRjOWQ0Njk5ZWRhN2IwZTM4Yjc0NDkifQ"
+          "resource": "repo://.github/workflows/ci-failure-triage.lock.yml#L1107-L1163",
+          "version": "repo-lines-v1:sha256:9276506cf2f0994ce35a0f44c08be7e28d9020a504ca7f32a8282d58951be37f:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY3NWE1ODZkMGExMDc4YzJiYjlkZjQxZGFiMGRmNmNiNDVhMGJmNTQ5ZTY3MWMxYzViMjVmN2M5MzFmMDYzZmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjljOTkwNjg1ZDI0MTM0ZGNiMDdiYWI0Yjc3MThlOWJjZjQwMDkwOGIyNTc2Zjg2OTgxNzBmZGIyNDY1YjE0ZWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcxY2M2MGFkZTQ4N2QzN2NmYzY1ODVmNzg4ZTE0MDZmMzBjZmE5YzAzM2UyYmMzNGRmOWIyZjM4NzA3NTMzZGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY0OTEwNjIzMTIwZmQ5NjYyNmQwMTRiZjk0YTMzZWFhN2E1YjVmZjg4OGY5NWMzN2E5ODk2MmRjY2EzMTgzM2YifQ"
         },
         {
-          "resource": "repo://.github/workflows/repo-assist.md#L47-L61",
+          "resource": "repo://.github/workflows/ci-failure-triage.md#L23-L61",
+          "version": "repo-lines-v1:sha256:31514f0f82258b84e029d35a1663f9d7d64ddef17f88c9625af01c43df964633:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1NTMyMDQ1ZjM3NTk3MWZhYzVjMjBlMGNiODVjODM4Yzk0YjU5MmJlMTNlZWM5YzY4MDczY2NjNDFlOTVhMDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxNzg5YWY3YjZhOGNiMWM5ZjE5MGRkM2RlYTRiY2JjYzI2Y2FhOWU4ZjYyNzJlYmU3N2JkYTY5NjNhNTY3ZWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQxYjAxNWU1YWMxM2U1Yzc5N2Q3MzQ2Y2E5NmJmMDU3MWZjMTQxYjc1N2Q2Yzc5ODlkYjQ2YWVkNTQ5MWZjYjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM4MmEyMDQxZmQ1YTEyYjdjYjVkNGM5MGIwZjI3YTZmODhhMzE5ZjZlZTRjOWQ0Njk5ZWRhN2IwZTM4Yjc0NDkifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/repo-assist.lock.yml#L1690-L1740",
+          "version": "repo-lines-v1:sha256:4132f0705b0a5f7b1ee1240e30f7fa5d1261c8ffc1edcb56a088bb1947cc8ee8:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdkMjA2MTUxZWE2MTBiYjRkNzEwM2FkZmJmOWU5ODkwYjJjMGIxZmMyODFiMmI0YjkyOTQ3ZjI1ZDFmMzkwMTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdiZTdlMDAyZGU1OTg2N2Q5MDNiNGNiNzkwNjBmMGVjODI3MDU4MjhjMzgxMTViMjY3ZDYxMDAzNGQxNjE2MmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhmYzg0ZGIzYzhjNzVhMTc0NDAxYWM4MDRkYzE5YTAxY2VkNTVkN2JlMjk0NDgyZjYyYWI1YzQyYjMyNGVkOTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBmMGRlNTI5NjE1YzQzYzgyMTlmNmZiNGEwM2ViMzY5Njk4ZjQyMDE3MDY5YTMzZGMyZWRkODA3Yzk2YTMxMTAifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/repo-assist.md#L61-L75",
           "version": "repo-lines-v1:sha256:67976fc49fa52ae0b6399e177c12d5478bac868b7900afe10d319ba85e00a515:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRjZDBkN2I2NGJjNDFmYWM3YmNmYTU1NDZlN2I1ZjNhYzUzZTk2MzNjYmFjMjgwOTRmMDdmOWI1YTRiNDY1MDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5YTc4MmIwYjg1ZTQ5YzYzMTUzOWMxNDM2NWQ4MjI4ZWVhNWQ2NGYwYzM1NjYyY2FjZTdhOGExM2EwMGIxODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjliZjA1ZjQ2MGRkOTQ4YjRlM2IzZTEwMDhmYTRiNTU3M2JjZTRiYWZjYTAzZDJhNWI3ZmYwZGJjZjBlMTUxZGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM5M2U1YWMyZDk5N2Q5NDMyNjVlZDgwYzZhNWQ1YWI0ODYyYWM5ZTc3MTY0YzFmOThhZTc5YWYzMWE5Nzc0ZGEifQ"
         },
         {
-          "resource": "repo://docs/runbook/clients.md#L86-L99",
-          "version": "repo-lines-v1:sha256:630dcb91a21263de8886c343bdf95ecf84d0a39365ee2a5ba990000aa61eec4f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxM2NlZDkxNmYyNWUyNjgzNjE3ODI4OGY5N2U3ODI1NmZhMGIzZTEzYTFiMjcwZjVlNGE2ZjgzZWRlYWVmYWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU5NzJkYzE2OTMyZTFhYTI4YTY1ZjUxNWE3ZWY3MjJjNzI1YzcyOWFkNjY3MDM1M2ZkODliNjg0YWMzOWEyMDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkzZDM4ZTEwZjZiN2QwNDMzZGI4MDY1ZDY3OTdhMWJhMTdiMjA3OWU1M2JjOTRmM2E0NDRlN2I1ZWU4YzI3ZjQifQ"
+          "resource": "repo://services/oauth-proxy/src/provider_impl.rs#L103-L120",
+          "version": "repo-lines-v1:sha256:eeaa3c5f48588a3de0840c03293fdcc585904c52f70d6136c781c82af84b67c6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZkZTc2MDRlZjE2NTUwNmRiOGY0YWExNTIxYWJkMDhjZDZkODUxNWM0NDkwNzFkNjlmYjEyNDJhMDgyNzFiNGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRlNTE2Zjc4NTAzYzNjOWFkODk5NzU4MDVjOGZiZDM3Mzc3YzBjNTFjZWQyMzI2MjBkZjZmZjAxMDcwZjRkYTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJlMjQwODhkYTg0N2U1YjEwMGFhZjMxZTIzZjE0MDBiMjdjNjJhMTE3NWFiNDU5MGYwMzA5ZjZlYjY0ZDRlOTAifQ"
         }
       ]
     },
     {
       "id": "claim_ac1b9a1fd8b4472ebbf934b70bcda66e",
-      "statement": "ci-failure-triage explicitly sets engine.model-catalog: false to avoid gh-aw's OpenAI-style /models preflight and notes gh-aw v1.4.0+ is needed, whereas repo-assist currently omits the setting despite the client runbook recommending it for gh-aw generally; Desktop's GET /v1/models validation is a different request.",
+      "statement": "Both current gh-aw workflow sources omit engine.model-catalog, and neither generated lock workflow contains an explicit catalogue setting or probe, despite the client runbook recommending model-catalog: false to avoid OpenAI-style /models discovery. This does not establish external-runtime discovery behavior; Anthropic GET /v1/models forwarding is a separate contract from /models and POST /v1/messages acceptance.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/ci-failure-triage.md#L44-L60",
-          "version": "repo-lines-v1:sha256:e1d7b72c2eb51f385600a36d1eb5a24fb46c413e10d980c97c0d63c67368ffb5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYwOTM5M2U5N2QzNzY2OGYyZTVhZDUxNzI0MjM0M2IwZGVjODU0Yjk0OGM1NDhmYzI3NmM0MDg0NGJkMDMyZDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ3ODI0NjczMjUzOWZhMDY1M2U2Y2JjNTY4Njk0YjU0MGIyYjE1Y2NjYWQ4OWE1ODE5Y2Q4MDUxYTUyMzI4ZDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYzNmY2MWIxNzcyMWU3NmI2N2MzOGIzODRkM2FhNzQwYmUxNDEzOWE4YmVlYTQ2N2Y2ZGZlMjI0ZjkxZDM4NjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAwZTZkYmU4ZWIzYTg5YmVlZTJjMzFhMTc4ZWI2MDllMDQ0ODE2OGQ0ZTFiZTliYmIyZDRjYTk4ZWQ1NDBmMTEifQ"
+          "resource": "repo://.github/workflows/ci-failure-triage.lock.yml",
+          "version": "repo-file-v1:sha256:65ffa76c1b782d7142dcc6bcdba00e5db375005e376303d6bbd364a519b8e0e6"
         },
         {
-          "resource": "repo://.github/workflows/repo-assist.md#L47-L65",
-          "version": "repo-lines-v1:sha256:1a7cfc16ef866c52d248a1eaf84bfaa95c41cf032b2d0601ada4a87fac3ef4dc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRjZDBkN2I2NGJjNDFmYWM3YmNmYTU1NDZlN2I1ZjNhYzUzZTk2MzNjYmFjMjgwOTRmMDdmOWI1YTRiNDY1MDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhhNjI1YzA5NTc5ODRlZWJlYjEzYmIxMTcxNWZkM2U4YzA4YTMzODUwYmRhMThhY2FlYjBiYTI4OTk3Y2MyODQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjliZjA1ZjQ2MGRkOTQ4YjRlM2IzZTEwMDhmYTRiNTU3M2JjZTRiYWZjYTAzZDJhNWI3ZmYwZGJjZjBlMTUxZGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUyNjY5OTNlZjAwY2Y5NGRmODRmNDBlN2UwZGZiOTU2NzA4MWFhNzdhNDE1YTgyYWUwMTA4YzIxODM4NmQ3N2YifQ"
+          "resource": "repo://.github/workflows/ci-failure-triage.md",
+          "version": "repo-file-v1:sha256:b607b402a7abe5c77409d10f5ee5db6010adfe366ea81456a3efad423aa398a4"
         },
         {
-          "resource": "repo://docs/runbook/clients.md#L79-L99",
-          "version": "repo-lines-v1:sha256:2a81e7d35f8ed6a0fdcf1cc0e0615d592e06ee5e54ecb63ac2e9b1293a3a9220:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxM2NlZDkxNmYyNWUyNjgzNjE3ODI4OGY5N2U3ODI1NmZhMGIzZTEzYTFiMjcwZjVlNGE2ZjgzZWRlYWVmYWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRiOTdlMzljNWM5NTdkN2Y0YTQ1ZmRkODczMWQ5MTgwMDlmMzY4ZmFlODk3ZjM0MjIxM2Y0YjZhNjljZGQwMTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkzZDM4ZTEwZjZiN2QwNDMzZGI4MDY1ZDY3OTdhMWJhMTdiMjA3OWU1M2JjOTRmM2E0NDRlN2I1ZWU4YzI3ZjQifQ"
+          "resource": "repo://.github/workflows/repo-assist.lock.yml",
+          "version": "repo-file-v1:sha256:bed69dfe92827efb1a8ef411c8eb643f70d5bd1d07813c2c0b2eab743253cd4b"
+        },
+        {
+          "resource": "repo://.github/workflows/repo-assist.md",
+          "version": "repo-file-v1:sha256:2e17603b364c679f41515c3cc754c6210c9ab30971ef490bc6c60d4640e1dbf6"
+        },
+        {
+          "resource": "repo://docs/runbook/clients.md#L75-L99",
+          "version": "repo-lines-v1:sha256:2408249085104d65482a0339ab41ea6dc4701ab925d84539db7e442a94698086:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxM2NlZDkxNmYyNWUyNjgzNjE3ODI4OGY5N2U3ODI1NmZhMGIzZTEzYTFiMjcwZjVlNGE2ZjgzZWRlYWVmYWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFkMDVhOTI2MTM2ZjU2N2M4NGY1MWJjZGNiMzZiZWJkNzZiNTM0NzkxYWQ4NDhlMzgxMzk4NTc2NjgwZDYxMjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkzZDM4ZTEwZjZiN2QwNDMzZGI4MDY1ZDY3OTdhMWJhMTdiMjA3OWU1M2JjOTRmM2E0NDRlN2I1ZWU4YzI3ZjQifQ"
+        },
+        {
+          "resource": "repo://services/oauth-proxy/src/proxy.rs",
+          "version": "repo-file-v1:sha256:f5c55135dac495106729167631d3b69bea9b040e2677d8ab6c1cf1fc3dccc890"
         }
       ]
     },
@@ -490,7 +514,7 @@
         },
         {
           "resource": "repo://services/oauth-proxy/src/proxy.rs",
-          "version": "repo-file-v1:sha256:178a9fa831680e5b9585f4e1924113ae471d67e9ed3ecd6b97c413e0fd02a489"
+          "version": "repo-file-v1:sha256:f5c55135dac495106729167631d3b69bea9b040e2677d8ab6c1cf1fc3dccc890"
         }
       ]
     },
@@ -510,7 +534,7 @@
       "evidence": [
         {
           "resource": "repo://docs/audits/header-provenance.md",
-          "version": "repo-file-v1:sha256:7ff1b66e039dcb26acb5d0718f8e18062a128194202631aecccb16ce668ce8ee"
+          "version": "repo-file-v1:sha256:c04cbf25f65454adea5c4d3277ec5fcd258446d08036c481d685a99b42e2a2ac"
         }
       ]
     },
@@ -520,17 +544,71 @@
       "evidence": [
         {
           "resource": "repo://docs/audits/anthropic-beta-flags.md",
-          "version": "repo-file-v1:sha256:8b8e5bd5464058f55ee6d27ccbd6aaf5916b9fd64fa0a389e6811f4ac20e24e9"
+          "version": "repo-file-v1:sha256:88ac6b8cec58d80dda5946dc8198c31347ffa32ced4fedfe6f682f54f8f5e2b2"
         },
         {
           "resource": "repo://docs/runbook/header-parity.md",
           "version": "repo-file-v1:sha256:0026b48edcf6481d0fdcc7ac7b3df62f18375ba3d39ebf7fceda8bcaee343174"
         }
       ]
+    },
+    {
+      "id": "claim_bde112b2d0104ff9b00f1f8055e19d6c",
+      "statement": "The Pi runbook configures a separate local anthropic-proxy provider of type anthropic, selected explicitly, with an OAuth-looking fake key that shapes Pi/pi-ai headers and tool naming rather than authenticating upstream; redirecting the built-in anthropic provider instead changes the default Anthropic route.",
+      "evidence": [
+        {
+          "resource": "repo://docs/runbook/clients.md#L5-L38",
+          "version": "repo-lines-v1:sha256:e9c5a0956ec0b0ed2be36dbd49947aaa7603fb9819ceb6f4f752d4ab0fa1cb75:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRmMjAzZDJhMDQwMDU5MWJiYzk3NjhmNGFiNWMxNzE1NTlkMGZhNGQzZDM5NzIzZTY4ZTg2ZmI1MzQ3OWQwZDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5YWI1YzFjNTYzMjRjMGQ4ZGUxYTJiNGYzZDYzMzM3N2U1YmViNDUyN2E5OWU4ZjBhOTFhOTNkOWIyNjgyMzYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQzZmUxYThlN2Q1MTJhZGYxZGZhMTMzNWE4OTVjYTg5NjYyMTg1NTU3YzRmNjFiYjlhNTdiZTU4YzEwMGI1NDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY2OTc5ZGRhOGFmYTIzMWU0MzJkM2NjZWIwNWEyZTI1ZWZkNmIyN2UyZTk0NzM5ZjI3Y2Q5OGI3Yjk0NmU3NDUifQ"
+        },
+        {
+          "resource": "repo://services/oauth-proxy/src/provider_impl.rs#L103-L120",
+          "version": "repo-lines-v1:sha256:eeaa3c5f48588a3de0840c03293fdcc585904c52f70d6136c781c82af84b67c6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZkZTc2MDRlZjE2NTUwNmRiOGY0YWExNTIxYWJkMDhjZDZkODUxNWM0NDkwNzFkNjlmYjEyNDJhMDgyNzFiNGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRlNTE2Zjc4NTAzYzNjOWFkODk5NzU4MDVjOGZiZDM3Mzc3YzBjNTFjZWQyMzI2MjBkZjZmZjAxMDcwZjRkYTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJlMjQwODhkYTg0N2U1YjEwMGFhZjMxZTIzZjE0MDBiMjdjNjJhMTE3NWFiNDU5MGYwMzA5ZjZlYjY0ZDRlOTAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_35f8263373014570bb147785c1d88a0c",
+      "statement": "Both gh-aw workflows configure an external evaluation judge for OpenAI /v1/decisions separately from sandboxed Anthropic BYOK inference. Their generated evaluation steps set the OpenAI base URL and provider, openai/gpt-6-luna model, and CODEX_API_KEY with OPENAI_API_KEY fallback, rather than using the gateway placeholder credential or model-discovery route.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/ci-failure-triage.lock.yml#L2336-L2353",
+          "version": "repo-lines-v1:sha256:d4b42c1a29e4cbd0dabe93f8472b03d42baf449aa2596d913d0471136b259854:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFlMjQ0NjA3ZWM4ZmVjNTg1OGU5OGI2OTc4N2VhZTAzMmJiNTA4NzBhNGZhN2M4MDk0NjcwOTA0MjRlY2FjY2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkMTVmYmFmNzcxZDU3NWU2YzFmYzNkNmQ3NWM5MDM2MDEwYjFkM2Q0YWNmNzVmNjJhZDQ0MGNhNDQ2NmM1MzIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNjZjE0ZjVkODg1N2YwY2IzYjRhNDY5MWYyNDE5YjU3MmZkNTFlMjE0OGMzZmQ4N2RiNzkxZTYwNjNmMjY5OWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE4NzkzZmM1MzVlNDMzNjZlNWI2YjhhMWFhNzI5MWViZjJmNDU5YjhmY2NlNDg3Y2FmNDAwZTMxZGFjMzU2YTAifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/ci-failure-triage.md#L242-L258",
+          "version": "repo-lines-v1:sha256:08caf21a45a7254b1ebcbba7c7ca05c2c403a6d375eadd3f699addb79ecd65bd:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjYjkxZThlOTk0N2Q5NWQzNzk3YWQyMDc0ZWI3ZjNmMTA2N2Y3NzVlOWYzYzM3YTQyOGMzZWVjNmIwZmUzZTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY1MmQ3MTExMDNkNTBhNDM3ODMwYzZmYmNkMDRmYjRiYWI0OWEwZjgyZjZkMjZkMWM3OTFjNmU4NDg4ZGQwOTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFkYjNkYjYwYzRiMGM0NTA1MTZiZjhjMTNkMTA3MjcwOGI3ZGNhM2FiMTAzOTBmNGIyMmZmNTFkNmYzYjMxNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIxOTRiY2ZlMzIzYWJlNjU5NzVkNDEzYzBlNzc0NTE3YTYxYmQyMjkyNzg2MjE3NGI3MjE2Yjc4YTA3ZThmZGIifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/repo-assist.lock.yml#L3000-L3017",
+          "version": "repo-lines-v1:sha256:dec800d3cd207a6e114efe2ccd70b26e6c02bd97cfd08e0b1c19f56d8634aed6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFlMjQ0NjA3ZWM4ZmVjNTg1OGU5OGI2OTc4N2VhZTAzMmJiNTA4NzBhNGZhN2M4MDk0NjcwOTA0MjRlY2FjY2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkMTVmYmFmNzcxZDU3NWU2YzFmYzNkNmQ3NWM5MDM2MDEwYjFkM2Q0YWNmNzVmNjJhZDQ0MGNhNDQ2NmM1MzIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNjZjE0ZjVkODg1N2YwY2IzYjRhNDY5MWYyNDE5YjU3MmZkNTFlMjE0OGMzZmQ4N2RiNzkxZTYwNjNmMjY5OWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE4NzkzZmM1MzVlNDMzNjZlNWI2YjhhMWFhNzI5MWViZjJmNDU5YjhmY2NlNDg3Y2FmNDAwZTMxZGFjMzU2YTAifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/repo-assist.md#L470-L485",
+          "version": "repo-lines-v1:sha256:b029517f702a61ebef180aac10d360b67b440e61a82a5cb0bf2ea1ec046a2069:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjYjkxZThlOTk0N2Q5NWQzNzk3YWQyMDc0ZWI3ZjNmMTA2N2Y3NzVlOWYzYzM3YTQyOGMzZWVjNmIwZmUzZTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFiZTk0YmMyNDQ4NjA3ZTMwNTQ4ODBmMDczOGQ4MmQ0ZjYzMzA1NmE3ZWYxYjBkMGFiMjg5MDFlZjk2MDJlNTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI0ODQzN2Y5MjI5NTdkMmRjMjAzZmFiMzE4MzcyNmM4MTZlY2Q3NDhhOTg5ZjA0MTViOTJmOGQ2ZmQxMTA3ZWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMwNzU5ZGQzMmJjYTY0OTljNzU0NmM5Yjc4ZWU3NGNmZWVlYTZmMGJkN2JiYTY2MDBkOTU5ZDU3Mjg1NzVhZTcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4bf983db24734cf8b407ba9acb078b9d",
+      "statement": "The provenance audit's 2026-12-11 correction supersedes its July statement that x-app injection was missing: x-app: cli shipped on 2026-07-02 and remains required by current OAuth provider preparation and the synthetic seam test.",
+      "evidence": [
+        {
+          "resource": "repo://docs/audits/header-provenance.md#L302-L308",
+          "version": "repo-lines-v1:sha256:9fa69fde7bed1e9112350d20910146c8c781f4a90bc81c738bcbc42de223d8d7:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDY5MDc4NjhlMDFiOWVkZTdmMGNjYzA3NzBiNGQyZTIzNWQ4ZWQ5YjQyM2I3NzE1ODM1ZDE1ZTFiZWFjOTBlNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFkODNlYTBmYzZkZDkwNmY4Y2IzMzM0MWJhNGM0Mjg5ZjgzOTdlMDY3NjE1YmQ2MDYyYTEzYTliNDk3NzU1YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmI0YTEyOGIzNmJmZmYzMzQzZTY0NTA4MWRlYzQwZGE5MWEwYzc4YjdkNGVlY2JlYjM3Y2UyY2QyMDY1NTliZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGU4YWVmNDUyYzZhZWNjZmRlMDEyNTNiOWJlZmEzNWRlYmQxY2NjNDZkYzcwMjZmNTk5YTFiNmMzNGMxMGY2YSJ9"
+        },
+        {
+          "resource": "repo://services/oauth-proxy/src/provider_impl.rs#L137-L144",
+          "version": "repo-lines-v1:sha256:17ae5f0f8c5ecad99c641ef6ccbaca80a687669763abdb180581697f82e1b313:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzEyZDdlZDc3NjA2NmJiY2NjOGE2NjA4YzZiMzU2YWMyZGE1OTM0NjY0YWU3ODk0NGE3ZTJiOGU0OWNlYjc0YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTNiMDU5Nzg5NjIxYzRiMmFhOTY1OTdkYmQ1NDQxZjUyMTA2ZTQ5ZjViZmI3YWJmNWU3N2M4OWE0NDQzZWMwMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDBlMzNhZGRjMzM5Mzk1ZWQzNjBhYjkwNzM2MTgxMzA0ZmMyM2U4OWVjN2JhZWNhYTUwMDRlN2YyZTAwZmI3ZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODU4NjUwNWQ4YjdiMmRjMzA4NjU5OWNjODU1MTY2MmY2ZThiNmZmMjNiMDJmMjYzYmU5MDNkZmExZTFiZWZkMiJ9"
+        },
+        {
+          "resource": "repo://services/oauth-proxy/tests/inc_2026_001_seam.rs#L94-L108",
+          "version": "repo-lines-v1:sha256:dbcdab6e6b792bc611dfb49b4b5840f86ab1578cf6796da3f39478100eafc1e7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMzZjgyMDVhMjliMzMwM2Y0ZjQ5NWM5N2VlNWE5NjM2YjM2YmI1YjA2NWU4NDIxZjg1NjQ0ODUwM2RiOGU5ZWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4NWVkNTkwMGM5ZjUzNDE0OWMyN2RmYjJkN2IxNjdkMGNmM2I1NzAzMWQ5MTIyOGExNWE5MDhmYjMzMDg0ZWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMxZDliNDQ2MGNjNGZiNjZiM2E1NGIyZjNmNjkyMDQ5ODc3MWE2ZDU1YjFhNDkzY2FiM2E4MjMyZWFkZDM0M2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIzMmFiZTBmMmVmZjkxMzdmY2MwMDM0MTI2MjNlNjcxZTQ0YTI0MzE5Yjc1ZWEyNzhlNjk4NmFlMzlmZTc1MWIifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-06T17:46:07.901Z"
+    "at": "2026-12-14T00:35:00.924Z"
   }
 }
