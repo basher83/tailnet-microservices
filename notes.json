@@ -2,20 +2,26 @@
   "version": 1,
   "cursors": {
     "labelling_after": 128,
-    "investigation_after": 114
+    "investigation_after": 132
   },
   "issues": [
-    {
-      "number": 102,
-      "state": "commented",
-      "updated_at": "2026-12-08",
-      "note": "Confirmed --all-targets clippy clean on main 8b07a76 after #97; remaining change is mise.toml (out of scope). Re-engage on human activity."
-    },
     {
       "number": 129,
       "state": "commented",
       "updated_at": "2026-12-13",
       "note": "AGENTS.md:132 item addressed by draft PR branch repo-assist/basics-agents-netdata-line. Remaining items need live/settings checks."
+    },
+    {
+      "number": 103,
+      "state": "commented",
+      "updated_at": "2026-12-14",
+      "note": "v1.4.9 setup.sh packages staged_blob_reader; v1.4.9+ are pre-releases; locks mix v1.4.8 compile with v1.4.9 setup. Steps 2-5 left to maintainer."
+    },
+    {
+      "number": 132,
+      "state": "resolution_recommended",
+      "updated_at": "2026-12-14",
+      "note": "No update_issue failure in 4 later runs; recommended close."
     }
   ],
   "fixes": [
@@ -26,21 +32,17 @@
       "status": "open",
       "updated_at": "2026-12-12",
       "note": "Protected-file change (ci-bench.yml) filed as issue #130 instead of PR; branch pushed. Awaiting maintainer to open PR. Item 3 stricter bar left to maintainer."
+    },
+    {
+      "issue": 102,
+      "pr": null,
+      "branch": "repo-assist/fix-issue-102-clippy-all-targets",
+      "status": "open",
+      "updated_at": "2026-12-14",
+      "note": "Draft PR created 2026-12-14 (number not yet known): --all-targets in mise.toml lint+check. Check PR number next run."
     }
   ],
   "checks": [
-    {
-      "area": "build",
-      "checked_at": "2026-12-08",
-      "result": "cargo clippy --workspace --all-targets -D warnings clean on main 8b07a76 (clippy 1.100.1).",
-      "follow_up": "#102: add --all-targets in mise.toml (maintainer)."
-    },
-    {
-      "area": "repo_assist_prs",
-      "checked_at": "2026-12-09",
-      "result": "Open: #112 (drop uuid). #111 fallback issue superseded by maintainer PR #113. Monthly #81 update_issue call lacked issue_number; posted summary comment instead.",
-      "follow_up": "Always pass issue_number 81 to update_issue (limit 1 per run)."
-    },
     {
       "area": "performance",
       "checked_at": "2026-12-12",
@@ -64,6 +66,18 @@
       "checked_at": "2026-12-13",
       "result": "Draft PR (branch repo-assist/basics-agents-netdata-line) applies maintainer #129 recommendation for AGENTS.md:132.",
       "follow_up": "Other #129 items need live/settings checks (maintainer)."
+    },
+    {
+      "area": "build",
+      "checked_at": "2026-12-14",
+      "result": "cargo clippy --workspace --all-targets -D warnings clean on main 3dea022 (clippy 0.1.100).",
+      "follow_up": null
+    },
+    {
+      "area": "repo_assist_prs",
+      "checked_at": "2026-12-14",
+      "result": "Open: #138 (AGENTS.md, awaiting review/CI approval), new #102 PR. #130 issue awaiting maintainer. Monthly #81 updated with explicit issue_number.",
+      "follow_up": null
     }
   ],
   "completed_actions": [],
