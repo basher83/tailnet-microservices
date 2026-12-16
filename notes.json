@@ -2,7 +2,7 @@
   "version": 1,
   "cursors": {
     "labelling_after": 128,
-    "investigation_after": 98
+    "investigation_after": 127
   },
   "issues": [
     {
@@ -56,45 +56,45 @@
   ],
   "checks": [
     {
-      "area": "performance",
-      "checked_at": "2026-12-12",
-      "result": "No new measurable opportunity since 2026-12-08 check (sse_inspect bounded, failover clone negligible).",
-      "follow_up": null
-    },
-    {
-      "area": "dependencies",
-      "checked_at": "2026-12-13",
-      "result": "Renovate #136 tokio, #137 base64 0.23 green. sha2 0.11 branch (no PR yet) passes anthropic-auth tests + workspace clippy locally; no duplicate digest crates.",
-      "follow_up": "Recommend approving sha2 0.11 in dashboard #2."
-    },
-    {
-      "area": "docs",
-      "checked_at": "2026-12-13",
-      "result": "Draft PR (branch repo-assist/basics-agents-netdata-line) applies maintainer #129 recommendation for AGENTS.md:132.",
-      "follow_up": "Other #129 items need live/settings checks (maintainer)."
-    },
-    {
       "area": "build",
       "checked_at": "2026-12-14",
       "result": "cargo clippy --workspace --all-targets -D warnings clean on main 3dea022 (clippy 0.1.100).",
       "follow_up": null
     },
     {
+      "area": "code",
+      "checked_at": "2026-12-16",
+      "result": "Pedantic clippy hits are style-only (map_unwrap_or, redundant closure); skipped as churn. service.rs dead_code allows are documented design.",
+      "follow_up": null
+    },
+    {
       "area": "tests",
       "checked_at": "2026-12-16",
-      "result": "Draft PR (branch repo-assist/test-credential-persistence-reload): credential update/remove reload + malformed-file tests; mutation-verified.",
-      "follow_up": "Record PR number next run."
+      "result": "Draft PR #143 open (credential reload tests). pool.rs/refresh.rs coverage reviewed: permanence classification, cooldown, disable, re-add all tested; no gap.",
+      "follow_up": null
     },
     {
       "area": "repo_assist_prs",
       "checked_at": "2026-12-16",
-      "result": "#138 and #140 mergeable, no human feedback; CI awaits approval (#106).",
+      "result": "#138, #140, #143 mergeable, no human feedback; CI action_required pending approval (#106).",
       "follow_up": null
     },
     {
-      "area": "code",
+      "area": "dependencies",
       "checked_at": "2026-12-16",
-      "result": "Pedantic clippy hits are style-only (map_unwrap_or, redundant closure); skipped as churn. service.rs dead_code allows are documented design.",
+      "result": "Renovate #137 base64, #141 sha2 0.11, #142 observability all green on CI.",
+      "follow_up": "Maintainer can merge green Renovate PRs."
+    },
+    {
+      "area": "docs",
+      "checked_at": "2026-12-16",
+      "result": "No broken relative links in current docs (excl. audits/openwiki). #138 still open for #129 AGENTS.md item.",
+      "follow_up": "Other #129 items need live/settings checks (maintainer)."
+    },
+    {
+      "area": "performance",
+      "checked_at": "2026-12-16",
+      "result": "Pool::select write lock per account is short; pools are tiny. No measurable opportunity.",
       "follow_up": null
     }
   ],
