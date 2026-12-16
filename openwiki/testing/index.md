@@ -1,3 +1,3 @@
 # Files
 
-- [Validation and CI Evidence](validation.md) - Choose focused Rust regressions, workspace and manifest gates, or live client probes for proxy changes. Distinguish repository automation validation from deployed Anthropic acceptance and telemetry delivery.
+- [Validation and Safe Change Gates](validation.md) - Map proxy changes to focused local regressions, release-policy and manifest gates, CI benchmark evidence, and bounded agent automation. Separate source checks from live deployment, Anthropic acceptance, and Phoenix visibility.

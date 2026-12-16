@@ -1,3 +1,3 @@
 # Files
 
-- [Account Pool, Refresh, and Quota Failover](account-pool.md) - Explains how the OAuth pool selects accounts, reacts to inference quota and token failures, and rebuilds its state from persisted credentials after a pod replacement.
+- [Account Selection, Refresh, and Persistence](account-pool.md) - Explains account selection, quota cooldowns, permanent refresh rejection, and the boundary between runtime pool status and persisted OAuth tokens.

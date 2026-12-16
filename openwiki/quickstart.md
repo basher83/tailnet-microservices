@@ -5,7 +5,7 @@ description: Build and test the Rust proxy workspace, identify service and crate
 tags: [quickstart, rust, oauth-proxy, testing, maintenance]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-06T17:46:07.901Z
+    at: 2026-12-14T00:35:00.924Z
 sources:
   - id: openwiki-source-ff41e795bd69490f19c541dd
     resource: repo://.github/workflows/ci-failure-triage.lock.yml
@@ -57,6 +57,16 @@ sources:
     resource: repo://mise.toml
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
+  - id: openwiki-source-c0143ada32d3e1da0867c7b9
+    resource: repo://scripts/image-publication.sh
+  - id: openwiki-source-09b96128fe74d5d0332a5b44
+    resource: repo://scripts/pin-image.sh
+  - id: openwiki-source-ffcaf3c93de0711605d6b843
+    resource: repo://scripts/push-image-pin.sh
+  - id: openwiki-source-f15dc06ef954840a69de9546
+    resource: repo://scripts/test-image-publication.sh
+  - id: openwiki-source-86cb875d1959ad1deadaa9d0
+    resource: repo://scripts/test-push-image-pin.sh
   - id: openwiki-source-38a1bd773a03afba79317534
     resource: repo://services/oauth-proxy/Cargo.toml
   - id: openwiki-source-12c638addc0c5618eddcb3ee
@@ -77,7 +87,7 @@ sources:
     resource: repo://services/oauth-proxy/tests/inc_2026_001_seam.rs
   - id: openwiki-source-041a906960c3a2419b4580ad
     resource: repo://specs/README.md
-generated: { by: "openwiki/0.9.0", at: "2026-12-06T17:46:07.901Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-14T00:35:00.924Z" }
 ---
 
 ## First build and test
@@ -135,17 +145,20 @@ The config selects the provider, and only OAuth mode can start the account-manag
 | Add or replace an account, or debug rejected PKCE state | [`admin.rs`](../services/oauth-proxy/src/admin.rs), [`anthropic-auth`](../crates/anthropic-auth/src/lib.rs) → [OAuth Enrollment and Account Replacement](workflows/oauth-enrollment.md). See the state rejection and consumption tests in `admin.rs`. |
 | Investigate `502`, `504`, `503 pool_exhausted`, or misleading green probes | [Diagnose Proxy and Pool Incidents](operations/diagnose-the-proxy.md) and the [runbook](../docs/runbook/README.md). |
 | Diagnose CI failures, dependency-audit errors, or repository automation problems | [`mise.toml`](../mise.toml), [workflows](../.github/workflows/ci.yml) → [Validation and CI Evidence](testing/validation.md). Use its CI reproduction commands, audit troubleshooting, and automation constraints; production incidents belong in [Diagnose the Proxy](operations/diagnose-the-proxy.md). |
-| Change Kubernetes config or exposure, promote an image, or roll back | [Kustomize](../k8s/kustomization.yaml) → [Deploy, Verify, and Roll Back](operations/deploy-and-roll-back.md). The Tailscale Ingress targets the proxy ClusterIP Service, not the separate admin Service. CI updating the image tag in Git is not a rollout; promotion requires an ArgoCD sync. |
+| Change Kubernetes config or exposure, promote an image, or roll back | [Kustomize](../k8s/kustomization.yaml) → [Deploy, Verify, and Roll Back](operations/deploy-and-roll-back.md). The Tailscale Ingress targets the proxy ClusterIP Service, not the separate admin Service. CI pinning an image tag and digest in Git is not a rollout; promotion requires a manual ArgoCD sync. |
 
-## Automated checks vs. live smoke
+## Deterministic checks, release-policy tests, and live smoke
 
-- **Source checks, separate from deployment:** `mise run check` adds formatting and Clippy to build and test. `mise run k8s:validate` renders `k8s/` with Kustomize and checks the result with kubeconform without applying it. For telemetry changes, [`telemetry_tests.rs`](../services/oauth-proxy/src/telemetry_tests.rs) checks span metadata locally, not delivery to Phoenix. Some auth and pool tests do contact the real token endpoint with bogus inputs; these do not require enrolled accounts or a deployed proxy, but the full suite is not strictly offline. Prefer loopback and inert-credential tests for deterministic behavior checks.
-- **Deployment-dependent:** `mise run live:validate` needs the deployed environment and kube/Tailscale access. It checks ArgoCD and image state, tailnet health reachability, a Pi proxy request, and recent OAuth proxy spans in Phoenix. The image mismatch is a warning, and the health request alone does not establish pool usability. Use [Validation and CI Evidence](testing/validation.md) to choose the right checks for your change.
+- **Deterministic source checks:** `mise run check` adds formatting and Clippy to build and test. Auth token-exchange and refresh tests now use loopback token endpoints; pool inline and background refresh tests assert successful token persistence, permanent `invalid_grant` rejection, and transient failure behavior against local mocks. They do not require enrolled accounts or establish live Anthropic acceptance. `mise run k8s:validate` renders `k8s/` with Kustomize and checks the result with kubeconform without applying it. For telemetry changes, [`telemetry_tests.rs`](../services/oauth-proxy/src/telemetry_tests.rs) checks span metadata locally, not delivery to Phoenix.
+- **Shell release-policy tests:** run `scripts/test-image-publication.sh` and `scripts/test-push-image-pin.sh` separately; `mise run check` and `mise run ci` do not include them. CI's image-policy job runs both. They use scratch Git repositories to check publication decisions and pin-push races, supersession, retries, and fail-closed behavior without publishing or deploying. For real Kustomize pin rendering, the manifests workflow also runs `scripts/pin-image.sh --check` on a scratch copy with a synthetic digest. Follow [Validation and Safe Change Gates](testing/validation.md) for release-related changes.
+- **Operator-only live smoke:** `mise run live:validate` needs the deployed environment and kube/Tailscale access, plus the configured Pi client and Phoenix tooling. It checks ArgoCD and image state, tailnet health reachability, a Pi proxy request, and recent OAuth proxy spans in Phoenix. Image drift is a warning, and the health request gates only on HTTP success, not JSON pool health. This is not a GitHub CI gate or a substitute for source tests.
+
+**Publication is not promotion.** For qualifying CI runs, PRs and CI-only `main` changes validate Docker without publishing. A `main` push publishes only when its full pushed range changes image inputs (Dockerfile, `.dockerignore`, Cargo manifests/lockfile, crates, or the proxy service, excluding Markdown); missing comparison history fails closed. A `v*` release tag can publish explicitly but does not update the Kubernetes pin. Qualifying `main` publication pins both tag and digest; the pin push rebuilds its commit on the current `main` tip, retries rejected pushes, and stands down if newer image inputs supersede it. Manual ArgoCD sync is still the promotion gate. Use [Deploy, Promote, and Roll Back](operations/deploy-and-roll-back.md) for the procedure rather than equating a green build or Git pin with running code.
 
 The scheduled [CI-failure triager](../.github/workflows/ci-failure-triage.md) is **diagnostic automation, not a required check or live smoke test**. Twice weekly, it examines the past seven days of CI and Kubernetes Manifests runs, groups unrecovered failures, and is instructed to create deduplicated `[ci-triage]` issues with log evidence and local reproduction/remediation steps. It does not fix code, rerun workflows, or deploy. Its inference depends on the deployed proxy and tailnet access; if the automation itself fails, follow the [automation dependency and BYOK checks](testing/validation.md#bounded-repository-automation-ci-failure-triage-and-repo-assist), not just the original failing job.
 
-[Repo Assist](../.github/workflows/repo-assist.md) has a different role: daily and on-demand maintenance, issue triage, and small tested draft PRs, including upkeep of its own PRs. Its write allowlist covers Rust and selected documentation/package files, not deployment manifests, workflows, `mise.toml`, specs, or agent configuration. Both its agent and threat-detection jobs also depend on tailnet access to the deployed proxy. See [Validation and CI Evidence](testing/validation.md#bounded-repository-automation-ci-failure-triage-and-repo-assist) for output limits, validation expectations, and inference-versus-eval constraints; neither automation replaces the source checks or live smoke above.
+[Repo Assist](../.github/workflows/repo-assist.md) has a different role: daily and on-demand maintenance, issue triage, and small tested draft PRs, including upkeep of its own PRs. Its PR outputs exclude generated `openwiki/**`; the former narrow Rust/docs write allowlist is no longer configured. Protected-file handling requests review for new PRs and allows protected-file changes on its existing PR branches, with `README.md` and `CHANGELOG.md` excluded from those protections. Do not interpret this as permission to merge or deploy. Both its agent and threat-detection jobs also depend on tailnet access to the deployed proxy. See [Validation and CI Evidence](testing/validation.md#bounded-repository-automation-ci-failure-triage-and-repo-assist) for output limits, validation expectations, and inference-versus-eval constraints; neither automation replaces the source checks or live smoke above.
 
 ## Which design docs to trust
 
-Use the [spec status index](../specs/README.md) before following a spec. The OAuth gateway and generic-client specs describe current behavior but have drift; streaming timeout and OTLP tracing are implemented, and the operator migration addendum describes current exposure. The OpenClaw tool rewrite is a deferred draft. The old passthrough proxy spec, tailscaled sidecar design, and pre-addendum traffic exposure assumptions are historical. Passthrough mode itself still ships. When sources disagree, use the code and focused tests for behavior, `kubectl kustomize k8s/` for intended deployment wiring, and the runbook for operator procedures.
+Use the [spec status index](../specs/README.md) before following a spec. The OAuth gateway spec is the current design with implementation phases retained as history; generic-client support describes current behavior with minor cleanup needed. Streaming timeout and OTLP tracing are implemented, but extended long-session soak and controlled error/failover metadata plus full Prometheus event coverage remain deferred in the index. The completed operator migration addendum describes current exposure. The OpenClaw tool rewrite is a deferred draft. The old passthrough proxy spec, tailscaled sidecar design, and pre-addendum traffic exposure assumptions are historical. Passthrough mode itself still ships. When sources disagree, use the code and focused tests for behavior, `kubectl kustomize k8s/` for intended deployment wiring, and the runbook for operator procedures.

@@ -1,11 +1,11 @@
 ---
 type: diagnostic guide
-title: Diagnose Proxy and Pool Incidents
-description: Isolate tailnet routing, deployment drift, OAuth pool failures, and upstream request failures. Interpret health JSON, metrics, structured logs, and Phoenix traces without mistaking listener health for successful inference.
+title: Diagnose Proxy, Pool, and Streaming Failures
+description: Isolate tailnet routing, deployment drift, OAuth pool failures, and HTTP-success streaming errors. Interpret health JSON, scrape-derived metrics, structured logs, and Phoenix traces without mistaking listener health or handler completion for successful inference.
 tags: [operations, diagnostics, oauth, observability, proxy]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-06T17:46:07.901Z
+    at: 2026-12-14T00:35:00.924Z
 sources:
   - id: openwiki-source-a68657f2e9f62ccb5e5dd7d1
     resource: repo://crates/anthropic-auth/src/credentials.rs
@@ -55,14 +55,18 @@ sources:
     resource: repo://services/oauth-proxy/src/provider_impl.rs
   - id: openwiki-source-d4f0ea705063a137812f11b7
     resource: repo://services/oauth-proxy/src/proxy.rs
+  - id: openwiki-source-5fed0482e85fa4eb14fbd21e
+    resource: repo://services/oauth-proxy/src/sse_inspect_tests.rs
+  - id: openwiki-source-9a5ea001b8e40b07c901d022
+    resource: repo://services/oauth-proxy/src/sse_inspect.rs
   - id: openwiki-source-19c5675f24d7a14eae573e3c
     resource: repo://services/oauth-proxy/src/telemetry_tests.rs
   - id: openwiki-source-73343b6d775ff60ab885254f
     resource: repo://services/oauth-proxy/src/telemetry.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-06T17:46:07.901Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-14T00:35:00.924Z" }
 ---
 
-# Diagnose Proxy and Pool Incidents
+# Diagnose Proxy, Pool, and Streaming Failures
 
 **Preserve evidence before restarting, syncing, or rolling back.** Start with the failing layer, not a credential reload. This is a decision guide; use the [runbook index](../../docs/runbook/README.md) for procedures and [deployment and rollback](deploy-and-roll-back.md) for promotion controls.
 
@@ -77,7 +81,7 @@ kubectl -n anthropic-oauth-proxy get ingress,svc,pods,pvc -o wide
 kubectl -n anthropic-oauth-proxy get deploy anthropic-oauth-proxy -o 'jsonpath={.spec.template.spec.containers[0].image}{"\n"}'
 ```
 
-Record the failure time, HTTP status, redacted body, client/model, and `req_…` ID if present. Compare the intended `origin/main:k8s/kustomization.yaml` tag with the deployed image and ArgoCD's last sync revision. A Healthy application need not be running the intended code. The repository's `mise run live:validate` prints this comparison and warns rather than fails on image drift; it also exercises Pi and queries Phoenix, so review its deployment-specific hostnames and local configuration first. Follow [deployment verification](../../docs/runbook/deployment.md#verify-deployment), not an unplanned rollout, when they differ.
+Record the failure time, HTTP status, redacted error details, client/model, and `req_…` ID if present; do not capture prompts, tokens, or whole request/credential objects. Compare the intended `origin/main:k8s/kustomization.yaml` **digest** (and human-readable tag) with the deployed image and ArgoCD's last sync revision. A Healthy application need not be running the intended code, and a tag alone is not immutable: rebuilding the same commit can overwrite it. The repository's `mise run live:validate` prints main's tag/digest, the Deployment image, and the last sync time/revision. It warns rather than fails on digest drift, falling back to tag comparison only when main has no digest; it also exercises Pi and queries Phoenix, so review its deployment-specific hostnames and local configuration first. Follow [deployment verification](../../docs/runbook/deployment.md#verify-deployment), not an unplanned rollout, when they differ.
 
 ## 2. Locate the failing boundary
 
@@ -132,7 +136,7 @@ These return account IDs/statuses, not tokens. If 8080 works but 9090 does not, 
 | Transient refresh failure | Network errors, other token-endpoint errors such as 5xx/429 or non-`invalid_grant` 400 do not disable it. Inline selection skips it this round; background refresh retries later without changing status. A selection can therefore fail even with accounts counted available. |
 | `failed to persist refreshed token` | Investigate storage/write errors before restarting: memory is updated before persistence, so disk may lag. A refresh-success event alone does not prove durable credentials. |
 
-[Selection](../../crates/anthropic-pool/src/pool.rs) refreshes tokens within 60 seconds of expiry. [Background refresh](../../crates/anthropic-pool/src/refresh.rs) uses the configured interval/threshold (committed values: 300/900 seconds) and iterates all account IDs, including disabled ones. Repeated `refresh token rejected, disabling account` warnings are not new outage onsets. A successful background refresh does not itself re-enable a disabled account.
+[Selection](../../crates/anthropic-pool/src/pool.rs) refreshes tokens within 60 seconds of expiry. [Background refresh](../../crates/anthropic-pool/src/refresh.rs) uses the configured interval/threshold (committed values: 300/900 seconds), skips its immediate startup tick, and **skips disabled or removed accounts**. Cooling-down accounts are still refreshed so their tokens can be usable when cooldown ends. A permanent rejection stops background attempts for that account; a flat refresh-failure counter is therefore not recovery. If inline refresh disabled it first, there may be no background rejection event at all. Repeated rejection warnings every cycle characterize older builds, not the current disabled-account behavior; preserve the first rejection per account rather than dating the incident from the latest old-build warning. `Pool::add_account` with the same ID restores `Available` and allows background refresh again, but merely resetting status is not a substitute for a fresh grant. Tests `refresh_cycle_skips_disabled_accounts`, `refresh_resumes_after_disabled_account_is_re_added`, and `refresh_cycle_refreshes_cooling_down_accounts` pin these boundaries.
 
 **Status is process-local, credentials are persisted.** `Pool::new` rebuilds every configured account as `Available`; cooldown/disabled status is not in the [credential file](../../crates/anthropic-auth/src/credentials.rs). Restarting can reset status, contrary to older runbook wording, but cannot repair an expired/revoked grant. Follow [PKCE recovery](../../docs/runbook/accounts.md#adding-an-account-pkce-flow): enroll a fresh grant, confirm availability and a real client response, then remove the old exact account ID. Do not remove the last grant first. Observed grant lifetimes and inferred expiry/rotation causes in the runbook are planning evidence, not vendor guarantees.
 
@@ -144,7 +148,7 @@ Local proxy errors have `{"error":{"type":"proxy_error","message":"…","request
 |---|---|
 | Local 502 `upstream error` | `req.send()` returned an error; inspect DNS, egress, TLS and connection logs. This branch records `connection` and does not retry. Tests: `proxy_returns_502_for_dead_upstream`, `proxy_does_not_retry_non_timeout_errors`. |
 | Local 504 | Initial-response timeout exhausted three attempts, with 100 ms between retries. Committed `timeout_secs` is 180 per attempt, not a total stream deadline. Test: `proxy_retries_timeout_exactly_three_attempts`. An upstream HTTP 504 is instead forwarded as an error response. |
-| HTTP 200 but truncated SSE | `IdleTimeoutStream` resets on chunks and ends after an idle interval, logging `upstream idle timeout after …s`. It cannot replace already-returned HTTP 200 with 504. Test: `proxy_stream_idle_timeout_terminates_stalled_stream` receives two chunks then terminates. Check client stream completion, not HTTP status alone. |
+| HTTP 200 but failed or truncated SSE | First distinguish an early upstream `event: error` from idle termination. The SSE inspector records bounded `stream_*` error labels without retrying or changing the bytes/status; see [stream evidence](#http-success-sse-is-not-inference-success). Separately, `IdleTimeoutStream` resets on chunks and ends after an idle interval, logging `upstream idle timeout after …s`. It cannot replace already-returned HTTP 200 with 504. Test: `proxy_stream_idle_timeout_terminates_stalled_stream` receives two chunks then terminates. Check client stream completion, not HTTP status alone. |
 | Quota-shaped 429 in OAuth mode | Known body phrases such as `5-hour` or `usage limit for your plan` trigger cooldown and another selection within the failover budget. Generic 429 is transient and returned, not account failover. Tests: `oauth_provider_quota_failover` and [quota classification tests](../../crates/anthropic-pool/src/quota.rs). |
 | Local 503 `provider error` / `pool_exhausted` | Preparation failed before that attempt reached upstream: empty, cooling, disabled, missing or unrefreshable credentials can prevent selection. Inspect embedded counts and refresh logs. Pool tests `all_exhausted_returns_error_with_counts`, `empty_pool_returns_exhausted`, and `select_disables_account_missing_from_store` cover selection failures. **Despite its name**, `oauth_provider_pool_exhausted_returns_503` only asserts the last account's upstream quota **429** is returned; it does not demonstrate a subsequent 503. |
 | Upstream 401/403 | OAuth classification disables the account and immediately returns the upstream body, without trying another account. Test: `oauth_provider_permanent_error_returns_immediately`. |
@@ -177,9 +181,10 @@ For setup, safe local reproduction, and detailed compatibility evidence use [cli
 Use [monitoring procedures](../../docs/runbook/monitoring.md), but interpret the actual [emission sites](../../services/oauth-proxy/src/proxy.rs):
 
 - **Health counters are not Prometheus events.** `requests_served` increments at handler entry; `errors_total` increments only on selected local/permanent/exhausted branches, not every upstream non-2xx. `proxy_requests_total{status,method}` and `proxy_request_duration_seconds{status}` are recorded at response return sites. Quota events can occur multiple times within one final request outcome.
-- **Pool gauges are not an inventory.** `pool_account_status` is emitted on proxy quota/permanent-error paths, not continuously reconciled on initialization, admin changes, refresh disabling, or cooldown expiry. Missing/stale series cannot establish pool availability; inspect health/admin JSON and logs. `pool_token_refreshes_total{account_id,result}` comes from background refresh, not inline refresh. Do not expect identical metrics on every error/refresh path.
+- **Pool gauges are scrape-derived status, not credential validation.** On each `/metrics` scrape, the handler reads provider health and reconciles `pool_account_status{account_id,status}` from the pool snapshot: the current status is 1, other variants 0, and previously reported removed accounts become all-zero. This covers initial state, admin changes, and inline/background refresh disables without requiring a proxy error. It inherits health's cooldown semantics: a zero-second cooldown remains `cooling_down` until selection transitions it. The handler waits **at most one second** for health, then warns `pool health timed out; serving last pool_account_status values` and renders previously published values. HTTP 200 on that scrape does not establish freshness; a first timed-out scrape may have no pool series. `proxy_build_info{version}` is registered at startup even without traffic, but its crate version is not the deployed image digest. See [metrics reconciliation](../../services/oauth-proxy/src/metrics.rs) and [scrape handler/tests](../../services/oauth-proxy/src/main.rs) (`metrics_endpoint_derives_pool_account_status_from_pool_state`, `metrics_endpoint_renders_when_pool_health_stalls`).
+- **Refresh metrics cover background attempts only.** `pool_token_refreshes_total{account_id,result}` records background success/failure, not inline selection refresh, skipped disabled accounts, unexpired tokens, or missing credentials. A background success can coexist with a persistence warning; a flat failure series can mean the account has been disabled and skipped. Pair it with current pool status and both inline/background log messages, not a counter-only recovery test.
 - **Failover is an event, not proof of another account reached.** `pool_failovers_total` increments on quota classification even on the last budgeted attempt. Another selection may fail. Confirm subsequent attempts/results using logs and account IDs.
-- **Response-return duration is not full generation time.** The histogram and `latency_ms` log stop before a streaming body completes; the in-flight guard also drops when the handler returns. Neither proves stream completion or counts all open streams. Idle-timeout termination adds a warning, not a retroactive error status/counter update.
+- **Response-return duration is not full generation time.** The histogram, `latency_ms` log, in-flight guard, and `proxy_request` span finish when the handler returns, before a streaming body completes. They neither prove stream completion nor count all open streams. The span's HTTP-derived status can remain OK and `proxy.error_type` null when a later SSE error increments an upstream-error metric. Idle-timeout termination adds a warning, not a retroactive error status/counter update.
 
 JSON logging uses `LOG_LEVEL`, falling back to `RUST_LOG`, then `info`. Request spans include `request_id`, method and path; account-related events carry `account_id`. Look at event `.fields.status`/`.fields.latency_ms` alongside `.span.request_id`, `.span.method`, and `.span.path`, rather than searching only for ERROR-level events:
 
@@ -195,6 +200,23 @@ jq -c 'select(.span.method == "POST" and .span.path == "/v1/messages" and .field
 ```
 
 For local 400s, the response `error.request_id` matches the WARN span ID. For upstream 400s, begin with timestamp/method/path/status and the INFO transient-completion event, then use its proxy span ID to query Phoenix. Do not equate an upstream Anthropic ID with that ID. The rejection tests assert the span fields and verify a secret-like prompt sentinel never appears in logs. Keep diagnostics content-free: do not add request-body, token, authorization-code, or credential-file logging. An idle-timeout warning happens during later body polling, after handler completion; the wrapper does not explicitly attach a request ID or new request metric to it, so do not assume it provides exact-request correlation or complete stream telemetry.
+
+### HTTP-success SSE is not inference success
+
+The [SSE inspector](../../services/oauth-proxy/src/sse_inspect.rs) runs on the normal successful-response streaming path in **both OAuth and passthrough modes**, only for `text/event-stream` (case-insensitive, parameters allowed). It inspects a copy while forwarding every chunk unchanged and in order. Identity and gzip/x-gzip are decoded for inspection only. Inspection stops at the first `message_start`, first error event, or **8 KiB of decoded data**; it is not a complete-stream validator.
+
+| Early SSE error type | `proxy_upstream_errors_total{error_type}` |
+|---|---|
+| `overloaded_error` | `stream_overloaded_error` |
+| `api_error` | `stream_api_error` |
+| `rate_limit_error` | `stream_rate_limit_error` |
+| Unknown or missing type on an error event | `stream_other` |
+
+Detection emits at most one error metric and WARN `upstream stream reported an error event` per response, with content-free `request_id` and bounded `error_type`. The ID is an explicit event field (`.fields.request_id`), unlike the handler logs' `.span.request_id`; use it to join back to the handler span. It does **not** change `proxy_requests_total{status="200"}`, health `errors_total`, the finalized request span, account state, or trigger retries/failover. In particular, an SSE `rate_limit_error` is not the quota-shaped HTTP 429 path. Overload identifies upstream shedding, not evidence that the grant is invalid.
+
+Unsupported content encodings or gzip decode errors instead increment **`proxy_sse_uninspected_total`**, with DEBUG `upstream stream not inspectable`. This is a coverage gap, not an upstream-error label or an alert-worthy failure by itself. It is not a census of all missed failures: non-SSE bodies bypass inspection, errors after `message_start` or the byte cap are invisible, and EOF/stream transport errors do not themselves produce an inspector outcome. Absence of a `stream_*` increment cannot prove success. Keep client completion/error evidence alongside metrics; never add event-message or response-content logging to fill the gap.
+
+Focused [inspector tests](../../services/oauth-proxy/src/sse_inspect_tests.rs) cover chunk splits, CR/LF framing, gzip byte preservation, bounded labels, stopping after `message_start`/the cap, and unsupported/corrupt encodings. Integration tests `proxy_records_in_stream_overloaded_error_without_altering_body` and `proxy_counts_uninspectable_sse_outside_upstream_errors` in [main.rs](../../services/oauth-proxy/src/main.rs) exercise HTTP 200 forwarding and the separate counters. These are local boundary tests, not proof of a live model's stream completing.
 
 ### Phoenix trace checks
 

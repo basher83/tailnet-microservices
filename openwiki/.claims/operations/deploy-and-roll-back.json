@@ -1,64 +1,72 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:bebef1c26ecd83cd6634614f509a0295bbcecd80002db57e051fa659d2a77060",
+  "pageVersion": "sha256:3f1bc6d556ac6621865856b32d71c73e9afbe89409f82a436e9cd562447d933e",
   "claims": [
     {
       "id": "claim_3a7bcb2cb0564a4aa3aeb1b34c13e104",
-      "statement": "Runtime CI runs independent lint (formatting and Clippy), dependency audit, workspace test, and release-build jobs; the Docker job requires all four to succeed.",
+      "statement": "Runtime CI runs independent lint, audit, workspace test, and release-build jobs; Docker requires all four and the image-publication policy job to succeed.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/ci.yml#L38-L88",
-          "version": "repo-lines-v1:sha256:a71c63d5e44c1aea4c08a0d645393a381ebca7918eab7c06d577b9d3a499a452:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY4ZmI3Mjc3ZmRkMjBkMmY4NDY2ZmM3M2I1ZTQyNzA0Nzg5YjA5OTkxNjYyODlkY2IxOTM1YzAwNDg1MTZlZGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNlNjg5YWE5ZjgzYzU0ZTkxYjA0YjQ1YTlmNTVkMThiMTNmNGZmZWFkMzA3NGJiZWUzMzFjMzZkNGQxNTE2MmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI4YTE5NTFkMTlmMWY1ZGZhNzc0NTBlMGI0OWEyNGZjNzUwMDMxYjk2OTE2MjZjOTE5MGEzN2UwMWZlOTAzMWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNkMzIxMzQwZjFlOTc5MTY2ZjVkM2NlMzI0YWMwYmY5YjBiZDQwZjJkZjZhY2RmZDQxYTU5OTlkOTlhOGE5OWQifQ"
+          "resource": "repo://.github/workflows/ci.yml",
+          "version": "repo-file-v1:sha256:cc41de3380d838d69c42283e787975aec6728e95d826eb7e5f48ebe6566b65f9"
         },
         {
-          "resource": "repo://mise.toml#L19-L62",
-          "version": "repo-lines-v1:sha256:e7b9d8c6af1d096a8ae78cf9b7cc8e4547f2a40dcd412dd6891de000083ae749:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZkNWVmZDQzMWQ4YWE4YjA4ZjU1NGRlNmUzZDJjNDc0ODhlNjcyNTg3NzRkN2M1YjMxMjc4MDZjZmRkM2Q4MjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdhNDA5MjJmYjg4MDgyNzA4ODEzMTEyYjk1YjE4NWYzNDdmYzNjMmI1NzE5OGM2ZGRjNWI3NjNkNjJhNWM2ZDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI1NTc1NDIxMGVhMzgxNTgwODA3NmNkYzFlM2FmNDk2N2NmZDU2MjFiZjExNjI2Yjg0Y2ExMjZkYjQ4OGNhYjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEyYjFjYmU3NWI0MmM3ZTViYmZiODJkM2RkN2YxNTJiOGY2ODM3OTk5NmM0MjZhMWJiNzViNGRiMWQ0MDFhNTIifQ"
+          "resource": "repo://mise.toml",
+          "version": "repo-file-v1:sha256:b458f40f2364c9f22e294d9363ad79d56ac04b4d1ba8de8e8383eb1b847e4546"
         }
       ]
     },
     {
       "id": "claim_04943fcef6e044efa339e6d6682a187d",
-      "statement": "The Docker job can build on pull requests without publishing; qualifying pushes to main and v-prefixed tags publish to GHCR with a commit SHA tag among the generated tags.",
+      "statement": "Docker builds without publishing on PRs and CI-only main pushes; publication-eligible main pushes and explicit v* tags publish to GHCR with SHA tags, but release tags do not update the Kubernetes pin.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/ci.yml#L3-L31",
-          "version": "repo-lines-v1:sha256:08595592eac72b25ccc3925b2531a21cbe2cfc42dd62d3fa9f0f0866739f716f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5NmRjNDgxNDlmNWE4M2QxZWQ2ZGJiMzliYmM3ZTJiOTAyYWEzZDM0ZDZiZDVhZTRiMjkxYjY4ZGYwY2E3OWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoyLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFiY2I0NDM0MjI1ZDljMjU4Y2UxOTUxM2Y4MTUyYmM4YWQ5Y2MxMTMxNzM3ZjI3NWYwMzAzZThlNDIwNjMzYjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdhZDNjZDY0MjEwMDg1MWFhYjE2N2NjMDA3MTVlY2E1OTUwYmZjNzZlNGNiZjgyM2Y5YThmZDgwODJhMjQ3MzYifQ"
+          "resource": "repo://.github/workflows/ci.yml",
+          "version": "repo-file-v1:sha256:cc41de3380d838d69c42283e787975aec6728e95d826eb7e5f48ebe6566b65f9"
         },
         {
-          "resource": "repo://.github/workflows/ci.yml#L81-L114",
-          "version": "repo-lines-v1:sha256:4879020b68f1a48bbe6098c24fc17b23d77ad1e8ef723eced4a5f09a1a0a6650:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNkNTJiZTEwNDQyNDU4MjBlOWRkNzg0ZmRiNjk2Yjk2YzZkNDgxYzAwMjY4NGYwNTVhODEyYWUzNzAxMDU0NDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZhMmRhMjk2NWM4MmM4NzAyMzFjMTQ2M2I2YmZkZDZjMTA1OGVlMWU5ZTM0YTk5OTVlZDQyNzZkNDg0YTM3NzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM4Y2RkODZmMTNjZDJmMDkwYjhhOTk2YmRkOTRkM2EzNWZiMzUzYzJmMTIzYTlhOTE2OGM4NGRmMjY4OWVlZjcifQ"
+          "resource": "repo://scripts/image-publication.sh",
+          "version": "repo-file-v1:sha256:dfbb1c05e529265996ffe496f5f9d5f88433d4e1b8bea56140d429c92e70bc61"
         }
       ]
     },
     {
       "id": "claim_c3ed40b000be4816adf3168f04c1b8b7",
-      "statement": "After Docker succeeds on a push to main, CI sets Kustomize newTag to sha- plus the first seven characters of the source commit and, if changed, pushes a separate skip-CI commit. Kustomize replaces the base Deployment's main image tag with this CI-managed value.",
+      "statement": "For eligible main publications, CI passes the Docker digest to helpers that set newTag to sha-<seven release SHA characters> and digest to the pushed digest, render-check the pin, and push a separate skip-CI commit when needed; Kustomize replaces the base Deployment image.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/ci.yml#L116-L135",
-          "version": "repo-lines-v1:sha256:89ee4341fe5e8b037ebdfae507d29ade262fc7e0492af00cd628f0a5903a780d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI4ZTY2ZmQ1YzViOGJmNWRlNGUyOTEwYzE4NTZkNzQyNmQ5ZjAwMjA3ZjJiNDQ5ODRjODJjMDUzNWU3MTgxMTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNmZGRhNTRjOTZmMDkzYjdmNzlhMzBkNjM0ODNhNGQ2ZWViZjIxM2JiOGM0YzhkZTFkYmNmMTM4MGIyMTlhNDciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM5MTkxOTc0MTI1ZGY5ODJkNTA4M2RkZjhiODM0N2MwMTU5MjMxOWZmZmVhZmUwOTExMTA5ZjAyNTRhMjEwZWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://.github/workflows/ci.yml",
+          "version": "repo-file-v1:sha256:cc41de3380d838d69c42283e787975aec6728e95d826eb7e5f48ebe6566b65f9"
         },
         {
-          "resource": "repo://k8s/deployment.yaml#L31-L33",
-          "version": "repo-lines-v1:sha256:9318fae0d0cb28db5dde8cda7b0b4234c59312bcd0a94a60ea59744b7d39af9d:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2Q4NDkwMzRlMWZiNzY4YTRhYzRjMTA2MjVkOWE5ZTQ0NTZmYzkwZjc1ZDM5ZGU3NjQ3NGI4Zjk2NWM5MTUzNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWIzYTVhMTg4MzFiMGYwMjBmNWRjYWFhNTQ3YTVmN2NlYmU5NWU2ZGNlYmY5NDMyYjczNjQ4YmRmMTZkYTFkMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTJmOWIxZjliODYxMDA2YTQzNWU4YmYzZGVjYjI4NzI5MzkzZDAxYjFmNWNkMjVlZDFlOTFiMmFiYzljOWRjZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDFkZTUzOTlhZDRkM2FlNGQ2YTg0OGVjMjE0ZTc0MzZkMDMxNDQ4M2EwYzBjYTAxM2FkYjllYWE5ZjgxZGZmOSJ9"
+          "resource": "repo://k8s/deployment.yaml",
+          "version": "repo-file-v1:sha256:cc378732a91b6e02b528056fa4cef08d78c8e29dcabe37f8e04e61068e45abe1"
         },
         {
-          "resource": "repo://k8s/kustomization.yaml#L1-L5",
-          "version": "repo-lines-v1:sha256:060f4cd26e930f876814d16bd1b6149b45f2fc3b66f2d491d972b39dd63deae1:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMThkMjMyMzFmMTI2ZjE1YjNjMzY2MTRhMzQ1ZjU4Yzg1OTA3ZDQyZjc2NWZmZGJlN2MwMWY0YTBmMmZmYjk0NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTMxOGE3NTAxNmFlNjg2ZjgxNjU5YmM0ZDhlODE3NTU1YmM3ZmQ4OGYwYjk1NjFhN2VhOTNiOThiNTFlZDhlOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjFiMDBhMWI2ZWEzZmVlMmZmYmFiNmMyNWQ3ZDE0ZTVmMmU5ODg0MDdiNmNkYjQzMDM5NGQzNDMxMDc2MzE1YiJ9"
+          "resource": "repo://k8s/kustomization.yaml",
+          "version": "repo-file-v1:sha256:81968ba1dd49f018e336ea6f7884ef10b483cc9921bbe884eb5d15c185dee1c9"
+        },
+        {
+          "resource": "repo://scripts/pin-image.sh",
+          "version": "repo-file-v1:sha256:7b3dde2f017bf24de625740b91dba95d90e981a0c11b275078ebd374c168c8bc"
+        },
+        {
+          "resource": "repo://scripts/push-image-pin.sh",
+          "version": "repo-file-v1:sha256:38911ab88ed8a71615d7e4b48eddb157cfccfd001ccb7cc1d5a3d927a3793116"
         }
       ]
     },
     {
       "id": "claim_3d29fbbe3ce441f489b4cb98e996d01d",
-      "statement": "Changes confined to k8s/ bypass runtime CI but trigger the separate manifest workflow on main pushes and pull requests targeting main. The manifest workflow also watches mise.toml and its own workflow file; mixed runtime and Kubernetes changes can trigger both workflows.",
+      "statement": "K8s-only changes bypass runtime CI but trigger manifest validation on main pushes and PRs targeting main; that workflow also watches mise.toml, itself, and scripts/pin-image.sh, while mixed changes can trigger both workflows.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/ci.yml#L3-L31",
-          "version": "repo-lines-v1:sha256:08595592eac72b25ccc3925b2531a21cbe2cfc42dd62d3fa9f0f0866739f716f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5NmRjNDgxNDlmNWE4M2QxZWQ2ZGJiMzliYmM3ZTJiOTAyYWEzZDM0ZDZiZDVhZTRiMjkxYjY4ZGYwY2E3OWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoyLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFiY2I0NDM0MjI1ZDljMjU4Y2UxOTUxM2Y4MTUyYmM4YWQ5Y2MxMTMxNzM3ZjI3NWYwMzAzZThlNDIwNjMzYjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdhZDNjZDY0MjEwMDg1MWFhYjE2N2NjMDA3MTVlY2E1OTUwYmZjNzZlNGNiZjgyM2Y5YThmZDgwODJhMjQ3MzYifQ"
+          "resource": "repo://.github/workflows/ci.yml",
+          "version": "repo-file-v1:sha256:cc41de3380d838d69c42283e787975aec6728e95d826eb7e5f48ebe6566b65f9"
         },
         {
-          "resource": "repo://.github/workflows/manifests.yml#L3-L15",
-          "version": "repo-lines-v1:sha256:615c76b7929b0d7670b16550cfc3602994467511c235a719528dc35129daa916:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5NmRjNDgxNDlmNWE4M2QxZWQ2ZGJiMzliYmM3ZTJiOTAyYWEzZDM0ZDZiZDVhZTRiMjkxYjY4ZGYwY2E3OWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjNDk4NTMzMzQ3ZDZjNmNmMGQxNDlkNzA4N2EyMWEyNDc4MGE3OTY4MDBiNmE5OTczMTBlYzZkMTNjNzQ4YmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoyLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRlNmMzNDI4NTFhMmRlMTAzMzQ5YTcwNWIxODcyODg1OTdlYjRjZTA2ZGRmMjM0YTUwM2YwNjQxYTljNDE4NDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZjYzEzYTc4NjUzN2JhMGYyZWQ0ZmRhNDYxZmY4NGM0OWY4Y2E2ODFkZGI5MDJmMGQxNTFjMTc0NjhmYTdmZmEifQ"
+          "resource": "repo://.github/workflows/manifests.yml",
+          "version": "repo-file-v1:sha256:44e71c838145460ad55add2ed9b3d908e69d10dfca1cdeb5e30568d5c358b97f"
         }
       ]
     },
@@ -67,7 +75,7 @@
       "statement": "The manifest workflow runs offline Kustomize rendering and kubeconform schema validation rather than building an image or deploying to a cluster.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/manifests.yml#L17-L26",
+          "resource": "repo://.github/workflows/manifests.yml#L19-L28",
           "version": "repo-lines-v1:sha256:d915699e04f6a2760a57a4240c58c866b9072edb6e70934a85680fbb113da4ff:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5ZDgwMTU0ZWQ0MmZjNWM3NzliMTMzMTU3OGI1OGI4OWM4MDFlYWNlNzRmMjRjZDQ4ZWI0YTIzNTc5NDBhOTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1NjU2Nzg2ZWQ0ZGU1ODViZTcxMjViOGRjMDJiNTUwNTI0ZDE4MGU1MDY1MmViMjA3ZGM1ZTk1ZWUzMzEzZjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRjM2M0NWU0ZDA3ZmUxYzIwMjE5YjgwN2VjZGRmOGIwYWRhYTRiN2U5NjY5NWYyOTA1NmM3YzEzYzBhOGZlYjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
@@ -78,15 +86,11 @@
     },
     {
       "id": "claim_cf52b9f29b504701bb2596cb4dbee618",
-      "statement": "The runbook documents an externally owned ArgoCD Application watching main at k8s/ with no automated sync; the desired Git state can be OutOfSync until an operator manually promotes it.",
+      "statement": "The deployment runbook documents an externally owned ArgoCD Application tracking main at k8s/ with manual sync, leaving desired Git changes OutOfSync until promotion.",
       "evidence": [
         {
-          "resource": "repo://docs/runbook/deployment.md#L5-L27",
-          "version": "repo-lines-v1:sha256:8d78814093e28bed2f9d9563ac78cd0f5bd6b7c592ae1673cdbe3dd1f71624c7:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjYzhhMDFiMTg2YWEwNTY3NGRiYTUxMmVjNzllMmZhNzNjYWVmNjE2NjE2NDI5YzgyMTZlM2Q0Y2RlMTdjNGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3YzA2YzU2MWQ1YzMyNzM0MzY4NTI2OGE0NmIzMzkxZjM5OThlZWU4OTBkMmJlNTFmMGQyMWNjNGE1M2FlNmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQzZmUxYThlN2Q1MTJhZGYxZGZhMTMzNWE4OTVjYTg5NjYyMTg1NTU3YzRmNjFiYjlhNTdiZTU4YzEwMGI1NDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE5YjI4NmVjMzEzMzQ4YzM0MjYxYmVkZmVkYmFhNmRiMzhjMjc5MjVjMjkxMWM1ZWRhMjI4OGNhNjNiYmEwMjUifQ"
-        },
-        {
-          "resource": "repo://mise.toml#L85-L87",
-          "version": "repo-lines-v1:sha256:2a4d5daa6eaa8c67fde54da5b1cb91cd5a8a483fd4905653c81e8e865bab7027:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmFmMTkwMDljNjg2ODExMzljYmFlOTY2ZTY1OTY0NDJjOGJhMDUwYjU3MjJkNWJiOTY2NDc0YTU2ODlhYmY0ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWIyZjYzMTZjZTRjNGFiYTY1MmM1NDMxNWM3YzJmNDUzOTZhODg4MDAxNGQzMWQ4ZDZhZGVjYTBkODQwNWI5MiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDlhYmJhNWNjN2E5MWYyODUzZTMyYWU3M2YyNzE4MmZlZjIzMjNlNmE0ZTI4MTRjZDhmYTk1ZWY1M2RmNmRkMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2Y4NjJhZTRlOTFiZTc4N2RmMTdlZGI4MjZmMDNiNWM1YzRjY2RkZDg1YTlhYzdhMWFlMTMzMzBmNWI0MGQyZSJ9"
+          "resource": "repo://docs/runbook/deployment.md",
+          "version": "repo-file-v1:sha256:d1ca9c4702cdd8346b4821c70e43cbca9199d99bbc0f1119294a2bfb064285c5"
         }
       ]
     },
@@ -95,44 +99,36 @@
       "statement": "The runbook provides a direct Kustomize apply for bootstrap or intentional direct deployment, and documents that the public GHCR image can be pulled without a secret.",
       "evidence": [
         {
-          "resource": "repo://docs/runbook/deployment.md#L45-L55",
+          "resource": "repo://docs/runbook/deployment.md#L57-L67",
           "version": "repo-lines-v1:sha256:90372f6035ea16c0f2d281465116aa52195fac9d7f11bd56cb695461ee511b21:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2ZDE1YTA0NDdjMmY2MmY2MjJiNjdhM2Q2Yjc3N2I0MTYyNmU1ZWEzYTk3NDk0NTBkNzY3NDliNTUxMDg2MzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhjYTY4Nzg0NDZmYWVmZjBlYWY0MzA3MDdmNTY5NTE1MGFkMjU0ZmU3ZjJhYjAzOTEyZThmZWQyNzQxZTA2MWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIwNzBiNDJlM2YxZTU4YjRmNzE1OTA4NDA1MDg4M2Y2NzdjNDI5MjEzMTA3YjllODczNmFlYWU4NjM1ZjkzYjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE4ZTk5MDhlMDAzMTVlNjdjYzc2NTllOTUyNGJiZGE4YTU2NGQ4MmIxZWVjZjFiNzExYjcxOTFiYThkMTIwNWMifQ"
         }
       ]
     },
     {
       "id": "claim_9f7fd71e163f45098eed9ba05f8cc963",
-      "statement": "The container image builds the release proxy binary in a Rust builder stage, copies it into a Debian slim runtime with CA certificates, and launches it directly as UID 1000.",
+      "statement": "The image builds the release proxy binary in a Rust stage and copies it into Debian slim with CA certificates, launching the binary directly as UID 1000.",
       "evidence": [
         {
-          "resource": "repo://Dockerfile#L10-L36",
-          "version": "repo-lines-v1:sha256:71861077cd82adf177e662b8303b6c073275d4ba5d9443af2d97b61b56c93dea:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIwZDRlYjcwNDM4MzdmMzg1NDYwYTFmYTVhODZmZDM1ZGNjM2Q2MDA1ZGZkM2IxYzk1YWFkZmU5MjlmODUxOWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZiMTc0MGQ1Y2ZjM2FhNGQ3OTdiNGQ1MzBkZWI5YWNlMmRiYzFhNDgxNWJkM2E1ZDVkNWRjZDMwNDU1ZWNjODkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYwNmRlMThkOWYyODE4NWZjZTY2ZjEzM2VhMjdjNWM4Yzc1NmE3N2E1M2MwNWUyODM2MWIxNGZhYjgyZTg3YjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://Dockerfile",
+          "version": "repo-file-v1:sha256:a8cf8a6e3fa3b5d62e07e5581ac3ea16f969e95a9ac2f3e0342c237fd7c875a0"
         }
       ]
     },
     {
       "id": "claim_6f3ec1d2e33b43c3833fdee71895cc16",
-      "statement": "Kustomize generates a content-hashed ConfigMap from k8s/config.toml and rewrites the Deployment's ConfigMap volume reference so a synced config change updates the pod template; the replacement process loads the file at startup from the read-only mount identified by CONFIG_PATH.",
+      "statement": "Kustomize generates a content-hashed ConfigMap from config.toml and rewrites the Deployment volume reference, so synced config changes update the pod template; the process loads the read-only CONFIG_PATH file at startup.",
       "evidence": [
         {
-          "resource": "repo://docs/runbook/deployment.md#L107-L115",
-          "version": "repo-lines-v1:sha256:e0d1f87abfc84d7b55e051ba22e6fdecb86ac3c2c51ef15e4618fe48b67267d0:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTFiNjQ5NTNiZmUxNjczNTNkNzJkZmExZTcwNTViNWU5Y2YyNTRkNjYxMGQ1MWY0YjZhZDI0NmFlNjA5NzdmNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjk1ZGQ4ZGQxZWY5ZDVlYmFkZDIzNmE2MzBkYWQwOGM3Y2NlMDkyMWEwMWEwZDNmYzRkMDI4NGU4NDQ0NDY4OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDg3OTgyZjcxNWRiNDYxOGQ5MWZjOGNkZjhlZjBlZDJhMDQxYmU1YTVmZDMzYzZhODA1YWU1YTQ5MzMxYmRiNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjk2NjE4YzlhZTI3MzU3OTRkNjIyZGMxYTc3ZTc4MDk0M2IzMzdjMzdmMGZiOWQ0YmY1ZDQ0Njg0YTUxYjA0NyJ9"
+          "resource": "repo://k8s/deployment.yaml",
+          "version": "repo-file-v1:sha256:cc378732a91b6e02b528056fa4cef08d78c8e29dcabe37f8e04e61068e45abe1"
         },
         {
-          "resource": "repo://k8s/deployment.yaml#L39-L55",
-          "version": "repo-lines-v1:sha256:7cb5cce5f696bd84acbbf72f6e003be556fa5667a7c1dc864c1506fbb5191a06:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyY2JkOGRjZTA3NTRjZjk5OWVkZGEyMDFjYTU5NTQzZjU1ZTNiZjY3MDZkMDBiZWFmZDY4N2VlNGViYjZmYWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ1OWIxOTg0OTVjYzY2MGQ5M2I2OWQ1ZWQ1OTBmNzMyOTM0ZTcwNzBjNjc2NDA2NTQ5NGJjYmFiMjNmZWQ0OTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNiMzkxNTUyM2MyM2I1YzM1YTdjODkyYWY4ZmMyNDA3MjI0ZTE5YjMxN2Y1Y2Y5OGQ3MjA1ZGU4ZGQ1ZDY1NmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFiZWEzOWVmNjI4YTk0OTc4YmE1Njk1NTBmMTU5MDcwYWU1YjdjMDU3NjE5NGU3OWY3MWQxZGQzMTRkYjUxZTEifQ"
+          "resource": "repo://k8s/kustomization.yaml",
+          "version": "repo-file-v1:sha256:81968ba1dd49f018e336ea6f7884ef10b483cc9921bbe884eb5d15c185dee1c9"
         },
         {
-          "resource": "repo://k8s/deployment.yaml#L92-L99",
-          "version": "repo-lines-v1:sha256:a64401fe1ea028c24b3746b39e5443d146120660cf727a3a5a7382b0af71d46f:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGY4NDE4YTdjYzE3ODM5MWY4MDRlZTc4M2MzNTdjNTVhMTY4ZDJjMWY3NmM0NTkxMTY4MDI1OGM3YmFjZjM0MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2ZhMTU3OTRjZDUyMDU2Yzk1Zjk2NDczMjZiMGUwM2NlZDRlZDVkYTcyNWQ3Zjk1ZDE1ZTU4MGQ2Y2Q1MmNjOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGVhZjgyYmM2MTBmY2NhOTI3NWU5ZmMwMGI3YjA0MDYxNDBjOGI1NmNkMDIwM2Y2YTEwYWM1YTkyMWZkNjYwOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
-        },
-        {
-          "resource": "repo://k8s/kustomization.yaml#L7-L18",
-          "version": "repo-lines-v1:sha256:29eba49c71ec0a301d8f63f123723c4056e3792259008c19624ab4c01fc03d3f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2YmEyOTdmMzEyN2YwZTExNjU3MDU3MmE2ZGI3NTFiMzlhYjk1YWQwNmRlYzdhOTJmNWEzYjU5ZGFlYTlhMjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyMGI2NmYxNTg0MjRmZGE3NTk0MWE5ZDExYzAxODRmM2YxZmIyNGRkMDI4MjJjNzc2NDcxZDIwNmZiZjE1NjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ4MDcyYjE2ZjE0Nzg3ZDA3ODQ4NDNkYTNiNGJiYjdjYTk4MmIwMzhlNGFmZmViZDEwZDBmYmExNDQ3NDlmZjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUyNWUyNjJlZjM2NmJiMmEyN2E5ZjYwOTlhNzE3OTE2ZmQwY2EyYWI5MWU5YjEyYWE2YWQ5NzA0MDY4OWIyYzgifQ"
-        },
-        {
-          "resource": "repo://services/oauth-proxy/src/main.rs#L107-L133",
-          "version": "repo-lines-v1:sha256:34fc6fc80026d942be4224dd8d9fdbd04d8d0fb85849303b99a8620bfbac81bf:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE0MzY3NjE4N2M2MTQ2MjFkZTcwMWY4NDMwMzQzNjg3OTgzMTllZWRhNTlmMTI2NzAyNjM3MTQ3NmJiOTBhMGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0ZTQyMDhjZDZmZmI4YzRhMzU0N2IyZjU0YWRhMTk5NzhjM2YzNjVlNzhmOTUwMmVmNTE0NWNkZDJhYTg1NDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFjZTQ4ODUzNzQ5YzZkZWZkNjc0YTBlY2UxY2ZjNmRkNzQwODVhNGQyYmQ4NGQ3YzA0N2VmZGI5ZDgxMGM3MTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJjMDVhMGI3ZDc4YzYxOTY4NmQ0YmUyN2IzMGJhOWFkMDU4Mjk5MGZjZTFmM2M5ZjAwMTI2NWFiOWQwNjdhN2UifQ"
+          "resource": "repo://services/oauth-proxy/src/main.rs",
+          "version": "repo-file-v1:sha256:958e45bfcc78b268255f7aa284aefe61e90edf757e09dcf3a6253d7737bfaa50"
         }
       ]
     },
@@ -141,7 +137,7 @@
       "statement": "The one-replica Recreate Deployment takes down the old pod before bringing up its replacement on a template change, causing a gap in upstream proxy availability during which tailnet clients can receive 502s.",
       "evidence": [
         {
-          "resource": "repo://docs/runbook/deployment.md#L27-L29",
+          "resource": "repo://docs/runbook/deployment.md#L33-L35",
           "version": "repo-lines-v1:sha256:f444fc15632631415678efdc421db0b3444b8af3b5cbe9af347d2b1770dfa2b0:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDdjMDZjNTYxZDVjMzI3MzQzNjg1MjY4YTQ2YjMzOTFmMzk5OGVlZTg5MGQyYmU1MWYwZDIxY2M0YTUzYWU2ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjM5NTYzMDJlZmEwMWM5NzkyMDQ0MTI3ZjBhMDI3ODExZjE2N2JkMmFhZDNiODA4OGRiNDAxN2QxZDJjMGIwOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmU1MDMyNWQwMTNjNmE5MjE5NDQ5M2ZhMGY4MDNmMzA4YWQ3YWIzNjc3ZTM2NjAxMTVkNmMwNGZmYmIzNmIzMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzMwYzIxZDVhM2JjZmFhZjZmN2NhMmRlYjU5ZGYyMGQ2MzFiOWViYzg5MjA3YWFkZThlYWRkOGE1NTgyZjliZSJ9"
         },
         {
@@ -159,7 +155,7 @@
           "version": "repo-lines-v1:sha256:d21e0bb852cd2c7220e08259d2423a46edec69938ada94ece9939a43010102ea:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmIxYTA1ZGVkMmI0Nzc3NjM5YjI4M2U2YTIyZDQ2ZmE2ZDJmMzlkNDkxZGYzOWNlMjI0ZDBkZjM2ODQxN2VkOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDQ2NDVjODA2ZTAzMzZlZmJjOWExZDk2OWMxNzVjZDY0ZDVlZWE5N2VlZTdjNGQxNzM4ZWNjZDc4YmZkYmU0NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWQ3ZmM4NTgxZGQ1YWJiMmJmZDJjMTRmYzAwMTQ5OGY4OTQyZjhkODNmNWEwMjI4YTkwYzI0NTRlNWFhZjEwOSJ9"
         },
         {
-          "resource": "repo://docs/runbook/deployment.md#L27-L29",
+          "resource": "repo://docs/runbook/deployment.md#L33-L35",
           "version": "repo-lines-v1:sha256:f444fc15632631415678efdc421db0b3444b8af3b5cbe9af347d2b1770dfa2b0:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDdjMDZjNTYxZDVjMzI3MzQzNjg1MjY4YTQ2YjMzOTFmMzk5OGVlZTg5MGQyYmU1MWYwZDIxY2M0YTUzYWU2ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjM5NTYzMDJlZmEwMWM5NzkyMDQ0MTI3ZjBhMDI3ODExZjE2N2JkMmFhZDNiODA4OGRiNDAxN2QxZDJjMGIwOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmU1MDMyNWQwMTNjNmE5MjE5NDQ5M2ZhMGY4MDNmMzA4YWQ3YWIzNjc3ZTM2NjAxMTVkNmMwNGZmYmIzNmIzMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzMwYzIxZDVhM2JjZmFhZjZmN2NhMmRlYjU5ZGYyMGQ2MzFiOWViYzg5MjA3YWFkZThlYWRkOGE1NTgyZjliZSJ9"
         }
       ]
@@ -169,7 +165,7 @@
       "statement": "The proxy reads OAuth credentials from /data/credentials.json on a separate ReadWriteOnce PVC; normal pod replacement and Deployment undo reuse that volume's current contents rather than reverting credentials.",
       "evidence": [
         {
-          "resource": "repo://docs/runbook/accounts.md#L163-L168",
+          "resource": "repo://docs/runbook/accounts.md#L212-L217",
           "version": "repo-lines-v1:sha256:db80e5d4a07a31697b992e928551742ff6de63097a7d47ed392a9ac50c6d8d60:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTMwY2JmZjUxMzY0ZWUxM2Q4YmJlNjg4MGZjZWVhYzIxNDdhZmFiNmVkZGI4Yzg1MzFiMzJiMTFhNDU3NDY1MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmE3Y2MwNWY3OWFjNjk5MmJlMjI1YTNmNDQ0MGNmNjk2ZjViZDFiYWE0OGIyN2MyNThlNjM0YjYzMWMzMGYwMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
         },
         {
@@ -189,7 +185,7 @@
           "version": "repo-lines-v1:sha256:853a7fa71db6282b7a5161acbe4e2b98bff1057aa388372e49d80c620d04f17a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3NmFlMTQyNDI4ZTc1NGI2N2Q3ZDZlM2RmZGJlMWI0NDhmMGJhYzM1NWQ4ZmEyNGVjOTQ3MWUyMWQ5MGI0MzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJkMWU1ZmRmY2FhYzE3MzdjOWQ1OTljYjA5MWU0YmFiZGExOWIwZTg3ZjE2NWFjNzg2Y2EwODFlY2NkYTc4YzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://services/oauth-proxy/src/main.rs#L179-L212",
+          "resource": "repo://services/oauth-proxy/src/main.rs#L180-L213",
           "version": "repo-lines-v1:sha256:bc6fbf19de15cdb44893b5a864d85fe5fb52ea33a94e39ec804af7bc148e4fbd:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI5MWU0NmY1MjU1ZDFjMmI5ODU3NDRmN2Y2ODMzZjE3NjA3M2YzNGE1NTE0MGMzMDY3YmYzNzQ3MDZkYzc2OWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVlYzY2MjYzMzJiMTA5Mjk3NTc2Y2RhOGM3YzkxYmM5Y2M1YjE5NzIzODYzNGNhMjBjMjMzNTQzODZiMGI3MTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ2MjljNWM4ZWVmZDMwZmI2NWM2YWI0M2UzNWFhNWNmNTU0NDk2ODMzODY1MjA5YmI4NDExNGViNzRmOTYyZGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk5OGYxN2U2ZmRlNzhiZGQ3NTdiY2VmYjAxMmJmNjk2ZWZkMWM0YWIyZGM1MGVkM2VlYjFlNjExZGM1MTk5ZWEifQ"
         }
       ]
@@ -211,7 +207,7 @@
           "version": "repo-lines-v1:sha256:0e7cf2c1e2665c02b4c3773e0ebfec835199dc8687d4dc3e75a5c457b01275c2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc5OTVlNzAxOTc3MmI0MmU0MzAwOGJlZWVhN2JiNzc1ZGUwZDg4YWYxZTQzMDVkNWZkNTgzN2NkYjFlZWQwNTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU3NWE5YWZiY2YyNDU1YjY3MTdjNGE4N2EwMThkMTViODUyMDkyMDI0YWQ1ZTg1YTRlOWQ5OTJhNTNhYWZjZWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgwZGZmOTQ5YjZiNWJkNTBlYTMzOWUwNGViMDcwZWE5MmFlZDE0Y2YyNWQ1OTM4ZGViYjQ3ZTFiNWFlOTA2NGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://services/oauth-proxy/src/main.rs#L179-L212",
+          "resource": "repo://services/oauth-proxy/src/main.rs#L180-L213",
           "version": "repo-lines-v1:sha256:bc6fbf19de15cdb44893b5a864d85fe5fb52ea33a94e39ec804af7bc148e4fbd:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI5MWU0NmY1MjU1ZDFjMmI5ODU3NDRmN2Y2ODMzZjE3NjA3M2YzNGE1NTE0MGMzMDY3YmYzNzQ3MDZkYzc2OWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVlYzY2MjYzMzJiMTA5Mjk3NTc2Y2RhOGM3YzkxYmM5Y2M1YjE5NzIzODYzNGNhMjBjMjMzNTQzODZiMGI3MTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ2MjljNWM4ZWVmZDMwZmI2NWM2YWI0M2UzNWFhNWNmNTU0NDk2ODMzODY1MjA5YmI4NDExNGViNzRmOTYyZGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk5OGYxN2U2ZmRlNzhiZGQ3NTdiY2VmYjAxMmJmNjk2ZWZkMWM0YWIyZGM1MGVkM2VlYjFlNjExZGM1MTk5ZWEifQ"
         }
       ]
@@ -221,7 +217,7 @@
       "statement": "Pending OAuth PKCE enrollment state resides in the proxy process, so it is lost on pod replacement and is not shared across replicas.",
       "evidence": [
         {
-          "resource": "repo://docs/runbook/accounts.md#L163-L168",
+          "resource": "repo://docs/runbook/accounts.md#L212-L217",
           "version": "repo-lines-v1:sha256:db80e5d4a07a31697b992e928551742ff6de63097a7d47ed392a9ac50c6d8d60:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTMwY2JmZjUxMzY0ZWUxM2Q4YmJlNjg4MGZjZWVhYzIxNDdhZmFiNmVkZGI4Yzg1MzFiMzJiMTFhNDU3NDY1MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmE3Y2MwNWY3OWFjNjk5MmJlMjI1YTNmNDQ0MGNmNjk2ZjViZDFiYWE0OGIyN2MyNThlNjM0YjYzMWMzMGYwMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
         },
         {
@@ -247,11 +243,11 @@
           "version": "repo-lines-v1:sha256:f97dd5200e446dfe21e74b83e3496a51a7d5e6705bef4840d9902508bdb26a9a:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWU2NDdhM2Y3ZDE0MjEyYzY5M2NiNDkyZTVlZjA3Njg2Nzc2N2RjNDUzOTk4NDljMjdkYWMyZDk2MDg4ZDYwMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYmZlN2QzOTc1Y2JhOTdiMzdhODY0YTg5Mjg4NjFmMDUyM2JjZjQ2NDE4ZmYxZWJjZTkxYzE0NGFkMTFmNDU2MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDQxOTE4N2IxYTFiMWEwOWJkNjIzMzlmY2IxZTU0OWUwOTk0MDEwZjNkNTI3MGU2NWUyMDFhMzI3NzQ4NGY0NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGFhMmRiMmY2ZDg4ZjgxMDExMGQ4Y2QzMTIyZDk4NjUwYjE5MjM0NTMxODllMTFiNTUzZGU1Nzg1MmNhOGU4NCJ9"
         },
         {
-          "resource": "repo://services/oauth-proxy/src/main.rs#L273-L335",
+          "resource": "repo://services/oauth-proxy/src/main.rs#L274-L336",
           "version": "repo-lines-v1:sha256:f9ffe27cf2ee64b62c33bf006c03246e73eb7d59bd9ee890ed86a4115dff3e29:eyJzZWxlY3RlZExpbmVDb3VudCI6NjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY4ZGZmNDZkZjNlNDk4ZjNkNmU1NTdjNTczMGI5ZDRmNWNhOWQ2MWFjODQyNzM1ZWIwZjM0MTNhZjMzMzhkZTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk0MGRkY2JhYzA1NDMwMTg2N2FjZjRjNTAzYjAxZTE4NTFjNWQ0ZDVlM2ZkNGMyNDEzMDc2OTY0ZmNjODAwNDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdkNzlmNDA0ZDdiYmY2YzZmMTBhNzIzOTM5NDZkMDNjOWUyZmZlOTJmOThjYjdmNGM3MWY3NzIzNTg3ODIzNTQifQ"
         },
         {
-          "resource": "repo://services/oauth-proxy/src/main.rs#L385-L405",
+          "resource": "repo://services/oauth-proxy/src/main.rs#L402-L422",
           "version": "repo-lines-v1:sha256:cd2c2488c07beba43e1b481d7dfc86586629ed7d65fcaf6c9bfc0f8cea1543fb:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1NmRlYWQzMTQ3Zjc2OTc0MDQ1MmVhM2U0NTg3YjBhOGJlYzlmYzJjM2QyYmMwNGU3OTYzZTUwNjU2ZjkzYWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkZjE5ZmFmNGFkM2YyNDUwMjA4NmM4Mjk2ZjBlZjM1MDU0MjcyMDI0NmFmNDVmNWQ2MjFkNmRlNTBlZGVhNDQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkyOGZkMWRlMmJjMjA2NThlMjE2YjU4MmE0MGFlOTNlNWNhNzUyMGE5OGI4N2UwYmQzOTc2YTlkOWNlMWQ5NTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZjYTI2OWUwYzI1MjY4OGM5ZjJhY2ZkOGY0NTZhZmZlNTExZGJlMjE1ZDcxM2RiNGJkNDU4MTQzZDMxYjY4YWMifQ"
         },
         {
@@ -287,11 +283,11 @@
           "version": "repo-lines-v1:sha256:f08c8453113b052a5eb9d8aa62365887dd7d031cec2caf5ce009011d07d38f4f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM2M2VkZDc5NTMzMmM2NjNiNzA0ZDQ0MmFmYTk4YjNiMjlkNGU4NzQ0ZjYzZmYwNzU1OTY5MjViODgxZjY5NjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZGZmMGIxOGRiYmY3NjVlMjU4OTFmYWQzODFiMDQ5M2IyNTk2MzZjNGJjYjJmN2FiMTIwMTM4M2VkN2ZkYjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYwMGI1ODhlNmM5ZDlhMDMyNWE1MzQzYmIyOGJjYzY2YTAyZGQ1MmM5MGJlZGQ2OTM3NzdmNjQzM2UxZjZjOWIifQ"
         },
         {
-          "resource": "repo://services/oauth-proxy/src/main.rs#L337-L362",
+          "resource": "repo://services/oauth-proxy/src/main.rs#L338-L363",
           "version": "repo-lines-v1:sha256:6ce8772a66f10a61c3beae8db52ef40f4b5ce6b609f73e43037c856a5f5f9244:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwMzE5YjQ1NjIwMDQxOTI1YzBmMjllZjFlNTQ5ODkzOGMxYzMwZTQ2MmNlNzA1NTEzYzVkZDFiOTI0YjExMDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM1ZjZmNDY2ZTU5Y2ZjMzA3MDNjNDVmNzJhZjY1ZGU1NGFjMzYzZDM1NGNjMWEzMzMwMzUwYWNkNDUyNDM0YzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNhZTgwNjU4ZDU5NDhhN2E5OWRjYjllODIzY2IxMWFlZGE4MTQ1NmUyY2M3OWMzMzkyZmU0OGRiNDJmMWI2ZGUifQ"
         },
         {
-          "resource": "repo://services/oauth-proxy/src/main.rs#L53-L69",
+          "resource": "repo://services/oauth-proxy/src/main.rs#L54-L70",
           "version": "repo-lines-v1:sha256:0b13971bfe555b508c97bd666d3f797d5030c84ff9e2c10fb0a8f95117687911:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBmYjQ5OWVhZjRjMGM5NzFjYWQ5ZGZkZjNkNjMzZWJmMTA5OGEyMWQ3MWNkMmNkY2VmNzZlNmZjNzFmZWI2YzIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBmOTk3ZTdiOWI4MTgwZDZkNzhjNDk5OTI4MmU2NTBkZjQ2MGM5NzI4ZmRmOGI5YjdhOTE2ZThmZjM4MTIwYjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlkYjNjYzhlZmM4MTM3MjE2OWRkODA1YmE2YTZkZTBiNmQxNWM5ZThlNDZjZGE5MDE5ZDdlZWNkNDAyYzkwNmQifQ"
         },
         {
@@ -302,19 +298,15 @@
     },
     {
       "id": "claim_2e69bdb37d5344948b057ecbbd6ea924",
-      "statement": "ArgoCD Healthy does not establish that the intended Git revision was synced; promotion verification checks the operation result and revision, then the Deployment rollout and replacement pod rather than treating the template's intended image as a running container.",
+      "statement": "ArgoCD Healthy alone does not prove the intended revision was synced; verification checks the sync operation revision, rollout completion, and replacement pod separately from the Deployment template.",
       "evidence": [
         {
-          "resource": "repo://docs/runbook/deployment.md#L11-L29",
-          "version": "repo-lines-v1:sha256:ad82d0e78599fbeecdd169d41cec7993447f32acb65b3e889a42309db87089e0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYxNmU1NTczODdmYjZiODU1YWRmN2NlNWY2YWQ0NzQ3MWE4OTAyODMxODMxNGRkOGVlZTU4YWRmNGFjOWI3YzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYzOTU2MzAyZWZhMDFjOTc5MjA0NDEyN2YwYTAyNzgxMWYxNjdiZDJhYWQzYjgwODhkYjQwMTdkMWQyYzBiMDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZmNTFlNmJlYmI3ZjUzODQ5ZWI0NDgxZmFjZTUzZGNhMTQwMDQyODcwMDM5M2M4NTk5NWUzOTMyMGJlOWIwY2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMzMGMyMWQ1YTNiY2ZhYWY2ZjdjYTJkZWI1OWRmMjBkNjMxYjllYmM4OTIwN2FhZGU4ZWFkZDhhNTU4MmY5YmUifQ"
+          "resource": "repo://docs/runbook/deployment.md",
+          "version": "repo-file-v1:sha256:d1ca9c4702cdd8346b4821c70e43cbca9199d99bbc0f1119294a2bfb064285c5"
         },
         {
-          "resource": "repo://docs/runbook/deployment.md#L57-L77",
-          "version": "repo-lines-v1:sha256:96e3150a8469ddfd544cf5db0b32aabf9399ae8df65201d1bbb8151b0a954e53:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVkZTJmNTMyOGVlNmU4MDUwZThhYWZkOGRjODY5YTA2OWNkOTU4NGVkYWFmNTRmZTU4OWQ3M2MzYjdkY2Q3OTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQxZmZjYWJkYWM4ODA4M2EyM2Q1YjJlYTY4NDJlYzY0NzhkNDlhMzEwZmJmODg1YTQzOTE4ZDE3Y2IxOGNlMWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQwMDFjZmZlNTBjMDdmNmNjYWQxNGM1NzAyMTgwZjBiNTBlM2YxMGM5ODgxYmFiYzkzY2IzMjNhNmI4NjA3YTMifQ"
-        },
-        {
-          "resource": "repo://mise.toml#L84-L98",
-          "version": "repo-lines-v1:sha256:f4ad425fd7850caaff1a00b25fd87ff88688924dc982f9a06440bea5c2351848:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5ZmY5MDk3ZjExZjVhNjdmZmY3MGRiZWM3YmZhODdkZjdmMjE4N2VlNWMwMjlhMmM5MGQ2YzIwOGJmYmJlZTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgwMWEyMjRhMTNiNDM4YmE4NDk0NWQzMDFjYzg1MTkxNDAzYzkzMjU3YWZlZTVmYTM0NzQzMGYzZTIxYjZkMDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQzNjI4Y2E3NzQ4ZTNlMjQ2NzgxZTQwOTlmNjgxMzhkMzg5ZDFmYzA1MjNmMjc1ZDA1YTNmNmY2MzIwNzk2ODciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI2YjI0ZmZmNDYyYTk5ZjY1OGFlY2FmZTcwMTIzMzQ1ZDcyN2FhNzk4YjY1Zjc3MTA4MzBiNDczYTJjZDk5ZjMifQ"
+          "resource": "repo://mise.toml",
+          "version": "repo-file-v1:sha256:b458f40f2364c9f22e294d9363ad79d56ac04b4d1ba8de8e8383eb1b847e4546"
         }
       ]
     },
@@ -323,7 +315,7 @@
       "statement": "The tailnet HTTPS request path uses the Tailscale Ingress and the proxy ClusterIP Service on port 80 targeting container port 8080; the admin ClusterIP Service on port 9090 is separate and not exercised by that path.",
       "evidence": [
         {
-          "resource": "repo://docs/runbook/deployment.md#L79-L100",
+          "resource": "repo://docs/runbook/deployment.md#L91-L112",
           "version": "repo-lines-v1:sha256:850b41eca21061e510059ed067b758e8688ff4e3028625b2e21a8a2461bc7d3b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZiYTMxZjUxNjFmZWE0ZjgzMWM0MGU5NTFiY2RkMTM1YTA3YjM2ZDQwNWUyMTdhNWUzMDEyM2Q2MTAyNDI1MmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI1ZGZhNzBkZDk4MDZkNDVhODgwMDNjMzFmNTQ0NTE0YTFkM2ZjZDRkNzMyZmNmZDBjM2I2NDU0ODU0NGI3NTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJhMWRiYTZmNGQ0OWYyMzU4MDI5M2FiMmQwNmRjMWU0YzE0NmU3MGQ3MzljZTlkYTNjNzU0NzQwZTg2M2QzMjAifQ"
         },
         {
@@ -346,25 +338,21 @@
     },
     {
       "id": "claim_a3528b198ddd46a282a1353fc2ab2de0",
-      "statement": "The operator-side live:validate task compares origin/main's Kustomize tag with the Deployment template image and reports the last ArgoCD sync revision and time; tag drift warns without failing the task by itself.",
+      "statement": "live:validate fetches origin/main and compares its selected digest with the Deployment template image, falling back to tags for legacy pins; it reports ArgoCD sync revision/time and warns on drift without failing for drift alone.",
       "evidence": [
         {
-          "resource": "repo://mise.toml#L74-L98",
-          "version": "repo-lines-v1:sha256:ece414eea3f290bbaf1eebd889c865e8d5ea86f8b12f6b515f273fcf55ed3554:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgwMWEyMjRhMTNiNDM4YmE4NDk0NWQzMDFjYzg1MTkxNDAzYzkzMjU3YWZlZTVmYTM0NzQzMGYzZTIxYjZkMDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhmNWI0OGM4YzgxNzkwMDJlOTJmY2Y0Yjk3MDE1ZjQ3N2Y3NDg0MDk2MTAwZWRkY2ZlODZhZjA2ZjFkN2FhOTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI2YjI0ZmZmNDYyYTk5ZjY1OGFlY2FmZTcwMTIzMzQ1ZDcyN2FhNzk4YjY1Zjc3MTA4MzBiNDczYTJjZDk5ZjMifQ"
+          "resource": "repo://mise.toml",
+          "version": "repo-file-v1:sha256:b458f40f2364c9f22e294d9363ad79d56ac04b4d1ba8de8e8383eb1b847e4546"
         }
       ]
     },
     {
       "id": "claim_e374c31b19844bbbb357322713806e69",
-      "statement": "Live validation uses cluster and tailnet access to inspect deployed objects, check HTTP health, execute a Pi smoke request, and check for recent OAuth proxy spans in Phoenix; these are not verified by offline CI.",
+      "statement": "Operator live validation requires cluster and tailnet access, inspects deployed objects, checks HTTP health, runs a Pi smoke request, and queries recent Phoenix OAuth proxy spans; offline CI cannot verify these live boundaries.",
       "evidence": [
         {
-          "resource": "repo://mise.toml#L64-L76",
-          "version": "repo-lines-v1:sha256:e3789d8ab21e4ea321b190905cead028553686211305eca9536516bc2df4d108:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRlOTA2YTgxNzA5NWVjNjBiYTBmNzRiNjU0ZGRiYTI3N2RlNTdmNjkyMzE3NjdkZmQ4MWY0NGFhMTMxZmM2NTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFhMTljOTAzZDVhYzM2NGIwZWQ3Mzg0NTIyZTlkYzlhYmMzYjU3ZDg0ZmNiM2M3MjViM2VjNjYyMzEzNmFlOTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNkMzcyNDQ0OTUzMDI0ODZhZmFjM2ViM2ExODZkMmJhZGQwYjE1YzMwOTJhNWJjMjE3OWNlOWJlYzQ3MDY5NjYifQ"
-        },
-        {
-          "resource": "repo://mise.toml#L99-L134",
-          "version": "repo-lines-v1:sha256:298b273893288448f9ff50cccce6f95737f63610be42d6709f0c737ddc7b4733:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhNzllNGRiYWJmMWRhNDFjY2FmNmVkZTY0Y2JjMTlmZjgxOTRmNzgwYjQ4MTM1MmE4Y2E0OTUyMDExZmJhODgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYwOWJkNmMwYzBkZGM2ZGNlNjE4MDQ2M2VmMjM4ZTc0YzZlZDVlYTEyYjM4ZTZmYmM0OTUzNDA3YWRlOTBiZGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBkYWYwNzJjOTI4YzYzYzNlYzIxYTg1ZmNjNmQyMGExMDgxZjM4MjM0ODc5ZjhiMDdiNjE2NGUzOGMyY2JiOGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEyNTAwMWEyYjhmYjQxMzg0NGQ5YjA3MjkzNjQ2ZTFmOWFmN2EwMDVhYjkxZmQ3ZTVlMjRjYzMyY2RjN2I5M2YifQ"
+          "resource": "repo://mise.toml",
+          "version": "repo-file-v1:sha256:b458f40f2364c9f22e294d9363ad79d56ac04b4d1ba8de8e8383eb1b847e4546"
         }
       ]
     },
@@ -377,62 +365,58 @@
           "version": "repo-lines-v1:sha256:bf8cf4061a0845dc1610310c1eec9982208ada7c5d24f0200cdc18aaecacda2d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU3NWU5ZWY2NDE2Mjg0MTE0ZTNmYTc4YzMzODJkNjRhYWI0YmE0OGQ1ZTJlMzY4M2I3ZTQzNmJlNzg2OGI1YmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUyNzgwYzU5MTFmMTUxY2NhY2YzMmE2NzQ3ZmI2Y2NlMWY0NWZkYjUyYTg4ZmNmYzBlZDE0YzYzN2UxMDQ4NDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk5Zjg0NTJkNjNkMWU0OTZkYjk3ZWU1M2MzZjczY2FiZjI1OTIzOWM1Y2Q1ZjdlNzYyNTBkOTg2YmMzNWEyZDIifQ"
         },
         {
-          "resource": "repo://services/oauth-proxy/src/main.rs#L2194-L2266",
+          "resource": "repo://services/oauth-proxy/src/main.rs#L2319-L2391",
           "version": "repo-lines-v1:sha256:8ea60e12092b182d8498636e77357ef8e80f1ef36579af2e6acfdd79af8ac1c7:eyJzZWxlY3RlZExpbmVDb3VudCI6NzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxY2M0MDY4N2QyNDRlOWRhZjkxY2VkNDY1MjMyNjU2OWE0ZmI2ZGZjODFkMDNmYmU3MjNhNWVhM2NjYmU5ZGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxY2M0MDY4N2QyNDRlOWRhZjkxY2VkNDY1MjMyNjU2OWE0ZmI2ZGZjODFkMDNmYmU3MjNhNWVhM2NjYmU5ZGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYyZDgyOGEwMzdhYzFjODE1MzViMWQ1NTAwODMyMzIzYmZiYjg2NmEzYTNmODdlN2E2OGMxM2EyYmFlNTZmZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVjNzVlNWY2MWVhNTkwOWJiNjQyYzJmYTMyNTdiZTA4MjI5OTgxNTYzZWIzMjk0ZTk3NzBjNzc5YjQxMjBiZGYifQ"
         }
       ]
     },
     {
       "id": "claim_f316994bf48b42d58f8761a81169c5e5",
-      "statement": "A durable rollback reverts the offending Git change and manually syncs the corrected desired state; a code revert gets a newly built and pinned image, whereas a change confined to Kubernetes manifests takes the manifest validation path without an image rebuild.",
+      "statement": "Durable recovery corrects Git and promotes corrected desired state: reverting runtime code triggers a new build and pin with a new, non-bit-reproducible digest, while a k8s-only revert takes manifest validation without rebuilding.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/ci.yml#L116-L135",
-          "version": "repo-lines-v1:sha256:89ee4341fe5e8b037ebdfae507d29ade262fc7e0492af00cd628f0a5903a780d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI4ZTY2ZmQ1YzViOGJmNWRlNGUyOTEwYzE4NTZkNzQyNmQ5ZjAwMjA3ZjJiNDQ5ODRjODJjMDUzNWU3MTgxMTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNmZGRhNTRjOTZmMDkzYjdmNzlhMzBkNjM0ODNhNGQ2ZWViZjIxM2JiOGM0YzhkZTFkYmNmMTM4MGIyMTlhNDciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM5MTkxOTc0MTI1ZGY5ODJkNTA4M2RkZjhiODM0N2MwMTU5MjMxOWZmZmVhZmUwOTExMTA5ZjAyNTRhMjEwZWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
-        },
-        {
-          "resource": "repo://.github/workflows/ci.yml#L3-L31",
-          "version": "repo-lines-v1:sha256:08595592eac72b25ccc3925b2531a21cbe2cfc42dd62d3fa9f0f0866739f716f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5NmRjNDgxNDlmNWE4M2QxZWQ2ZGJiMzliYmM3ZTJiOTAyYWEzZDM0ZDZiZDVhZTRiMjkxYjY4ZGYwY2E3OWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoyLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFiY2I0NDM0MjI1ZDljMjU4Y2UxOTUxM2Y4MTUyYmM4YWQ5Y2MxMTMxNzM3ZjI3NWYwMzAzZThlNDIwNjMzYjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdhZDNjZDY0MjEwMDg1MWFhYjE2N2NjMDA3MTVlY2E1OTUwYmZjNzZlNGNiZjgyM2Y5YThmZDgwODJhMjQ3MzYifQ"
+          "resource": "repo://.github/workflows/ci.yml",
+          "version": "repo-file-v1:sha256:cc41de3380d838d69c42283e787975aec6728e95d826eb7e5f48ebe6566b65f9"
         },
         {
           "resource": "repo://.github/workflows/manifests.yml",
-          "version": "repo-file-v1:sha256:6b8579d8082415dc98eac0f9028c803fee7bd7636305784124f9b36d867a2b85"
+          "version": "repo-file-v1:sha256:44e71c838145460ad55add2ed9b3d908e69d10dfca1cdeb5e30568d5c358b97f"
         },
         {
-          "resource": "repo://docs/runbook/deployment.md#L117-L133",
-          "version": "repo-lines-v1:sha256:a8234c0de3c649cc6313d06e76070baf5847c9eb3fd7e36fa266989505416a25:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVkZTJmNTMyOGVlNmU4MDUwZThhYWZkOGRjODY5YTA2OWNkOTU4NGVkYWFmNTRmZTU4OWQ3M2MzYjdkY2Q3OTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlMGNmNTllNDcyNzExZmNhM2JmZTY4ZjkyYWYwODJiZWEyNWNmMTBhOWNiM2U1YjMzYzE5MDVlZjA5MTU3OTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjljYzc1ZDljZmIxMDk5MTMyN2Y0ZDM4MDYyOTU1NTM5NDU1MGU4N2IwYzFiZDFmOGY0YzIwZWExZjhhOWU1OTEifQ"
+          "resource": "repo://docs/runbook/deployment.md",
+          "version": "repo-file-v1:sha256:d1ca9c4702cdd8346b4821c70e43cbca9199d99bbc0f1119294a2bfb064285c5"
         }
       ]
     },
     {
       "id": "claim_b7b2abf4067a4264a4b9666ca795c3f3",
-      "statement": "Emergency Kubernetes rollout undo restores an available Deployment pod template, not Git or separately managed resources. A previous generated ConfigMap must still exist if that template references it, and a later manual sync can overwrite the undo with the desired state in main.",
+      "statement": "Emergency rollout undo restores a Deployment pod template, not Git, separate resources, or PVC contents; referenced generated ConfigMaps must remain available, and a later sync can overwrite the undo with main's desired state.",
       "evidence": [
         {
-          "resource": "repo://docs/runbook/deployment.md#L117-L133",
-          "version": "repo-lines-v1:sha256:a8234c0de3c649cc6313d06e76070baf5847c9eb3fd7e36fa266989505416a25:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVkZTJmNTMyOGVlNmU4MDUwZThhYWZkOGRjODY5YTA2OWNkOTU4NGVkYWFmNTRmZTU4OWQ3M2MzYjdkY2Q3OTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlMGNmNTllNDcyNzExZmNhM2JmZTY4ZjkyYWYwODJiZWEyNWNmMTBhOWNiM2U1YjMzYzE5MDVlZjA5MTU3OTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjljYzc1ZDljZmIxMDk5MTMyN2Y0ZDM4MDYyOTU1NTM5NDU1MGU4N2IwYzFiZDFmOGY0YzIwZWExZjhhOWU1OTEifQ"
+          "resource": "repo://docs/runbook/deployment.md",
+          "version": "repo-file-v1:sha256:d1ca9c4702cdd8346b4821c70e43cbca9199d99bbc0f1119294a2bfb064285c5"
         },
         {
-          "resource": "repo://k8s/deployment.yaml#L92-L99",
-          "version": "repo-lines-v1:sha256:a64401fe1ea028c24b3746b39e5443d146120660cf727a3a5a7382b0af71d46f:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGY4NDE4YTdjYzE3ODM5MWY4MDRlZTc4M2MzNTdjNTVhMTY4ZDJjMWY3NmM0NTkxMTY4MDI1OGM3YmFjZjM0MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2ZhMTU3OTRjZDUyMDU2Yzk1Zjk2NDczMjZiMGUwM2NlZDRlZDVkYTcyNWQ3Zjk1ZDE1ZTU4MGQ2Y2Q1MmNjOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGVhZjgyYmM2MTBmY2NhOTI3NWU5ZmMwMGI3YjA0MDYxNDBjOGI1NmNkMDIwM2Y2YTEwYWM1YTkyMWZkNjYwOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+          "resource": "repo://k8s/deployment.yaml",
+          "version": "repo-file-v1:sha256:cc378732a91b6e02b528056fa4cef08d78c8e29dcabe37f8e04e61068e45abe1"
         },
         {
-          "resource": "repo://k8s/kustomization.yaml#L8-L21",
-          "version": "repo-lines-v1:sha256:6bffb48ffff824e104dceea5cb657fbac53cbbe470689669ef4a36c7f5c081ff:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRiYzE3YWZjMjYzMTg1M2E3NzQ3MTJhOTcwOWU0OGRmOWYwYWUwOTI4OGVmMDViZjE2YTUwNzE4ZjQ0OGRiM2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1NDAxOWE5OGZiYTUwZDBiMTM2MTBkM2JiNzZjOWIzZWRkYjMwOTE3M2VmZTVkMTI4Y2Q0OTE4MDA0MTBlOGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBlYjM1NzgyZjk5NDc3YTE5OTlhMTE3YmMzOTM1NTdkOTRjNTdmNzg4ZGQ3MjYyMTA0ZDA2NjE1ZGE0ODdkNWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://k8s/kustomization.yaml",
+          "version": "repo-file-v1:sha256:81968ba1dd49f018e336ea6f7884ef10b483cc9921bbe884eb5d15c185dee1c9"
         }
       ]
     },
     {
       "id": "claim_154c0a53f5f2482a9edef6a8cb766ca0",
-      "statement": "Rolling back or restarting the proxy does not repair an expired OAuth credential stored on the persistent volume; pool failures caused by rejected refresh grants require account recovery rather than pod replacement.",
+      "statement": "Restarting or rolling back with the same persistent credentials cannot restore an expired OAuth grant; rejected refresh grants require account recovery rather than pod replacement.",
       "evidence": [
         {
-          "resource": "repo://docs/runbook/accounts.md#L156-L168",
-          "version": "repo-lines-v1:sha256:a9bf78123f25ee5afb4b2e660fec4b7198593bca21ade3c36cf02e9d08a867e8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3ZWJjOTMyZTIwZGQxZTQwMmExMTAwYjJlMTVkNzQ3MmNkNTU5YmIxY2ExZjFjZWUwYWQ0ZjIyODU3MWZkOGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI5NmM4MDhmMTBkNzhjZGY0MTRiNGM3ZjAwODJlZjZiYzMyNzlmNDE3ZWNkY2E0OGQ2Yjk2YmU0NDE5NDA3ODIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://docs/runbook/accounts.md",
+          "version": "repo-file-v1:sha256:2f823a3356d6c3da60c97d2f08635d6267ffa8080936faf90b95b31e5d7124a7"
         },
         {
-          "resource": "repo://docs/runbook/troubleshooting.md#L67-L92",
-          "version": "repo-lines-v1:sha256:b75a48d0f9bf55c8de8d8cbb8a5217be796335bb3c6dfd202c4c6bc1fd65b8d3:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJmNjVlNzY4Yjg3ZDUxMzdhMTUwNWUyMjgyMTdlZWYxMTc5ZjBhZmVmMmZiYmVkYzBhZTBhOGM3ZWJkNTJmZDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwNTExNDBkYzM3YzZkMjAzNTJlYjI5OTk0YzRiNzFkZmI4MmE4OWFiM2U5N2Y0NDZkYmZkY2Y1MWUyZDMyNWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ2YzRkYzExNzNiN2EwNjViYTg3MTVkNjIwMTg3YjRhMTBjMzJiZDBjNzVjNGQ2ZGI5YTYzNTJhYWVkYjgxMTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRjMjRlOGI1ZWE5OTM0ZDNjNjA3NTFmN2IyNzA2OTQ5YTk3NjQ4N2E2ODgyNzg3ZjQ3NjQ0YjBiNmZhM2E2NjIifQ"
+          "resource": "repo://docs/runbook/troubleshooting.md",
+          "version": "repo-file-v1:sha256:c448aee91a5e4a68873964a1157038b4ea7143b36cfb6b4706b85a9763ac786f"
         }
       ]
     },
@@ -459,10 +443,206 @@
           "version": "repo-lines-v1:sha256:62e11fc0488bd2613c6c2a37bf1b22886afa77545d4818f02f34718f88025110:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzY0Y2U3YTgzZjM0YzZlNGExYTA1YzBkZDUzNGJhNDkwNWZmMTUwMTZiNWIzNDMyYzEyMTYxYjQ5MTE2YTY5ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODVlYTg3MzIwMmQ4Yjk5NGM5NmJlZTJiOWVlYzhiNTJlOGViMDNjNmNiM2JlN2VhNGI5NjI0ZWI0YjMxNDgwNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWNmYWExNDE5NGNiOGI3YzFjNWQ3MjgxODAxMGM0NGQ3MTQ5YzNkMjQ1MTZhZGE5NDJjNTlhZTM2MTIyZTAyZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODQ0YWNlOGZkYTRhNGExOGFjNzBlMzNkZWFhZDBmNDMzNjg4YjRlZGU3Y2FkZGEyNzM4ODJmYjNlZjZhYjg2ZCJ9"
         }
       ]
+    },
+    {
+      "id": "claim_42325a3b1a204072ab3163c27e6f2cd8",
+      "statement": "Main publication compares the full before-to-after range for Dockerfile, .dockerignore, Cargo.toml, Cargo.lock, crates/, and services/oauth-proxy/ changes excluding Markdown; invalid or unavailable commits and diff errors fail closed.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/ci.yml",
+          "version": "repo-file-v1:sha256:cc41de3380d838d69c42283e787975aec6728e95d826eb7e5f48ebe6566b65f9"
+        },
+        {
+          "resource": "repo://scripts/image-publication.sh",
+          "version": "repo-file-v1:sha256:dfbb1c05e529265996ffe496f5f9d5f88433d4e1b8bea56140d429c92e70bc61"
+        }
+      ]
+    },
+    {
+      "id": "claim_4fa8e63e537e430cbd0cbb080b4c113c",
+      "statement": "Publication inputs track Docker builder COPY sources plus build/context rules; Markdown is excluded even under source directories, and tests enforce COPY-inventory alignment.",
+      "evidence": [
+        {
+          "resource": "repo://.dockerignore",
+          "version": "repo-file-v1:sha256:a1a6506c84b027d262cd163fa6952fe578789f7e9a35923861ce75de777de6fb"
+        },
+        {
+          "resource": "repo://Dockerfile",
+          "version": "repo-file-v1:sha256:a8cf8a6e3fa3b5d62e07e5581ac3ea16f969e95a9ac2f3e0342c237fd7c875a0"
+        },
+        {
+          "resource": "repo://scripts/image-publication.sh",
+          "version": "repo-file-v1:sha256:dfbb1c05e529265996ffe496f5f9d5f88433d4e1b8bea56140d429c92e70bc61"
+        },
+        {
+          "resource": "repo://scripts/test-image-publication.sh",
+          "version": "repo-file-v1:sha256:3277637a7ea72a86523e19b7fcc82c7ca08951a3d6ed49e9cb30ca081cc58b40"
+        }
+      ]
+    },
+    {
+      "id": "claim_411626520f044a5bae7c03f4e0164cd0",
+      "statement": "pin-image.sh rejects malformed tags/digests, verifies both written fields, and requires exactly one rendered proxy image ending in the requested digest; --check operates on a scratch copy.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/pin-image.sh",
+          "version": "repo-file-v1:sha256:7b3dde2f017bf24de625740b91dba95d90e981a0c11b275078ebd374c168c8bc"
+        }
+      ]
+    },
+    {
+      "id": "claim_41825d7ab55547529e1814a4b6ee2a09",
+      "statement": "Manifest CI adds a synthetic tag-plus-digest scratch-copy render check to offline schema validation without modifying the checkout or contacting the cluster.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/manifests.yml",
+          "version": "repo-file-v1:sha256:44e71c838145460ad55add2ed9b3d908e69d10dfca1cdeb5e30568d5c358b97f"
+        },
+        {
+          "resource": "repo://mise.toml",
+          "version": "repo-file-v1:sha256:b458f40f2364c9f22e294d9363ad79d56ac04b4d1ba8de8e8383eb1b847e4546"
+        },
+        {
+          "resource": "repo://scripts/pin-image.sh",
+          "version": "repo-file-v1:sha256:7b3dde2f017bf24de625740b91dba95d90e981a0c11b275078ebd374c168c8bc"
+        }
+      ]
+    },
+    {
+      "id": "claim_a63c62c8c74e46f19267ec00a9e01b0e",
+      "statement": "Pin pushes fetch current main, reject releases no longer ancestral to it, and rebuild the pin commit on that tip to preserve concurrent non-image changes, retaining release-checkout helpers across checkouts.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/push-image-pin.sh",
+          "version": "repo-file-v1:sha256:38911ab88ed8a71615d7e4b48eddb157cfccfd001ccb7cc1d5a3d927a3793116"
+        }
+      ]
+    },
+    {
+      "id": "claim_066f6ec92cf74652b851bffd873fe18c",
+      "statement": "Rejected pin pushes refetch main and recheck supersession, defaulting to five attempts with increasing waits configurable through PIN_ATTEMPTS/PIN_BACKOFF; exhaustion fails and identical landed pins make reruns no-ops.",
+      "evidence": [
+        {
+          "resource": "repo://scripts/push-image-pin.sh",
+          "version": "repo-file-v1:sha256:38911ab88ed8a71615d7e4b48eddb157cfccfd001ccb7cc1d5a3d927a3793116"
+        },
+        {
+          "resource": "repo://scripts/test-push-image-pin.sh",
+          "version": "repo-file-v1:sha256:53d38597ea872a87dfb2d85d7dd3c1b015ad6827f2fd497aea72139ca1475539"
+        }
+      ]
+    },
+    {
+      "id": "claim_194ccf086550478aa6a557d5ba2d0036",
+      "statement": "Older pin jobs stand down for newer image inputs and fail on policy errors; if the newer run fails or is skipped, the previous pin remains until a later release input rather than being overwritten by the older job.",
+      "evidence": [
+        {
+          "resource": "repo://docs/runbook/deployment.md",
+          "version": "repo-file-v1:sha256:d1ca9c4702cdd8346b4821c70e43cbca9199d99bbc0f1119294a2bfb064285c5"
+        },
+        {
+          "resource": "repo://scripts/push-image-pin.sh",
+          "version": "repo-file-v1:sha256:38911ab88ed8a71615d7e4b48eddb157cfccfd001ccb7cc1d5a3d927a3793116"
+        }
+      ]
+    },
+    {
+      "id": "claim_fd5eca5e8f9c43719fb0870e39f59c92",
+      "statement": "The runbook identifies the pinned Docker digest as an OCI index including a platform image and attestation; rebuilding the same commit can move its SHA tag, so the digest preserves exact artifact identity.",
+      "evidence": [
+        {
+          "resource": "repo://docs/runbook/deployment.md",
+          "version": "repo-file-v1:sha256:d1ca9c4702cdd8346b4821c70e43cbca9199d99bbc0f1119294a2bfb064285c5"
+        }
+      ]
+    },
+    {
+      "id": "claim_42f33969097c4971af80399dd95a8cc3",
+      "statement": "Manual promotion is an externally owned GitOps boundary documented by the runbook; workload manifests here do not establish the external Application's current sync policy.",
+      "evidence": [
+        {
+          "resource": "repo://docs/runbook/deployment.md",
+          "version": "repo-file-v1:sha256:d1ca9c4702cdd8346b4821c70e43cbca9199d99bbc0f1119294a2bfb064285c5"
+        },
+        {
+          "resource": "repo://k8s/kustomization.yaml",
+          "version": "repo-file-v1:sha256:81968ba1dd49f018e336ea6f7884ef10b483cc9921bbe884eb5d15c185dee1c9"
+        }
+      ]
+    },
+    {
+      "id": "claim_aab1ba41975f4b849a12e8490e80aaac",
+      "statement": "Pool status, cooldown deadlines, and round-robin position are process-local; new pools initialize accounts Available and reset the index independently of persistent credentials, so restart does not repair expired grants.",
+      "evidence": [
+        {
+          "resource": "repo://crates/anthropic-pool/src/pool.rs",
+          "version": "repo-file-v1:sha256:0a378abfe42d80539daa18d0a1d80e0fa51cea408bdb250c23b8d8cb9f21f505"
+        },
+        {
+          "resource": "repo://docs/runbook/accounts.md",
+          "version": "repo-file-v1:sha256:2f823a3356d6c3da60c97d2f08635d6267ffa8080936faf90b95b31e5d7124a7"
+        },
+        {
+          "resource": "repo://services/oauth-proxy/src/main.rs",
+          "version": "repo-file-v1:sha256:958e45bfcc78b268255f7aa284aefe61e90edf757e09dcf3a6253d7737bfaa50"
+        }
+      ]
+    },
+    {
+      "id": "claim_8f1b9146d61b42febadb2991ea80acc8",
+      "statement": "Exact-image rollback reverts the bad deploy pin commit to restore prior tag and digest without rebuilding; --no-commit and a custom message avoid inherited [skip ci] suppressing manifest validation.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/manifests.yml",
+          "version": "repo-file-v1:sha256:44e71c838145460ad55add2ed9b3d908e69d10dfca1cdeb5e30568d5c358b97f"
+        },
+        {
+          "resource": "repo://docs/runbook/deployment.md",
+          "version": "repo-file-v1:sha256:d1ca9c4702cdd8346b4821c70e43cbca9199d99bbc0f1119294a2bfb064285c5"
+        }
+      ]
+    },
+    {
+      "id": "claim_b90ace10ad80477aa77cb7c33f9887c2",
+      "statement": "Before promoting a restored pin, verify GHCR serves that digest itself, not just its possibly moved tag; reverting the first digest pin requires resolving a legacy tag, which cannot prove old identity if moved.",
+      "evidence": [
+        {
+          "resource": "repo://docs/runbook/deployment.md",
+          "version": "repo-file-v1:sha256:d1ca9c4702cdd8346b4821c70e43cbca9199d99bbc0f1119294a2bfb064285c5"
+        }
+      ]
+    },
+    {
+      "id": "claim_cd05aa1c05a74cfe8a3a0ce74066b37d",
+      "statement": "Exact-image rollback leaves main's runtime code unchanged and needs a subsequent code fix or revert because the next runtime release builds main's current code.",
+      "evidence": [
+        {
+          "resource": "repo://docs/runbook/deployment.md",
+          "version": "repo-file-v1:sha256:d1ca9c4702cdd8346b4821c70e43cbca9199d99bbc0f1119294a2bfb064285c5"
+        }
+      ]
+    },
+    {
+      "id": "claim_7cbdb3f55f1d403d8830d53a82607831",
+      "statement": "Image-policy CI runs scratch-Git publication and pin-push tests covering CI-only races, supersession, bounded rejection failure, rewritten history, docs races, idempotency, and policy errors; pin-push tests stub rendering rather than exercising live promotion.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/ci.yml",
+          "version": "repo-file-v1:sha256:cc41de3380d838d69c42283e787975aec6728e95d826eb7e5f48ebe6566b65f9"
+        },
+        {
+          "resource": "repo://scripts/test-image-publication.sh",
+          "version": "repo-file-v1:sha256:3277637a7ea72a86523e19b7fcc82c7ca08951a3d6ed49e9cb30ca081cc58b40"
+        },
+        {
+          "resource": "repo://scripts/test-push-image-pin.sh",
+          "version": "repo-file-v1:sha256:53d38597ea872a87dfb2d85d7dd3c1b015ad6827f2fd497aea72139ca1475539"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-06T17:46:07.901Z"
+    "at": "2026-12-14T00:35:00.924Z"
   }
 }

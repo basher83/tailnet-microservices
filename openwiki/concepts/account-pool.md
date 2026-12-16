@@ -1,11 +1,11 @@
 ---
 type: runtime concept
-title: Account Pool, Refresh, and Quota Failover
-description: Explains how the OAuth pool selects accounts, reacts to inference quota and token failures, and rebuilds its state from persisted credentials after a pod replacement.
+title: Account Selection, Refresh, and Persistence
+description: Explains account selection, quota cooldowns, permanent refresh rejection, and the boundary between runtime pool status and persisted OAuth tokens.
 tags: [OAuth, account pool, quota, token refresh, persistence]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-06T17:46:07.901Z
+    at: 2026-12-14T00:35:00.924Z
 sources:
   - id: openwiki-source-ec4f1f87f5041613a707a769
     resource: repo://crates/anthropic-auth/src/constants.rs
@@ -13,6 +13,8 @@ sources:
     resource: repo://crates/anthropic-auth/src/credentials.rs
   - id: openwiki-source-b1d6d4c402655017c5a9b1e7
     resource: repo://crates/anthropic-auth/src/token.rs
+  - id: openwiki-source-b43b73a616ed93f754de4d78
+    resource: repo://crates/anthropic-pool/src/mock_token_endpoint.rs
   - id: openwiki-source-ec887a3675112afd94d6663b
     resource: repo://crates/anthropic-pool/src/pool.rs
   - id: openwiki-source-3c94ab1e83420e982583204a
@@ -37,7 +39,7 @@ sources:
     resource: repo://services/oauth-proxy/src/provider_impl.rs
   - id: openwiki-source-d4f0ea705063a137812f11b7
     resource: repo://services/oauth-proxy/src/proxy.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-06T17:46:07.901Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-14T00:35:00.924Z" }
 ---
 
 The pool decides **which account can serve a request**; the credential store supplies **which tokens that account uses**. The proxy constructs the pool only in `[oauth]` mode. `AnthropicOAuthProvider` calls `Pool::select` during request preparation, replaces client `Authorization` and `x-api-key` headers with the selected OAuth Bearer credential, and returns the account ID so the proxy can attribute upstream errors. Passthrough mode does not use the pool. See the [proxy request workflow](../workflows/proxy-request.md) for the rest of the forwarding path.
@@ -87,21 +89,26 @@ Both paths POST a refresh-token grant to `https://platform.claude.com/v1/oauth/t
 | Path | When it refreshes | On a transient refresh failure |
 | --- | --- | --- |
 | Request-time selection | A selectable account's access token is expired or expires within a hard-coded **60 seconds**. Selection waits for the refresh and uses the new access token if it succeeds. | Skip this candidate for this scan, without disabling it or falling back to its old access token. |
-| Background task | After skipping the immediate first tick, scan a snapshot of **all current pool IDs**, including cooling and disabled members, not every ID in the credential file. Skip missing credentials and tokens outside `refresh_threshold_secs`. The shipped interval is **300 seconds** and the threshold is **900 seconds**. | Leave status unchanged; an eligible account can be retried on a later cycle. |
+| Background task | After skipping the immediate first tick, scan a snapshot of **current pool IDs**, not every ID in the credential file. Refresh available and cooling members, but skip disabled members and missing status entries. Skip missing credentials and tokens outside `refresh_threshold_secs`. The shipped interval is **300 seconds** and the threshold is **900 seconds**. | Leave status unchanged; an eligible account can be retried on a later cycle. |
 
-For a non-success refresh response, HTTP 401/403 or a top-level JSON `error` of `invalid_grant` (including HTTP 400) is permanent. Both paths mark the account `Disabled`; inline selection continues scanning. Other failures, such as transport errors, 429, 5xx without `invalid_grant`, and malformed success responses, are transient. A token-endpoint 429 does not go through inference quota classification. A successful background refresh does not clear a cooldown or re-enable a disabled account. For permanently rejected credentials, follow [OAuth enrollment and account replacement](../workflows/oauth-enrollment.md), rather than waiting for background refresh to restore availability.
+For a non-success refresh response, HTTP 401/403 or a top-level JSON `error` of `invalid_grant` (including HTTP 400) becomes `InvalidCredentials`. Both pool paths use the shared `refresh_failure_is_permanent` classifier to mark that account `Disabled`; inline selection continues scanning. Other failures, such as transport errors, ordinary 429/5xx without `invalid_grant`, and malformed success responses, are transient and preserve status. A token-endpoint 429 does not go through inference quota classification.
+
+Both paths update access, returned refresh token, and expiry together on success. Background refresh keeps cooling accounts' tokens fresh without clearing their cooldown. Disabled accounts are skipped, not repaired by the periodic task; `add_account` with the same ID resets status to `Available` without duplicating membership and allows refresh to resume. For permanently rejected credentials, follow [OAuth enrollment and account replacement](../workflows/oauth-enrollment.md), rather than waiting for background refresh to restore availability.
+
+`pool_token_refreshes_total{account_id,result}` counts **background** refresh outcomes (`success` or `failure`), not inline refreshes. Inline refresh logs success, permanent rejection, or transient failure without incrementing this counter. Once an account is disabled, subsequent background scans skip it without another attempt or failure increment; a refresh already in flight can still finish. A flat counter therefore does not establish token usability. See [diagnose the proxy](../operations/diagnose-the-proxy.md) for recovery and metric interpretation.
 
 ## What a successful refresh saves
 
 Both paths update the credential store with the returned access token, returned refresh token (including rotation), and recomputed expiry. The [store](../../crates/anthropic-auth/src/credentials.rs) holds a process-local mutex over the map mutation and full-file write: it writes a temporary file in the same directory, sets Unix permissions to `0600`, then atomically renames it over the target. Reads also take the mutex to snapshot credentials. This serializes store access, **not refresh HTTP calls**: requests and the background task can read the same refresh token and call the endpoint concurrently. It is not cross-process coordination.
 
-The store mutates memory **before** persisting and does not roll back on a write error. Inline refresh logs a persistence failure but still returns the new access token; background refresh logs the failure but still records refresh success. The running process can therefore use a rotated token while the replacement pod reloads the older on-disk token. Enrollment adds the credential before adding the member: a failed save returns an error and skips pool insertion. Deletion does the reverse: it removes the member first, then attempts to delete its credential, logging a persistence failure but still reporting removal. A credential left on disk can reappear on restart when membership is drawn from stored IDs.
+The store mutates memory **before** persisting and does not roll back on a write error. Inline refresh logs a persistence failure but still returns the new access token; background refresh logs the failure but still records refresh success. A success log or `result="success"` increment is therefore **not evidence of a successful durable write**: check for `failed to persist refreshed token` warnings. The running process can use a rotated token while the replacement pod reloads the older on-disk token. Enrollment adds the credential before adding the member: a failed save returns an error and skips pool insertion. Deletion does the reverse: it removes the member first, then attempts to delete its credential, logging a persistence failure but still reporting removal. A credential left on disk can reappear on restart when membership is drawn from stored IDs.
 
-For investigation, distinguish `pool_token_refreshes_total` and refresh persistence warnings from inference quota errors. See [diagnose the proxy](../operations/diagnose-the-proxy.md).
+For investigation, distinguish refresh outcomes and persistence warnings from inference quota errors. See [diagnose the proxy](../operations/diagnose-the-proxy.md).
 
 ## Focused tests
 
-- [Pool tests](../../crates/anthropic-pool/src/pool.rs) exercise round-robin order, cooldown and disabled skips, lazy cooldown expiry, and missing credentials. The expired-token test calls the real token endpoint and asserts selection moves on after failure, not that the resulting status is always `Disabled`.
+- [Pool tests](../../crates/anthropic-pool/src/pool.rs) exercise round-robin order, cooldown and disabled skips, lazy cooldown expiry, and missing credentials. Inline refresh tests use a [local mock token endpoint](../../crates/anthropic-pool/src/mock_token_endpoint.rs), not Anthropic: success checks the returned access token, rotated stored tokens, absolute millisecond expiry, and refresh-grant request body; HTTP 400 `invalid_grant` disables the expired member and selects the valid fallback; HTTP 503 selects the fallback while leaving the expired member available and its credential unchanged.
+- [Background refresh tests](../../crates/anthropic-pool/src/refresh.rs) check that valid tokens avoid endpoint calls, success updates tokens and absolute expiry, `invalid_grant` disables, and HTTP 503 preserves availability. Counting local transport tests verify no refresh for a disabled member, refresh resumption after same-ID add, and refresh attempts for cooling members whose status survives a transient failure.
 - [Quota tests](../../crates/anthropic-pool/src/quota.rs) and [token error tests](../../crates/anthropic-auth/src/token.rs) cover the two classifiers independently. The [proxy tests](../../services/oauth-proxy/src/main.rs) use a local upstream to check quota 429 followed by success and that an inference 401 returns after one call.
 - Despite its name, `oauth_provider_pool_exhausted_returns_503` in the proxy tests asserts the final upstream **429** with a one-attempt budget, not a preparation-time 503. Interpret the assertion rather than the test name.
 - [Bodyless forwarding tests](../../services/oauth-proxy/src/bodyless_and_rejection_tests.rs) verify empty OAuth GET/HEAD requests keep zero-byte bodies; the GET quota-failover case checks that successive attempts carry the two different account tokens. Failover is not limited to JSON POST requests.

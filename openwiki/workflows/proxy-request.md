@@ -1,11 +1,11 @@
 ---
 type: request workflow
-title: Trace a Proxy Request
+title: Proxy Request, Failover, and Streaming Workflow
 description: Trace an inbound proxy request from header and body preparation through OAuth account selection, timeout retries, quota failover, and response delivery. Distinguish proxy-generated errors from upstream HTTP errors and a stream that ends after headers have been sent.
 tags: [proxy, oauth, retries, failover, streaming]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-06T17:46:07.901Z
+    at: 2026-12-14T00:35:00.924Z
 sources:
   - id: openwiki-source-ec887a3675112afd94d6663b
     resource: repo://crates/anthropic-pool/src/pool.rs
@@ -35,18 +35,20 @@ sources:
     resource: repo://services/oauth-proxy/src/provider_impl.rs
   - id: openwiki-source-d4f0ea705063a137812f11b7
     resource: repo://services/oauth-proxy/src/proxy.rs
+  - id: openwiki-source-5fed0482e85fa4eb14fbd21e
+    resource: repo://services/oauth-proxy/src/sse_inspect_tests.rs
+  - id: openwiki-source-9a5ea001b8e40b07c901d022
+    resource: repo://services/oauth-proxy/src/sse_inspect.rs
   - id: openwiki-source-19c5675f24d7a14eae573e3c
     resource: repo://services/oauth-proxy/src/telemetry_tests.rs
   - id: openwiki-source-73343b6d775ff60ab885254f
     resource: repo://services/oauth-proxy/src/telemetry.rs
   - id: openwiki-source-a1332098b686097cb3d4782f
     resource: repo://services/oauth-proxy/tests/inc_2026_001_seam.rs
-  - id: openwiki-source-dd4c50d78b5a6680973870f0
-    resource: repo://specs/streaming-timeout-fix.md
-generated: { by: "openwiki/0.9.0", at: "2026-12-06T17:46:07.901Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-14T00:35:00.924Z" }
 ---
 
-# Trace a Proxy Request
+# Proxy Request, Failover, and Streaming Workflow
 
 The proxy has two separate attempt loops. An **initial-response timeout** replays the prepared request on the same credentials. A **subscription-quota response** can start a new account attempt. Once the proxy returns a streaming response, neither loop can restart it.
 
@@ -105,6 +107,23 @@ Both response builders preserve the upstream status and copy headers except for 
 
 Other responses, including successful SSE and passthrough HTTP errors, go through `bytes_stream()` and `IdleTimeoutStream`. The same `timeout_secs` value (180 seconds by default and in the [committed Kubernetes configuration](../../k8s/config.toml)) now acts as a **body idle window**, not a total stream lifetime. Each successful byte chunk resets the deadline, independent of SSE event boundaries. After the original status and headers are handed back, an idle expiry logs `upstream idle timeout` and ends the body with EOF: no replacement 504, injected SSE error event, or replay. A body transport error is propagated as a stream error, not converted into that idle EOF.
 
+### Early SSE error inspection
+
+On the non-4xx/5xx streaming path, [`SseErrorInspector`](../../services/oauth-proxy/src/sse_inspect.rs) observes bodies whose media type is exactly `text/event-stream` (case-insensitive, ignoring parameters). Non-SSE bodies bypass inspection, as do passthrough HTTP errors. The inspector sits **inside** `IdleTimeoutStream`: it examines copies as chunks arrive and returns every original chunk unchanged and in order. It does not buffer the full response or delay delivery until an SSE event is complete.
+
+Inspection stops at the first complete `message_start`, the first error event, or **8 KiB of decoded input**. Consequently an error after `message_start` or beyond the cap is not counted. The parser handles events split across chunks, LF/CRLF/CR line endings, multiline `data:`, and a JSON `type` fallback when no `event:` name is supplied. Identity and gzip (`gzip` or `x-gzip`) are supported for inspection only; gzip is decoded on a copy in 64-byte compressed feed steps, not rewritten on the wire. Unsupported encodings or detected gzip decode errors stop inspection and increment `proxy_sse_uninspected_total`, with DEBUG `upstream stream not inspectable`; this is a coverage gap, not an upstream-error classification.
+
+An early error emits at most one `proxy_upstream_errors_total` increment and WARN `upstream stream reported an error event` with the proxy `request_id` and a bounded `error_type` label:
+
+| SSE `error.type` | Metric label |
+| --- | --- |
+| `overloaded_error` | `stream_overloaded_error` |
+| `api_error` | `stream_api_error` |
+| `rate_limit_error` | `stream_rate_limit_error` |
+| Missing, unknown, or malformed error data | `stream_other` |
+
+Only the error type is classified; message text and event content are not logged. This is **observability only**: an SSE error does not invoke account classification/reporting, cooldown, retry, or failover. It changes neither HTTP status/headers/body nor the already-finished request span or request-duration accounting. A 200 request metric and successful span can therefore coexist with a later `stream_overloaded_error` counter increment. It is not equivalent to a buffered HTTP 429 quota response.
+
 ### Logs, metrics, and span boundaries
 
 The `proxy_request` tracing span carries the proxy-generated `request_id`, inbound method, and path. An upstream request ID in a forwarded response header or error body belongs to the upstream service: it is not the generated `req_` ID, and the proxy does not translate between the two.
@@ -114,7 +133,7 @@ The `proxy_request` tracing span carries the proxy-generated `request_id`, inbou
 | Body read/size or JSON rejection | WARN `request rejected` with `status`, `latency_ms`, `reason` (`body_read_error` or `invalid_json`), and parser/read `error`; increments local `errors_total` and `proxy_upstream_errors_total{error_type="invalid_request"}` even though no upstream send occurred. No request body is logged. |
 | Preparation failure | ERROR `provider prepare_request failed` with `status=503`, `latency_ms`, and `error`; increments local `errors_total`. |
 | Send error / final send deadline | ERROR `upstream request failed` / `upstream response timeout after all retries`, with status and latency; the timeout exit also records `timeout_secs` and `attempts`. Each increments local `errors_total`. Retry warnings carry the retry `attempt`. |
-| Classified HTTP error | Quota warns with account and failover index and emits quota/cooldown/failover metrics; a final quota return warns `request failed (all accounts quota exhausted)` with status, latency, and `failovers`. Permanent errors warn with account, status, and latency. Final quota and permanent returns increment local `errors_total`; transient returns log INFO `request completed (transient error)` and do not increment that local counter. |
+| Classified HTTP error | Quota warns with account and failover index and increments quota/failover counters; the cooldown status gauge is derived from pool health on `/metrics` scrapes, not written by this request branch; a final quota return warns `request failed (all accounts quota exhausted)` with status, latency, and `failovers`. Permanent errors warn with account, status, and latency. Final quota and permanent returns increment local `errors_total`; transient returns log INFO `request completed (transient error)` and do not increment that local counter. |
 | Streamed response returned | INFO `request completed` with upstream status and handler latency, including passthrough HTTP errors; later idle expiry is a separate warning, not another request completion. |
 
 All normal exit branches record `proxy_requests_total` by status/method and `proxy_request_duration_seconds` by status. The health endpoint's local `errors_total` is branch-specific, not a count of every HTTP status >=400.
@@ -136,4 +155,5 @@ The [local mock-upstream tests](../../services/oauth-proxy/src/main.rs) exercise
 | Span parameters | [`params_tests.rs`](../../services/oauth-proxy/src/params_tests.rs) and [`telemetry_tests.rs`](../../services/oauth-proxy/src/telemetry_tests.rs) pin typed/null parameter extraction and metadata serialization. |
 | 502 versus 504 | [`proxy_does_not_retry_non_timeout_errors`](../../services/oauth-proxy/src/main.rs#L1472-L1519) closes the socket and asserts one connection and 502. [`proxy_retries_timeout_exactly_three_attempts`](../../services/oauth-proxy/src/main.rs#L1406-L1470) stalls before headers and asserts three attempts and 504. [`proxy_resends_body_on_timeout_retry`](../../services/oauth-proxy/src/main.rs#L2263-L2367) checks that the repeated POST carries the original body. |
 | OAuth classification | [`oauth_provider_quota_failover`](../../services/oauth-proxy/src/main.rs#L3188-L3266) asserts two calls for a quota 429 followed by a 200; the [permanent-error case](../../services/oauth-proxy/src/main.rs#L3268-L3325) asserts one call and a returned 401. Despite its name, [`oauth_provider_pool_exhausted_returns_503`](../../services/oauth-proxy/src/main.rs#L3327-L3378) asserts **429** on the one-account final slot. The [pool selection test](../../crates/anthropic-pool/src/pool.rs#L558-L583) separately checks selection failure with no eligible account. |
+| Early SSE errors | [`sse_inspect_tests.rs`](../../services/oauth-proxy/src/sse_inspect_tests.rs) checks split events, line endings, gzip byte preservation, one outcome per stream, bounded labels, stop-at-`message_start` and byte-cap behavior, and unsupported/corrupt encodings. [`proxy_records_in_stream_overloaded_error_without_altering_body`](../../services/oauth-proxy/src/main.rs#L1854-L1902) keeps HTTP 200 and identical bytes while recording the error; [`proxy_counts_uninspectable_sse_outside_upstream_errors`](../../services/oauth-proxy/src/main.rs#L1904-L1957) keeps coverage gaps separate from upstream errors. |
 | Idle after headers | [`proxy_stream_idle_timeout_terminates_stalled_stream`](../../services/oauth-proxy/src/main.rs#L3418-L3533) sends 200 and two SSE chunks, then holds the upstream socket open. The proxy keeps the 200 and both chunks, and the body finishes without waiting for the upstream socket to close. |
