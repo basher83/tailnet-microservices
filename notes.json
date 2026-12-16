@@ -2,7 +2,7 @@
   "version": 1,
   "cursors": {
     "labelling_after": 128,
-    "investigation_after": 132
+    "investigation_after": 98
   },
   "issues": [
     {
@@ -22,6 +22,18 @@
       "state": "resolution_recommended",
       "updated_at": "2026-12-14",
       "note": "No update_issue failure in 4 later runs; recommended close."
+    },
+    {
+      "number": 99,
+      "state": "resolution_recommended",
+      "updated_at": "2026-12-16",
+      "note": "12-14 run annotation confirms v1.4.9 packages staged_blob_reader; workaround is a no-op. Recommended closing with #103."
+    },
+    {
+      "number": 98,
+      "state": "resolution_recommended",
+      "updated_at": "2026-12-16",
+      "note": "Latent entire-brain-first pre-edit hook is Entire-generated (survived 253a94b); recommended upstream report then close. No local PR."
     }
   ],
   "fixes": [
@@ -35,11 +47,11 @@
     },
     {
       "issue": 102,
-      "pr": null,
-      "branch": "repo-assist/fix-issue-102-clippy-all-targets",
+      "pr": 140,
+      "branch": "repo-assist/fix-issue-102-clippy-all-targets-670b2ec79fdd59a8",
       "status": "open",
-      "updated_at": "2026-12-14",
-      "note": "Draft PR created 2026-12-14 (number not yet known): --all-targets in mise.toml lint+check. Check PR number next run."
+      "updated_at": "2026-12-16",
+      "note": "Draft PR #140 open, mergeable; clippy --all-targets clean on main 3dea022 (2026-12-16)."
     }
   ],
   "checks": [
@@ -56,12 +68,6 @@
       "follow_up": "Recommend approving sha2 0.11 in dashboard #2."
     },
     {
-      "area": "tests",
-      "checked_at": "2026-12-13",
-      "result": "Reviewed refresh.rs, sse_inspect_tests, pkce tests: thorough; no gap worth a PR.",
-      "follow_up": null
-    },
-    {
       "area": "docs",
       "checked_at": "2026-12-13",
       "result": "Draft PR (branch repo-assist/basics-agents-netdata-line) applies maintainer #129 recommendation for AGENTS.md:132.",
@@ -74,9 +80,21 @@
       "follow_up": null
     },
     {
+      "area": "tests",
+      "checked_at": "2026-12-16",
+      "result": "Draft PR (branch repo-assist/test-credential-persistence-reload): credential update/remove reload + malformed-file tests; mutation-verified.",
+      "follow_up": "Record PR number next run."
+    },
+    {
       "area": "repo_assist_prs",
-      "checked_at": "2026-12-14",
-      "result": "Open: #138 (AGENTS.md, awaiting review/CI approval), new #102 PR. #130 issue awaiting maintainer. Monthly #81 updated with explicit issue_number.",
+      "checked_at": "2026-12-16",
+      "result": "#138 and #140 mergeable, no human feedback; CI awaits approval (#106).",
+      "follow_up": null
+    },
+    {
+      "area": "code",
+      "checked_at": "2026-12-16",
+      "result": "Pedantic clippy hits are style-only (map_unwrap_or, redundant closure); skipped as churn. service.rs dead_code allows are documented design.",
       "follow_up": null
     }
   ],
