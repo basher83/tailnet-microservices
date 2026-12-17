@@ -2,7 +2,7 @@
   "version": 1,
   "cursors": {
     "labelling_after": 128,
-    "investigation_after": 127
+    "investigation_after": null
   },
   "issues": [
     {
@@ -62,21 +62,9 @@
       "follow_up": null
     },
     {
-      "area": "code",
-      "checked_at": "2026-12-16",
-      "result": "Pedantic clippy hits are style-only (map_unwrap_or, redundant closure); skipped as churn. service.rs dead_code allows are documented design.",
-      "follow_up": null
-    },
-    {
       "area": "tests",
       "checked_at": "2026-12-16",
       "result": "Draft PR #143 open (credential reload tests). pool.rs/refresh.rs coverage reviewed: permanence classification, cooldown, disable, re-add all tested; no gap.",
-      "follow_up": null
-    },
-    {
-      "area": "repo_assist_prs",
-      "checked_at": "2026-12-16",
-      "result": "#138, #140, #143 mergeable, no human feedback; CI action_required pending approval (#106).",
       "follow_up": null
     },
     {
@@ -95,6 +83,18 @@
       "area": "performance",
       "checked_at": "2026-12-16",
       "result": "Pool::select write lock per account is short; pools are tiny. No measurable opportunity.",
+      "follow_up": null
+    },
+    {
+      "area": "code",
+      "checked_at": "2026-12-17",
+      "result": "credentials.rs write_atomic created temp file 0644 then chmod; fixed in draft PR branch repo-assist/improve-credential-tmp-perms. quota/params/sse_inspect reviewed, no defect.",
+      "follow_up": null
+    },
+    {
+      "area": "repo_assist_prs",
+      "checked_at": "2026-12-17",
+      "result": "#138, #140, #143 mergeable, no human review; new draft PR for credential temp-file perms.",
       "follow_up": null
     }
   ],
