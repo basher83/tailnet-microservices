@@ -34,18 +34,18 @@ tracing-subscriber = { version = "0.3", features = ["json", "env-filter"] }
 serde_json = "1"
 
 # Metrics
-metrics = "0.24"
-metrics-exporter-prometheus = "0.18"
+metrics = "0.25"
+metrics-exporter-prometheus = "0.19"
 
 # Middleware
 tower = { version = "0.5", features = ["limit"] }
 
 # OpenTelemetry
-opentelemetry = "0.32"
+opentelemetry = "0.33"
 # >= 0.32.1: GHSA-w9wp-h8wv-79jx (not in RustSec)
-opentelemetry_sdk = "0.32.1"
-opentelemetry-otlp = { version = "0.32", default-features = false, features = ["grpc-tonic", "trace"] }
-tracing-opentelemetry = "0.33"
+opentelemetry_sdk = "0.33.0"
+opentelemetry-otlp = { version = "0.33", default-features = false, features = ["grpc-tonic", "trace"] }
+tracing-opentelemetry = "0.34"
 
 # Error handling
 thiserror = "2"
