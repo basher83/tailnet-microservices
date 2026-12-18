@@ -152,9 +152,11 @@ impl CredentialStore {
 ///
 /// Writes to a temporary file in the same directory, then renames it over
 /// the target. This prevents corruption if the process crashes mid-write.
-/// Sets file permissions to 0600 (owner read/write only) since the file
-/// contains OAuth tokens.
+/// The temp file is 0600 (owner read/write only) before any token bytes are
+/// written, so the tokens are never readable by other users.
 async fn write_atomic(path: &Path, data: &HashMap<String, Credential>) -> Result<()> {
+    use tokio::io::AsyncWriteExt;
+
     let json = serde_json::to_string_pretty(data)
         .map_err(|e| Error::CredentialParse(format!("serializing credentials: {e}")))?;
 
@@ -164,19 +166,15 @@ async fn write_atomic(path: &Path, data: &HashMap<String, Credential>) -> Result
 
     let tmp_path = dir.join(format!(".credentials.tmp.{}", std::process::id()));
 
-    tokio::fs::write(&tmp_path, json.as_bytes())
+    let mut file = create_private_file(&tmp_path).await?;
+    file.write_all(json.as_bytes())
         .await
         .map_err(|e| Error::Io(format!("writing temp credential file: {e}")))?;
-
-    // Set 0600 permissions (unix only)
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        let perms = std::fs::Permissions::from_mode(0o600);
-        tokio::fs::set_permissions(&tmp_path, perms)
-            .await
-            .map_err(|e| Error::Io(format!("setting credential file permissions: {e}")))?;
-    }
+    // tokio completes file writes in the background; wait for them before the rename.
+    file.flush()
+        .await
+        .map_err(|e| Error::Io(format!("writing temp credential file: {e}")))?;
+    drop(file);
 
     tokio::fs::rename(&tmp_path, path)
         .await
@@ -184,6 +182,33 @@ async fn write_atomic(path: &Path, data: &HashMap<String, Credential>) -> Result
 
     debug!(path = %path.display(), "persisted credentials");
     Ok(())
+}
+
+/// Open `path` for writing, truncated, with 0600 permissions (unix only)
+/// applied before the caller writes anything.
+///
+/// A new file is created 0600 rather than with the umask default. A stale
+/// file left by an earlier failed write keeps its old mode on open, so the
+/// mode is also set explicitly.
+async fn create_private_file(path: &Path) -> Result<tokio::fs::File> {
+    let mut options = tokio::fs::OpenOptions::new();
+    options.write(true).create(true).truncate(true);
+    #[cfg(unix)]
+    options.mode(0o600);
+    let file = options
+        .open(path)
+        .await
+        .map_err(|e| Error::Io(format!("creating temp credential file: {e}")))?;
+
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        file.set_permissions(std::fs::Permissions::from_mode(0o600))
+            .await
+            .map_err(|e| Error::Io(format!("setting credential file permissions: {e}")))?;
+    }
+
+    Ok(file)
 }
 
 #[cfg(test)]
@@ -371,6 +396,30 @@ mod tests {
         let metadata = tokio::fs::metadata(&path).await.unwrap();
         let mode = metadata.permissions().mode() & 0o777;
         assert_eq!(mode, 0o600, "credential file must be 0600, got {mode:o}");
+    }
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn temp_file_is_private_before_tokens_are_written() {
+        use std::os::unix::fs::PermissionsExt;
+
+        let dir = tempfile::tempdir().unwrap();
+        let fresh = dir.path().join("fresh.tmp");
+        let stale = dir.path().join("stale.tmp");
+        std::fs::write(&stale, "leftover").unwrap();
+        std::fs::set_permissions(&stale, std::fs::Permissions::from_mode(0o644)).unwrap();
+
+        for path in [&fresh, &stale] {
+            let file = create_private_file(path).await.unwrap();
+            let metadata = file.metadata().await.unwrap();
+            let mode = metadata.permissions().mode() & 0o777;
+            assert_eq!(
+                (mode, metadata.len()),
+                (0o600, 0),
+                "{} must be empty and 0600 before writing, got {mode:o}",
+                path.display()
+            );
+        }
     }
 
     #[tokio::test]
