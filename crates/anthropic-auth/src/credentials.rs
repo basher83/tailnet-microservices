@@ -294,6 +294,66 @@ mod tests {
         assert!(result.is_err());
     }
 
+    /// Refresh tokens rotate, so a refresh that only updated memory would
+    /// leave a spent refresh token on disk and lose the account on restart.
+    #[tokio::test]
+    async fn update_token_persists_across_reload() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("credentials.json");
+
+        let store = CredentialStore::load(path.clone()).await.unwrap();
+        store
+            .add("acct-1".into(), test_credential("1"))
+            .await
+            .unwrap();
+        store
+            .update_token("acct-1", "at_new".into(), "rt_new".into(), 9999999999999)
+            .await
+            .unwrap();
+
+        let reloaded = CredentialStore::load(path).await.unwrap();
+        let cred = reloaded.get("acct-1").await.unwrap();
+        assert_eq!(
+            (cred.access.as_str(), cred.refresh.as_str(), cred.expires),
+            ("at_new", "rt_new", 9999999999999)
+        );
+    }
+
+    #[tokio::test]
+    async fn remove_persists_across_reload() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("credentials.json");
+
+        let store = CredentialStore::load(path.clone()).await.unwrap();
+        store
+            .add("acct-1".into(), test_credential("1"))
+            .await
+            .unwrap();
+        store
+            .add("acct-2".into(), test_credential("2"))
+            .await
+            .unwrap();
+        store.remove("acct-1").await.unwrap();
+
+        let reloaded = CredentialStore::load(path).await.unwrap();
+        assert_eq!(reloaded.account_ids().await, vec!["acct-2"]);
+    }
+
+    /// A malformed file must fail loudly; replacing it with the cold-start
+    /// `{}` would silently discard every stored account.
+    #[tokio::test]
+    async fn load_rejects_malformed_file_without_overwriting_it() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("credentials.json");
+        tokio::fs::write(&path, b"{not json").await.unwrap();
+
+        let result = CredentialStore::load(path.clone()).await;
+
+        assert!(matches!(result, Err(Error::CredentialParse(_))));
+        let contents = tokio::fs::read_to_string(&path).await.unwrap();
+        assert_eq!(contents, "{not json");
+    }
+
     #[cfg(unix)]
     #[tokio::test]
     async fn file_permissions_are_0600() {
