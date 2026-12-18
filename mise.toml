@@ -23,7 +23,7 @@ run = "cargo fmt --all --check"
 # ── Lint ──────────────────────────────────────────────────
 [tasks.lint]
 description = "Run clippy with warnings as errors"
-run = "cargo clippy --workspace -- -D warnings"
+run = "cargo clippy --workspace --all-targets -- -D warnings"
 
 # ── Build ─────────────────────────────────────────────────
 [tasks.build]
@@ -178,7 +178,7 @@ run = "./scripts/promote-until-done.sh"
 description = "Full pre-commit check: fmt → lint → build → test (sequential)"
 depends = ["fmt:check"]
 run = [
-  "cargo clippy --workspace -- -D warnings",
+  "cargo clippy --workspace --all-targets -- -D warnings",
   "cargo build --workspace",
   "cargo test --workspace",
 ]
