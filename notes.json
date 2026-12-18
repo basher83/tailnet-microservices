@@ -1,15 +1,15 @@
 {
   "version": 1,
   "cursors": {
-    "labelling_after": 128,
+    "labelling_after": 145,
     "investigation_after": null
   },
   "issues": [
     {
       "number": 129,
       "state": "commented",
-      "updated_at": "2026-12-13",
-      "note": "AGENTS.md:132 item addressed by draft PR branch repo-assist/basics-agents-netdata-line. Remaining items need live/settings checks."
+      "updated_at": "2026-12-18",
+      "note": "AGENTS.md:132 item in PR #138, updated 2026-12-18 with review follow-ups. Remaining items need live/settings checks."
     },
     {
       "number": 103,
@@ -50,7 +50,7 @@
       "pr": 140,
       "branch": "repo-assist/fix-issue-102-clippy-all-targets-670b2ec79fdd59a8",
       "status": "open",
-      "updated_at": "2026-12-16",
+      "updated_at": "2026-12-18",
       "note": "Draft PR #140 open, mergeable; clippy --all-targets clean on main 3dea022 (2026-12-16)."
     }
   ],
@@ -93,11 +93,17 @@
     },
     {
       "area": "repo_assist_prs",
-      "checked_at": "2026-12-17",
-      "result": "#138, #140, #143 mergeable, no human review; new draft PR for credential temp-file perms.",
+      "checked_at": "2026-12-18",
+      "result": "#138,#140,#143,#144 mergeable, CI green. Pushed #138 update applying the 12-16 independent review (skills pointer, search/call/execute, netdata lookup).",
       "follow_up": null
     }
   ],
   "completed_actions": [],
-  "priorities": []
+  "priorities": [
+    {
+      "task": 2,
+      "item": "#145 ci-failure-triage clippy cell",
+      "note": "Maintainer plans to fold into next gh aw compile (#103); do not open a separate PR."
+    }
+  ]
 }
