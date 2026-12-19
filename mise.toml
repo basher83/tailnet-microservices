@@ -91,8 +91,9 @@ kubectl -n argocd get app "$APP" \
 # Deploy drift: ArgoCD sync is manual (mothership-gitops apps/anthropic-oauth-proxy.yaml),
 # so Healthy+OutOfSync can mean main's image tag has not been promoted. Warn, don't fail.
 git fetch -q origin main
-WANT_TAG=$(git show origin/main:k8s/kustomization.yaml | awk '/newTag:/ {print $2; exit}')
-WANT_DIGEST=$(git show origin/main:k8s/kustomization.yaml | awk '/digest:/ {print $2; exit}')
+# pin-image.sh writes `- digest: ...` list items; strip any `- ` prefix before matching keys.
+WANT_TAG=$(git show origin/main:k8s/kustomization.yaml | awk '{sub(/^[[:space:]-]+/, "")} /^newTag:/ {print $2; exit}')
+WANT_DIGEST=$(git show origin/main:k8s/kustomization.yaml | awk '{sub(/^[[:space:]-]+/, "")} /^digest:/ {print $2; exit}')
 LIVE_IMAGE=$(kubectl -n "$NS" get deploy "$APP" -o 'jsonpath={.spec.template.spec.containers[0].image}')
 LAST_SYNC=$(kubectl -n argocd get app "$APP" -o 'jsonpath={.status.operationState.finishedAt} rev={.status.operationState.syncResult.revision}')
 echo "Image on origin/main: $WANT_TAG${WANT_DIGEST:+@$WANT_DIGEST}"
@@ -135,17 +136,38 @@ if [ "$PI_OUT" != "live-proxy-ok" ]; then
   exit 1
 fi
 echo "Pi proxy smoke: $PI_OUT"
-PHOENIX_HOST=https://phoenix.tailfb3ea.ts.net PHOENIX_PROJECT=anthropic-oauth-proxy \
-  npx -y @arizeai/phoenix-cli span list --last-n-minutes 30 \
-  --limit 50 --format raw --no-progress > /tmp/anthropic-oauth-proxy-phoenix-spans.json
-jq '[.[] | select(.name == "proxy_request" and .attributes["url.path"] == "/v1/messages" and .attributes["metadata.proxy.pool_mode"] == "oauth")]' \
-  /tmp/anthropic-oauth-proxy-phoenix-spans.json > /tmp/anthropic-oauth-proxy-phoenix-proxy-spans.json
-SPAN_COUNT=$(jq 'length' /tmp/anthropic-oauth-proxy-phoenix-proxy-spans.json)
+# Only count spans from the newest proxy pod: right after a promotion, the
+# 30-minute window still holds the previous pod's spans.
+POD_START=$(kubectl -n "$NS" get pods -l app=anthropic-oauth-proxy --sort-by=.status.startTime \
+  -o 'jsonpath={range .items[*]}{.status.startTime}{"\\n"}{end}' | tail -1)
+echo "Newest proxy pod started: $POD_START"
+# The batch span exporter flushes every few seconds; retry before failing.
+SPAN_COUNT=0
+for attempt in 1 2 3 4 5 6; do
+  PHOENIX_HOST=https://phoenix.tailfb3ea.ts.net PHOENIX_PROJECT=anthropic-oauth-proxy \
+    npx -y @arizeai/phoenix-cli span list --last-n-minutes 30 \
+    --limit 50 --format raw --no-progress > /tmp/anthropic-oauth-proxy-phoenix-spans.json
+  jq --arg since "$POD_START" '
+    def epoch: capture("^(?<base>[0-9-]+T[0-9:]+)(\\\\.[0-9]+)?(?<tz>Z|[+-][0-9]{2}:?[0-9]{2})?$")
+      | (.base + "Z" | fromdateiso8601) as $t
+      | (.tz // "Z") as $tz
+      | if $tz == "Z" then $t
+        else $t - (if $tz[0:1] == "-" then -1 else 1 end)
+                  * (($tz[1:3] | tonumber) * 3600 + ($tz[-2:] | tonumber) * 60)
+        end;
+    ($since | epoch) as $start
+    | [.[] | select(.name == "proxy_request" and .attributes["url.path"] == "/v1/messages"
+        and .attributes["metadata.proxy.pool_mode"] == "oauth" and (.start_time | epoch) >= $start)]' \
+    /tmp/anthropic-oauth-proxy-phoenix-spans.json > /tmp/anthropic-oauth-proxy-phoenix-proxy-spans.json
+  SPAN_COUNT=$(jq 'length' /tmp/anthropic-oauth-proxy-phoenix-proxy-spans.json)
+  [ "${SPAN_COUNT:-0}" -ge 1 ] && break
+  [ "$attempt" -lt 6 ] && sleep 5
+done
 if [ "${SPAN_COUNT:-0}" -lt 1 ]; then
-  echo "FAIL: Phoenix span query returned no proxy spans"
+  echo "FAIL: Phoenix span query returned no proxy spans from the newest pod (started $POD_START)"
   exit 1
 fi
-echo "Phoenix proxy span count: $SPAN_COUNT"
+echo "Phoenix proxy span count since pod start: $SPAN_COUNT"
 jq -c '.[0] | {name,status_code,attrs:{method:.attributes["http.request.method"],status:.attributes["http.response.status_code"],path:.attributes["url.path"],pool:.attributes["metadata.proxy.pool_mode"]}}' /tmp/anthropic-oauth-proxy-phoenix-proxy-spans.json
 """
 
