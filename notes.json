@@ -1,15 +1,15 @@
 {
   "version": 1,
   "cursors": {
-    "labelling_after": 145,
-    "investigation_after": null
+    "labelling_after": 149,
+    "investigation_after": 149
   },
   "issues": [
     {
       "number": 129,
       "state": "commented",
       "updated_at": "2026-12-18",
-      "note": "AGENTS.md:132 item in PR #138, updated 2026-12-18 with review follow-ups. Remaining items need live/settings checks."
+      "note": "AGENTS.md:132 item merged in #138 (2026-12-18). Remaining items need live/settings checks."
     },
     {
       "number": 103,
@@ -46,12 +46,12 @@
       "note": "Protected-file change (ci-bench.yml) filed as issue #130 instead of PR; branch pushed. Awaiting maintainer to open PR. Item 3 stricter bar left to maintainer."
     },
     {
-      "issue": 102,
-      "pr": 140,
-      "branch": "repo-assist/fix-issue-102-clippy-all-targets-670b2ec79fdd59a8",
+      "issue": 149,
+      "pr": null,
+      "branch": "repo-assist/fix-issue-149-live-validate-digest-spans",
       "status": "open",
-      "updated_at": "2026-12-18",
-      "note": "Draft PR #140 open, mergeable; clippy --all-targets clean on main 3dea022 (2026-12-16)."
+      "updated_at": "2026-12-19",
+      "note": "Draft PR created (number pending) for live:validate digest awk + Phoenix new-pod span filter. Verified with synthetic data only; needs a live run."
     }
   ],
   "checks": [
@@ -66,12 +66,6 @@
       "checked_at": "2026-12-16",
       "result": "Draft PR #143 open (credential reload tests). pool.rs/refresh.rs coverage reviewed: permanence classification, cooldown, disable, re-add all tested; no gap.",
       "follow_up": null
-    },
-    {
-      "area": "dependencies",
-      "checked_at": "2026-12-16",
-      "result": "Renovate #137 base64, #141 sha2 0.11, #142 observability all green on CI.",
-      "follow_up": "Maintainer can merge green Renovate PRs."
     },
     {
       "area": "docs",
@@ -93,9 +87,15 @@
     },
     {
       "area": "repo_assist_prs",
-      "checked_at": "2026-12-18",
-      "result": "#138,#140,#143,#144 mergeable, CI green. Pushed #138 update applying the 12-16 independent review (skills pointer, search/call/execute, netdata lookup).",
+      "checked_at": "2026-12-19",
+      "result": "#138,#140,#143,#144 all merged 2026-12-18. No open Repo Assist PRs before this run.",
       "follow_up": null
+    },
+    {
+      "area": "dependencies",
+      "checked_at": "2026-12-19",
+      "result": "Renovate #137,#141,#142 merged. #150 gh-aw-actions v1.5.0 open; tied to #103 lock recompile.",
+      "follow_up": "Maintainer: pair #150 with gh aw compile (#103, #145)."
     }
   ],
   "completed_actions": [],
@@ -104,6 +104,11 @@
       "task": 2,
       "item": "#145 ci-failure-triage clippy cell",
       "note": "Maintainer plans to fold into next gh aw compile (#103); do not open a separate PR."
+    },
+    {
+      "task": 2,
+      "item": "#147 CI review: what runs on which PR",
+      "note": "Large investigation; claims of speedup must be measured with ci-bench. Not yet started."
     }
   ]
 }
