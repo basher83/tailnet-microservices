@@ -5,7 +5,7 @@ description: Map proxy changes to focused local regressions, release-policy and 
 tags: [testing, validation, proxy, oauth, telemetry, kubernetes, ci]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-14T00:35:00.924Z
+    at: 2026-12-20T15:04:56.471Z
 sources:
   - id: openwiki-source-8a8ca20c2e0e17e7d3d57f4f
     resource: repo://.github/agents/agentic-workflows.md
@@ -19,6 +19,8 @@ sources:
     resource: repo://.github/workflows/ci-failure-triage.md
   - id: openwiki-source-164e2da859b5277df81c7d94
     resource: repo://.github/workflows/ci.yml
+  - id: openwiki-source-bcb8af6ef9f61f8f2d672f0c
+    resource: repo://.github/workflows/copilot-setup-steps.yml
   - id: openwiki-source-1fc37e33d01a7200a7bd9790
     resource: repo://.github/workflows/manifests.yml
   - id: openwiki-source-6d4b4e707b8d60b6ccfa3425
@@ -27,10 +29,14 @@ sources:
     resource: repo://.github/workflows/repo-assist.lock.yml
   - id: openwiki-source-05bdb3714010f18bcb185276
     resource: repo://.github/workflows/repo-assist.md
+  - id: openwiki-source-8037e2358a2c4f9b2c722a11
+    resource: repo://AGENTS.md
   - id: openwiki-source-16e6e7418602542c69565bde
     resource: repo://Cargo.lock
   - id: openwiki-source-651d1fb6c9e49916a916ab51
     resource: repo://Cargo.toml
+  - id: openwiki-source-2b99d82ac13689479111e524
+    resource: repo://crates/anthropic-auth/Cargo.toml
   - id: openwiki-source-a68657f2e9f62ccb5e5dd7d1
     resource: repo://crates/anthropic-auth/src/credentials.rs
   - id: openwiki-source-b1d6d4c402655017c5a9b1e7
@@ -93,12 +99,20 @@ sources:
     resource: repo://services/oauth-proxy/src/telemetry.rs
   - id: openwiki-source-a1332098b686097cb3d4782f
     resource: repo://services/oauth-proxy/tests/inc_2026_001_seam.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-14T00:35:00.924Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-20T15:04:56.471Z" }
 ---
 
 # Validation and Safe Change Gates
 
 Start with the smallest check that can fail for the change. A local upstream can reproduce a quota response or a stalled stream without a real account; it cannot tell you whether Anthropic accepts the deployed request or whether Phoenix receives the span. Conversely, a live success does not exercise the failure cases pinned by local tests.
+
+## Choose and report the gate
+
+Follow [AGENTS.md](../../AGENTS.md): reproduce a bug with a failing test at the layer that owns the behavior **before** changing the implementation. If the old signature prevents compilation, report that compile failure accurately rather than claiming an observed failing assertion. Use deterministic local HTTP mocks, inert credentials, and placeholder deployment details; do not add default tests that contact Anthropic, Kubernetes, or tailnet infrastructure.
+
+While iterating, run focused tests; before finalizing ordinary source changes, run `mise run check`. Dependency, release, Docker, and Kubernetes changes escalate to `mise run ci`, plus the separate shell/render gates relevant below. Report the exact commands that ran, their outcomes, any infrastructure limitations, and live behavior left unverified. A source review or a configured workflow is not an executed check.
+
+Get explicit maintainer approval **before adding any new direct dependency**, including build/dev dependencies. Explain why existing dependencies, local code, and the standard library are insufficient, and document footprint and maintenance tradeoffs in the PR. Routine updates to existing dependencies follow normal review, with relevant transitive additions/removals called out.
 
 ## Default tests: change-to-test matrix
 
@@ -114,7 +128,7 @@ Run from the repository root. For rows listing test names rather than commands, 
 | OAuth quota failover | `oauth_provider_quota_failover`, `oauth_provider_permanent_error_returns_immediately`, `oauth_provider_pool_exhausted_returns_503` | A quota-shaped 429 can lead to a second upstream call and success; an inference 401 returns after one call. Despite its name, the last test asserts that a one-account request returns the upstream **429** at the attempt limit, not that it returns 503. |
 | Initial response timeout vs. stalled body | `proxy_retries_timeout_exactly_three_attempts`, `proxy_resends_body_on_timeout_retry`, `proxy_does_not_retry_non_timeout_errors`, `proxy_stream_idle_timeout_terminates_stalled_stream` | Before response headers, a timeout gets three attempts and ends in 504 if all time out; retries can resend the body, while a connection failure gets one attempt and a 502. After HTTP 200, the idle-stream test receives both mock SSE chunks and then finishes without waiting for the upstream socket to close. |
 | Admin PKCE state and route isolation | `cargo test -p oauth-proxy admin::tests` | Init puts `code=true` and a random state distinct from the account ID in the authorization URL. Completion rejects missing, unknown, expired, or mismatched state/account input before token exchange and consumes a found state even on account mismatch. The isolation test checks that `/v1/messages` is a 404 on the **admin router**; it does not probe a deployed network boundary. In the binary, enabled OAuth admin routes are served on a separate listener. |
-| Credential storage and refresh classification | `cargo test -p anthropic-auth credentials::tests`; `cargo test -p anthropic-auth classify_` | Synthetic credentials survive a save and reload in a temporary directory; storage tests also cover token updates and Unix `0600` permissions. Pure classifier tests distinguish HTTP 401/403 or JSON `invalid_grant` (including HTTP 400) from ordinary 400s, 429s, and 5xx responses without `invalid_grant`. The background cycle disables on permanent rejection, leaves state unchanged on transient failure, and attempts to persist the returned token pair and expiry on success. |
+| Credential storage and refresh classification | `cargo test -p anthropic-auth credentials::tests`; `cargo test -p anthropic-auth classify_` | Temporary-directory tests cover cold start and save/reload; `update_token_persists_across_reload` checks the rotated access/refresh pair and expiry, `remove_persists_across_reload` checks removal without losing the other account, and `load_rejects_malformed_file_without_overwriting_it` requires a parse error and preservation of the malformed bytes. On Unix, `file_permissions_are_0600` checks the persisted file; `temp_file_is_private_before_tokens_are_written` checks both fresh and stale `0644` temporary files are empty and `0600` before the caller writes tokens. These are local filesystem checks, not PVC, crash-durability, or non-Unix permission evidence. Pure classifiers distinguish HTTP 401/403 or JSON `invalid_grant` (including HTTP 400) from ordinary 400s, 429s, and 5xx responses without `invalid_grant`. The background cycle disables on permanent rejection, leaves state unchanged on transient failure, and attempts to persist the returned token pair and expiry on success. |
 | Inline refresh and account selection | `cargo test -p anthropic-pool inline_refresh_` | A loopback token response returns the refreshed access token and updates the stored pair and millisecond expiry. HTTP 400 `invalid_grant` disables that account and selects the valid fallback; a 503 skips it for this scan but leaves it available with unchanged credentials. |
 | Background refresh lifecycle | `cargo test -p anthropic-pool refresh_cycle_`; `cargo test -p anthropic-pool refresh_resumes_` | Success updates the stored pair and expiry; permanent rejection disables; transient failure retains state and tokens. Valid tokens and disabled accounts send no refresh. Re-adding a disabled ID resumes refresh; cooling-down accounts still refresh. These are cycle-level checks, not production scheduler timing evidence. |
 | Pool-gauge synchronization | `cargo test -p oauth-proxy sync_pool_account_status_`; `cargo test -p oauth-proxy metrics_endpoint_` | Scrapes derive status gauges from pool health, zero all statuses for removed accounts, and expose build info before traffic. A stalled health provider must not hang the scrape: the handler waits at most one second, then serves existing series, which may be stale. Unit snapshot and endpoint tests cover this, not a live Prometheus scrape. |
@@ -159,7 +173,7 @@ The [Rust workflow](../../.github/workflows/ci.yml) maps tasks to separate jobs:
 
 CI watches main pushes, `v*` tags, and PRs to main. Its push/PR ignore lists exclude Markdown, `k8s/**`, `openwiki/**`, `specs/**`, `LICENSE`, `renovate.json`, `.gitignore`, `loop.sh`, `*.example.toml`, and the manifest workflow. Do not assume a documentation-only or manifest-only change ran Rust checks.
 
-For Kubernetes changes, `mise run k8s:validate` runs `kubectl kustomize k8s/` and validates the render with `kubeconform`. This is offline **with respect to the cluster**: it checks rendering and schemas, not admission, reconciliation, or ingress. The separate [manifest workflow](../../.github/workflows/manifests.yml) runs **Validate K8s Manifests** for changes under `k8s/` or to its workflow, `mise.toml`, or `scripts/pin-image.sh` on main pushes/PRs to main. It additionally runs `scripts/pin-image.sh --check` with a synthetic tag/digest on a scratch copy, requiring the rendered Deployment image to be digest-pinned without modifying the checkout. Use `mise run ci` for the local composite: `check`, `audit`, `build:release`, and `k8s:validate`. `check` also runs a debug build. Despite its name, the composite does **not** run Docker, shell publication/pin-race tests, the manifest workflow's extra pin-render check, CI bench, agent execution, or the live gate. Run the relevant extra checks explicitly. See [mise tasks](../../mise.toml) and the [deployment runbook](../../docs/runbook/deployment.md).
+For Kubernetes changes, `mise run k8s:validate` runs `kubectl kustomize k8s/` and validates the render with `kubeconform`. This is offline **with respect to the cluster**: it checks rendering and schemas, not admission, reconciliation, or ingress. The separate [manifest workflow](../../.github/workflows/manifests.yml) runs **Validate K8s Manifests** for changes under `k8s/` or to its workflow, `mise.toml`, or `scripts/pin-image.sh` on main pushes/PRs to main. It additionally runs `scripts/pin-image.sh --check` with a synthetic tag/digest on a scratch copy, requiring the rendered Deployment image to be digest-pinned without modifying the checkout. `kubectl` is a prerequisite for rendering; the pin check also requires **standalone `kustomize`** for `kustomize edit set image`. Neither executable is provisioned by the `[tools]` section of `mise.toml`; ensure they are on `PATH` rather than assuming `mise install` supplies them. Use `mise run ci` for the local composite: `check`, `audit`, `build:release`, and `k8s:validate`. `check` also runs a debug build. Despite its name, the composite does **not** run Docker, shell publication/pin-race tests, the manifest workflow's extra pin-render check, CI bench, agent execution, or the live gate. Run the relevant extra checks explicitly. See [mise tasks](../../mise.toml) and the [deployment runbook](../../docs/runbook/deployment.md).
 
 ### Publication policy and pin-race regressions
 
@@ -202,7 +216,28 @@ Sanity checks require every planned cold/warm result, successful tests, no cold 
 
 Reproduce the Audit job with `mise run audit`, then match the advisory ID and affected versions against the resolved graph in [Cargo.lock](../../Cargo.lock). The task runs `cargo audit`, not proxy inference tests. A dependency/lockfile remediation is distinct from changing runtime request handling: update the affected dependency resolution as appropriate, review the lockfile diff, rerun the audit, and run the relevant build/tests for the changed graph. A historical advisory fix is not proof that today's entire graph is vulnerability-free.
 
-Review both the shared [workspace constraints](../../Cargo.toml) and [proxy manifest](../../services/oauth-proxy/Cargo.toml), not just a transitive package name. For example, the workspace requires `opentelemetry_sdk = "0.32.1"` with a GHSA note explicitly marked as not in RustSec; `cargo audit` alone is not evidence that every advisory source is covered.
+Review the shared [workspace constraints](../../Cargo.toml), the [proxy manifest](../../services/oauth-proxy/Cargo.toml), and the [auth manifest](../../crates/anthropic-auth/Cargo.toml), not just a transitive package name. Current examples for reproducing the build/test/audit graph are:
+
+| Area | Workspace requirement | Committed `Cargo.lock` resolution |
+| --- | --- | --- |
+| OpenTelemetry API, SDK, OTLP | `opentelemetry = "0.33"`, `opentelemetry_sdk = "0.33.0"`, `opentelemetry-otlp = "0.33"` (gRPC/trace features) | API, SDK, OTLP and `opentelemetry-proto` resolve to `0.33.1`. |
+| Tracing bridge | `tracing-opentelemetry = "0.34"` | `0.34.0` |
+| Auth hashing dependency | `sha2 = "0.11"` | `sha2 0.11.3`, depending on `digest 0.11.3` |
+| Encoding | `base64 = "0.23"` | Auth uses `0.23.1`; `0.22.1` remains through dependencies such as `hyper-util` and `tonic`. Multiple versions are not by themselves a resolution failure. |
+
+The SDK comment still records the historical `>= 0.32.1` GHSA floor and explicitly says that advisory is not in RustSec; it is **not** the current requirement. `cargo audit` alone cannot establish coverage of every advisory source. Inspect duplicate versions and reverse dependencies without rewriting the lockfile, for example:
+
+```bash
+cargo tree --locked -d
+cargo tree --locked -i opentelemetry_sdk
+cargo tree --locked -i sha2
+cargo tree --locked -i base64@0.22.1
+cargo tree --locked -i base64@0.23.1
+cargo test --locked -p anthropic-auth
+cargo test --locked -p oauth-proxy telemetry::tests
+```
+
+These are reproduction checks to run, not results from this documentation refresh. The auth tests check functional compatibility; telemetry metadata/no-layer tests do not exercise exporter delivery. Dependency version movement establishes neither changed cryptographic security nor successful live Phoenix ingestion.
 
 Check the environment before blaming the latest code change. `mise.toml` selects `cargo-audit` and `kubeconform` as `latest` and Rust as `stable`; a tool release or a new RustSec advisory can make an unchanged checkout fail. Compare `Cargo.lock`, the advisory database, tool versions, and the same failure on `main` before attributing a dependency PR's red check to that PR. See the [triage classification guidance](../../.github/workflows/ci-failure-triage.md#3-diagnose-and-derive-a-stable-failure-key).
 
@@ -212,7 +247,9 @@ Check the environment before blaming the latest code change. `mise.toml` selects
 
 Edit [ci-failure-triage.md](../../.github/workflows/ci-failure-triage.md) or [repo-assist.md](../../.github/workflows/repo-assist.md), then run `gh aw compile` and review the corresponding [triage lock](../../.github/workflows/ci-failure-triage.lock.yml) or [Repo Assist lock](../../.github/workflows/repo-assist.lock.yml). Do not hand-edit generated YAML. Compilation validates/generates workflow configuration; it does not prove model connectivity, authorize a dispatch, or run Rust gates. Before execution, inspect generated triggers, permissions, network/API-proxy targets, safe-output handler configuration, memory validation, and eval credentials. The [repository authoring guidance](../../.github/agents/agentic-workflows.md) keeps compilation separate from human-authorized execution.
 
-Both lock metadata headers identify compiler **v1.4.8**, but their executable `uses: github/gh-aw-actions/setup` steps now pin **v1.4.9** (`8ba78ffd7b7cacc9d571b7e78826677ffc252dfc`). The headers' action manifests and [actions-lock.json](../../.github/aw/actions-lock.json) still record the v1.4.8 setup pin. Review actual job steps, not just metadata or the shared lock. Both executable locks use SHA-pinned checkout v7.0.1, github-script v9.0.0, setup-node v7.2.0, upload-artifact v7.0.2, download-artifact v8.0.2, and Tailscale v4.4.0; ordinary Rust CI separately still uses checkout v6.
+Both lock metadata headers identify compiler **v1.4.8**, but every executable `uses: github/gh-aw-actions/setup` step now pins **v1.5.0** (`6d77ef24e7a61c131f257a3ce1b03d7cca24e34b`). The headers' action manifests and [actions-lock.json](../../.github/aw/actions-lock.json) still record the v1.4.8 setup pin (`77d9990c6365a3aec005be071518ac236abafce5`). Review actual job steps, not just metadata or the shared lock. Both executable locks use SHA-pinned checkout v7.0.1, github-script v9.0.0, setup-node v7.2.0, upload-artifact v7.0.2, download-artifact v8.0.2, and Tailscale v4.4.0. Ordinary Rust CI, manifests, CI bench, OpenWiki Update, and Copilot setup now also use checkout at `3d3c42e5aac5ba805825da76410c181273ba90b1` (v7.0.1), not checkout v6.
+
+[Copilot Setup Steps](../../.github/workflows/copilot-setup-steps.yml) is a separate environment workflow: manual dispatch or a push changing that workflow, read-only contents permission, and checkout with `persist-credentials: false`. Its `github/gh-aw-actions/setup-cli` action is pinned to the same **v1.5.0 action SHA**, but its `with.version: v1.4.8` independently selects the **CLI version to install**. Do not equate an action release, installed CLI, compiler metadata, and embedded action manifest, or treat setup as a Rust-test or live-model success.
 
 Repo Assist sets `max-daily-ai-credits: 20K`, compiled as `GH_AW_MAX_DAILY_AI_CREDITS: "20000"`. Its source explains that BYOK does not report AI Credits, so the guardrail charges a 1K fallback estimate per agent run (roughly twenty runs per rolling 24 hours, not metered vendor spend). Do not confuse this daily guardrail with the separate generated per-run `GH_AW_MAX_AI_CREDITS` default of 1000.
 
@@ -267,7 +304,7 @@ The generated eval jobs call **external** OpenAI Decisions at `https://api.opena
 
 ## Live validation: check the boundary you changed
 
-Run `mise run live:validate` from an operator machine with the intended kube context and read access to ArgoCD and cluster resources, Git access to `origin/main`, tailnet reachability, and `kubectl`, `curl`, `jq`, configured Pi, and `npx` available. Live inference needs an available enrolled account; the telemetry leg also needs a working exporter and access to the Phoenix project. The task does not promote the deployment or enroll an account.
+Run `mise run live:validate` from an operator machine with the intended kube context and read access to ArgoCD and cluster resources, Git access to `origin/main`, tailnet reachability, and `kubectl`, `curl`, `jq`, configured Pi, and `npx` available. Live inference needs an available enrolled account; the telemetry leg also needs a working exporter configured through `OTEL_EXPORTER_OTLP_ENDPOINT` and access to the Phoenix project. The task does not promote the deployment or enroll an account.
 
 ```mermaid
 flowchart TD
@@ -279,10 +316,10 @@ flowchart TD
 
 | Boundary | What to verify live |
 | --- | --- |
-| ArgoCD and Tailscale | Compare the Deployment image with the intended tag and digest on `origin/main`, and read the ArgoCD sync status and last sync. Promotion is manual; a healthy but out-of-sync app can still be running old code. The task prefers digest comparison when main has `digest`, falls back to tag comparison otherwise, and warns rather than fails on drift. The task checks cluster resources, the Tailscale proxy pod and ingress backend, then hits `/health` over HTTPS using the full tailnet hostname. HTTP 200 proves reachability, not pool readiness; read `status` and `pool` in the body. |
+| ArgoCD and Tailscale | Compare the Deployment image with the intended tag and digest on `origin/main`, and read the ArgoCD sync status and last sync. Promotion is manual; a healthy but out-of-sync app can still be running old code. When reading `origin/main:k8s/kustomization.yaml`, the task strips leading whitespace and the YAML list-item `- ` prefix before matching `newTag:` or `digest:`; this handles the `- digest:` shape written by `pin-image.sh`. It prefers digest comparison when main has `digest`, falls back to tag comparison otherwise, and warns rather than fails on drift. The task checks cluster resources, the Tailscale proxy pod and ingress backend, then hits `/health` over HTTPS using the full tailnet hostname. HTTP 200 proves reachability, not pool readiness; read `status` and `pool` in the body. |
 | Enrollment and inference | For an enrollment change, follow [OAuth enrollment](../workflows/oauth-enrollment.md): use the restricted admin path and browser consent, complete the flow, and confirm the account in `/admin/pool`. Then use the [runbook's direct `/v1/messages` probe](../../docs/runbook/deployment.md#end-to-end-test) without a client secret. A message response with content and usage tests ingress, credential injection, and Anthropic acceptance for that request; it does not test refresh or failover. |
 | Pi and SSE | Run the task's exact-last-line `live-proxy-ok` smoke with configured provider `anthropic-proxy` and model `claude-haiku-5-5`; this tests Pi's actual request shape and that Pi can consume the reply. A minimal curl success is not a substitute: Pi prompt changes can break the sanitizer independently. Do not substitute `claude -p --bare`, which bypasses normal OAuth/keychain login. For streaming changes, also send `stream: true` with an unbuffered client (`curl -N`) and watch `text/event-stream` events arrive incrementally and finish normally; Pi's string assertion does not inspect framing or timing. See the [client runbook](../../docs/runbook/clients.md) and [proxy request flow](../workflows/proxy-request.md). |
 | Copilot provider/discovery | Select Anthropic, not OpenAI-compatible; use bare origin `https://<proxy-tailnet-host>` with **no `/v1` suffix** and a nonempty placeholder key. Desktop validation uses `GET /v1/models`; chat uses `POST /v1/messages`. Smoke both if changing discovery/auth behavior. Standalone CLI requires `COPILOT_MODEL` or `--model`; `COPILOT_PROVIDER_MODEL_ID`, when set, overrides the wire model, so keep it aligned. |
-| Phoenix ingestion | The task requires at least one recent `proxy_request` span with path `/v1/messages` and `metadata.proxy.pool_mode` set to `oauth`. This checks visibility in Phoenix, but the time-window query does not tie the span to that specific Pi request or verify changed fields. For a telemetry change, correlate a controlled request by `metadata.proxy.request_id` and inspect the changed fields and their types in Phoenix. |
+| Phoenix ingestion | The task queries up to 50 spans from the last 30 minutes and requires at least one `proxy_request` span with path `/v1/messages`, `metadata.proxy.pool_mode` set to `oauth`, and a start time at or after the newest matching proxy pod's `.status.startTime`. It sorts pods by start time and takes the last entry. Timestamp comparison normalizes fractional seconds and `Z`/numeric offsets to epoch seconds (an absent timezone is treated as UTC), rather than comparing timestamp strings. For an empty match set it makes **six bounded attempts**, sleeping five seconds between unsuccessful matches to allow batch export. CLI/parsing errors can still abort rather than retry. This is a pod-start cutoff, not proof of the emitting pod's identity, exact Pi-request correlation, changed field types, or SSE completion. For a telemetry change, correlate a controlled request by `metadata.proxy.request_id` and inspect the changed fields and their types in Phoenix. |
 
 For promotion or rollback, see [Deploy and Roll Back](../operations/deploy-and-roll-back.md). If only one live stage fails, use [Diagnose the Proxy](../operations/diagnose-the-proxy.md) before repeating the whole gate.

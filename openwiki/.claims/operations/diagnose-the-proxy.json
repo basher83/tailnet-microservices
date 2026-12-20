@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:2d0fbae98380f3b5c280fd33ea5bd1c5234b52137649ec311653934414ed62d0",
+  "pageVersion": "sha256:638634c06731d6a11661b79284400c33a89a111b1751b2e6ceb4a9a9de42338a",
   "claims": [
     {
       "id": "claim_aef5f4a1a5b84a05b7b097dde3bef779",
@@ -30,15 +30,19 @@
     },
     {
       "id": "claim_cfaa6b5c8e58400a9725fdc84f94877c",
-      "statement": "Operational diagnosis preserves logs before pod replacement and compares main's intended tag/digest, the deployed image, and ArgoCD sync time/revision; live:validate warns without failing on digest drift and falls back to tag comparison only if main has no digest, since rebuilding a tag can change its image.",
+      "statement": "Operational diagnosis preserves logs before pod replacement and compares origin/main's intended image digest/tag, the Deployment template image, and ArgoCD sync time/revision. live:validate strips leading YAML whitespace and list prefixes before matching newTag and digest, warns without failing on digest drift, and uses tag comparison only when main has no digest; rebuilding a tag can change its image.",
       "evidence": [
         {
           "resource": "repo://docs/runbook/deployment.md#L7-L33",
           "version": "repo-lines-v1:sha256:dde9af9b1ab77a386171b96a8272a60249b834296aa948d21cde105444d0975a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxZTljOTI3MzUxNTFmNDU2NzQ3ZGFkOTRmNWY4NjNjM2NiZTczOWQ0NTg4MTY4OGU0NDA0MmIyMTQyMjE4NDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3YzA2YzU2MWQ1YzMyNzM0MzY4NTI2OGE0NmIzMzkxZjM5OThlZWU4OTBkMmJlNTFmMGQyMWNjNGE1M2FlNmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU1MTA1ZjU2NWZiNzJhY2U0M2JkYWVkNWRmZjc2Zjk3Mjg0ZDdjN2Q5YjE2OWVjMWY2Y2E5MGYwZDdjZDdjODUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE5YjI4NmVjMzEzMzQ4YzM0MjYxYmVkZmVkYmFhNmRiMzhjMjc5MjVjMjkxMWM1ZWRhMjI4OGNhNjNiYmEwMjUifQ"
         },
         {
+          "resource": "repo://k8s/kustomization.yaml#L1-L6",
+          "version": "repo-lines-v1:sha256:d7211fde2fdf15190b2dd4c42bb02c405291ad5a5df9dd81b7e60bce9a7807bf:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMThkMjMyMzFmMTI2ZjE1YjNjMzY2MTRhMzQ1ZjU4Yzg1OTA3ZDQyZjc2NWZmZGJlN2MwMWY0YTBmMmZmYjk0NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMmEyNThjOWRiYzFkZmU0OTQ1YmZhNzNjYjMyYTUxODg4ZTc3ZGFhN2ViMGNlOWYyNDNkNjMwNDA1MWM3MTExNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGQ4NjViMmIzOTQwM2NmZGE5OGNhNWIzOWM2NjVlMGVjZWE1ZDk4Y2U3YTY1MGY0YjgwMzVjMGYyOWJmYTlhMCJ9"
+        },
+        {
           "resource": "repo://mise.toml#L80-L113",
-          "version": "repo-lines-v1:sha256:663cfd8dd818dd1168760ef6361307621d5b2cbb57b52224a10435d710705d3c:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRlOTA2YTgxNzA5NWVjNjBiYTBmNzRiNjU0ZGRiYTI3N2RlNTdmNjkyMzE3NjdkZmQ4MWY0NGFhMTMxZmM2NTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjZTA0MmI4NWIyM2I1NWY0ODg0NDMxYjFiODA1MGJmNDkzYzU3NzRmYzY2ZDFmNWVjYmM4NGQzMjA3ZWJkMTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVlY2UzYTQzMzI3Mzg5NDljY2JiYjNmZTdhOGE0NWFlOWUwMDAyMzA1NGY4ZjhmZTZmMjA3YzRmYmQ5Y2VmMDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUxMWJkN2QwZjFmZjcwZjhhZDBjM2I5OWJhYmM1MzRmODBhMzQ5ZjU5OTg2NjNmMjI1OGY2OTA3OTIwZGE0MTMifQ"
+          "version": "repo-lines-v1:sha256:b9b29cdcbec1d44436cfd9a3a44cee2d631d08f3e28d937fdf1d43157f883f04:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRlOTA2YTgxNzA5NWVjNjBiYTBmNzRiNjU0ZGRiYTI3N2RlNTdmNjkyMzE3NjdkZmQ4MWY0NGFhMTMxZmM2NTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc2Yjk4NjhkZDFjZDJmZTI3MzAyMzU1MzcwZjY3MWRjZjRmNWUxYjhmOGRhYjliYmNhMjZhNjMzNmZkZTdhYzYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVlY2UzYTQzMzI3Mzg5NDljY2JiYjNmZTdhOGE0NWFlOWUwMDAyMzA1NGY4ZjhmZTZmMjA3YzRmYmQ5Y2VmMDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE5N2Q3ODc3MTJmZDY4MmQ4MWJhYmJkMDJiNDM1Y2Q0YzE2M2RmMzZlZjk4M2Q0M2U1OTUwYmIwMGM5N2RjNjEifQ"
         }
       ]
     },
@@ -504,15 +508,11 @@
     },
     {
       "id": "claim_f7b1b5f39be64ed79107333930058d73",
-      "statement": "Local telemetry tests validate disabled initialization, metadata formatting/types and safe recording without a layer, not live Phoenix ingestion; live:validate queries recent proxy spans in the selected project but does not correlate an exact new request ID.",
+      "statement": "Local telemetry tests validate disabled initialization, metadata formatting and native JSON types, and safe recording without an OTel layer; they do not establish live Phoenix ingestion.",
       "evidence": [
         {
-          "resource": "repo://mise.toml#L138-L156",
-          "version": "repo-lines-v1:sha256:d849f527fc1c61c7075296662c86a67cb66ff348ad8cd0cfb2a4749f0d8ba459:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3OTY3MzVkZTYzZTU4MDgyMGEyZmM1NWE1YzM1YWIyZmE1NWMxODVlYTFjMmE2ZDk0YjY0Njg2ZTc1OWZjZWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUyMGQ5YjZhODczMzM4MThlMTg4OTM2ZGU1ZGE3OGEwNWUyNGEwMDc0MDlkMGUzM2RlMTUyNzliMDMxNDRmZWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUxOWJmMmVmNzNmMDRkOTVkMDQ2OWMwNWI4MGM4MWU2YjhlZWNhM2U2NjgzM2JjYzJjYTk1NjRhMmEzNDU3OTgifQ"
-        },
-        {
-          "resource": "repo://services/oauth-proxy/src/telemetry_tests.rs",
-          "version": "repo-file-v1:sha256:96d6081dd835f54dac50aff545fb96a01748a83de35adc9c59d357235e3d9198"
+          "resource": "repo://services/oauth-proxy/src/telemetry_tests.rs#L6-L127",
+          "version": "repo-lines-v1:sha256:27d4b9ce90c290d722b45889196c23d3969d164b7af1ac41d13d37bcb0c66204:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIyMGM3YmZlZTU1YmVhNmZkNTJmZjVmNjE3YTQ1ZjVlZGQ2MWUzYzVkYzRiNTcyNWI0MWNjZmExNTgxNWZkZTdlIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI3NzAzZjgzYzU3MTM5NjhhMDQwYzNmYzBmMjM5NGY5ZDI3YTUwMzFjZmMyOTJiOTk5ZGIzYmNkMzhkZDA1MmZiIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI3M2JkYmVjMDFjNjcyYjU1NTg2OGUzYWRiNzhlMTJkZTUxMmY2ODU3Zjc5M2QzNGJlNzE4ZTdkNDFkZmE5YjIzIn0"
         }
       ]
     },
@@ -793,10 +793,50 @@
           "version": "repo-lines-v1:sha256:8e97b3b8d5a75dd399cd552d39465e1c2729c2fd2722522818ffe88f170ea39a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmNTY1ODdiOTM4NmZhM2I2ODk5MmRhYmRkYTQ3ZGJhMzA4NGUwMzJjOGJjYzdiZmQxNzZhYTk0YWFkMjM2MDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFlNTg3MjY5MTIyNGQwNmFmNmQwZjRhY2VlODg3MWM3ZDZhNGFjYWViODhlYjM3YTU0ZTIwZjc3MjY0ODM5MzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBmZDA2N2NiODFmODE3NWFhM2ZmMzVkNGY4MDY5ZWEzNzE4ZjY0MzkyNDBlYzEwMzdjNWE0MmI2N2U1MjE3MGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYxM2U1YjFjMTYyZDhmOTRhZGVhY2ZmMzVjYjY5MTVlZjgwMGRkODUxY2JmYzJjY2JlNDk2MmE4YThkYWRlM2UifQ"
         }
       ]
+    },
+    {
+      "id": "claim_e38abb3731b54f558af8e75ae0de7936",
+      "statement": "live:validate compares desired Git image state with the Deployment template, not running-container image IDs, and does not wait for rollout completion. Diagnosis must distinguish those layers from pod readiness and actual running-container evidence; the pinned digest identifies an OCI image index, so a runtime image-ID string is not automatically an identical image-object reference.",
+      "evidence": [
+        {
+          "resource": "repo://docs/runbook/deployment.md#L13-L33",
+          "version": "repo-lines-v1:sha256:3cc6153c46a1b0b6ee60fb29a328a2ce1d6c64d59dc3b557ed1f0ce3f3aa31ff:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM4YzAyYjI0NDFlY2VhNTJiMjg1NzE4OGI1MzEyZTkxNDI1ODZhODY0YmM3ZDhmYjAzZjc1OGMxNzg2NWVmOWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3YzA2YzU2MWQ1YzMyNzM0MzY4NTI2OGE0NmIzMzkxZjM5OThlZWU4OTBkMmJlNTFmMGQyMWNjNGE1M2FlNmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQxMjEwZGQ1ZWEyNDViYTc3ZjRiOTExM2YzYzdhZmU3OTY0YzBiZjg3ZjAyYTE0NDFmYTIwOTNjMTdmZTI3OTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE5YjI4NmVjMzEzMzQ4YzM0MjYxYmVkZmVkYmFhNmRiMzhjMjc5MjVjMjkxMWM1ZWRhMjI4OGNhNjNiYmEwMjUifQ"
+        },
+        {
+          "resource": "repo://k8s/deployment.yaml#L59-L77",
+          "version": "repo-lines-v1:sha256:8c5721210ae361416540715aabc77bb5ba9d9f60da3f9416f394cdd0f00491e4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRlZTc3ZWU0Y2YxNGI1NjQ4MWJmZDQ1MGJkNGVkZjMxZjI5MzUwMzU2YjczN2YzNTE5ZGU5ZDIxYjc2MDY1M2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkZjQ2ZGRlMjY5YzE3NTA2NmJiMzJlMDJkZTllMjJlOWQ3OWFkYTY4ODExYTcyYmI5NTdkZDllNDlkZTNjZWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFiZWEzOWVmNjI4YTk0OTc4YmE1Njk1NTBmMTU5MDcwYWU1YjdjMDU3NjE5NGU3OWY3MWQxZGQzMTRkYjUxZTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdmNmQxMmY0YjdhMzcyNjg4NGQyN2IzZGFhZmZhOWZiNzcwMzkyMzFjODhkZjJiMDZmYzE1NmNiMGVmZGQ4YTgifQ"
+        },
+        {
+          "resource": "repo://k8s/deployment.yaml#L8-L38",
+          "version": "repo-lines-v1:sha256:f3b40726a5a2c7ef58540d8c102fbedc84cd6dfab6febb300771da6eec68b713:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVlOTFlNTFjZTUzOGVmMTIwZWUyMGNiZGY5NDE1OGJhY2UxY2MxMTc5MDZmODY0ZmVkMmQ5NGUzNzExMGNiMjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4YzI1YzFkMjE2Mzg2OWM3YWJjZDNkY2JlNjIwNTY5ZTBhMThiNDIwMjQyZDM4ZWVkZDQwZjgwOTM3Y2EwZTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlY2IxNzMxOTlkMTJhZThhOTk2ZDk5ODljNzRiOGUxMWMyMzhiZTlkNzY5MGZhY2QyMjVmNmYwZjJlZjM0MDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU2OGIxOTNkNDIyMGRkMGJiOTM2MmVmYWViYjVhZTI4Zjc5M2ZiYzVlNzFjOTYyNTBiOTEyZjM4Yzk1ZTQ0YjkifQ"
+        },
+        {
+          "resource": "repo://mise.toml#L90-L179",
+          "version": "repo-lines-v1:sha256:acb2d81f6097bea7b684a503ddf9ba5d198a30920de84b0da40ab2be3580eb7d:eyJzZWxlY3RlZExpbmVDb3VudCI6OTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkZDQ1OTllMDBlMTQzZjJjMDNhNWVhYzI2YWNhZDMyMjY0OGEyMjg5M2I1NGEwNWUxNjdmZTM1NDJkNTA4N2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyMzg2NDA3ZTFhYzFjM2U0OTE1NTU4MGE5Y2RhYTM0Y2U1OGQ5Zjg0NDA5ZmZhYWMyMTFmZGZjMTcyZjM4ZTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjllZWU0ZmMzM2NmZGZjYTRhOWRhMWZhMTU3YjcyZWExN2QzNGM3YjUzYjJlOGQyMDEwM2Q4MDNiMGI1Nzc3OTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJmMDA2ZjJmZjc2MWY3NzkwMTk1NDRkN2JjZjhkZmU3MGEzNjM1NmE3OGUzMzhkNDYyYWI4NTc0ZmM1YjUwZmQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a5dd662f23b147cea3eca07b1bddb255",
+      "statement": "After its Pi smoke, live:validate queries up to 50 recent Phoenix spans from the last 30 minutes and counts only proxy_request spans for /v1/messages in OAuth mode whose start_time is at or after the newest matching proxy pod's startTime. Timestamp comparison discards optional fractional seconds, treats Z or absent timezones as UTC, and applies numeric offsets with or without a colon. The query retries up to six times with five-second waits for batch-export delay and requires at least one qualifying span; it does not match pod-identity attributes, correlate the exact Pi request ID, require a successful span/HTTP status, or establish stream completion.",
+      "evidence": [
+        {
+          "resource": "repo://mise.toml#L133-L179",
+          "version": "repo-lines-v1:sha256:99f69a36faca0d08d40fbe64374dd018615c26e8fd6bc318fcb42421eebf5c9c:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2ZjdjMDg4MGE5MTM4OGExNDU2ZjFlMjRkODJiMDE4OWRkYmJiZjk1MWMxNzdkNTRhNDNhY2RhOTJmMzgwN2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyMzg2NDA3ZTFhYzFjM2U0OTE1NTU4MGE5Y2RhYTM0Y2U1OGQ5Zjg0NDA5ZmZhYWMyMTFmZGZjMTcyZjM4ZTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYzYTQ1Y2RhZTcwOTZiNDdmYTU1ZjZjZGYyYzFmMzVmNzAyYjRhM2UyOWUwYWVmMTU3NmZmYzU4ZGFlYWRjYTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJmMDA2ZjJmZjc2MWY3NzkwMTk1NDRkN2JjZjhkZmU3MGEzNjM1NmE3OGUzMzhkNDYyYWI4NTc0ZmM1YjUwZmQifQ"
+        },
+        {
+          "resource": "repo://services/oauth-proxy/src/proxy.rs#L56-L97",
+          "version": "repo-lines-v1:sha256:7d57ca7d817a5fa47989618f66fa3ca2927b24c4a551aea851d7c39cd17dc02f:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjYTkzNDczNDEwODIwMTE4ZmE0YTJlMTUzNjUyZDE5NWI5MjJkYzdhNTMwYWQzMWQ1YWIyYjRlZTcyZTdhMTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE5YjJmOTk3NjdmN2Y3Y2I3MzQ5NGQzZDhkMjRmYjEwYTNkZTFiMTRkYWRiYzg5YWIxOWY0NzU5NWU3YjJiMDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE3ZGZhOTdjNDZhMzM5MDIzOGRiNDMzZGE3YmE2YzdmZGM3YzJkNzkyODZjZGEyNzgxMDkyM2VjN2YwNjFlZDgifQ"
+        },
+        {
+          "resource": "repo://services/oauth-proxy/src/telemetry.rs#L46-L49",
+          "version": "repo-lines-v1:sha256:efadc236701408f78100833c328bde58b3e98cc36ff6b14859a6ff3dd9ba5f69:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzhlNDRjMDZmMjNmNTdjNzEyODdmZjNhMzU2ZTZkZjEyMmM5MTlkYTFiZWYzNzljNzk2MWQ1ODQ4MWM2NDQ4NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjNkMjQ4MjIwZWU3MTQyZjRkN2RjZDQ5N2I5MDIzY2M0MWZjY2NhNTI2MjA4MGU1ODRmOGRkMmIzNmQ1ZDVlOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTQ3MDg3OWFjOWJiM2Y5YThlMTI2NzUyNWViMTQwMzZlNWRiNGI2OGQxNTYzMDk1YjM4NzMwNjgwNjQzOGNmNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzlmZDBlNGVlMDE2MTM1ZGUxMjM3M2VkZDRlMDIwNTI0MjQ2NjJkZjdjYzVlNGU0ZjMwYmY0OTYyNzU4MDlmNSJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-14T00:35:00.924Z"
+    "at": "2026-12-20T15:04:56.471Z"
   }
 }

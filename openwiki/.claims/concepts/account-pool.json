@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:8750daa8eff40adc92a3f928e2c34253b94864e5809634cb11baa29f32fbd58f",
+  "pageVersion": "sha256:669648d74bd1624882ed4c388c5e5a6cccbb415eb9503ddaa159282baedfc542",
   "claims": [
     {
       "id": "claim_d67dc70fdd6f498ca6b0d1489c58485b",
@@ -410,23 +410,23 @@
     },
     {
       "id": "claim_137705de9c47405f94aa3f9716b2550a",
-      "statement": "One CredentialStore mutex protects in-process snapshots, mutations and writes; the full JSON is written to a same-directory temporary file, chmodded to 0600 on Unix, and renamed atomically. This is neither cross-process coordination nor serialization of refresh HTTP requests, which can use the same refresh token concurrently.",
+      "statement": "One CredentialStore mutex protects in-process snapshots, mutations and full-file writes. Persistence creates or truncates a same-directory temporary file, establishes Unix 0600 permissions before writing token bytes, writes and flushes, closes, then atomically renames over the target. Store locking does not coordinate processes or serialize refresh HTTP calls, which can use the same refresh token concurrently.",
       "evidence": [
         {
-          "resource": "repo://crates/anthropic-auth/src/credentials.rs#L147-L179",
-          "version": "repo-lines-v1:sha256:132ecf3ef86ea6bd9ca174ca99af8692fd638685937af9c0897ff2462d12dcac:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwZDViMTNmY2E4Nzg3MGExMGYwMDkxNDVhYzI3OTNhY2Y4YzI1ZjZiMTAyMTZlZTI3MTc3M2Y2Njg2N2Y3MWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJhNGE5MGU3ZGQzZDkzNTA5NDZiMDZhNTVjNmViMDZiNzc3OGUxZGQzZTY0MmQyNDE5MWM5NzJkNDk3ODY4ZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNiYWRiYzY0YzIwYWJhMDUyY2IzYjJlNDliNTM2ODBmMjZkNzYwNWZjYWU1NzI2NGNmOWJiOWYwMjRiMjIwYmMifQ"
+          "resource": "repo://crates/anthropic-auth/src/credentials.rs#L151-L213",
+          "version": "repo-lines-v1:sha256:345c41058f8184d051fb26a18cd3355f3f83479d881d8700af15b41b65bda060:eyJzZWxlY3RlZExpbmVDb3VudCI6NjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmODEyOWNkY2NiNTY4Y2Y3MTFhYjM3NGUxZmZhNzM3NDVhZGE4ZTRkNDEzN2ExYTlmOWNjMmNkNjYzM2RiNmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQxMzYwZTc4OTM3Mjc0OTA3NjlhYzM4ZTYxMjRhNzZhMGIyOGZkZGJiZjFlYTM1ZDJiOTk4MDYzMjNiMWZjODUifQ"
         },
         {
-          "resource": "repo://crates/anthropic-auth/src/credentials.rs#L32-L134",
-          "version": "repo-lines-v1:sha256:dec50d3d79422835d971de95803885ea78665e60facdc56a5b1c3072d7942a9a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwOGRjMDE5NGVkMWIyNzBlZmY1YTUzZTk1NTM5OWZhNzY2YzVhNTczNGM3MjZjYjVlN2RkZGVkNjQyZDUxMjE5IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI4YzA5MDYzNDQ3ZTViMDg3MzU3Mzk2YWI3MGE0YTM0MmE0N2JjYjllMmZjMzgwZDdiZWMzMGNjNWJkOGI5MDJhIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIxYTU2MjJiYjQwYWRkYmI3Yjg4MmE1YTYzOTgxNDg2Mjk3MmJiYmVhZTVhYmQ3NDkwZTVlMTc1MzQ4OGNjNGQ3IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI4NWFlYjJiZGY3MjVlZmQ3YTg1YjhiYmNlMGJkYzI3ZTk1NmIxZDZlN2M2ZWI5NmM2OTYwOWRlZmJhODMwZWM5In0"
+          "resource": "repo://crates/anthropic-auth/src/credentials.rs#L37-L136",
+          "version": "repo-lines-v1:sha256:aa4ce5d39e06152b719d391bbe040f028fd27655f8e968bf88295028414089a0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzY2ZmNzUzMjY1ZWI0YWJmNzEyMGI0YmY2NmM5NDc5OGUxODM3NDBkMTYxZDI5MTA1ZTMwOWQyOGM1NWY3MDNhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJkMzNlNzMwZWZiMGNlYTI0MzY2NmIyNzQ0ZTk3NmQ0OTQzODU1N2VmOTFkMGIyYjE0YjgwMDdlYmFmMWQ5ZWI4IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI4N2VmMDVhZWQyYzJjYzUzZjJhMWYzYzM1MWNiMDI2NDY0NWVlZjZiYTIxZmVmYjg3YzA1NGI4ZjRjOGI1NDcyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI3NWIyOGU2ZjZmZjZlNGY2NmQ2YjUzZWI1NDJmMjY3MjNmYWE4ZjdiZTA4OWRjYmY0NDZjNTMzMjVhNjA5ZjVmIn0"
         },
         {
-          "resource": "repo://crates/anthropic-pool/src/pool.rs#L176-L220",
-          "version": "repo-lines-v1:sha256:cb9cd61f80f2b39c5f2fdf3895630129e727578c249c6eedcd24677e439955ea:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI5NTBmZmNmMGE1ZTQ5YjVlZTA0MTFhNTUwNDdhMzcxMDZkMzFmZDIxMmM4ZWQ2OGRmNjQzZWU0MzY0NWI5MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU3YTVmZmEzZTA5NWRmMDViNmIzMzMzODcxYWJhMWMxYjNlMjVhYjNkYmYxZDQ5MmYxNTRjMmNjMmIxMjJmNTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMxNGMzNDA4OWJiY2FjMzgwOTQ5MmRkNzY3YTUwYmUzMjc3ODBjZDdiYzQ5MDE2YzQ4MmU5NDZhNjVlMzA3NzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE3OGQyMDhjMzQ0N2RlNWNkOTdjZDQxMTc3ZjY0NTdlNmRlNTEyMzNjZGRkNzU0NWI3YjI5ODZkYjM3ZWNhNmQifQ"
+          "resource": "repo://crates/anthropic-pool/src/pool.rs#L176-L235",
+          "version": "repo-lines-v1:sha256:db204a574183b27017bd160fbf59a5728235cff88b688eae6249f97ea2881854:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI5NTBmZmNmMGE1ZTQ5YjVlZTA0MTFhNTUwNDdhMzcxMDZkMzFmZDIxMmM4ZWQ2OGRmNjQzZWU0MzY0NWI5MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImViODgyM2M3ZDZhMWQwM2IwODI5OWQwYjMwYjkxMGVkMTljOTliYjg2MmY5M2IyN2ZjNWUxOGZlNmQ0NjMxY2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMxNGMzNDA4OWJiY2FjMzgwOTQ5MmRkNzY3YTUwYmUzMjc3ODBjZDdiYzQ5MDE2YzQ4MmU5NDZhNjVlMzA3NzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYyYzkwODIyMGMxNjE4NmYwMGU2OTAwZWEzMjc4Y2RkNGU2NGVhMGQxNzMyYjUxZDJlNmUxNjI3YzkxMTFkN2YifQ"
         },
         {
-          "resource": "repo://crates/anthropic-pool/src/refresh.rs#L60-L92",
-          "version": "repo-lines-v1:sha256:c62bdbc4a51df5e2acf69f09acb370ea1a36630d29b6f05c18c586a6c7621c57:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4NDRhN2UzZGNmNTFhNjUwYWEzOTA4NTA1ZTU2OTA3MGE0ZmVlZWZmNjI2ZmRiNzQ3NTQ3NGEyMWJmOTk0YTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzZTE1MzdkZTM2NzY2NWMzMmZiNzI2NTAxMThiN2NmOGNiM2ZhMDI4MDY2NmU0MTVhM2NmMzYzZmFmZjQwMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVjMzlmOGE4ZjNjZTNlYzdiMTk3ZDQwODk1ZjkwMDc5MjQ5NmJiOWU4MzAyNzc0YjdmMWRhOTNkNGY5YWNhN2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgxMzUwNjBkNjViOTU3ZDM4OWYwMWJhNzFjZGU0MTk3YjZmOTA5ZjhlYWU3ZDdmZjIzNGMxOTRmM2FiODZlZWEifQ"
+          "resource": "repo://crates/anthropic-pool/src/refresh.rs#L60-L99",
+          "version": "repo-lines-v1:sha256:91b4db1590edd44e2f8a8cafc1a38a71c5923e918c2d4d63f7d157f7255fe192:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4NDRhN2UzZGNmNTFhNjUwYWEzOTA4NTA1ZTU2OTA3MGE0ZmVlZWZmNjI2ZmRiNzQ3NTQ3NGEyMWJmOTk0YTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MjJjNDJjZDE5YzZkMDNkODA4YzQ1MjcyMDU1MjgyNWI3ZWExYzViNDkxYjIxODUxMWNhYzc0MTVjZjlkOWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVjMzlmOGE4ZjNjZTNlYzdiMTk3ZDQwODk1ZjkwMDc5MjQ5NmJiOWU4MzAyNzc0YjdmMWRhOTNkNGY5YWNhN2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM4NGY1NWI3ZTZjYjY4YWNhNWIyZjcyYWI5MDJmZjAzZTE1MDNiNDlkMjlhY2U4YmUzMGY2ODFkNjNlMDlhMDkifQ"
         }
       ]
     },
@@ -521,11 +521,11 @@
       "statement": "Store tests cover missing-file creation, save/load round-trip and concurrent JSON writes using a single shared store, not refresh HTTP serialization.",
       "evidence": [
         {
-          "resource": "repo://crates/anthropic-auth/src/credentials.rs#L194-L233",
+          "resource": "repo://crates/anthropic-auth/src/credentials.rs#L219-L258",
           "version": "repo-lines-v1:sha256:b6e231cc68ab9df6580b6835875bb7ca8c4e04a3f5f5f5a08fb3bdf7a848602d:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgxNzg4NzIwMTkwMTQ5ZTU4ZmM4ZmM0OWUyM2Y3MjRkYjVkNTgxY2M2MmMyZTdiN2M0YTVlOTIyODZmNDk1YWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA4MzI2MTViMDNiNGYzMDgyNDA5NGQ4ZWY1YzkzYmM0YjBjNmE4MGM4OGMzNTc2YjFlNWYyNTNlZjAxNzUxYjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIwNTRjNDA4MjJiMjcxZDUyZWQ4NTNlNjY1ZmE0ZjU4MjlkM2MxYjBmY2JkN2IyNjRhODNhZjcwOWRmOTdkYzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEzZjM3ODQ4MGZmMmVkNTQwZWYzMGZmMDIyOThiZWU1YTc0NzYxOWI0YWVhZmQ5NWE2NjVlNGQ3Njc5NWE1YmEifQ"
         },
         {
-          "resource": "repo://crates/anthropic-auth/src/credentials.rs#L336-L365",
+          "resource": "repo://crates/anthropic-auth/src/credentials.rs#L445-L474",
           "version": "repo-lines-v1:sha256:e0e8a9200d74397df7d3c03a551b3e8ddfb4dacdafe1dbc29ab58bc67c41efde:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxY2M0MDY4N2QyNDRlOWRhZjkxY2VkNDY1MjMyNjU2OWE0ZmI2ZGZjODFkMDNmYmU3MjNhNWVhM2NjYmU5ZGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY3M2I4NDM4OWRiNmU2NWEwNzIwMmY1MzA0MjA3MjVmOWZjNzc0ZWEwNTVlYjA1OGY3ZTAxMmViMWE1MmUxNjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
         }
       ]
@@ -679,10 +679,68 @@
           "version": "repo-lines-v1:sha256:887e8ed3f8c47850d4908b0d14e84cba68d079560ad8c40229131c5dfccbb1e0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTc5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMjBjNmRjMTZmMWNlYTIyZjFjZmYwNTRlMzk5YTZjMGI1NWI4OTU0NmQyYTdmNjk5Y2ZjZDJkZWZkZjgyNTE3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiZjEwMWFiMjdmM2JkZWY3YjJhYTkwYjIzMTg0OWQ5YjJkMTBmNDA1OGRkYjE2ZjQwOGM2NDhjMjliMTg4NmRmIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
+    },
+    {
+      "id": "claim_7e9e276268854178ad2e19e5ff0ad1ab",
+      "statement": "The PID-named credential temporary path is reused by truncating an existing file and explicitly resetting its Unix permissions before writing new token bytes; failures can leave temporary files behind, and the write path does not clean up other temporary paths.",
+      "evidence": [
+        {
+          "resource": "repo://crates/anthropic-auth/src/credentials.rs#L157-L213",
+          "version": "repo-lines-v1:sha256:c036246e44dbcff084fa48e16aebe37542e61ac47a135dd514a429afab5d69a0:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxMTg2NTg0YjI1ZjkxNjA1OTBjZDBiNzI1YjExYmI1ODBhYWViNDkwOTU2ZGY2YjUxNjljZGNkZWFiZTliMzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY0MzFjZmI4MzJhNTNmZTdjMjE1MmUxOGJhNjY2Njc1MjMzYzNhMDJjYWI4NjhhMDY0NzAyMTYxNzhiOGU2ZmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQxMzYwZTc4OTM3Mjc0OTA3NjlhYzM4ZTYxMjRhNzZhMGIyOGZkZGJiZjFlYTM1ZDJiOTk4MDYzMjNiMWZjODUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_9ad5e79465574d8e8d2b9786677bc4dc",
+      "statement": "Credential persistence flushes pending Tokio file writes before close and rename but does not fsync the file or directory, so atomic replacement is not a guarantee of stable-storage durability.",
+      "evidence": [
+        {
+          "resource": "repo://crates/anthropic-auth/src/credentials.rs#L157-L185",
+          "version": "repo-lines-v1:sha256:d112e7d73da575cb2052fc2488f865c37d3262975c4857d41a93053d67a66bf5:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxMTg2NTg0YjI1ZjkxNjA1OTBjZDBiNzI1YjExYmI1ODBhYWViNDkwOTU2ZGY2YjUxNjljZGNkZWFiZTliMzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY0MzFjZmI4MzJhNTNmZTdjMjE1MmUxOGJhNjY2Njc1MjMzYzNhMDJjYWI4NjhhMDY0NzAyMTYxNzhiOGU2ZmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhmYmYxNjBkNTZjNTdlMjU0MmE4ZTFhYmMyZmQzNTVkY2NiYzQ5NmEwYTNhZGE1MGY5ODY0NTVlNjUwODUwYTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2234c51aaf1c4af5827c8bcbfb030270",
+      "statement": "Credential-store reload tests verify that successful token updates preserve the updated access token, refresh token and expiry across a new store load, and successful removal remains absent across reload while retaining the other account; these tests use synthetic credentials and temporary storage rather than a production PVC.",
+      "evidence": [
+        {
+          "resource": "repo://crates/anthropic-auth/src/credentials.rs#L215-L227",
+          "version": "repo-lines-v1:sha256:463614c3210dc23516cfb754c5ef6b071d48ac801b4b69310f0115db6dcce74e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlMGFmM2ZkNGE0YzNhMWQ0N2M3ZjQ3MGVkMGQ4NmQ5MGQ5ZGUyMTBhNWViMTQ1NWZiZDk0NDgyYTQ3NjViNzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxY2M0MDY4N2QyNDRlOWRhZjkxY2VkNDY1MjMyNjU2OWE0ZmI2ZGZjODFkMDNmYmU3MjNhNWVhM2NjYmU5ZGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE1MjE2MDRiMzVmYzQwYWYwMGNiYTRlZWEyZmQ1ZTJjM2FmMTg2M2IzOTExODVkN2JmNGJiMDllNzJkMGM4YjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ4YWNkYWY4M2UxNzU1OTI3NGVhYTA1NjhiZTc0NzFiMzA5YTU1ODI3MjkyMmIwOTM4ZGRjODY2YzM0MGI1NTgifQ"
+        },
+        {
+          "resource": "repo://crates/anthropic-auth/src/credentials.rs#L323-L370",
+          "version": "repo-lines-v1:sha256:ac70a00a6ab90e4a5a18eb4f0ed5ad57c984932052bea0d04bd2f3c8f123925d:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFlM2QzYTdiOGJlY2IxMTU3ODU1NDA3MzYyMGZkN2ViNmQ1MWNlNDhkZmQyNThiN2JjMzZmZGMyYzI1YTE0NjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhZjEzMzQxNzAyNzcxYmQ0ZDkxMjEwY2M5ODdjMjA5YzQ5NzI0OGQ3NWI5ZGIzMmZlNmZhZGM0NDRkYjk3YTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAxNjg2NDBiYzNjMzI5ZTkwY2UxMWM4YWNjMmI2MDI0MmIwYTY0YTMxODA3NDU0Zjk1MjFjNmRlMjIwOGEzZDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEyOGJlNTdiOTdiYmIwNmExODNlOTA4ZTE4M2MzYzYyMTk5MmFhY2JmOTVjZWFhYzI5YzgxYzQ5YzA1ZjlhYzAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_26d716387fc8403e8f297eb2edb9307d",
+      "statement": "A temporary-storage credential test verifies that loading malformed JSON returns a credential parse error without overwriting the existing malformed file.",
+      "evidence": [
+        {
+          "resource": "repo://crates/anthropic-auth/src/credentials.rs#L372-L388",
+          "version": "repo-lines-v1:sha256:5aada55628489ccbf6d81766b588d20d679ba4c7b7c3a789ea4c306901ee5256:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2NTkyZWQ4MmVlN2I1ZGU5ZTlhZmNhYmZlYzdhNmIxMzM5MjkzYzAxMzY5NjllZjM3YmI1ZTMzYzA0OTUyNjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2NTkyZWQ4MmVlN2I1ZGU5ZTlhZmNhYmZlYzdhNmIxMzM5MjkzYzAxMzY5NjllZjM3YmI1ZTMzYzA0OTUyNjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg0N2Y5NjQ3NmJmNTg4NzdlZTNjMzM2ZTk1MjIzZjRjNmUxNjEyZTViOGM2MWVlMDAwMTk1ZmVhNDJkNTE0OWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU2ZGM1MzQ1OTEzYjY4NWZhYWQzYjM2ZGZhNjJjNGFmN2I2YjIzM2NlYTM1YjI1MTYxZmMwYmE1MTUxZWI0ODkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4b46330f78f141ce8eb6c7feca4615ca",
+      "statement": "Unix credential tests check final credential-file mode 0600 and verify that create_private_file returns both fresh and stale initially-0644 temporary files empty and mode 0600 before token writing; the tests use temporary storage and synthetic credentials.",
+      "evidence": [
+        {
+          "resource": "repo://crates/anthropic-auth/src/credentials.rs#L215-L227",
+          "version": "repo-lines-v1:sha256:463614c3210dc23516cfb754c5ef6b071d48ac801b4b69310f0115db6dcce74e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlMGFmM2ZkNGE0YzNhMWQ0N2M3ZjQ3MGVkMGQ4NmQ5MGQ5ZGUyMTBhNWViMTQ1NWZiZDk0NDgyYTQ3NjViNzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxY2M0MDY4N2QyNDRlOWRhZjkxY2VkNDY1MjMyNjU2OWE0ZmI2ZGZjODFkMDNmYmU3MjNhNWVhM2NjYmU5ZGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE1MjE2MDRiMzVmYzQwYWYwMGNiYTRlZWEyZmQ1ZTJjM2FmMTg2M2IzOTExODVkN2JmNGJiMDllNzJkMGM4YjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ4YWNkYWY4M2UxNzU1OTI3NGVhYTA1NjhiZTc0NzFiMzA5YTU1ODI3MjkyMmIwOTM4ZGRjODY2YzM0MGI1NTgifQ"
+        },
+        {
+          "resource": "repo://crates/anthropic-auth/src/credentials.rs#L390-L438",
+          "version": "repo-lines-v1:sha256:823e924ab8d159de64a4e34612b3384c4e81b7cdb07fb08b4e013d004545949e:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZmZDkzMGFhM2ExNzIwOWY3YmJhNDhjZDk1YmE3NDZhZmVmODA4Y2M1ZTRkZTI4NTc5MGM3NWM2ZGM4N2VlMjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjljNmZmZWY4YjFkNGI2NDYwMzU1OWRlYmRiNDA2MTNmNzUzOThiZGRmOGEwYjRlMmUwMDRkMTU3MjI0MmY2ZTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM2YzViYjFjN2U4ZGRjMzcwNzdlMmQxMzk2ZGQ2MjRmM2Y3NDE1MmU1OTAyMjE2NmM5MDk5OThhYmExZWQ2NmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImExNDQxYjhjYmJmNzFlMmQ3Y2ExNmY0NTA5OTdlZmE2NzcyOGZkY2RmMGJhNzAxYjc5NGJmMjM5N2ZjZGU0MWIifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-14T00:35:00.924Z"
+    "at": "2026-12-20T15:04:56.471Z"
   }
 }

@@ -5,7 +5,7 @@ description: Explains account selection, quota cooldowns, permanent refresh reje
 tags: [OAuth, account pool, quota, token refresh, persistence]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-14T00:35:00.924Z
+    at: 2026-12-20T15:04:56.471Z
 sources:
   - id: openwiki-source-ec4f1f87f5041613a707a769
     resource: repo://crates/anthropic-auth/src/constants.rs
@@ -39,7 +39,7 @@ sources:
     resource: repo://services/oauth-proxy/src/provider_impl.rs
   - id: openwiki-source-d4f0ea705063a137812f11b7
     resource: repo://services/oauth-proxy/src/proxy.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-14T00:35:00.924Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-20T15:04:56.471Z" }
 ---
 
 The pool decides **which account can serve a request**; the credential store supplies **which tokens that account uses**. The proxy constructs the pool only in `[oauth]` mode. `AnthropicOAuthProvider` calls `Pool::select` during request preparation, replaces client `Authorization` and `x-api-key` headers with the selected OAuth Bearer credential, and returns the account ID so the proxy can attribute upstream errors. Passthrough mode does not use the pool. See the [proxy request workflow](../workflows/proxy-request.md) for the rest of the forwarding path.
@@ -99,7 +99,15 @@ Both paths update access, returned refresh token, and expiry together on success
 
 ## What a successful refresh saves
 
-Both paths update the credential store with the returned access token, returned refresh token (including rotation), and recomputed expiry. The [store](../../crates/anthropic-auth/src/credentials.rs) holds a process-local mutex over the map mutation and full-file write: it writes a temporary file in the same directory, sets Unix permissions to `0600`, then atomically renames it over the target. Reads also take the mutex to snapshot credentials. This serializes store access, **not refresh HTTP calls**: requests and the background task can read the same refresh token and call the endpoint concurrently. It is not cross-process coordination.
+Both paths update the credential store with the returned access token, returned refresh token (including rotation), and recomputed expiry. The [store](../../crates/anthropic-auth/src/credentials.rs) holds a process-local mutex over the map mutation and full-file write. `write_atomic` serializes the full map, then performs this sequence:
+
+1. `create_private_file` creates or truncates `.credentials.tmp.<pid>` in the target's directory. On Unix, new files are created with mode `0600`; the helper also explicitly sets `0600` on the opened file **before writing any token bytes**.
+2. Write the serialized JSON, then flush the file to wait for Tokio's pending writes.
+3. Close the file, then atomically rename it over the credential file.
+
+The explicit permission reset also handles a stale temporary file at that same path: opening truncates it, and any older, more permissive Unix mode is replaced before new token bytes are written. Failed writes can leave a temporary file behind; this is reuse of that path, not a general cleanup of other processes' temporary files. Flush is **not `fsync` durability**: the code does not sync the file or directory to stable storage.
+
+Reads also take the mutex to snapshot credentials. This serializes access through the shared store, **not refresh HTTP calls**: requests and the background task can read the same refresh token and call the endpoint concurrently. The mutex and PID-based temporary filename do not provide cross-process coordination.
 
 The store mutates memory **before** persisting and does not roll back on a write error. Inline refresh logs a persistence failure but still returns the new access token; background refresh logs the failure but still records refresh success. A success log or `result="success"` increment is therefore **not evidence of a successful durable write**: check for `failed to persist refreshed token` warnings. The running process can use a rotated token while the replacement pod reloads the older on-disk token. Enrollment adds the credential before adding the member: a failed save returns an error and skips pool insertion. Deletion does the reverse: it removes the member first, then attempts to delete its credential, logging a persistence failure but still reporting removal. A credential left on disk can reappear on restart when membership is drawn from stored IDs.
 
@@ -112,6 +120,7 @@ For investigation, distinguish refresh outcomes and persistence warnings from in
 - [Quota tests](../../crates/anthropic-pool/src/quota.rs) and [token error tests](../../crates/anthropic-auth/src/token.rs) cover the two classifiers independently. The [proxy tests](../../services/oauth-proxy/src/main.rs) use a local upstream to check quota 429 followed by success and that an inference 401 returns after one call.
 - Despite its name, `oauth_provider_pool_exhausted_returns_503` in the proxy tests asserts the final upstream **429** with a one-attempt budget, not a preparation-time 503. Interpret the assertion rather than the test name.
 - [Bodyless forwarding tests](../../services/oauth-proxy/src/bodyless_and_rejection_tests.rs) verify empty OAuth GET/HEAD requests keep zero-byte bodies; the GET quota-failover case checks that successive attempts carry the two different account tokens. Failover is not limited to JSON POST requests.
-- [Credential store tests](../../crates/anthropic-auth/src/credentials.rs) cover cold-start file creation, save/load round-trip, and concurrent writes within one shared store. They do not test serialization of refresh HTTP calls.
+- [Credential store tests](../../crates/anthropic-auth/src/credentials.rs) cover cold-start file creation, save/load round-trip, and concurrent writes within one shared store. They do not test serialization of refresh HTTP calls. `update_token_persists_across_reload` checks that updated access, rotated refresh, and expiry survive loading a new store; `remove_persists_across_reload` checks that deletion survives reload without removing the other account.
+- `load_rejects_malformed_file_without_overwriting_it` verifies a parse error leaves the existing malformed file unchanged. On Unix, `temp_file_is_private_before_tokens_are_written` checks both a fresh file and a stale file initially set to `0644`: each is empty and `0600` when the helper returns, before writing tokens. `file_permissions_are_0600` checks the final credential file's mode. These credential tests use synthetic credentials and temporary storage, **not a production PVC**.
 
 See [validation](../testing/validation.md) for the wider test workflow.
