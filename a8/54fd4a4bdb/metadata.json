@@ -1,0 +1,44 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "a854fd4a4bdb",
+  "strategy": "manual-commit",
+  "branch": "claude/project-thread-4t00kj",
+  "checkpoints_count": 1,
+  "files_touched": [
+    ".github/aw/actions-lock.json",
+    ".github/workflows/ci-failure-triage.lock.yml",
+    ".github/workflows/ci-failure-triage.md",
+    ".github/workflows/repo-assist.lock.yml",
+    ".github/workflows/repo-assist.md"
+  ],
+  "sessions": [
+    {
+      "metadata": "/a8/54fd4a4bdb/0/metadata.json",
+      "transcript": "/a8/54fd4a4bdb/0/full.jsonl",
+      "compact_transcript": "/a8/54fd4a4bdb/0/transcript.jsonl",
+      "content_hash": "/a8/54fd4a4bdb/0/content_hash.txt",
+      "prompt": "/a8/54fd4a4bdb/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 46,
+    "cache_creation_tokens": 103458,
+    "cache_read_tokens": 2705552,
+    "output_tokens": 8328,
+    "api_call_count": 23
+  },
+  "redaction": {
+    "replacements": 12,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 10,
+      "key_context": 2,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
