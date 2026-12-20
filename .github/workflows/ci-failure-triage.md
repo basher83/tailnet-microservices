@@ -329,7 +329,7 @@ defined in `mise.toml`. Map a failing job to its local reproduction:
 
 | Workflow / job | What it runs | Local reproduction |
 |---|---|---|
-| CI / Lint | `cargo fmt --all --check`, `cargo clippy --workspace -- -D warnings` | `mise run fmt:check`, `mise run lint` |
+| CI / Lint | `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings` | `mise run fmt:check`, `mise run lint` |
 | CI / Audit | `cargo audit` (`cargo-audit` pinned to `latest`), RustSec advisories against `Cargo.lock` | `mise run audit` |
 | CI / Test | `cargo test --workspace` | `mise run test`, or `cargo test -p <crate> <test_name>` |
 | CI / Build | release build plus a 15 MB binary-size gate | `mise run build:release` |
