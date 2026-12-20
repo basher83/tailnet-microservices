@@ -141,6 +141,12 @@ echo "Pi proxy smoke: $PI_OUT"
 POD_START=$(kubectl -n "$NS" get pods -l app=anthropic-oauth-proxy --sort-by=.status.startTime \
   -o 'jsonpath={range .items[*]}{.status.startTime}{"\\n"}{end}' | tail -1)
 echo "Newest proxy pod started: $POD_START"
+# Empty when no pod has started yet (Pending mid-Recreate) or kubectl failed
+# (the pipeline hides its exit status); fail here instead of blaming Phoenix.
+if [ -z "$POD_START" ]; then
+  echo "FAIL: no anthropic-oauth-proxy pod has a startTime yet"
+  exit 1
+fi
 # The batch span exporter flushes every few seconds; retry before failing.
 SPAN_COUNT=0
 for attempt in 1 2 3 4 5 6; do
