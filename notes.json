@@ -1,8 +1,8 @@
 {
   "version": 1,
   "cursors": {
-    "labelling_after": 149,
-    "investigation_after": 149
+    "labelling_after": 153,
+    "investigation_after": 153
   },
   "issues": [
     {
@@ -42,16 +42,24 @@
       "pr": null,
       "branch": "repo-assist/fix-issue-128-ci-bench-report-b5fa9b8654ed3753",
       "status": "open",
-      "updated_at": "2026-12-12",
-      "note": "Protected-file change (ci-bench.yml) filed as issue #130 instead of PR; branch pushed. Awaiting maintainer to open PR. Item 3 stricter bar left to maintainer."
+      "updated_at": "2026-12-20",
+      "note": "Maintainer PR #155 now carries the ci-bench fix; #130 superseded once merged. Item 3 left to maintainer."
     },
     {
       "issue": 149,
-      "pr": null,
+      "pr": 151,
       "branch": "repo-assist/fix-issue-149-live-validate-digest-spans",
+      "status": "merged",
+      "updated_at": "2026-12-20",
+      "note": "Merged 2026-12-19. Follow-ups tracked in #153."
+    },
+    {
+      "issue": 153,
+      "pr": null,
+      "branch": "repo-assist/fix-issue-153-empty-pod-start",
       "status": "open",
-      "updated_at": "2026-12-19",
-      "note": "Draft PR created (number pending) for live:validate digest awk + Phoenix new-pod span filter. Verified with synthetic data only; needs a live run."
+      "updated_at": "2026-12-20",
+      "note": "Draft PR (number pending) for item 1: empty POD_START guard. Items 2 (phoenix-cli flags, unverified: npm unreachable) and 3 (live) remain."
     }
   ],
   "checks": [
@@ -87,15 +95,15 @@
     },
     {
       "area": "repo_assist_prs",
-      "checked_at": "2026-12-19",
-      "result": "#138,#140,#143,#144 all merged 2026-12-18. No open Repo Assist PRs before this run.",
+      "checked_at": "2026-12-20",
+      "result": "#151 merged. No open Repo Assist PRs before this run; maintainer PRs #154 (gh-aw v1.5.0) and #155 (ci-bench) open.",
       "follow_up": null
     },
     {
       "area": "dependencies",
-      "checked_at": "2026-12-19",
-      "result": "Renovate #137,#141,#142 merged. #150 gh-aw-actions v1.5.0 open; tied to #103 lock recompile.",
-      "follow_up": "Maintainer: pair #150 with gh aw compile (#103, #145)."
+      "checked_at": "2026-12-20",
+      "result": "#150 gh-aw-actions v1.5.0 merged; lock recompile in maintainer PR #154.",
+      "follow_up": null
     },
     {
       "area": "tooling",
@@ -109,12 +117,17 @@
     {
       "task": 2,
       "item": "#145 ci-failure-triage clippy cell",
-      "note": "Maintainer plans to fold into next gh aw compile (#103); do not open a separate PR."
+      "note": "Handled by maintainer PR #154; do not open a separate PR."
     },
     {
       "task": 2,
       "item": "#147 CI review: what runs on which PR",
       "note": "Large investigation; claims of speedup must be measured with ci-bench. Not yet started."
+    },
+    {
+      "task": 10,
+      "item": "#153 item 2 phoenix-cli --since/--name + version pin",
+      "note": "Verify flags against @arizeai/phoenix-cli source before changing live:validate; npm was unreachable 2026-12-20."
     }
   ]
 }
