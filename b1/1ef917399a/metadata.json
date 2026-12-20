@@ -6,8 +6,6 @@
   "checkpoints_count": 1,
   "files_touched": [
     ".github/workflows/ci-bench.yml",
-    "scripts/ci-bench/__pycache__/report.cpython-313.pyc",
-    "scripts/ci-bench/__pycache__/test_report.cpython-313.pyc",
     "scripts/ci-bench/report.py",
     "scripts/ci-bench/test_report.py"
   ],
@@ -21,11 +19,11 @@
     }
   ],
   "token_usage": {
-    "input_tokens": 16,
-    "cache_creation_tokens": 16717,
-    "cache_read_tokens": 1204065,
-    "output_tokens": 3885,
-    "api_call_count": 8
+    "input_tokens": 2,
+    "cache_creation_tokens": 1017,
+    "cache_read_tokens": 159849,
+    "output_tokens": 229,
+    "api_call_count": 1
   },
   "redaction": {
     "replacements": 15,
