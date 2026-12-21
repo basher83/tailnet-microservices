@@ -1,0 +1,15 @@
+{
+  "tool_use_id": "toolu_016zso2r7J4PcKZrrmeUJbpm",
+  "agent_id": "a6b33ada101cb051d",
+  "subagent_type": "general-purpose",
+  "task_description": "Fresh review of ci-stats change",
+  "token_usage": {
+    "input_tokens": 10,
+    "cache_creation_tokens": 123683,
+    "cache_read_tokens": 382724,
+    "output_tokens": 10501,
+    "api_call_count": 5
+  },
+  "started_at": "2026-12-21T03:24:43.144449-05:00",
+  "completed_at": "2026-12-21T03:26:56.524497-05:00"
+}
