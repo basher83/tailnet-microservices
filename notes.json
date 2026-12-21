@@ -12,42 +12,26 @@
       "note": "AGENTS.md:132 item merged in #138 (2026-12-18). Remaining items need live/settings checks."
     },
     {
-      "number": 147,
-      "state": "commented",
-      "updated_at": "2026-12-21",
-      "note": "Posted source-level job inventory + measured skipped repo-assist runs. Q4/Q7/Q11 policy left to maintainer; speedups need ci-bench."
-    },
-    {
       "number": 110,
       "state": "deferred",
       "updated_at": "2026-12-21",
       "note": "Eval question edits pending; workflow edit blocked for Repo Assist until #106 allow-workflows."
+    },
+    {
+      "number": 147,
+      "state": "commented",
+      "updated_at": "2026-12-21",
+      "note": "Maintainer filed items as #106,#162(merged),#163(merged),#164,#165(PR #169). Nothing pending for Repo Assist."
     }
   ],
   "fixes": [
     {
-      "issue": 128,
-      "pr": null,
-      "branch": "repo-assist/fix-issue-128-ci-bench-report-b5fa9b8654ed3753",
-      "status": "open",
-      "updated_at": "2026-12-20",
-      "note": "Maintainer PR #155 now carries the ci-bench fix; #130 superseded once merged. Item 3 left to maintainer."
-    },
-    {
-      "issue": 149,
-      "pr": 151,
-      "branch": "repo-assist/fix-issue-149-live-validate-digest-spans",
-      "status": "merged",
-      "updated_at": "2026-12-20",
-      "note": "Merged 2026-12-19. Follow-ups tracked in #153."
-    },
-    {
       "issue": 153,
-      "pr": 156,
-      "branch": "repo-assist/fix-issue-153-empty-pod-start",
+      "pr": null,
+      "branch": "repo-assist/fix-issue-153-phoenix-server-filter",
       "status": "open",
       "updated_at": "2026-12-21",
-      "note": "Draft PR #156 for item 1 (empty POD_START). Item 2 unverified (npm unreachable); item 3 live."
+      "note": "#156 (item 1) merged. Item 2 draft PR staged 2026-12-21 (since/name server filter, pin 1.27.0); stub-tested. Item 3 live."
     }
   ],
   "checks": [
@@ -82,18 +66,6 @@
       "follow_up": null
     },
     {
-      "area": "repo_assist_prs",
-      "checked_at": "2026-12-21",
-      "result": "#156 open (no review yet); #154 merged; #155 maintainer PR open.",
-      "follow_up": null
-    },
-    {
-      "area": "dependencies",
-      "checked_at": "2026-12-21",
-      "result": "Renovate dashboard #2 has tokio 1.55, libc, gh-aw-actions 1.5.2, node 26 rate-limited; no Repo Assist action needed.",
-      "follow_up": null
-    },
-    {
       "area": "docs",
       "checked_at": "2026-12-21",
       "result": "example.toml parses against Config (passthrough); README points to k8s/config.toml for OAuth. No drift.",
@@ -104,19 +76,31 @@
       "checked_at": "2026-12-21",
       "result": "ci.yml: no concurrency, no audit schedule, size check only in Build; repo-assist 55/56 event runs skipped. Reported on #147.",
       "follow_up": "Workflow edits need #106 allow-workflows."
+    },
+    {
+      "area": "repo_assist_prs",
+      "checked_at": "2026-12-21",
+      "result": "#155,#156 merged. New draft PR for #153 item 2 staged.",
+      "follow_up": null
+    },
+    {
+      "area": "dependencies",
+      "checked_at": "2026-12-21",
+      "result": "Renovate dashboard #2 covers tokio 1.55, libc, node 26, docker digests, lockfile maintenance. npm registry 403 from runner; gh api works for upstream source.",
+      "follow_up": null
     }
   ],
   "completed_actions": [],
   "priorities": [
     {
-      "task": 2,
-      "item": "#147 CI review: what runs on which PR",
-      "note": "Inventory comment posted 2026-12-21; await maintainer direction before PRs."
+      "task": 6,
+      "item": "#153 item 2 draft PR (branch repo-assist/fix-issue-153-phoenix-server-filter)",
+      "note": "Watch for review; needs live:validate run by maintainer."
     },
     {
-      "task": 10,
-      "item": "#153 item 2 phoenix-cli --since/--name + version pin",
-      "note": "Verify flags against @arizeai/phoenix-cli source before changing live:validate; npm was unreachable 2026-12-20."
+      "task": 2,
+      "item": "#164/#124 workflow edits",
+      "note": "Blocked until #106 allow-workflows; do not attempt."
     }
   ]
 }
