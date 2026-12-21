@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:eaeb07b1629121b226f3aa1310711d8eb84f5ddc4c763e83394761d5afef484f",
+  "pageVersion": "sha256:d7b78cdfd488a1c0587a9d70da4e933376402193a4a0390ac11d9bf19592bab3",
   "claims": [
     {
       "id": "claim_9225aa371def4a7abfcfefd23fe67361",
@@ -206,15 +206,15 @@
     },
     {
       "id": "claim_cc2f3dfdad634712b14f948c06c1934d",
-      "statement": "The credential store serializes JSON writes via a mutex and same-directory temp-file rename, setting Unix permissions to 0600. A failed add write does not roll back the in-memory credential mutation, but the admin handler returns 500 and does not proceed to pool activation.",
+      "statement": "The credential store serializes mutations and JSON persistence with a mutex. Before writing token bytes, it establishes Unix 0600 permissions on the same-directory temporary file, both at creation and explicitly for reused stale files; it then writes, flushes, closes, and atomically renames the file. A failed add persistence attempt does not roll back the in-memory mutation, but the admin handler returns 500 and skips pool insertion.",
       "evidence": [
         {
-          "resource": "repo://crates/anthropic-auth/src/credentials.rs#L150-L186",
-          "version": "repo-lines-v1:sha256:24560339f7ffee85c3aa3253a1eedcd252ce6efc7efb30e79e2208a41cc3c1eb:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ4OTc3MWZlMWI2NjI4ODc1YWEyM2U3ZGJlNGFhNzE0NjFkMDBjZGZiNjZkZGYxMWI5ZDgyMGFjNTg5N2ZkZjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY0ZGE3MDU0OGVhNGRiOWIzNThhYWIzOGY5NTk2MDE3ODFlMDg3Y2Q1N2EzZTIwZjU1YzVlMTNkZjFiMmExODIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE1MjE2MDRiMzVmYzQwYWYwMGNiYTRlZWEyZmQ1ZTJjM2FmMTg2M2IzOTExODVkN2JmNGJiMDllNzJkMGM4YjMifQ"
+          "resource": "repo://crates/anthropic-auth/src/credentials.rs#L153-L215",
+          "version": "repo-lines-v1:sha256:e6e4d293f95a883d4d167d86456e6bafb949bf0ce5d44bfac056a7dca1792a64:eyJzZWxlY3RlZExpbmVDb3VudCI6NjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkwZmMyODJmODEzYzY4ZGMwY2Q1Y2NkMmJmNTA4ZGFkMTY1ZmM2YTY0ODg1ZDIwMTYyYTE1NGZkZDBkYzcxYjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlMGFmM2ZkNGE0YzNhMWQ0N2M3ZjQ3MGVkMGQ4NmQ5MGQ5ZGUyMTBhNWViMTQ1NWZiZDk0NDgyYTQ3NjViNzIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVjODBiMzUwODFhN2Q1YThiMzY2YjM0ZDRkZWEwY2ZiMGViZDIxYzBmOGNkMGE5YzJiNDAzOGRhYzA5MGViYzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIwNTRjNDA4MjJiMjcxZDUyZWQ4NTNlNjY1ZmE0ZjU4MjlkM2MxYjBmY2JkN2IyNjRhODNhZjcwOWRmOTdkYzAifQ"
         },
         {
-          "resource": "repo://crates/anthropic-auth/src/credentials.rs#L95-L114",
-          "version": "repo-lines-v1:sha256:585427a254ef64581718192a5cd78211156ef25f809e90f7b108fb8d55144731:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxODdiNDYxMDcyMTVlMGIxNzk1MGUzZjE2NzZlMDYzZmFjMGNjOTFlM2UwMDdiNjNlNjE2Y2Y2ZDIzZmU2YjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA0Nzc4YTY5MDZiMDgyYzUyZTViMGFlZTI5MGIyNjhiYjY0NWY2MDVhMDA4YmRhNzNhZTdjYmI3OGU3N2VjMzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgxMTc2ZmUxMDhlYzM5MGNkNDgxYjQ4MTZlMmIxOTZjNWM1MWJkOWIyZTNiMjFlYjJhNDg4YTk4MWJkZTM5MjkifQ"
+          "resource": "repo://crates/anthropic-auth/src/credentials.rs#L95-L101",
+          "version": "repo-lines-v1:sha256:7cb3ae2dcfa5effcf5e474521bf4790e4bc5919826146d05da65046367a7e19d:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDMzZTczMGVmYjBjZWEyNDM2NjZiMjc0NGU5NzZkNDk0Mzg1NTdlZjkxZDBiMmIxNGI4MDA3ZWJhZjFkOWViOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDQ3NzhhNjkwNmIwODJjNTJlNWIwYWVlMjkwYjI2OGJiNjQ1ZjYwNWEwMDhiZGE3M2FlN2NiYjc4ZTc3ZWMzMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWU1ZGQwOWM5YWVlNWY1MWNiNDRlOGFiODgxMDJkM2Q5MTA2MDRkNDM4NTY0MmY0NjgxMmRmMDQ3ZThiNjUyNSJ9"
         },
         {
           "resource": "repo://services/oauth-proxy/src/admin.rs#L267-L286",
@@ -378,7 +378,7 @@
         },
         {
           "resource": "repo://mise.toml",
-          "version": "repo-file-v1:sha256:b458f40f2364c9f22e294d9363ad79d56ac04b4d1ba8de8e8383eb1b847e4546"
+          "version": "repo-file-v1:sha256:200aee59bb885ffd58664761219ff187ed87c6d8a1753fa955eba02fa07a201c"
         },
         {
           "resource": "repo://services/oauth-proxy/src/main.rs",
@@ -388,31 +388,31 @@
     },
     {
       "id": "claim_831e0795b8f842039b511fc8b53f6581",
-      "statement": "Focused admin tests cover authorization URL/state shape, missing or unknown and expired state, state consumption on ID mismatch, token-free listings, and present/absent deletion. Auth tests cover PKCE encoding and credential reload, Unix permissions, and concurrent writes. Token tests pin endpoint configuration and refresh-error classification, and loopback transport tests assert authorization-code form fields and successful response parsing, invalid-code TokenExchange errors, and invalid-refresh InvalidCredentials errors with the refresh-grant form. These checks do not replace hosted consent and a deployed client smoke check.",
+      "statement": "Focused admin tests cover authorization URL/state shape, missing or unknown and expired state, state consumption on ID mismatch, token-free listings, and present/absent deletion. Auth tests cover PKCE encoding and credential reload, Unix permissions, and concurrent writes; Unix credential tests verify fresh and stale 0644 temporary files are empty and 0600 before token writes. Token tests pin endpoint configuration and refresh-error classification, and loopback transport tests assert authorization-code form fields and successful response parsing, invalid-code TokenExchange errors, and invalid-refresh InvalidCredentials errors with the refresh-grant form. These checks do not replace hosted consent and a deployed client smoke check.",
       "evidence": [
         {
-          "resource": "repo://crates/anthropic-auth/src/credentials.rs",
-          "version": "repo-file-v1:sha256:50b97ae820f58dd37041a5cef1cf637df7e2c420548c66007d546a9e87f77043"
+          "resource": "repo://crates/anthropic-auth/src/credentials.rs#L218-L475",
+          "version": "repo-lines-v1:sha256:625f5341bd479bdb396be9876f7376db0ad2b6bc4ee61459b06a3b3d71a015c6:eyJzZWxlY3RlZExpbmVDb3VudCI6MjU4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIxOWI4MWQwYmE1OTVmOWZmZjBlNmY4ZDVmZmNkN2VkMjgyOTVjZjBjYzVlNGU2ZWRiZTY4MzA2OGQ0MWExODJhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI0OWVjM2IzZmM5Y2VkZjA4MjA0YmNjNGFlMGE1ZjEzMGM4ZDgxM2I4MTU0NGVkNDRlYWFiY2EwODgxMzk4NjM2IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         },
         {
-          "resource": "repo://crates/anthropic-auth/src/pkce.rs",
-          "version": "repo-file-v1:sha256:e0e9ba6271848bf8f48989d54269ca7fd5f17934088c06b25635e27b14e16c68"
+          "resource": "repo://crates/anthropic-auth/src/pkce.rs#L87-L188",
+          "version": "repo-lines-v1:sha256:78b12509d033a85c550d5db3de6c9c1e8b4da3470efa9872198877ef3948b74c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJkMTM2MGU3ODkzNzI3NDkwNzY5YWMzOGU2MTI0YTc2YTBiMjhmZGRiYmYxZWEzNWQyYjk5ODA2MzIzYjFmYzg1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         },
         {
-          "resource": "repo://crates/anthropic-auth/src/token.rs",
-          "version": "repo-file-v1:sha256:178e4be7318c46f3aca90c481a9ff0a076ae1a49e55ea89ac31a15bb24d405e6"
+          "resource": "repo://crates/anthropic-auth/src/token.rs#L162-L442",
+          "version": "repo-lines-v1:sha256:1c387afe1e95e904b9d535cf3e92ca6a98760cf13a95bf9d0b11ea6228a6fe3c:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIxMWY2YzkzM2M1Nzg1YTEyYTk3Y2U2OWYyZWE4MjlkZGIwODg4NDFlNzk4NjEzOWM0ZTViOWYxNGJmMGMzODhhIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         },
         {
-          "resource": "repo://docs/runbook/accounts.md",
-          "version": "repo-file-v1:sha256:2f823a3356d6c3da60c97d2f08635d6267ffa8080936faf90b95b31e5d7124a7"
+          "resource": "repo://docs/runbook/accounts.md#L15-L96",
+          "version": "repo-lines-v1:sha256:2350c8c27c076b6e670dcee888d877003d23a4c70f9ba997183daa598d3afa23:eyJzZWxlY3RlZExpbmVDb3VudCI6ODIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2YWViNmE0N2ZiZjE5ZDFjYjA2N2RhNzYxOWMzNDQwODg0NTBlNTllMzRjNTM2OWQ3NzE5YzJhN2YwODFmMGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhmZDYyNmVjNGZiYzllNWYzYjllMzU3OGFjZWNkMDg3NTAyODA2OWQ1OWE1NjQ2NTgxMmNiYmFiMjIzMTNiY2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE0OGJkM2ViZjYyZGFhMzA0NWUzZmFhMmNmMzA1MzAzM2JiNzgwYmQ0MDFmM2YyMTA1NmI5NzZkYzU0ODBmYzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBiNzljMmE0MmQ4MjJmNDdmYWQxMjBjZTAzZThjNTg2MzZiZTA4YmNlZmM2NjE0NDUxNDVjNmU5ZmRhMjVjZWYifQ"
         },
         {
-          "resource": "repo://mise.toml",
-          "version": "repo-file-v1:sha256:b458f40f2364c9f22e294d9363ad79d56ac04b4d1ba8de8e8383eb1b847e4546"
+          "resource": "repo://mise.toml#L81-L178",
+          "version": "repo-lines-v1:sha256:216f19bc6ae3b392e12e7688e4509a3fa34740b99dac182c0e9602fbe0cea21c:eyJzZWxlY3RlZExpbmVDb3VudCI6OTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZmYzc1Mjk1YTExNGVjZjVkNzQ0ZTBmNTRiNTc0MmU2MDQ3MzI3MWNkMjUwMTk1M2MzNzllZGEzYWE4M2I5OGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJhY2UxMWEzMzFkZjY4MTg5ODllODVmZTZjMmYzYjIyODQ2ZWU1MmNhNmQzM2Y5Yjg1ZTYzYzJmYjU3YjY5ZWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUxOWJmMmVmNzNmMDRkOTVkMDQ2OWMwNWI4MGM4MWU2YjhlZWNhM2U2NjgzM2JjYzJjYTk1NjRhMmEzNDU3OTgifQ"
         },
         {
-          "resource": "repo://services/oauth-proxy/src/admin.rs",
-          "version": "repo-file-v1:sha256:cd379a2f0a26f877a1ab91b867c03fb58d417d493afd527586a7e506d1e744f3"
+          "resource": "repo://services/oauth-proxy/src/admin.rs#L336-L880",
+          "version": "repo-lines-v1:sha256:eaa0abf3972b6aaf1a9a6d081f1036544c3ac332e20afb58e628c5d54903ba0f:eyJzZWxlY3RlZExpbmVDb3VudCI6NTQ1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIyNWNmNWZjMjNmMmE2ZDIzYzNlYTUxZTcyZjVlODk2Yzc1NTVmYmFhMDVjZDViMWVhMTgyYmY5NjE4YThlODFiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlOTZmOGNiMDgzZmE4MDBhNGRjZDI5Njk3MjJkN2I5MjY4NmFkZDllYmUzNjU1NDkyZmE2NzJiMWE3Y2VkMjQyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
@@ -426,7 +426,7 @@
         },
         {
           "resource": "repo://mise.toml",
-          "version": "repo-file-v1:sha256:b458f40f2364c9f22e294d9363ad79d56ac04b4d1ba8de8e8383eb1b847e4546"
+          "version": "repo-file-v1:sha256:200aee59bb885ffd58664761219ff187ed87c6d8a1753fa955eba02fa07a201c"
         },
         {
           "resource": "repo://scripts/oauth-reauth.sh",
@@ -455,6 +455,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-14T00:35:00.924Z"
+    "at": "2026-12-20T15:04:56.471Z"
   }
 }

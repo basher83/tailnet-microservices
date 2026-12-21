@@ -5,7 +5,7 @@ description: Isolate tailnet routing, deployment drift, OAuth pool failures, and
 tags: [operations, diagnostics, oauth, observability, proxy]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-14T00:35:00.924Z
+    at: 2026-12-20T15:04:56.471Z
 sources:
   - id: openwiki-source-a68657f2e9f62ccb5e5dd7d1
     resource: repo://crates/anthropic-auth/src/credentials.rs
@@ -37,6 +37,8 @@ sources:
     resource: repo://k8s/deployment.yaml
   - id: openwiki-source-8663d10a17b53753bca6a360
     resource: repo://k8s/ingress.yaml
+  - id: openwiki-source-2962349b1b226d43b7e6014b
+    resource: repo://k8s/kustomization.yaml
   - id: openwiki-source-ed52ddcd0ae761d2dd9b5071
     resource: repo://k8s/service.yaml
   - id: openwiki-source-72b5d686f860ea86c8592080
@@ -63,7 +65,7 @@ sources:
     resource: repo://services/oauth-proxy/src/telemetry_tests.rs
   - id: openwiki-source-73343b6d775ff60ab885254f
     resource: repo://services/oauth-proxy/src/telemetry.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-14T00:35:00.924Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-20T15:04:56.471Z" }
 ---
 
 # Diagnose Proxy, Pool, and Streaming Failures
@@ -81,7 +83,19 @@ kubectl -n anthropic-oauth-proxy get ingress,svc,pods,pvc -o wide
 kubectl -n anthropic-oauth-proxy get deploy anthropic-oauth-proxy -o 'jsonpath={.spec.template.spec.containers[0].image}{"\n"}'
 ```
 
-Record the failure time, HTTP status, redacted error details, client/model, and `req_…` ID if present; do not capture prompts, tokens, or whole request/credential objects. Compare the intended `origin/main:k8s/kustomization.yaml` **digest** (and human-readable tag) with the deployed image and ArgoCD's last sync revision. A Healthy application need not be running the intended code, and a tag alone is not immutable: rebuilding the same commit can overwrite it. The repository's `mise run live:validate` prints main's tag/digest, the Deployment image, and the last sync time/revision. It warns rather than fails on digest drift, falling back to tag comparison only when main has no digest; it also exercises Pi and queries Phoenix, so review its deployment-specific hostnames and local configuration first. Follow [deployment verification](../../docs/runbook/deployment.md#verify-deployment), not an unplanned rollout, when they differ.
+Record the failure time, HTTP status, redacted error details, client/model, and `req_…` ID if present; do not capture prompts, tokens, or whole request/credential objects. Compare the intended `origin/main:k8s/kustomization.yaml` **digest** (and human-readable tag) with the Deployment template image and ArgoCD's last sync revision. A Healthy application need not be running the intended code, and a tag alone is not immutable: rebuilding the same commit can overwrite it.
+
+The repository's [`mise run live:validate`](../../mise.toml) fetches `origin/main`, then strips leading YAML whitespace and list prefixes before matching `newTag:` and `digest:`. This matters because the [kustomization](../../k8s/kustomization.yaml) can store the digest as `- digest: …`; an anchored key match without stripping that prefix can miss the immutable pin. The task prints main's tag/digest, the Deployment template image (labelled `Image deployed`), and the last ArgoCD sync time/revision. Digest drift remains a **warning, not a failing gate**; tag comparison is used only when main has no digest.
+
+Keep four evidence layers separate: **desired Git state**, **Deployment template**, **rollout completion**, and **actual running containers**. The task's image comparison reads `.spec.template.spec.containers[0].image`; it does not wait for rollout completion or inspect running-container image IDs. After preserving logs, check rollout status and record each pod's start time, readiness, image and runtime `imageID` separately:
+
+```bash
+kubectl -n anthropic-oauth-proxy rollout status deploy/anthropic-oauth-proxy
+kubectl -n anthropic-oauth-proxy get pods -l app=anthropic-oauth-proxy -o json \
+  | jq '.items[] | {pod:.metadata.name,startTime:.status.startTime,containers:[.status.containerStatuses[]? | {name,ready,image,imageID,state}]}'
+```
+
+A matching template is not proof that a replacement container is ready; nor should an image-ID string be assumed identical to the pinned OCI index digest without checking which image object it identifies. The [deployment runbook](../../docs/runbook/deployment.md) describes the index pin and rollout procedures. The live task also exercises Pi and queries Phoenix: review deployment-specific hostnames such as `https://<proxy-tailnet-fqdn>` and `https://<phoenix-tailnet-fqdn>`, and use [validation](../testing/validation.md) for detailed prerequisites and limits. Follow [deployment verification](../../docs/runbook/deployment.md#verify-deployment), not an unplanned rollout, when evidence differs.
 
 ## 2. Locate the failing boundary
 
@@ -226,4 +240,12 @@ The `proxy_request` span records HTTP method/status, URL path and server address
 
 [Parameter metadata](../../services/oauth-proxy/src/params.rs) captures pre-mutation model, thinking settings, token limits, sampling settings, stream flag, presence flags and counts—not prompt/response text or tool schemas. Values retain native JSON types and absent fields are null; shape divergence sets `proxy.body_parse_error`. Passthrough has no parsed-body parameters.
 
-[Local telemetry tests](../../services/oauth-proxy/src/telemetry_tests.rs) check disabled initialization, JSON metadata/types, and no-panic recording without a layer. They do **not** prove live Phoenix ingestion. After a real request, query the deployed Phoenix project for a recent `/v1/messages` `proxy_request` and correlate its request/account IDs with logs; `mise run live:validate` performs a recent-span presence check, not an exact-request correlation proof. See [validation](../testing/validation.md) for test boundaries and [request workflow](../workflows/proxy-request.md) for control flow.
+[Local telemetry tests](../../services/oauth-proxy/src/telemetry_tests.rs) check disabled initialization, JSON metadata/types, and no-panic recording without a layer. They do **not** prove live Phoenix ingestion. After a real request, query the deployed Phoenix project and correlate its proxy request/account IDs with logs when available.
+
+The [`mise run live:validate` Phoenix check](../../mise.toml) is more constrained than an arbitrary recent-span presence check:
+
+- After the Pi smoke, it finds the **newest matching proxy pod's `.status.startTime`** and queries the selected Phoenix project for the last 30 minutes, with a limit of 50 spans per query.
+- It counts only spans named `proxy_request` with `url.path="/v1/messages"`, flattened `metadata.proxy.pool_mode="oauth"`, and `start_time` **at or after** that pod-start cutoff. It normalizes supported timestamps to epoch seconds: optional fractional seconds are discarded, `Z` or no timezone is treated as UTC, and numeric offsets in `±HH:MM` or `±HHMM` form are applied before comparison.
+- It retries the query up to **six times**, waiting five seconds between unsuccessful attempts, to allow the batch exporter to deliver spans. At least one qualifying span passes the check; exhausting the attempts without one fails it.
+
+This is a **time-cutoff ingestion check**, not a pod-identity attribute match: it excludes spans older than the newest pod's start, but does not establish which pod emitted a qualifying span. It also does not correlate the exact Pi request ID or require a successful HTTP/span status, and a passing handler span cannot establish stream completion. An empty result can reflect exporter/query delay or the bounded query window/limit; inspect deployed exporter configuration, collector reachability and the returned spans before attributing it to inference failure. Keep queries and reports metadata-only. See [validation](../testing/validation.md) for detailed task prerequisites and test boundaries, [monitoring procedures](../../docs/runbook/monitoring.md) for operations, and [request workflow](../workflows/proxy-request.md) for control flow.

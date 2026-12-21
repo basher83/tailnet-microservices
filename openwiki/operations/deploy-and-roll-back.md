@@ -5,7 +5,7 @@ description: Follow release inputs through CI, immutable image pinning, and manu
 tags: [kubernetes, deployment, gitops, rollback, operations]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-14T00:35:00.924Z
+    at: 2026-12-20T15:04:56.471Z
 sources:
   - id: openwiki-source-715dace563ef484b6e8bd1e2
     resource: repo://.dockerignore
@@ -63,12 +63,14 @@ sources:
     resource: repo://services/oauth-proxy/src/provider_impl.rs
   - id: openwiki-source-f9962f3f6432e20b3f8a6c5a
     resource: repo://services/oauth-proxy/src/service.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-14T00:35:00.924Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-20T15:04:56.471Z" }
 ---
 
 # Deploy, Promote, and Roll Back
 
 **Green CI is validation, not deployment.** Publication, the image-pin commit in Git, external ArgoCD promotion, and a successful Kubernetes rollout are separate steps. A CI-only push can be green without publishing anything; a pinned image can remain unpromoted.
+
+This guide does not authorize a push, sync, direct apply, restart, or rollback. Cluster and Git mutations below are only for operators with the required approval and access. Follow the [deployment runbook](../../docs/runbook/deployment.md) for detailed procedures; do not change the externally owned `mothership-gitops` repository as part of this guide.
 
 ## From change to promotion
 
@@ -125,7 +127,9 @@ Standing down is not a promise that a newer image will eventually deploy: if the
 
 ### Manifest validation and external promotion
 
-A `k8s/`-only change bypasses runtime CI but triggers the separate [manifest workflow](../../.github/workflows/manifests.yml) on main pushes and PRs targeting main. It also watches `mise.toml`, its own workflow file, and `scripts/pin-image.sh`. Mixed runtime/Kubernetes changes can trigger both workflows. It runs `mise run k8s:validate` (Kustomize rendering plus `kubeconform`) and a scratch-copy `pin-image.sh --check` with a synthetic tag/digest to catch broken pin rendering without modifying the checkout. It neither contacts the cluster nor publishes an image. For mixed releases, wait for the intended image-pin commit and review both the rendered image and config before promotion.
+A `k8s/`-only change bypasses runtime CI but triggers the separate [manifest workflow](../../.github/workflows/manifests.yml) on main pushes and PRs targeting main. It also watches `mise.toml`, its own workflow file, and `scripts/pin-image.sh`. Mixed runtime/Kubernetes changes can trigger both workflows. It is configured to run `mise run k8s:validate` and a scratch-copy `pin-image.sh --check` with a synthetic tag/digest to catch broken pin rendering without modifying the checkout. These are offline manifest checks, not image builds, publication, or cluster deployment.
+
+Tooling matters: `k8s:validate` invokes **`kubectl kustomize`** and **`kubeconform`**; `pin-image.sh` additionally invokes standalone **`kustomize edit set image`**, then renders with `kubectl kustomize`. The workflow uses `mise-action`, but [`mise.toml`](../../mise.toml) declares `kubeconform`, not `kubectl` or standalone `kustomize`. Ensure `kubectl` and standalone `kustomize` are available in the execution environment. A workflow invoking these commands is not evidence that mise provisions all prerequisites or that a hosted run passed. For mixed releases, wait for the intended image-pin commit and review both the rendered image and config before promotion.
 
 The [runbook's promotion procedure](../../docs/runbook/deployment.md#how-deployments-work) documents an externally owned ArgoCD Application tracking `main` at `k8s/`, with manual rather than automated sync. **Repository workload manifests do not prove the external Application's current sync policy.** Check the live Application and GitOps owner before acting; do not enable auto-sync as a workaround. Under the documented manual gate, `OutOfSync` can be expected while a release awaits promotion. Use the documented CLI sync or Kubernetes Application operation, then verify its resulting revision.
 
@@ -145,19 +149,33 @@ The [Dockerfile](../../Dockerfile) builds the release `anthropic-oauth-proxy` bi
 **Read the selected tag and digest from Git; do not infer them from the base Deployment's `:main`.** These are read-only source and render checks, not deployment. From the repository root, inspect the checkout you intend to promote:
 
 ```bash
+set -eu
 git rev-parse HEAD
-awk '/newTag:|digest:/ {print}' k8s/kustomization.yaml
+TAG=$(awk '{sub(/^[[:space:]-]+/, "")} /^newTag:/ {print $2; exit}' k8s/kustomization.yaml)
+DIGEST=$(awk '{sub(/^[[:space:]-]+/, "")} /^digest:/ {print $2; exit}' k8s/kustomization.yaml)
+printf '%s\n' "$TAG" | grep -Eq '^sha-[0-9a-f]{7}$'
+printf '%s\n' "$DIGEST" | grep -Eq '^sha256:[0-9a-f]{64}$'
 kubectl kustomize k8s/ > /tmp/rendered.yaml
-grep 'image:' /tmp/rendered.yaml
+RENDERED_IMAGE=$(awk '$1 == "image:" || $1 == "-" && $2 == "image:" {print $NF}' /tmp/rendered.yaml \
+  | grep -F 'ghcr.io/basher83/tailnet-microservices/anthropic-oauth-proxy')
+test "$(printf '%s\n' "$RENDERED_IMAGE" | wc -l | tr -d '[:space:]')" = 1
+test "${RENDERED_IMAGE##*@}" = "$DIGEST"
+printf 'Selected: %s@%s\nRendered: %s\n' "$TAG" "$DIGEST" "$RENDERED_IMAGE"
 ```
 
-Check both `newTag` and `digest` in the Kustomization and ensure the rendered proxy reference ends in `@<selected-digest>` (normally `:<selected-tag>@<selected-digest>`), not `:main` or a tag alone. For remote desired state, run `git fetch origin main` and inspect `git show origin/main:k8s/kustomization.yaml`; rendering your checkout does not render `origin/main` unless they match. None of these checks establishes what is running.
+These checks target the current single proxy image entry and compare the **intended rendered digest**, rather than documenting a moving digest value here. Normalize the YAML list prefix before extracting fields: the committed layout uses `- digest: …`, for which `awk '/digest:/ {print $2}'` returns `digest:`, not its value. Check both `newTag` and `digest` in the Kustomization and ensure the rendered proxy reference ends in `@<selected-digest>` (normally `:<selected-tag>@<selected-digest>`), not `:main` or a tag alone. For remote desired state, run `git fetch origin main` and inspect `git show origin/main:k8s/kustomization.yaml`; rendering your checkout does not render `origin/main` unless they match. None of these checks establishes what is running.
 
 1. **Git and ArgoCD:** Record the intended Git revision and rendered image. After [manual sync](../../docs/runbook/deployment.md#how-deployments-work), check the operation succeeded at that revision. `Healthy` alone does not establish that the intended revision was synced.
 2. **Deployment and pod:** Follow [rollout and startup verification](../../docs/runbook/deployment.md#verify-deployment). Compare the Deployment template image with the rendered digest-pinned reference, wait for rollout completion, then check the replacement pod is Ready and inspect its container image and image ID. The template may already name the new image while rollout is incomplete. The registry index digest and a runtime platform-manifest image ID may be different representations; do not mistake a template check for proof of the started container.
 3. **Client path:** Check `https://<proxy-tailnet-fqdn>/health` and read its body, then follow the [end-to-end request check](../../docs/runbook/deployment.md#end-to-end-test) with your deployment's HTTPS FQDN. Traffic goes through Tailscale Ingress to the proxy Service; it does not exercise the separate admin Service on 9090.
 
-[`mise run live:validate`](../../mise.toml) is an operator-side check requiring cluster/tailnet access and local client tooling. It fetches `origin/main`, compares its **digest** with the **Deployment template** image (falling back to tag comparison for legacy tag-only pins), and reports the last ArgoCD sync revision and time. Drift warns without failing the task by itself; other checks can fail. It also inspects cluster objects, tailnet `/health`, a Pi smoke request, and recent Phoenix OAuth proxy spans. Its host settings are deployment-specific; review them before running it against another environment.
+[`mise run live:validate`](../../mise.toml) is an operator-side check requiring cluster/tailnet access and local client tooling (`kubectl`, `curl`, `jq`, Pi, and `npx`/Phoenix CLI). Its host settings and Pi provider configuration are deployment-specific; review them for the approved environment, using `https://<proxy-tailnet-fqdn>` and `https://<phoenix-tailnet-fqdn>` rather than assuming the checked-in hosts apply to you.
+
+- **Desired versus template:** it fetches `origin/main`, uses list-item-safe tag/digest extraction, compares the selected **digest** with the **Deployment template** image (falling back to tags for legacy tag-only pins), and prints the last ArgoCD sync revision/time. Drift or an unreadable legacy tag produces a **warning**, not a failure by itself. It does not wait for rollout completion or inspect running container image IDs; perform step 2 separately. It compares current main, which may have advanced beyond the revision you intentionally promoted.
+- **Live failure checks:** it inspects Ingress, Services, pods, and PVCs; requires at least one proxy pod and exactly one Tailscale proxy pod; checks the Ingress backend, tailnet HTTP 200 health, and a Pi smoke response of exactly `live-proxy-ok`. It prints the health JSON but does not assert a healthy OAuth pool from its body. Missing pods, a wrong Tailscale count, failed backend/HTTP checks, or a mismatched smoke response fail validation rather than merely warning.
+- **Export-delay-aware telemetry:** after the smoke request it finds the newest proxy pod's `status.startTime`. It queries up to 50 Phoenix spans from the last 30 minutes and filters for `proxy_request`, `/v1/messages`, OAuth pool mode, and a start time at or after that pod's start. Timestamp parsing handles fractional seconds and timezone offsets. It tries up to **six** queries, waiting **five seconds** between empty results (at most 25 seconds of sleep), then fails if no matching span appears. A query/tool error is not a successful presence check.
+
+The Phoenix check proves **matching span presence after the newest pod's start-time cutoff**, not exact pod identity or correlation to this particular Pi request. Other concurrent traffic can satisfy it; it neither matches a request/trace ID nor requires a successful span status. Inspect the replacement container and correlate the exact request in logs/traces when stronger release evidence is needed.
 
 Offline checks cannot verify those live boundaries. `scripts/test-image-publication.sh` tests release inputs, full-range decisions, Markdown exclusions, explicit tags, missing history, and alignment with Docker `COPY` sources. `scripts/test-push-image-pin.sh` uses scratch Git remotes and a stub pin writer to exercise concurrent pushes, supersession before/during a push, bounded failure, rewritten history, docs-only races, idempotent reruns, and policy errors; it is not a live promotion or render test. Both run in the image-policy job. The manifest workflow separately checks real pin rendering. Runtime tests such as `health_and_metrics_bypass_concurrency_limit` and `roundtrip_save_load` test probe responsiveness and disk reload, not a real PVC. See [Validation](../testing/validation.md), [Service Runtime](../architecture/service-runtime.md), and [Diagnose the Proxy](./diagnose-the-proxy.md).
 
@@ -179,9 +197,11 @@ git push origin main
 This restores the prior `newTag` **and** `digest`; a k8s-only revert takes manifest validation rather than image publication. Inspect the diff before committing, especially if the selected commit contains other changes. Before syncing, confirm the restored **digest itself** is still pullable from GHCR, not merely that its tag exists. For the deployment's repository:
 
 ```bash
+set -eu
 IMAGE="<owner>/<repository>/anthropic-oauth-proxy"
-DIGEST=$(awk '/digest:/ {print $2}' k8s/kustomization.yaml)
-TOKEN=$(curl -s "https://ghcr.io/token?scope=repository:${IMAGE}:pull" | jq -r .token)
+DIGEST=$(awk '{sub(/^[[:space:]-]+/, "")} /^digest:/ {print $2; exit}' k8s/kustomization.yaml)
+printf '%s\n' "$DIGEST" | grep -Eq '^sha256:[0-9a-f]{64}$'
+TOKEN=$(curl -fsS "https://ghcr.io/token?scope=repository:${IMAGE}:pull" | jq -er .token)
 curl -sI -H "Authorization: Bearer ${TOKEN}" \
   -H 'Accept: application/vnd.oci.image.index.v1+json, application/vnd.oci.image.manifest.v1+json' \
   "https://ghcr.io/v2/${IMAGE}/manifests/${DIGEST}" | head -1

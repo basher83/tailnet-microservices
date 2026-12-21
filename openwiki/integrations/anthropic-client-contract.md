@@ -5,7 +5,7 @@ description: Defines Anthropic-compatible client setup, proxy-owned OAuth identi
 tags: [anthropic, oauth, client compatibility, request contract]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-14T00:35:00.924Z
+    at: 2026-12-20T15:04:56.471Z
 sources:
   - id: openwiki-source-ff41e795bd69490f19c541dd
     resource: repo://.github/workflows/ci-failure-triage.lock.yml
@@ -53,7 +53,7 @@ sources:
     resource: repo://specs/openclaw-tool-rewrite.md
   - id: openwiki-source-041a906960c3a2419b4580ad
     resource: repo://specs/README.md
-generated: { by: "openwiki/0.9.0", at: "2026-12-14T00:35:00.924Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-20T15:04:56.471Z" }
 ---
 
 For changes to what OAuth mode sends upstream, start at [`AnthropicOAuthProvider::prepare_request`](../../services/oauth-proxy/src/provider_impl.rs). This is the mutation boundary: it owns credential replacement and compatibility edits; the [proxy handler](../../services/oauth-proxy/src/proxy.rs) owns HTTP forwarding and retries. A request that passes the local contract can still be rejected by Anthropic, and a live HTTP 200 does not tell you which plan paid for it.
@@ -97,7 +97,9 @@ In gh-aw, `engine.model` compiles to `COPILOT_MODEL`; the committed workflows pa
 
 **Keep inference, catalogue discovery, and evaluation separate.** The current [`ci-failure-triage.md`](../../.github/workflows/ci-failure-triage.md) and [`repo-assist.md`](../../.github/workflows/repo-assist.md) both omit `engine.model-catalog`; neither generated lock workflow contains a catalogue setting or explicit catalogue probe. The [client runbook](../../docs/runbook/clients.md) still recommends `model-catalog: false` to avoid an OpenAI-style `/models` probe. That recommendation is not the committed configuration, and absence of a generated probe is not proof about discovery inside the external runtime. When diagnosing `catalog_unavailable`, check the compiler/runtime version and actual requested path rather than assuming either workflow disables discovery. Anthropic bodyless `GET /v1/models` forwarding does not add OpenAI-style `/models` support or prove `POST /v1/messages` acceptance.
 
-The generated [triage workflow](../../.github/workflows/ci-failure-triage.lock.yml) and [repo-assist workflow](../../.github/workflows/repo-assist.lock.yml) preserve the matching `COPILOT_MODEL` / `COPILOT_PROVIDER_MODEL_ID` and Anthropic provider environment for the agent and provider configuration for detection. Their AWF configuration enables the API proxy and targets the gateway host. Do not infer the actual inference destination from `GH_AW_LLM_PROVIDER: github` alone: the provider environment and AWF target define this BYOK route.
+The generated [triage workflow](../../.github/workflows/ci-failure-triage.lock.yml) and [repo-assist workflow](../../.github/workflows/repo-assist.lock.yml) set both `COPILOT_MODEL` and `COPILOT_PROVIDER_MODEL_ID` to `claude-opus-5-5` in the executable **agent and threat-detection steps**. All four steps use `COPILOT_PROVIDER_TYPE: anthropic`, the same bare-origin gateway base URL (represented here as `https://gateway.example.invalid`), and the non-empty placeholder key. Their generated AWF configurations enable `apiProxy` and set `targets.copilot.host` to that gateway host for both phases. Do not infer the actual inference destination from `GH_AW_LLM_PROVIDER: github` alone: the provider environment and AWF target define this BYOK route.
+
+Review action-pin updates separately from request behavior: a dependency pin alone does not establish a changed inference route, a disabled catalogue probe, or live Anthropic acceptance. Recheck the executable environment and AWF target after regeneration, not just the lock header's action manifest. Keep automation execution/version details in [Validation](../testing/validation.md#author-compile-then-inspect-the-executable-policy), rather than treating an action inventory as a wire-contract change.
 
 Both workflows also configure a **separate external evaluation judge**, outside the agent sandbox, for OpenAI `/v1/decisions`. The generated evaluation steps set `GH_AW_DECISIONS_BASE_URL: https://api.openai.com/v1`, provider `openai`, model `openai/gpt-6-luna`, and obtain a real evaluation credential from repository secrets (Codex key with OpenAI-key fallback). This is not Anthropic inference, a model-catalogue preflight, or traffic authenticated by the gateway's placeholder key. The source comments mention the OpenAI key; consult the generated steps for the actual secret-selection expression.
 

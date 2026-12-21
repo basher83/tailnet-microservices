@@ -1,11 +1,11 @@
 ---
 type: maintainer quickstart
-title: Maintainer Quickstart and Task Map
+title: Quickstart and Maintainer Task Map
 description: Build and test the Rust proxy workspace, identify service and crate ownership, and route changes or incidents to focused code, tests, and operator guidance.
 tags: [quickstart, rust, oauth-proxy, testing, maintenance]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-14T00:35:00.924Z
+    at: 2026-12-20T15:04:56.471Z
 sources:
   - id: openwiki-source-ff41e795bd69490f19c541dd
     resource: repo://.github/workflows/ci-failure-triage.lock.yml
@@ -87,7 +87,7 @@ sources:
     resource: repo://services/oauth-proxy/tests/inc_2026_001_seam.rs
   - id: openwiki-source-041a906960c3a2419b4580ad
     resource: repo://specs/README.md
-generated: { by: "openwiki/0.9.0", at: "2026-12-14T00:35:00.924Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-20T15:04:56.471Z" }
 ---
 
 ## First build and test
@@ -149,9 +149,9 @@ The config selects the provider, and only OAuth mode can start the account-manag
 
 ## Deterministic checks, release-policy tests, and live smoke
 
-- **Deterministic source checks:** `mise run check` adds formatting and Clippy to build and test. Auth token-exchange and refresh tests now use loopback token endpoints; pool inline and background refresh tests assert successful token persistence, permanent `invalid_grant` rejection, and transient failure behavior against local mocks. They do not require enrolled accounts or establish live Anthropic acceptance. `mise run k8s:validate` renders `k8s/` with Kustomize and checks the result with kubeconform without applying it. For telemetry changes, [`telemetry_tests.rs`](../services/oauth-proxy/src/telemetry_tests.rs) checks span metadata locally, not delivery to Phoenix.
-- **Shell release-policy tests:** run `scripts/test-image-publication.sh` and `scripts/test-push-image-pin.sh` separately; `mise run check` and `mise run ci` do not include them. CI's image-policy job runs both. They use scratch Git repositories to check publication decisions and pin-push races, supersession, retries, and fail-closed behavior without publishing or deploying. For real Kustomize pin rendering, the manifests workflow also runs `scripts/pin-image.sh --check` on a scratch copy with a synthetic digest. Follow [Validation and Safe Change Gates](testing/validation.md) for release-related changes.
-- **Operator-only live smoke:** `mise run live:validate` needs the deployed environment and kube/Tailscale access, plus the configured Pi client and Phoenix tooling. It checks ArgoCD and image state, tailnet health reachability, a Pi proxy request, and recent OAuth proxy spans in Phoenix. Image drift is a warning, and the health request gates only on HTTP success, not JSON pool health. This is not a GitHub CI gate or a substitute for source tests.
+- **Deterministic source checks:** `mise run check` adds formatting and Clippy to build and test. Auth token-exchange and refresh tests now use loopback token endpoints; pool inline and background refresh tests assert successful token persistence, permanent `invalid_grant` rejection, and transient failure behavior against local mocks. They do not require enrolled accounts or establish live Anthropic acceptance. `mise run k8s:validate` runs `kubectl kustomize k8s/` and checks the rendered result with `kubeconform`, without applying it. This checks rendering and schemas, not cluster admission or reconciliation. For telemetry changes, [`telemetry_tests.rs`](../services/oauth-proxy/src/telemetry_tests.rs) checks span metadata locally, not delivery to Phoenix.
+- **Shell release-policy tests:** run `scripts/test-image-publication.sh` and `scripts/test-push-image-pin.sh` separately; `mise run check` and `mise run ci` do not include them. CI's image-policy job runs both. They use scratch Git repositories to check publication decisions and pin-push races, supersession, retries, and fail-closed behavior without publishing or deploying. For real image-pin rendering, the [manifests workflow](../.github/workflows/manifests.yml) also runs `scripts/pin-image.sh --check` on a scratch copy with a synthetic digest. That helper uses standalone `kustomize edit set image`, then `kubectl kustomize` to verify the rendered image carries the digest. Mise declares `kubeconform`, but not `kubectl` or standalone `kustomize`; ensure those executables are on `PATH`. Workflow configuration is not proof of tool availability or a passing hosted run. Follow [Validation and Safe Change Gates](testing/validation.md) for release-related changes.
+- **Operator-only live smoke:** `mise run live:validate` needs the intended Kubernetes context, cluster/ArgoCD read access, Git access to `origin/main`, tailnet reachability, and local `kubectl`, `curl`, `jq`, configured Pi, and `npx`/Phoenix CLI tooling; these are not all provisioned by mise. Review the task's deployment-specific host settings and Pi provider before use (`https://<proxy-tailnet-fqdn>` and `https://<phoenix-tailnet-fqdn>`). It checks ArgoCD and image state, tailnet health reachability, a Pi proxy request, and Phoenix span presence. Desired tag/digest parsing strips YAML whitespace and list-item prefixes, so `- digest:` is recognized; image drift only warns. The health probe gates on HTTP 200, not JSON pool health. The Phoenix query retries for qualifying `proxy_request` spans with `/v1/messages` and OAuth pool mode, within its recent 30-minute query window and starting at or after the newest proxy pod's start time. This is a timestamp filter, not exact pod identity or correlation to the Pi request. It neither proves pool readiness from HTTP 200 nor establishes complete streaming correctness. This is not a GitHub CI gate or a substitute for source tests; use [Validation and Safe Change Gates](testing/validation.md) for the evidence limits and [Diagnose the Proxy](operations/diagnose-the-proxy.md) for failures.
 
 **Publication is not promotion.** For qualifying CI runs, PRs and CI-only `main` changes validate Docker without publishing. A `main` push publishes only when its full pushed range changes image inputs (Dockerfile, `.dockerignore`, Cargo manifests/lockfile, crates, or the proxy service, excluding Markdown); missing comparison history fails closed. A `v*` release tag can publish explicitly but does not update the Kubernetes pin. Qualifying `main` publication pins both tag and digest; the pin push rebuilds its commit on the current `main` tip, retries rejected pushes, and stands down if newer image inputs supersede it. Manual ArgoCD sync is still the promotion gate. Use [Deploy, Promote, and Roll Back](operations/deploy-and-roll-back.md) for the procedure rather than equating a green build or Git pin with running code.
 

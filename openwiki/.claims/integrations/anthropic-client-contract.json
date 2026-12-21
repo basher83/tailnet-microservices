@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:dc09a5d284112ea3d85d765f9556f340cc94f148d17f3300cc76fc66b2ef0b3b",
+  "pageVersion": "sha256:6d66f0a6434da2a964fc9c1c5fe9aa1495016111cd7955f26204bc5da197eddc",
   "claims": [
     {
       "id": "claim_a4b6c1bae0d9411c880ec7ea1f435ff2",
@@ -450,19 +450,27 @@
     },
     {
       "id": "claim_1cedabefcc6d40efa02ff0d55065a881",
-      "statement": "The gh-aw workflow sources and generated agent steps align engine.model, COPILOT_MODEL, and COPILOT_PROVIDER_MODEL_ID with Anthropic BYOK provider environment; generated AWF configuration enables the API proxy targeting the gateway, whose address the sidecar holds and rewrites inside the sandbox. GH_AW_LLM_PROVIDER: github alone does not identify the inference destination. The nonempty API key is a placeholder because the sidecar rejects keyless upstreams and OAuth mode replaces client auth; a bare dash breaks gh-aw YAML generation.",
+      "statement": "Both gh-aw workflow sources select engine.model claude-opus-5-5, and both generated locks set matching COPILOT_MODEL and COPILOT_PROVIDER_MODEL_ID to claude-opus-5-5 in executable agent and threat-detection steps. All four steps use Anthropic provider environment with the same bare-origin gateway URL and nonempty placeholder key; generated AWF configuration enables apiProxy and targets.copilot.host points to that gateway for both phases. The sidecar holds the gateway address and rewrites the sandbox base URL, so GH_AW_LLM_PROVIDER: github alone does not identify the inference destination. The sidecar rejects keyless upstreams, OAuth mode replaces client auth, and a bare dash breaks gh-aw YAML generation.",
       "evidence": [
         {
           "resource": "repo://.github/workflows/ci-failure-triage.lock.yml#L1107-L1163",
           "version": "repo-lines-v1:sha256:9276506cf2f0994ce35a0f44c08be7e28d9020a504ca7f32a8282d58951be37f:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY3NWE1ODZkMGExMDc4YzJiYjlkZjQxZGFiMGRmNmNiNDVhMGJmNTQ5ZTY3MWMxYzViMjVmN2M5MzFmMDYzZmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjljOTkwNjg1ZDI0MTM0ZGNiMDdiYWI0Yjc3MThlOWJjZjQwMDkwOGIyNTc2Zjg2OTgxNzBmZGIyNDY1YjE0ZWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcxY2M2MGFkZTQ4N2QzN2NmYzY1ODVmNzg4ZTE0MDZmMzBjZmE5YzAzM2UyYmMzNGRmOWIyZjM4NzA3NTMzZGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY0OTEwNjIzMTIwZmQ5NjYyNmQwMTRiZjk0YTMzZWFhN2E1YjVmZjg4OGY5NWMzN2E5ODk2MmRjY2EzMTgzM2YifQ"
         },
         {
+          "resource": "repo://.github/workflows/ci-failure-triage.lock.yml#L2068-L2173",
+          "version": "repo-lines-v1:sha256:7d72cacfb91a5eb67576a4e52038507199e1e0074ce218d7c879b963696d9fdf:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0ZWFmYmYxYWZkNTdjMjQ4ZjNmYzU1YjI4OWU3ODBlN2FiYzQ2ZDU0ZDlkOWMzODM5NTIyZDA4YjNhMDdlNDFlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI5ODUwZTk4NWQxMDdlNGMwNDJhZmIwZTE2MGVjODc1Zjc1ODUxYTE2ZDU0N2ZjNDY3NmE5NWZhMDAxODdjOTMxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI1NjBmMTVhMjhjZjJiZGIxNTA3OGJmODBhNWFiMzkwMWNmZTg3NDIzOGViNzFhMjAzZDM2NzQ5NmRjOWVhYjUwIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI4YmY3NjI4ODEwZWI2MDMzMzNmYmVhMGU2MTI3NDYzMTQ0OWZlYWM2NjA0ZTg4YzJiMGMyNWUyYjVmMDRhZmNiIn0"
+        },
+        {
           "resource": "repo://.github/workflows/ci-failure-triage.md#L23-L61",
           "version": "repo-lines-v1:sha256:31514f0f82258b84e029d35a1663f9d7d64ddef17f88c9625af01c43df964633:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1NTMyMDQ1ZjM3NTk3MWZhYzVjMjBlMGNiODVjODM4Yzk0YjU5MmJlMTNlZWM5YzY4MDczY2NjNDFlOTVhMDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxNzg5YWY3YjZhOGNiMWM5ZjE5MGRkM2RlYTRiY2JjYzI2Y2FhOWU4ZjYyNzJlYmU3N2JkYTY5NjNhNTY3ZWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQxYjAxNWU1YWMxM2U1Yzc5N2Q3MzQ2Y2E5NmJmMDU3MWZjMTQxYjc1N2Q2Yzc5ODlkYjQ2YWVkNTQ5MWZjYjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM4MmEyMDQxZmQ1YTEyYjdjYjVkNGM5MGIwZjI3YTZmODhhMzE5ZjZlZTRjOWQ0Njk5ZWRhN2IwZTM4Yjc0NDkifQ"
         },
         {
-          "resource": "repo://.github/workflows/repo-assist.lock.yml#L1690-L1740",
-          "version": "repo-lines-v1:sha256:4132f0705b0a5f7b1ee1240e30f7fa5d1261c8ffc1edcb56a088bb1947cc8ee8:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdkMjA2MTUxZWE2MTBiYjRkNzEwM2FkZmJmOWU5ODkwYjJjMGIxZmMyODFiMmI0YjkyOTQ3ZjI1ZDFmMzkwMTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdiZTdlMDAyZGU1OTg2N2Q5MDNiNGNiNzkwNjBmMGVjODI3MDU4MjhjMzgxMTViMjY3ZDYxMDAzNGQxNjE2MmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhmYzg0ZGIzYzhjNzVhMTc0NDAxYWM4MDRkYzE5YTAxY2VkNTVkN2JlMjk0NDgyZjYyYWI1YzQyYjMyNGVkOTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBmMGRlNTI5NjE1YzQzYzgyMTlmNmZiNGEwM2ViMzY5Njk4ZjQyMDE3MDY5YTMzZGMyZWRkODA3Yzk2YTMxMTAifQ"
+          "resource": "repo://.github/workflows/repo-assist.lock.yml#L1683-L1739",
+          "version": "repo-lines-v1:sha256:8cf503cee0bd78c7f6cb4f2a89fa673f221e651b3b3f73daa720ee4c219db885:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5N2VkM2JiODc5MjMwNjdlNGJjZmI4MmE1MGE5YzgyNjA1MWIwMjQ1OTdlMjRmNjM4N2FkZGNiODM4OGEwOWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjljOTkwNjg1ZDI0MTM0ZGNiMDdiYWI0Yjc3MThlOWJjZjQwMDkwOGIyNTc2Zjg2OTgxNzBmZGIyNDY1YjE0ZWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcxY2M2MGFkZTQ4N2QzN2NmYzY1ODVmNzg4ZTE0MDZmMzBjZmE5YzAzM2UyYmMzNGRmOWIyZjM4NzA3NTMzZGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY0OTEwNjIzMTIwZmQ5NjYyNmQwMTRiZjk0YTMzZWFhN2E1YjVmZjg4OGY5NWMzN2E5ODk2MmRjY2EzMTgzM2YifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/repo-assist.lock.yml#L2731-L2836",
+          "version": "repo-lines-v1:sha256:5475c428bb008a3ae20db9998c684fca9d142cb3b63e27759897c8c86be8563f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0ZWFmYmYxYWZkNTdjMjQ4ZjNmYzU1YjI4OWU3ODBlN2FiYzQ2ZDU0ZDlkOWMzODM5NTIyZDA4YjNhMDdlNDFlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI5ODUwZTk4NWQxMDdlNGMwNDJhZmIwZTE2MGVjODc1Zjc1ODUxYTE2ZDU0N2ZjNDY3NmE5NWZhMDAxODdjOTMxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI1NjBmMTVhMjhjZjJiZGIxNTA3OGJmODBhNWFiMzkwMWNmZTg3NDIzOGViNzFhMjAzZDM2NzQ5NmRjOWVhYjUwIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI4YmY3NjI4ODEwZWI2MDMzMzNmYmVhMGU2MTI3NDYzMTQ0OWZlYWM2NjA0ZTg4YzJiMGMyNWUyYjVmMDRhZmNiIn0"
         },
         {
           "resource": "repo://.github/workflows/repo-assist.md#L61-L75",
@@ -480,7 +488,7 @@
       "evidence": [
         {
           "resource": "repo://.github/workflows/ci-failure-triage.lock.yml",
-          "version": "repo-file-v1:sha256:65ffa76c1b782d7142dcc6bcdba00e5db375005e376303d6bbd364a519b8e0e6"
+          "version": "repo-file-v1:sha256:cd753419f46925927c2f298a4a74d9762b89b10b6b2a15da2af3046f87a6749d"
         },
         {
           "resource": "repo://.github/workflows/ci-failure-triage.md",
@@ -488,7 +496,7 @@
         },
         {
           "resource": "repo://.github/workflows/repo-assist.lock.yml",
-          "version": "repo-file-v1:sha256:bed69dfe92827efb1a8ef411c8eb643f70d5bd1d07813c2c0b2eab743253cd4b"
+          "version": "repo-file-v1:sha256:2d3e72456a72b3164889ebf081ec8c661435adc93228bf82812454c8d7b00299"
         },
         {
           "resource": "repo://.github/workflows/repo-assist.md",
@@ -609,6 +617,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-14T00:35:00.924Z"
+    "at": "2026-12-20T15:04:56.471Z"
   }
 }
