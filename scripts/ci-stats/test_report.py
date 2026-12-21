@@ -7,9 +7,17 @@ import unittest
 
 import report
 
-# Ends the whole run, printing every thread's stack, if a test hangs or a fake pages forever.
-# Each suite finishes in about a second; this holds under unittest and pytest alike, with no plugin.
-faulthandler.dump_traceback_later(15, exit=True, file=sys.__stderr__)
+
+def setUpModule():
+    # Ends the run with exit 1 if this module's tests take over 10 s (they take about 1 s).
+    # It bounds time, not memory. Works under unittest and pytest with no plugin; pytest's
+    # capture hides the stack it prints unless run with -s, and pytest's own
+    # faulthandler_timeout option cancels it.
+    faulthandler.dump_traceback_later(10, exit=True, file=sys.__stderr__)
+
+
+def tearDownModule():
+    faulthandler.cancel_dump_traceback_later()
 
 
 def job(name, created, started, completed, attempt=1, conclusion="success"):
@@ -196,11 +204,8 @@ class PrLatency(unittest.TestCase):
 
 
 class FakeGitHub(report.GitHub):
-    """A GitHub client served from memory that fails a test instead of paging forever.
-
-    A fake whose pages never end made a local run take 21 GiB in 22 seconds, so every fake
-    that overrides get() counts its calls and stops at CALL_LIMIT.
-    """
+    """A GitHub client served from memory. Fakes that serve get() subclass this, so a
+    pager that never ends fails the test at CALL_LIMIT instead of growing until it is killed."""
     CALL_LIMIT = 200
 
     def __init__(self):

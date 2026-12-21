@@ -9,9 +9,17 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import report  # noqa: E402
 
-# Ends the whole run, printing every thread's stack, if a test hangs or a fake pages forever.
-# Each suite finishes in about a second; this holds under unittest and pytest alike, with no plugin.
-faulthandler.dump_traceback_later(15, exit=True, file=sys.__stderr__)
+
+def setUpModule():
+    # Ends the run with exit 1 if this module's tests take over 10 s (they take about 1 s).
+    # It bounds time, not memory. Works under unittest and pytest with no plugin; pytest's
+    # capture hides the stack it prints unless run with -s, and pytest's own
+    # faulthandler_timeout option cancels it.
+    faulthandler.dump_traceback_later(10, exit=True, file=sys.__stderr__)
+
+
+def tearDownModule():
+    faulthandler.cancel_dump_traceback_later()
 
 
 def row(phase, variant, rep, compile_s=40.0, test_s=60.0, target_mb=1000, cache_mb=900, exit_code=0, cache_hit=None):
