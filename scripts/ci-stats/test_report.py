@@ -1,4 +1,6 @@
 """Tests for the pure computation in report.py. No network."""
+import contextlib
+import io
 import unittest
 
 import report
@@ -65,6 +67,13 @@ class RunTiming(unittest.TestCase):
         r = run(1, "s1", "2026-01-01T04:00:00Z", attempt=2, started="2026-01-01T10:00:00Z")
         self.assertEqual(report.run_timing(r, jobs)["wall_s"], 185)
 
+    def test_full_rerun_is_timed_although_the_first_attempts_jobs_are_listed(self):
+        jobs = [dict(j, started_at="2026-01-01T04:00:00Z", completed_at="2026-01-01T04:30:00Z") for j in JOBS]
+        jobs += [dict(j, run_attempt=2) for j in JOBS]
+        r = run(1, "s1", "2026-01-01T04:00:00Z", attempt=2, started="2026-01-01T10:00:00Z")
+        got = report.run_timing(r, jobs)
+        self.assertEqual((got["wall_s"], len(got["jobs"])), (185, 3))
+
     def test_partial_rerun_is_left_out_of_timing_but_costs_runner_time(self):
         jobs = JOBS[:2] + [dict(JOBS[2], run_attempt=2)]
         r = run(1, "s1", "2026-01-01T10:00:00Z", attempt=2)
@@ -72,20 +81,74 @@ class RunTiming(unittest.TestCase):
         self.assertEqual(report.runner_seconds(jobs), 30 + 100 + 60)
 
 
+def attempt(n, conclusion, started):
+    return {"run_attempt": n, "conclusion": conclusion, "run_started_at": started}
+
+
+class Window(unittest.TestCase):
+    def test_only_prs_merged_inside_the_window(self):
+        prs = [{"merged_at": m} for m in (None, "2026-01-01T00:00:00Z", "2026-01-02T00:00:00Z", "2026-01-04T00:00:00Z")]
+        got = report.merged_between(prs, "2026-01-02T00:00:00Z", "2026-01-03T00:00:00Z")
+        self.assertEqual(got, [prs[2]])
+
+
 class PrLatency(unittest.TestCase):
     def test_green_and_merge_wait_use_the_final_head(self):
         runs = [run(1, "s1", "2026-01-01T09:00:00Z"), run(2, "s2", "2026-01-01T10:00:00Z")]
-        got = report.pr_latency(PR, runs, {1: JOBS, 2: JOBS}, {})
+        attempts = {r["id"]: [r] for r in runs}
+        got = report.pr_latency(PR, runs, {1: JOBS, 2: JOBS}, attempts)
         self.assertEqual((got["push_to_green_s"], got["approval_wait_s"], got["green_to_merge_s"]), (185, 0, 3600))
         self.assertEqual((got["open_to_merge_s"], got["ci_runs"], got["runner_s"]), (7385, 2, 380))
 
-    def test_approval_wait_is_split_out(self):
-        jobs = [dict(j, run_attempt=2) for j in JOBS]
+    def test_approval_wait_ends_at_the_approved_attempt_not_the_latest(self):
+        # action_required 09:00 -> approved 09:20, failed -> rerun 10:00, green 10:03:05
+        r = run(2, "s2", "2026-01-01T09:00:00Z", attempt=3, started="2026-01-01T10:00:00Z")
+        jobs = [dict(JOBS[0], run_attempt=2, conclusion="failure", started_at="2026-01-01T09:20:00Z",
+                     completed_at="2026-01-01T09:21:00Z")] + [dict(j, run_attempt=3) for j in JOBS]
+        attempts = {2: [attempt(1, "action_required", "2026-01-01T09:00:00Z"),
+                        attempt(2, "failure", "2026-01-01T09:20:00Z"),
+                        attempt(3, "success", "2026-01-01T10:00:00Z")]}
+        got = report.pr_latency(PR, [r], {2: jobs}, attempts)
+        self.assertEqual((got["approval_wait_s"], got["push_to_green_s"]), (1200, 3785))
+
+    def test_rerun_after_failure_is_not_approval_wait(self):
         r = run(2, "s2", "2026-01-01T09:00:00Z", attempt=2, started="2026-01-01T10:00:00Z")
-        got = report.pr_latency(PR, [r], {2: jobs}, {2: "action_required"})
-        self.assertEqual((got["push_to_green_s"], got["approval_wait_s"]), (3785, 3600))
-        # The same delay after a failed first attempt is a rerun, not an approval.
-        self.assertEqual(report.pr_latency(PR, [r], {2: jobs}, {2: "failure"})["approval_wait_s"], 0)
+        attempts = {2: [attempt(1, "failure", "2026-01-01T09:00:00Z"), attempt(2, "success", "2026-01-01T10:00:00Z")]}
+        jobs = {2: [dict(j, run_attempt=2) for j in JOBS]}
+        self.assertEqual(report.pr_latency(PR, [r], jobs, attempts)["approval_wait_s"], 0)
+
+    def test_approval_waits_on_every_head_count_once_where_they_overlap(self):
+        # s1 waits 09:00-09:30, s2 waits 09:20-10:00: 60 minutes elapsed, not 70.
+        runs = [run(1, "s1", "2026-01-01T09:00:00Z", attempt=2, started="2026-01-01T09:30:00Z"),
+                run(2, "s2", "2026-01-01T09:20:00Z", attempt=2, started="2026-01-01T10:00:00Z")]
+        attempts = {r["id"]: [attempt(1, "action_required", r["created_at"]),
+                              attempt(2, "success", r["run_started_at"])] for r in runs}
+        jobs = [dict(j, run_attempt=2) for j in JOBS]
+        self.assertEqual(report.pr_latency(PR, runs, {1: jobs, 2: jobs}, attempts)["approval_wait_s"], 3600)
+
+    def test_head_with_two_runs_is_green_from_its_first_push_if_either_passed(self):
+        first = run(2, "s2", "2026-01-01T09:50:00Z", conclusion="failure")
+        second = run(3, "s2", "2026-01-01T10:00:00Z")
+        for name, runs, want in [
+            ("failed then passed", [first, second], 785),
+            ("passed then failed", [second, run(4, "s2", "2026-01-01T10:30:00Z", conclusion="failure")], 185),
+        ]:
+            with self.subTest(name):
+                got = report.pr_latency(PR, runs, {r["id"]: JOBS for r in runs}, {r["id"]: [r] for r in runs})
+                self.assertEqual((got["state"], got["push_to_green_s"], got["green_to_merge_s"]),
+                                 ("green then merged", want, 3600))
+
+    def test_second_passing_run_does_not_move_green(self):
+        runs = [run(2, "s2", "2026-01-01T10:00:00Z"), run(3, "s2", "2026-01-01T10:30:00Z")]
+        later = [dict(j, completed_at="2026-01-01T10:33:05Z") for j in JOBS]
+        got = report.pr_latency(PR, runs, {2: JOBS, 3: later}, {r["id"]: [r] for r in runs})
+        self.assertEqual((got["push_to_green_s"], got["green_to_merge_s"]), (185, 3600))
+
+    def test_approval_wait_stops_at_the_merge(self):
+        r = run(2, "s2", "2026-01-01T11:00:00Z", attempt=2, started="2026-01-01T12:00:00Z")
+        attempts = {2: [attempt(1, "action_required", "2026-01-01T11:00:00Z"), attempt(2, "success", "2026-01-01T12:00:00Z")]}
+        jobs = {2: [dict(j, run_attempt=2) for j in JOBS]}
+        self.assertEqual(report.pr_latency(PR, [r], jobs, attempts)["approval_wait_s"], 185)
 
     def test_no_ci_red_and_merged_before_green_have_no_green_time(self):
         early = dict(PR, merged_at="2026-01-01T10:01:00Z")
@@ -95,9 +158,32 @@ class PrLatency(unittest.TestCase):
                  "merged before green": (early, [r])}
         for state, (pr, runs) in cases.items():
             with self.subTest(state=state):
-                got = report.pr_latency(pr, runs, {2: JOBS}, {})
+                got = report.pr_latency(pr, runs, {2: JOBS}, {x["id"]: [x] for x in runs})
                 self.assertEqual(got["state"], state)
                 self.assertIsNone(got["green_to_merge_s"])
+
+
+class CappedGitHub(report.GitHub):
+    """Claims more runs in every slice than GitHub will return."""
+
+    def get(self, path, **params):
+        first = (params.get("page", 1) - 1) * 100
+        return {"total_count": 1500, "workflow_runs": [{"id": i} for i in range(first, min(first + 100, 1000))]}
+
+
+class ResultCap(unittest.TestCase):
+    def test_capped_slice_warns_instead_of_dropping_runs_silently(self):
+        gh = CappedGitHub("o/r", "unused")
+        start = report.ts("2026-01-01T10:00:00Z")
+        with contextlib.redirect_stderr(io.StringIO()) as err:
+            found = gh.runs("actions/runs", start, start + report.timedelta(seconds=1))
+        self.assertEqual((len(found), len(gh.warnings)), (1000, 1))
+        self.assertIn("1500", gh.warnings[0])
+        self.assertIn(gh.warnings[0], err.getvalue())
+
+    def test_warning_reaches_the_report(self):
+        data = {"since": "a", "until": "b", "days": 1, "prs": [], "ci_runs": [], "run_counts": [], "api_calls": 0}
+        self.assertIn("runs missing here", report.render({**data, "warnings": ["runs missing here"]}, "o/r"))
 
 
 class RunMatching(unittest.TestCase):
@@ -107,6 +193,12 @@ class RunMatching(unittest.TestCase):
                 run(4, "s2", "2026-01-01T10:00:00Z", branch="other"),
                 run(5, "new", "2026-01-01T12:00:00Z")]
         self.assertEqual([r["id"] for r in report.runs_for_pr(PR, runs)], [2])
+
+
+    def test_same_branch_name_in_a_fork_is_another_pr(self):
+        pr = dict(PR, head={**PR["head"], "repo": {"full_name": "a/r"}})
+        runs = [dict(run(i, "s2", "2026-01-01T10:00:00Z"), head_repository={"full_name": f}) for i, f in ((1, "a/r"), (2, "b/r"))]
+        self.assertEqual([r["id"] for r in report.runs_for_pr(pr, runs)], [1])
 
 
 class Churn(unittest.TestCase):

@@ -22,9 +22,10 @@ import urllib.request
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
+from itertools import islice
 
 API = "https://api.github.com"
-CI_PATH = ".github/workflows/ci.yml"
+CI_WORKFLOW = "ci.yml"
 RENOVATE = "renovate[bot]"
 PIN_PREFIX = "deploy: pin image"  # commit message written by scripts/push-image-pin.sh
 SEARCH_CAP = 1000  # GitHub returns at most this many runs for one filtered query
@@ -68,9 +69,12 @@ def runner_seconds(jobs):
 
 
 def run_timing(run, jobs):
-    """Timing of a run's latest attempt, or None unless every job ran in that attempt."""
-    done = ran(jobs)
-    if not done or any(j["run_attempt"] != run["run_attempt"] for j in done):
+    """Timing of a run's latest attempt, or None unless every job ran in that attempt.
+
+    `jobs` may also hold earlier attempts' jobs, which a full rerun leaves behind.
+    """
+    done = [j for j in ran(jobs) if j["run_attempt"] == run["run_attempt"]]
+    if not done or {j["name"] for j in done} != {j["name"] for j in ran(jobs)}:
         return None
     last = max(done, key=lambda j: j["completed_at"])
     # GitHub creates a job once its `needs` are met, so the job that released it
@@ -94,35 +98,65 @@ def run_timing(run, jobs):
     }
 
 
+def merged_between(prs, since, until):
+    return [p for p in prs if p["merged_at"] and since <= p["merged_at"] <= until]
+
+
 def runs_for_pr(pr, runs):
     """pull_request runs on the PR's branch during its lifetime, oldest first.
 
     A run's own pull_requests list is empty once the PR is merged, and Renovate
-    reuses branch names, so branch plus lifetime is the usable key.
+    reuses branch names, so branch plus lifetime is the usable key. The head
+    repository keeps forks apart; it is null once a fork is deleted.
     """
+    repo = (pr["head"].get("repo") or {}).get("full_name")
+    runs = [r for r in runs if not repo or (r.get("head_repository") or {}).get("full_name") == repo]
     return sorted((r for r in runs if r["event"] == "pull_request" and r["head_branch"] == pr["head"]["ref"]
                    and pr["created_at"] <= r["created_at"] <= pr["merged_at"]), key=lambda r: r["created_at"])
 
 
-def pr_latency(pr, runs, jobs, first_conclusions):
-    """`runs` from runs_for_pr; `jobs` by run id; first-attempt conclusions by run id for rerun runs."""
+def approval_wait(runs, attempts, until):
+    """Seconds, up to `until`, in which any of these runs waited for approval.
+
+    A wait runs from an action_required attempt to the attempt after it, which
+    is the approved one. Waits that overlap across runs count once.
+    """
+    spans = []
+    for r in runs:
+        tries = attempts[r["id"]]
+        spans += [(a["run_started_at"], min(b["run_started_at"], until)) for a, b in zip(tries, tries[1:])
+                  if a["conclusion"] == "action_required"]
+    total, reached = 0, ""
+    for start, end in sorted(spans):
+        start = max(start, reached)
+        if end > start:
+            total, reached = total + secs(start, end), end
+    return total
+
+
+def pr_latency(pr, runs, jobs, attempts):
+    """`runs` from runs_for_pr; `jobs` and `attempts` (all of them, in order) by run id."""
     out = {"open_to_merge_s": secs(pr["created_at"], pr["merged_at"]), "ci_runs": len(runs),
            "runner_s": sum(runner_seconds(jobs[r["id"]]) for r in runs),
-           "push_to_green_s": None, "approval_wait_s": None, "green_to_merge_s": None}
+           "approval_wait_s": approval_wait(runs, attempts, pr["merged_at"]) if runs else None,
+           "push_to_green_s": None, "green_to_merge_s": None}
     final = [r for r in runs if r["head_sha"] == pr["head"]["sha"]]
     if not final:
         return {**out, "state": "no CI run on final head"}
-    run = final[-1]
-    done = ran(jobs[run["id"]])
-    if run["conclusion"] != "success" or not done:
+    # One passing attempt of any run makes the head green; later failures don't undo it.
+    greens = []
+    for r in final:
+        for a in attempts[r["id"]]:
+            done = [j["completed_at"] for j in ran(jobs[r["id"]]) if j["run_attempt"] == a["run_attempt"]]
+            if a["conclusion"] == "success" and done:
+                greens.append(max(done))
+    if not greens:
         return {**out, "state": "final head not green"}
-    green = max(j["completed_at"] for j in done)
+    green = min(greens)
     if green > pr["merged_at"]:
         return {**out, "state": "merged before green"}
-    approved = first_conclusions.get(run["id"]) == "action_required"
     return {**out, "state": "green then merged",
-            "push_to_green_s": secs(run["created_at"], green),
-            "approval_wait_s": secs(run["created_at"], run["run_started_at"]) if approved else 0,
+            "push_to_green_s": secs(final[0]["created_at"], green),
             "green_to_merge_s": secs(green, pr["merged_at"])}
 
 
@@ -155,7 +189,7 @@ def first_parent_moves(commits):
 
 class GitHub:
     def __init__(self, repo, token):
-        self.base, self.token, self.calls = f"{API}/repos/{repo}", token, 0
+        self.base, self.token, self.calls, self.warnings = f"{API}/repos/{repo}", token, 0, []
 
     def get(self, path, **params):
         url = f"{self.base}/{path}" + (f"?{urllib.parse.urlencode(params)}" if params else "")
@@ -188,11 +222,16 @@ class GitHub:
     def runs(self, path, start, end):
         """Every run created in [start, end], splitting the range when it exceeds the result cap."""
         span = f"{start:%Y-%m-%dT%H:%M:%SZ}..{end:%Y-%m-%dT%H:%M:%SZ}"
-        if self.get(path, created=span, per_page=1)["total_count"] > SEARCH_CAP and end - start > timedelta(minutes=1):
+        total = self.get(path, created=span, per_page=1)["total_count"]
+        if total > SEARCH_CAP and end - start > timedelta(seconds=1):
             mid = start + (end - start) / 2
             found = self.runs(path, start, mid) + self.runs(path, mid, end)
         else:
-            found = list(self.pages(path, "workflow_runs", created=span))
+            if total > SEARCH_CAP:
+                self.warnings.append(f"GitHub returns only {SEARCH_CAP} of the {total} runs created in {span} ({path}); "
+                                     "counts and timings for that span are incomplete.")
+                print(f"warning: {self.warnings[-1]}", file=sys.stderr)
+            found = list(islice(self.pages(path, "workflow_runs", created=span), SEARCH_CAP))
         return list({r["id"]: r for r in found}.values())
 
 
@@ -205,19 +244,18 @@ def token():
 
 def collect(gh, days, now):
     since = now - timedelta(days=days)
-    since_s = f"{since:%Y-%m-%dT%H:%M:%SZ}"
-    prs = []
+    since_s, until_s = (f"{t:%Y-%m-%dT%H:%M:%SZ}" for t in (since, now))
+    recent = []
     for pr in gh.pages("pulls", state="closed", base="main", sort="updated", direction="desc"):
         if pr["updated_at"] < since_s:
             break
-        if pr["merged_at"] and pr["merged_at"] >= since_s:
-            prs.append(pr)
-    prs.sort(key=lambda p: p["merged_at"], reverse=True)
+        recent.append(pr)
+    prs = sorted(merged_between(recent, since_s, until_s), key=lambda p: p["merged_at"], reverse=True)
 
     all_runs = gh.runs("actions/runs", since, now)
     # A PR merged in the window may have opened, and run CI, before it.
     start = min([since] + [ts(p["created_at"]) for p in prs])
-    ci = {r["id"]: r for r in gh.runs("actions/workflows/ci.yml/runs", start, now) if r["status"] == "completed"}
+    ci = {r["id"]: r for r in gh.runs(f"actions/workflows/{CI_WORKFLOW}/runs", start, now) if r["status"] == "completed"}
     pr_runs = {p["number"]: runs_for_pr(p, ci.values()) for p in prs}
     needed = {r["id"] for r in ci.values() if r["created_at"] >= since_s}
     needed |= {r["id"] for rs in pr_runs.values() for r in rs}
@@ -227,8 +265,8 @@ def collect(gh, days, now):
             ids = list(ids)
             return dict(zip(ids, pool.map(fn, ids)))
         jobs = fetch(needed, lambda i: list(gh.pages(f"actions/runs/{i}/jobs", "jobs", filter="all")))
-        first = fetch((i for i in needed if ci[i]["run_attempt"] > 1),
-                      lambda i: gh.get(f"actions/runs/{i}/attempts/1")["conclusion"])
+        attempts = fetch(needed, lambda i: [gh.get(f"actions/runs/{i}/attempts/{n}")
+                                            for n in range(1, ci[i]["run_attempt"])] + [ci[i]])
         timelines = fetch(pr_runs, lambda n: list(gh.pages(f"issues/{n}/timeline")))
     commits = list(gh.pages("commits", sha="main", since=f"{start:%Y-%m-%dT%H:%M:%SZ}"))
     moves = first_parent_moves(commits)
@@ -246,15 +284,17 @@ def collect(gh, days, now):
             "automerged": merger.endswith("[bot]"),
             "head_shas": len({r["head_sha"] for r in runs} | set(pushes) | {pr["head"]["sha"]}),
             "ci_run_ids": [r["id"] for r in runs],
-            **pr_latency(pr, runs, jobs, first), **churn(runs, pushes, moves)})
+            **pr_latency(pr, runs, jobs, attempts), **churn(runs, pushes, moves)})
 
     ci_rows = [{"id": r["id"], "event": r["event"], "branch": r["head_branch"], "created_at": r["created_at"],
-                "conclusion": r["conclusion"], "attempt": r["run_attempt"], "first_conclusion": first.get(r["id"]),
+                "conclusion": r["conclusion"],
+                "attempts": [[a["conclusion"], a["run_started_at"]] for a in attempts[r["id"]]],
                 "runner_s": runner_seconds(jobs[r["id"]]), "timing": run_timing(r, jobs[r["id"]])}
                for r in ci.values() if r["created_at"] >= since_s]
     counts = Counter((r["name"] or r["path"], r["event"], r["conclusion"] or r["status"]) for r in all_runs)
-    return {"since": since_s, "until": f"{now:%Y-%m-%dT%H:%M:%SZ}", "days": days, "prs": rows, "ci_runs": ci_rows,
-            "run_counts": [[*k, v] for k, v in sorted(counts.items())], "api_calls": gh.calls}
+    return {"since": since_s, "until": until_s, "days": days, "prs": rows, "ci_runs": ci_rows,
+            "run_counts": [[*k, v] for k, v in sorted(counts.items())], "api_calls": gh.calls,
+            "warnings": gh.warnings}
 
 
 # --- rendering --------------------------------------------------------------
@@ -284,14 +324,14 @@ METHOD = """\
 - **Author class**: from the PR author and branch prefix. "Human account" includes PRs that agents open with a person's login. **Automerged** means the merge event's actor is a bot.
 - **Runs per PR**: `pull_request` CI runs on the PR's branch between open and merge, because GitHub drops the run-to-PR link after merge.
 - **Head SHAs**: SHAs seen in CI runs or force-push events, plus the final head. A plain push that started no CI run is missed, so this is a lower bound.
-- **Push to green**: the final head's last CI run, from creation to its last job finishing. It includes approval wait and starts at run creation, which stands in for the push itself.
-- **Approval wait**: from creation to the start of the latest attempt, only when attempt 1 ended `action_required`. It is waiting for a person, not for CI.
-- **Green to merge**: from the final head's last job to the merge. The API can't say why: not looking, reviewing, waiting for another PR and waiting for Renovate's next pass look the same.
-- **PRs with no green time**: path-filtered PRs run no CI; others merged red or before CI finished. They count in open to merge only.
+- **Push to green**: from the creation of the final head's first CI run, which stands in for the push, to the end of its first passing attempt in any run. It includes any approval wait on that head. A later failure on the same head doesn't undo green.
+- **Approval wait**: from an `action_required` attempt to the attempt that followed it, across CI runs on every head of the PR, stopping at the merge. Overlapping waits count once. It is waiting for a person, not for CI, and is not a subset of push to green. A run nobody approved adds nothing, so this can read low.
+- **Green to merge**: from the end of that passing attempt to the merge. The API can't say why: not looking, reviewing, waiting for another PR and waiting for Renovate's next pass look the same.
+- **PRs with no green time**: path-filtered PRs run no CI; others merged red or before CI finished. They count in open to merge, and in approval wait if CI ran.
 - **Runner time**: started to completed, summed over all jobs and attempts, not rounded up as billing does.
 - **Job timing**: successful runs whose jobs all ran in the latest attempt. Runner queue is job creation to start. Start offset is attempt start to job start, so it includes `needs`. Neither includes approval wait.
 - **Critical path**: the last job, preceded by the job whose completion released it, inferred from timestamps.
-- **Rebase churn (approximate)**: a CI run on a new head that Renovate force-pushed, where main moved since the PR's previous run. A dependency update that landed in the same interval counts too. Pin-only means every main move in that interval was a `deploy: pin image` commit.
+- **Rebase churn (approximate)**: a CI run on a new head that Renovate force-pushed, where main moved since the PR's previous run. A dependency update that landed in the same interval counts too. The image-pin column is an upper bound: every main move in that interval was a `deploy: pin image` commit, but that is correlation. Renovate's own trigger isn't checked, and commit dates can be earlier than the push.
 - **Run counts**: the latest attempt's conclusion only, so an approved run no longer shows as `action_required`.
 - A small window describes that window. It does not predict what a workflow change would save; measure that with ci-bench or a second report."""
 
@@ -311,7 +351,7 @@ def render(d, repo):
                          cell("open_to_merge_s"), cell("push_to_green_s"), cell("approval_wait_s"),
                          cell("green_to_merge_s"), f"{sum(p['runner_s'] for p in g) / 60:.0f} min"])
     out += table(["Author", "PRs", "Automerged", "With green CI", "Open → merge", "Push → green",
-                  "of which approval wait", "Green → merge", "Runner time, total"], rows)
+                  "Approval wait", "Green → merge", "Runner time, total"], rows)
     out += ["PRs by final CI state: " + (", ".join(f"{k} {v}" for k, v in Counter(p["state"] for p in prs).most_common())
                                          or "none") + ".", ""]
 
@@ -344,7 +384,7 @@ def render(d, repo):
         g = [p for p in prs if cls in (p["class"], "all")]
         if g:
             rows.append([cls, *(sum(p[k] for p in g) for k in ("ci_runs", "extra_runs", "rebase_runs", "pin_only_runs"))])
-    out += table(["Author", "CI runs", "Beyond the first", "After a Renovate rebase", "Rebase caused only by an image pin"], rows)
+    out += table(["Author", "CI runs", "Beyond the first", "After a Renovate rebase", "At most this many caused by an image pin"], rows)
 
     out += ["## Merged PRs", ""]
     out += table(["PR", "Author", "Merged by", "Heads", "CI runs", "Rebase runs", "Open → merge", "Push → green",
@@ -355,7 +395,8 @@ def render(d, repo):
 
     out += ["## Runs by workflow, event and conclusion", ""]
     out += table(["Workflow", "Event", "Conclusion", "Runs"], d["run_counts"])
-    return "\n".join(out + ["## Method and limits", "", METHOD, ""])
+    warnings = [f"- **Incomplete data**: {w}" for w in d["warnings"]]
+    return "\n".join(out + ["## Method and limits", "", *warnings, METHOD, ""])
 
 
 def main():
