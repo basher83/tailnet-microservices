@@ -25,3 +25,4 @@ a request, find the right code to change, and diagnose a deployment.
   and historical specs, especially around Tailscale exposure and the
   passthrough-to-OAuth evolution.
 
+- **Keep page titles.** Before planning, search `openwiki/` for `^title:` and reuse each page's current title unless it is wrong or the page's scope changed.
