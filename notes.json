@@ -12,28 +12,16 @@
       "note": "AGENTS.md:132 item merged in #138 (2026-12-18). Remaining items need live/settings checks."
     },
     {
-      "number": 103,
+      "number": 147,
       "state": "commented",
-      "updated_at": "2026-12-14",
-      "note": "v1.4.9 setup.sh packages staged_blob_reader; v1.4.9+ are pre-releases; locks mix v1.4.8 compile with v1.4.9 setup. Steps 2-5 left to maintainer."
+      "updated_at": "2026-12-21",
+      "note": "Posted source-level job inventory + measured skipped repo-assist runs. Q4/Q7/Q11 policy left to maintainer; speedups need ci-bench."
     },
     {
-      "number": 132,
-      "state": "resolution_recommended",
-      "updated_at": "2026-12-14",
-      "note": "No update_issue failure in 4 later runs; recommended close."
-    },
-    {
-      "number": 99,
-      "state": "resolution_recommended",
-      "updated_at": "2026-12-16",
-      "note": "12-14 run annotation confirms v1.4.9 packages staged_blob_reader; workaround is a no-op. Recommended closing with #103."
-    },
-    {
-      "number": 98,
-      "state": "resolution_recommended",
-      "updated_at": "2026-12-16",
-      "note": "Latent entire-brain-first pre-edit hook is Entire-generated (survived 253a94b); recommended upstream report then close. No local PR."
+      "number": 110,
+      "state": "deferred",
+      "updated_at": "2026-12-21",
+      "note": "Eval question edits pending; workflow edit blocked for Repo Assist until #106 allow-workflows."
     }
   ],
   "fixes": [
@@ -55,11 +43,11 @@
     },
     {
       "issue": 153,
-      "pr": null,
+      "pr": 156,
       "branch": "repo-assist/fix-issue-153-empty-pod-start",
       "status": "open",
-      "updated_at": "2026-12-20",
-      "note": "Draft PR (number pending) for item 1: empty POD_START guard. Items 2 (phoenix-cli flags, unverified: npm unreachable) and 3 (live) remain."
+      "updated_at": "2026-12-21",
+      "note": "Draft PR #156 for item 1 (empty POD_START). Item 2 unverified (npm unreachable); item 3 live."
     }
   ],
   "checks": [
@@ -76,12 +64,6 @@
       "follow_up": null
     },
     {
-      "area": "docs",
-      "checked_at": "2026-12-16",
-      "result": "No broken relative links in current docs (excl. audits/openwiki). #138 still open for #129 AGENTS.md item.",
-      "follow_up": "Other #129 items need live/settings checks (maintainer)."
-    },
-    {
       "area": "performance",
       "checked_at": "2026-12-16",
       "result": "Pool::select write lock per account is short; pools are tiny. No measurable opportunity.",
@@ -94,35 +76,42 @@
       "follow_up": null
     },
     {
-      "area": "repo_assist_prs",
-      "checked_at": "2026-12-20",
-      "result": "#151 merged. No open Repo Assist PRs before this run; maintainer PRs #154 (gh-aw v1.5.0) and #155 (ci-bench) open.",
-      "follow_up": null
-    },
-    {
-      "area": "dependencies",
-      "checked_at": "2026-12-20",
-      "result": "#150 gh-aw-actions v1.5.0 merged; lock recompile in maintainer PR #154.",
-      "follow_up": null
-    },
-    {
       "area": "tooling",
       "checked_at": "2026-12-20",
       "result": "Live test of PR #154 (#103 step 5): command-mode run updated notes.json checks, jq empty passed, push_repo_memory validation invoked.",
       "follow_up": null
+    },
+    {
+      "area": "repo_assist_prs",
+      "checked_at": "2026-12-21",
+      "result": "#156 open (no review yet); #154 merged; #155 maintainer PR open.",
+      "follow_up": null
+    },
+    {
+      "area": "dependencies",
+      "checked_at": "2026-12-21",
+      "result": "Renovate dashboard #2 has tokio 1.55, libc, gh-aw-actions 1.5.2, node 26 rate-limited; no Repo Assist action needed.",
+      "follow_up": null
+    },
+    {
+      "area": "docs",
+      "checked_at": "2026-12-21",
+      "result": "example.toml parses against Config (passthrough); README points to k8s/config.toml for OAuth. No drift.",
+      "follow_up": null
+    },
+    {
+      "area": "ci",
+      "checked_at": "2026-12-21",
+      "result": "ci.yml: no concurrency, no audit schedule, size check only in Build; repo-assist 55/56 event runs skipped. Reported on #147.",
+      "follow_up": "Workflow edits need #106 allow-workflows."
     }
   ],
   "completed_actions": [],
   "priorities": [
     {
       "task": 2,
-      "item": "#145 ci-failure-triage clippy cell",
-      "note": "Handled by maintainer PR #154; do not open a separate PR."
-    },
-    {
-      "task": 2,
       "item": "#147 CI review: what runs on which PR",
-      "note": "Large investigation; claims of speedup must be measured with ci-bench. Not yet started."
+      "note": "Inventory comment posted 2026-12-21; await maintainer direction before PRs."
     },
     {
       "task": 10,
