@@ -99,6 +99,7 @@ class PrLatency(unittest.TestCase):
         got = report.pr_latency(PR, runs, {1: JOBS, 2: JOBS}, attempts)
         self.assertEqual((got["push_to_green_s"], got["approval_wait_s"], got["green_to_merge_s"]), (185, 0, 3600))
         self.assertEqual((got["open_to_merge_s"], got["ci_runs"], got["runner_s"]), (7385, 2, 380))
+        self.assertEqual(got["green_at"], "2026-01-01T10:03:05Z")
 
     def test_approval_wait_ends_at_the_approved_attempt_not_the_latest(self):
         # action_required 09:00 -> approved 09:20, failed -> rerun 10:00, green 10:03:05
@@ -228,6 +229,123 @@ class FirstParent(unittest.TestCase):
                     "commit": {"message": msg, "committer": {"date": "d-" + sha}}}
         commits = [c("m", ["base", "feat"], "Merge\n\nbody"), c("feat", ["base"], "feat"), c("base", ["x"], "base")]
         self.assertEqual(report.first_parent_moves(commits), [("d-base", "base"), ("d-m", "Merge")])
+
+def body(*updates, head="| Package | Type | Update | Change |"):
+    return "\n".join(["This PR contains the following updates:", "", head, "|---|---|---|---|",
+                      *(f"| [p](https://x) | action | {u} | `1` → `2` |" for u in updates), "", "---", ""])
+
+
+class RenovateUpdateType(unittest.TestCase):
+    def test_the_body_table_wins_and_a_group_counts_as_its_largest_update(self):
+        cases = [(("patch",), "patch"), (("patch", "digest"), "patch"), (("patch", "minor", "patch"), "minor"),
+                 (("minor", "major"), "major"), (("lockFileMaintenance",), "lockfile")]
+        for updates, want in cases:
+            with self.subTest(updates=updates):
+                self.assertEqual(report.update_type("fix(deps): update x (major)" if want == "patch" else "t", body(*updates)),
+                                 (want, "body"))
+
+    def test_a_table_in_the_release_notes_is_not_read(self):
+        self.assertEqual(report.update_type("t", body("patch") + body("major")), ("patch", "body"))
+
+    def test_title_is_the_fallback_when_the_body_has_no_known_update(self):
+        cases = {"chore(deps): update github actions (major)": ("major", "title"),
+                 "chore(deps): update rust:1-bookworm docker digest to 348bbd8": ("digest", "title"),
+                 "chore(deps): lock file maintenance": ("lockfile", "title"),
+                 "chore(deps): update rust crate serde to v1.0.230": ("unknown", "none")}
+        for title, want in cases.items():
+            for text in (None, "", body("surprise"), body("major", head="| Package | Type | Age | Change |")):
+                with self.subTest(title=title, text=text):
+                    self.assertEqual(report.update_type(title, text), want)
+
+
+class RenovateCategory(unittest.TestCase):
+    def test_label_first_then_title(self):
+        cases = [(["renovate", "dependencies", "rust"], "update docker digest", "rust"),
+                 (["renovate", "github-actions", "security"], "t", "github-actions"),
+                 (["renovate"], "chore(deps): update rust:1-bookworm docker digest to 348bbd8", "docker"),
+                 ([], "fix(deps): update rust crate sha2 to 0.11", "rust"),
+                 ([], "chore(deps): update github actions", "github-actions"),
+                 (["renovate"], "chore(deps): update something", "other")]
+        for labels, title, want in cases:
+            with self.subTest(labels=labels, title=title):
+                self.assertEqual(report.update_category(title, labels), want)
+
+
+class MergeKind(unittest.TestCase):
+    def test_only_renovate_itself_is_automerge(self):
+        cases = {"renovate[bot]": "automerge", "someone": "manual", "github-actions[bot]": "manual", "unknown": "unknown"}
+        for login, want in cases.items():
+            with self.subTest(login=login):
+                self.assertEqual(report.merge_kind(login), want)
+
+
+def lock_pr(n, opened, closed, lock=True):
+    t = "2026-01-01T{}:00Z".format
+    return {"number": n, "created_at": t(opened), "closed_at": closed and t(closed), "touches_lock": lock}
+
+
+class CargoLockOverlap(unittest.TestCase):
+    ME = lock_pr(1, "08:00", "12:00")
+    GREEN, MERGED = "2026-01-01T10:00:00Z", "2026-01-01T12:00:00Z"
+
+    def wait(self, *others, me=ME):
+        return report.lock_queue(me, self.GREEN, self.MERGED, [self.ME, *others])
+
+    def test_who_was_open_at_green_and_for_how_long_after(self):
+        cases = [("still open after the merge", lock_pr(2, "09:00", "13:00"), [2], 7200),
+                 ("never closed", lock_pr(2, "09:00", None), [2], 7200),
+                 ("landed during the wait", lock_pr(2, "09:00", "10:30"), [2], 1800),
+                 ("landed before green", lock_pr(2, "09:00", "09:59"), [], 0),
+                 ("closed exactly at green", lock_pr(2, "09:00", "10:00"), [], 0),
+                 ("opened exactly at green", lock_pr(2, "10:00", "10:30"), [2], 1800),
+                 ("opened after green", lock_pr(2, "11:00", "11:30"), [], 1800),
+                 ("opened after the merge", lock_pr(2, "12:30", "13:00"), [], 0),
+                 ("does not touch Cargo.lock", lock_pr(2, "09:00", "13:00", lock=False), [], 0)]
+        for name, other, ahead, seconds in cases:
+            with self.subTest(name):
+                self.assertEqual(self.wait(other), {"lock_open_at_green": ahead, "lock_overlap_s": seconds})
+
+    def test_overlapping_prs_count_once_in_the_time(self):
+        got = self.wait(lock_pr(2, "09:00", "11:00"), lock_pr(3, "09:00", "11:30"))
+        self.assertEqual(got, {"lock_open_at_green": [2, 3], "lock_overlap_s": 5400})
+
+    def test_not_applicable_without_cargo_lock_or_green(self):
+        none = {"lock_open_at_green": None, "lock_overlap_s": None}
+        other = lock_pr(2, "09:00", "13:00")
+        self.assertEqual(self.wait(other, me=dict(self.ME, touches_lock=False)), none)
+        self.assertEqual(report.lock_queue(self.ME, None, self.MERGED, [other]), none)
+
+
+def renovate_row(n, kind, update, wait, category="rust", ahead=None, overlap=None):
+    return {"number": n, "class": "renovate", "merge_kind": kind, "update_type": update, "update_source": "body",
+            "category": category, "green_to_merge_s": wait, "merged_by": "x",
+            "lock_open_at_green": ahead, "lock_overlap_s": overlap}
+
+
+class RenovateSplit(unittest.TestCase):
+    ROWS = [renovate_row(1, "manual", "minor", 7200, ahead=[2], overlap=3600),
+            renovate_row(2, "automerge", "patch", 3600, ahead=[], overlap=0),
+            renovate_row(3, "automerge", "patch", 10800, category="github-actions"),
+            renovate_row(4, "manual", "digest", None, category="docker"),
+            {"number": 5, "class": "human account"}]
+
+    def test_buckets_count_every_pr_and_time_only_those_with_a_green(self):
+        got = report.renovate_split(self.ROWS)
+        self.assertEqual([(b["merge_kind"], b["update_type"], b["prs"], b["waits"]) for b in got],
+                         [("automerge", "patch", 2, [3600, 10800]), ("manual", "minor", 1, [7200]),
+                          ("manual", "digest", 1, [])])
+        self.assertEqual([(b["lock_prs"], b["queued"], b["overlap_s"]) for b in got],
+                         [(1, 0, 0), (1, 1, 3600), (0, 0, 0)])
+        self.assertEqual(got[0]["categories"], "github-actions 1, rust 1")
+
+    def test_the_table_prints_median_and_p90_per_bucket(self):
+        text = "\n".join(report.render_renovate(self.ROWS))
+        self.assertIn("| automerge | patch | 2 | github-actions 1, rust 1 | 2 | 2.0 h | 3.0 h | 0 of 1 | 0 s |", text)
+        self.assertIn("| manual | digest | 1 | docker 1 | 0 | – | – | – | – |", text)
+        self.assertIn("| #1 | manual | minor (body) | rust | 2.0 h | #2 | 60.0 min |", text)
+
+    def test_no_renovate_prs_prints_no_table(self):
+        self.assertNotIn("|", "\n".join(report.render_renovate([{"number": 5, "class": "human account"}])))
 
 
 if __name__ == "__main__":
