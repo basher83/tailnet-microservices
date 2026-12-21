@@ -1,0 +1,43 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "ace435ce9592",
+  "strategy": "manual-commit",
+  "branch": "claude/project-thread-fo1cng",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "scripts/ci-stats/__pycache__/report.cpython-313.pyc",
+    "scripts/ci-stats/__pycache__/test_report.cpython-313.pyc",
+    "scripts/ci-stats/report.py",
+    "scripts/ci-stats/test_report.py"
+  ],
+  "sessions": [
+    {
+      "metadata": "/ac/e435ce9592/0/metadata.json",
+      "transcript": "/ac/e435ce9592/0/full.jsonl",
+      "compact_transcript": "/ac/e435ce9592/0/transcript.jsonl",
+      "content_hash": "/ac/e435ce9592/0/content_hash.txt",
+      "prompt": "/ac/e435ce9592/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 22,
+    "cache_creation_tokens": 178808,
+    "cache_read_tokens": 1459890,
+    "output_tokens": 20355,
+    "api_call_count": 11
+  },
+  "redaction": {
+    "replacements": 25,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 23,
+      "key_context": 2,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}

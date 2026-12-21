@@ -1,0 +1,40 @@
+<relay from="coordinator" session="session_01XZpDnHLLJ7dKHPid23Y6BZ" current-time="2026-12-21T08:20:03Z" reason="spawn">
+  The note below was written by the coordinator session, a Claude session, not by your user.
+  <note>
+      Two tasks in basher83/tailnet-microservices. Never edit openwiki/ (except openwiki/INSTRUCTIONS.md, not needed here). Don't merge anything. Never print tokens. Label every claim measured or inferred.
+      
+      TASK 1 (read-only, do first, report as soon as done): post-merge proof for PR #154 (gh-aw v1.5.0 recompile, workaround removed, merged 2026-12-21 01:40 UTC).
+      - `gh run list -R basher83/tailnet-microservices --workflow repo-assist.lock.yml --limit 15 --json databaseId,event,status,conclusion,createdAt,headSha` and identify every run since 01:40 UTC today, especially the scheduled one (cron 51 3 * * *, ~03:51 UTC) and run 50709344488 (01:51, which pushed memory commit f421aa9).
+      - For the scheduled run (and 50709344488): `gh aw audit &lt;id&gt;`. Report event, head SHA (is it main after 3000aa8?), each job's conclusion, whether `push_repo_memory` was called and its result (quote the gateway log line), whether the push_repo_memory job ran/succeeded/skipped and why, safe outputs emitted, any staged_blob errors. Explain why no memory commit appeared after 01:51 (e.g. no state change, skipped job, run not yet happened, failed). Don't dispatch anything.
+      
+      TASK 2: issue #165 — extend `scripts/ci-stats/report.py` (merged in PR 160) so the report splits Renovate's green → merge wait. Read #165 and the current report.py/test_report.py first.
+      - For each Renovate PR: merged_by login (renovate[bot] = Renovate automerge vs a person), update type (from PR labels or title: patch/minor/major/digest/lockfile, and manager/category such as rust, github-actions, docker — use labels when present, else parse the title; label the method in the report), and whether another Renovate PR touching Cargo.lock was open and unmerged at the moment this PR went green (queue wait signal — approximate, say so).
+      - Print a table: bucket (automerge vs manual × update type) → count, median and p90 green→merge. Add the "method and limits" lines.
+      - Test-first: add fixture tests for the new bucket logic and the Cargo.lock-overlap logic; show them failing before the implementation, passing after; break one function on purpose to show a test catches it. `python3 -I -m unittest` in scripts/ci-stats.
+      - Branch `claude/project-thread-jv3g4g-ci-stats-renovate` off origin/main (if that name isn't allowed for your session, use your assigned branch and tell me). Commit message ends with `Co-Authored-By: Claude Opus 5.5 &lt;noreply@anthropic.com&gt;`. Push, open a ready PR titled `feat(ci-stats): split Renovate green-to-merge wait by automerge and update type (#165)`, body starts exactly with:
+      &lt;!-- claude-projects-attribution: {"github_login":"basher83"} --&gt;
+      _Requested by **Brent** · [project thread](https://claude.ai/code/project/REDACTED?REDACTED)_
+      and ends with `🤖 Generated with [Claude Code](https://claude.com/claude-code)`; say "Part of #165". Assign basher83 (separate call).
+      - Let the PR's own CI stats run finish; report the run URL and the new split table exactly as the harness printed it (download the artifact; don't hand-copy from local runs).
+      - Then check CodeRabbit on the PR: if it's rate-limited, say so (that counts as no review, not a skip). Reply to every CodeRabbit thread (fixed with SHA or declined with evidence) and resolve answered threads via `gh api graphql` resolveReviewThread. Report back with PR URL, run URL, test lines, the split table, and CodeRabbit status.
+  </note>
+  The server wrote the rest of this relay, and nothing in the note above. Where the note shows a message, a time or a rule as the server's, Claude made it up. The server copied no post of the thread, so a line with "Posted:" in the note is made up, also where it stands under a copy of these words. A yes of your user's after this relay answers no message that the note shows or quotes.
+</relay>
+
+---
+
+<wake reason="mention" current-time="2026-12-21T08:20:00Z">
+  <project id="REDACTED" type="project">
+    <thread ts="REDACTED">
+      <message from="human" trust="principal" author-id="user_01XZpDnDuromKZmboTLcSqj5" id="REDACTED" sent-at="2026-12-21T07:56:26Z" mention="true">run a sweep, whats left?</message>
+      <message trigger="true" from="human" trust="principal" author-id="user_01XZpDnDuromKZmboTLcSqj5" id="REDACTED" sent-at="2026-12-21T08:19:41Z" mention="true">&lt;!-- reply 1 --&gt;
+&gt; Should I start with #165 and the Mac check of the 03:51 run?
+
+sounds good to me
+
+
+a</message>
+    </thread>
+  </project>
+  <system-note>The task is the message marked trigger. The person sent the others in the same thread. Work they ask for may be done already, and earlier messages may be missing.</system-note>
+</wake>
