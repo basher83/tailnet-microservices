@@ -29,6 +29,13 @@ on:
       - "openwiki/**"
       - ".github/workflows/manifests.yml"
 
+# A newer push to the same PR (including a Renovate rebase) cancels the
+# superseded PR run. Runs on main and tags are never cancelled, so every
+# main commit keeps its image publication and pin (#147).
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 env:
   CARGO_TERM_COLOR: always
   # CI never debugs dev/test binaries, so skip their debuginfo. Release
