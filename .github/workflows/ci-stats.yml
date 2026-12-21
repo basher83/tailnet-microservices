@@ -1,0 +1,42 @@
+name: CI stats
+
+# Reports where PR merge time and CI time go. See scripts/ci-stats/report.py.
+on:
+  workflow_dispatch:
+    inputs:
+      days:
+        description: Days to look back
+        default: "14"
+  pull_request:
+    paths:
+      - "scripts/ci-stats/**"
+      - ".github/workflows/ci-stats.yml"
+
+permissions:
+  contents: read
+  actions: read
+  pull-requests: read
+
+jobs:
+  report:
+    name: Report
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s scripts/ci-stats -v
+      - name: Build report
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          DAYS: ${{ inputs.days || '14' }}
+        run: |
+          mkdir -p report
+          python3 scripts/ci-stats/report.py --repo "$GITHUB_REPOSITORY" --days "$DAYS" --out report/ci-stats.md --json report/ci-stats.json
+          cat report/ci-stats.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ci-stats
+          path: report/
+          retention-days: 30
