@@ -1,9 +1,15 @@
 """Tests for the pure computation in report.py. No network."""
 import contextlib
+import faulthandler
 import io
+import sys
 import unittest
 
 import report
+
+# Ends the whole run, printing every thread's stack, if a test hangs or a fake pages forever.
+# Each suite finishes in about a second; this holds under unittest and pytest alike, with no plugin.
+faulthandler.dump_traceback_later(15, exit=True, file=sys.__stderr__)
 
 
 def job(name, created, started, completed, attempt=1, conclusion="success"):
@@ -189,17 +195,35 @@ class PrLatency(unittest.TestCase):
                 self.assertIsNone(got["green_to_merge_s"])
 
 
-class CappedGitHub(report.GitHub):
-    """Claims more runs in every slice than GitHub will return."""
+class FakeGitHub(report.GitHub):
+    """A GitHub client served from memory that fails a test instead of paging forever.
+
+    A fake whose pages never end made a local run take 21 GiB in 22 seconds, so every fake
+    that overrides get() counts its calls and stops at CALL_LIMIT.
+    """
+    CALL_LIMIT = 200
+
+    def __init__(self):
+        super().__init__("o/r", "unused")
 
     def get(self, path, **params):
+        self.calls += 1
+        if self.calls > self.CALL_LIMIT:
+            raise AssertionError(f"fake GitHub called more than {self.CALL_LIMIT} times; is a pager looping?")
+        return self.serve(path, **params)
+
+
+class CappedGitHub(FakeGitHub):
+    """Claims more runs in every slice than GitHub will return."""
+
+    def serve(self, path, **params):
         first = (params.get("page", 1) - 1) * 100
         return {"total_count": 1500, "workflow_runs": [{"id": i} for i in range(first, min(first + 100, 1000))]}
 
 
 class ResultCap(unittest.TestCase):
     def test_capped_slice_warns_instead_of_dropping_runs_silently(self):
-        gh = CappedGitHub("o/r", "unused")
+        gh = CappedGitHub()
         start = report.ts("2026-01-01T10:00:00Z")
         with contextlib.redirect_stderr(io.StringIO()) as err:
             found = gh.runs("actions/runs", start, start + report.timedelta(seconds=1))
@@ -210,6 +234,42 @@ class ResultCap(unittest.TestCase):
     def test_warning_reaches_the_report(self):
         data = {"since": "a", "until": "b", "days": 1, "prs": [], "ci_runs": [], "run_counts": [], "api_calls": 0}
         self.assertIn("runs missing here", report.render({**data, "warnings": ["runs missing here"]}, "o/r"))
+
+
+class SamePageGitHub(FakeGitHub):
+    """Ignores the page parameter and serves the same full page every time."""
+
+    def serve(self, path, **params):
+        return [{"id": i} for i in range(100)]
+
+
+class EndlessGitHub(FakeGitHub):
+    """Serves a new full page for every page number, forever."""
+
+    def serve(self, path, **params):
+        first = (params["page"] - 1) * 100
+        return [{"id": i} for i in range(first, first + 100)]
+
+
+class Pager(unittest.TestCase):
+    def test_a_repeated_page_ends_the_listing_with_a_warning(self):
+        gh = SamePageGitHub()
+        with contextlib.redirect_stderr(io.StringIO()):
+            got = list(gh.pages("pulls"))
+        self.assertEqual((len(got), gh.calls, len(gh.warnings)), (100, 2, 1))
+        self.assertIn("repeated page 1", gh.warnings[0])
+
+    def test_a_listing_that_never_ends_stops_at_the_page_cap_with_a_warning(self):
+        gh = EndlessGitHub()
+        with contextlib.redirect_stderr(io.StringIO()):
+            got = list(gh.pages("pulls"))
+        self.assertEqual((len(got), gh.calls, len(gh.warnings)), (report.MAX_PAGES * 100, report.MAX_PAGES, 1))
+        self.assertIn(f"{report.MAX_PAGES} pages", gh.warnings[0])
+
+    def test_a_short_page_ends_the_listing_without_a_warning(self):
+        gh = CappedGitHub()
+        got = list(gh.pages("actions/runs", "workflow_runs"))
+        self.assertEqual((len(got), gh.calls, gh.warnings), (1000, 11, []))
 
 
 class RunMatching(unittest.TestCase):

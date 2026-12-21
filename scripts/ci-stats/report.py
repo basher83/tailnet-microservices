@@ -30,6 +30,7 @@ CI_WORKFLOW = "ci.yml"
 RENOVATE = "renovate[bot]"
 PIN_PREFIX = "deploy: pin image"  # commit message written by scripts/push-image-pin.sh
 SEARCH_CAP = 1000  # GitHub returns at most this many runs for one filtered query
+MAX_PAGES = 100  # 10,000 items: far above any listing this report needs, far below exhausting memory
 CLASSES = ["renovate", "repo-assist", "other bot", "human account"]
 LOCKFILE = "Cargo.lock"
 # Renovate's update types, largest first: a grouped PR counts as its largest update.
@@ -317,14 +318,23 @@ class GitHub:
             time.sleep(2 ** attempt)
 
     def pages(self, path, key=None, **params):
-        page = 1
-        while True:
+        """Every item of a paged listing. Stops, with a warning, on a repeated page or at MAX_PAGES."""
+        previous = None
+        for page in range(1, MAX_PAGES + 1):
             body = self.get(path, per_page=100, page=page, **params)
             items = body[key] if key else body
+            if items and items == previous:
+                self.warn(f"GitHub repeated page {page - 1} of {path} as page {page}; the listing stops there.")
+                return
             yield from items
             if len(items) < 100:
                 return
-            page += 1
+            previous = items
+        self.warn(f"{path} filled all {MAX_PAGES} pages; the listing stops there and may be incomplete.")
+
+    def warn(self, message):
+        self.warnings.append(message)
+        print(f"warning: {message}", file=sys.stderr)
 
     def runs(self, path, start, end):
         """Every run created in [start, end], splitting the range when it exceeds the result cap."""
@@ -335,9 +345,8 @@ class GitHub:
             found = self.runs(path, start, mid) + self.runs(path, mid, end)
         else:
             if total > SEARCH_CAP:
-                self.warnings.append(f"GitHub returns only {SEARCH_CAP} of the {total} runs created in {span} ({path}); "
-                                     "counts and timings for that span are incomplete.")
-                print(f"warning: {self.warnings[-1]}", file=sys.stderr)
+                self.warn(f"GitHub returns only {SEARCH_CAP} of the {total} runs created in {span} ({path}); "
+                          "counts and timings for that span are incomplete.")
             found = list(islice(self.pages(path, "workflow_runs", created=span), SEARCH_CAP))
         return list({r["id"]: r for r in found}.values())
 

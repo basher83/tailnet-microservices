@@ -1,4 +1,5 @@
 """Fixed-case tests for report.py. Run: python3 -m unittest discover -s scripts/ci-bench"""
+import faulthandler
 import json
 import sys
 import tempfile
@@ -7,6 +8,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import report  # noqa: E402
+
+# Ends the whole run, printing every thread's stack, if a test hangs or a fake pages forever.
+# Each suite finishes in about a second; this holds under unittest and pytest alike, with no plugin.
+faulthandler.dump_traceback_later(15, exit=True, file=sys.__stderr__)
 
 
 def row(phase, variant, rep, compile_s=40.0, test_s=60.0, target_mb=1000, cache_mb=900, exit_code=0, cache_hit=None):
