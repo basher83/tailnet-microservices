@@ -30,11 +30,11 @@ on:
       - ".github/workflows/manifests.yml"
 
 # A newer push to the same PR (including a Renovate rebase) cancels the
-# superseded PR run. Main and tag runs are grouped by commit and never
-# cancelled in progress, so every main commit keeps its image publication
-# and pin. A main push and a tag on the same commit queue, not cancel (#147).
+# superseded PR run. Every main and tag run gets its own group (run_id), so
+# none is ever cancelled or replaced while pending: each main commit keeps
+# its image publication and pin (#147).
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.sha }}
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
