@@ -12,6 +12,7 @@ import argparse
 import json
 import math
 import os
+import re
 import statistics
 import subprocess
 import sys
@@ -30,6 +31,10 @@ RENOVATE = "renovate[bot]"
 PIN_PREFIX = "deploy: pin image"  # commit message written by scripts/push-image-pin.sh
 SEARCH_CAP = 1000  # GitHub returns at most this many runs for one filtered query
 CLASSES = ["renovate", "repo-assist", "other bot", "human account"]
+LOCKFILE = "Cargo.lock"
+# Renovate's update types, largest first: a grouped PR counts as its largest update.
+UPDATE_TYPES = ["major", "replacement", "minor", "patch", "rollback", "pin", "digest", "lockfile", "unknown"]
+UPDATE_ALIASES = {"pinDigest": "pin", "lockFileMaintenance": "lockfile"}
 
 
 # --- pure computation -------------------------------------------------------
@@ -115,6 +120,16 @@ def runs_for_pr(pr, runs):
                    and pr["created_at"] <= r["created_at"] <= pr["merged_at"]), key=lambda r: r["created_at"])
 
 
+def covered(spans):
+    """Seconds covered by the (start, end) spans; where they overlap counts once."""
+    total, reached = 0, ""
+    for start, end in sorted(spans):
+        start = max(start, reached)
+        if end > start:
+            total, reached = total + secs(start, end), end
+    return total
+
+
 def approval_wait(runs, attempts, until):
     """Seconds, up to `until`, in which any of these runs waited for approval.
 
@@ -126,12 +141,7 @@ def approval_wait(runs, attempts, until):
         tries = attempts[r["id"]]
         spans += [(a["run_started_at"], min(b["run_started_at"], until)) for a, b in zip(tries, tries[1:])
                   if a["conclusion"] == "action_required"]
-    total, reached = 0, ""
-    for start, end in sorted(spans):
-        start = max(start, reached)
-        if end > start:
-            total, reached = total + secs(start, end), end
-    return total
+    return covered(spans)
 
 
 def pr_latency(pr, runs, jobs, attempts):
@@ -139,25 +149,122 @@ def pr_latency(pr, runs, jobs, attempts):
     out = {"open_to_merge_s": secs(pr["created_at"], pr["merged_at"]), "ci_runs": len(runs),
            "runner_s": sum(runner_seconds(jobs[r["id"]]) for r in runs),
            "approval_wait_s": approval_wait(runs, attempts, pr["merged_at"]) if runs else None,
-           "push_to_green_s": None, "green_to_merge_s": None}
+           "push_to_green_s": None, "green_to_merge_s": None,
+           "first_green_at": None, "first_green_to_merge_s": None}
+
+    def greens(runs):
+        # One passing attempt of any run makes the head green; later failures don't undo it.
+        found = []
+        for r in runs:
+            for a in attempts[r["id"]]:
+                done = [j["completed_at"] for j in ran(jobs[r["id"]]) if j["run_attempt"] == a["run_attempt"]]
+                if a["conclusion"] == "success" and done:
+                    found.append(max(done))
+        return found
+
+    # Any head counts here, so this can be set when the final head never went green.
+    first = min((g for g in greens(runs) if g <= pr["merged_at"]), default=None)
+    if first:
+        out.update(first_green_at=first, first_green_to_merge_s=secs(first, pr["merged_at"]))
     final = [r for r in runs if r["head_sha"] == pr["head"]["sha"]]
     if not final:
         return {**out, "state": "no CI run on final head"}
-    # One passing attempt of any run makes the head green; later failures don't undo it.
-    greens = []
-    for r in final:
-        for a in attempts[r["id"]]:
-            done = [j["completed_at"] for j in ran(jobs[r["id"]]) if j["run_attempt"] == a["run_attempt"]]
-            if a["conclusion"] == "success" and done:
-                greens.append(max(done))
-    if not greens:
+    if not greens(final):
         return {**out, "state": "final head not green"}
-    green = min(greens)
+    green = min(greens(final))
     if green > pr["merged_at"]:
         return {**out, "state": "merged before green"}
     return {**out, "state": "green then merged",
             "push_to_green_s": secs(final[0]["created_at"], green),
             "green_to_merge_s": secs(green, pr["merged_at"])}
+
+
+def update_type(title, body):
+    """(type, where it was read) for a Renovate PR.
+
+    Renovate's labels carry no update type and most titles don't either, so the
+    "Update" column of the table that opens the PR body comes first.
+    """
+    column = None
+    found = set()
+    for line in (body or "").splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if column is None:
+            if line.startswith("|") and "Update" in cells:
+                column = cells.index("Update")
+        elif not line.startswith("|"):
+            break  # later tables belong to release notes
+        elif len(cells) > column:
+            found.add(UPDATE_ALIASES.get(cells[column], cells[column]))
+    known = [t for t in UPDATE_TYPES[:-1] if t in found]
+    if known:
+        return known[0], "body"
+    for pattern, name in ((r"\(major\)", "major"), (r"\block file maintenance\b", "lockfile"),
+                          (r"\bdigest\b", "digest"), (r"\bpin\b", "pin")):
+        if re.search(pattern, title, re.I):
+            return name, "title"
+    return "unknown", "none"
+
+
+def update_category(title, labels):
+    for name in ("rust", "github-actions", "docker"):
+        if name in labels:
+            return name
+    # Docker first: the "rust" image is a Docker update.
+    for pattern, name in ((r"\bdocker\b", "docker"), (r"\brust\b", "rust"), (r"\bactions?\b", "github-actions")):
+        if re.search(pattern, title, re.I):
+            return name
+    return "other"
+
+
+def merge_kind(login):
+    if login == "unknown":
+        return "unknown"
+    return "automerge" if login == RENOVATE else "manual"
+
+
+def lock_queue(me, green, merged, prs):
+    """Other PRs touching Cargo.lock that were open while `me` waited to merge.
+
+    None when `me` has no green time or doesn't touch Cargo.lock, so can't be in that queue.
+    """
+    if not green or not me["touches_lock"]:
+        return {"lock_open_at_first_green": None, "lock_overlap_s": None}
+    others = [(p["number"], p["created_at"], p["closed_at"] or merged) for p in prs
+              if p["touches_lock"] and p["number"] != me["number"]]
+    return {"lock_open_at_first_green": sorted(n for n, opened, closed in others if opened <= green < closed),
+            "lock_overlap_s": covered([(max(opened, green), min(closed, merged)) for _, opened, closed in others])}
+
+
+def renovate_fields(pr, merger, latency, prs):
+    """The split's columns for one merged Renovate PR; `prs` from lock_candidates.
+
+    The queue is measured from the first green: each PR that lands ahead makes
+    Renovate rebase this one, which would restart a wait counted from the last.
+    """
+    update, source = update_type(pr["title"], pr["body"])
+    me = next(p for p in prs if p["number"] == pr["number"])
+    return {"merge_kind": merge_kind(merger), "update_type": update, "update_source": source,
+            "category": update_category(pr["title"], [x["name"] for x in pr["labels"]]),
+            **lock_queue(me, latency["first_green_at"], pr["merged_at"], prs)}
+
+
+def renovate_split(rows):
+    """Renovate PRs grouped by who merged them and by update type."""
+    out = []
+    for kind in ("automerge", "manual", "unknown"):
+        for update in UPDATE_TYPES:
+            g = [r for r in rows if r["class"] == "renovate" and (r["merge_kind"], r["update_type"]) == (kind, update)]
+            if not g:
+                continue
+            lock = [r for r in g if r["lock_open_at_first_green"] is not None]
+            out.append({"merge_kind": kind, "update_type": update, "prs": len(g),
+                        "categories": ", ".join(f"{k} {v}" for k, v in sorted(Counter(r["category"] for r in g).items())),
+                        "waits": present(g, "first_green_to_merge_s"),
+                        "final_waits": present(g, "green_to_merge_s"), "lock_prs": len(lock),
+                        "queued": sum(bool(r["lock_open_at_first_green"]) for r in lock),
+                        "overlap_s": sum(r["lock_overlap_s"] for r in lock)})
+    return out
 
 
 def churn(runs, force_pushes, main_moves):
@@ -242,6 +349,24 @@ def token():
     return tok
 
 
+def lock_candidates(gh, merged, pool):
+    """Every PR into main that could have been open while one of the `merged` Renovate PRs was."""
+    if not merged:
+        return []
+    start = min(p["created_at"] for p in merged)
+    # Keyed by number: a PR updated during the listing can appear twice, or be missed.
+    found = {p["number"]: p for p in merged}
+    for pr in gh.pages("pulls", state="all", base="main", sort="updated", direction="desc"):
+        if pr["updated_at"] < start:
+            break
+        found[pr["number"]] = pr
+    # An open PR can have sat untouched since before `start`.
+    found.update((pr["number"], pr) for pr in gh.pages("pulls", state="open", base="main"))
+    files = pool.map(lambda n: list(gh.pages(f"pulls/{n}/files")), found)
+    return [{"number": n, "created_at": pr["created_at"], "closed_at": pr["closed_at"],
+             "touches_lock": any(f["filename"] == LOCKFILE for f in fs)} for (n, pr), fs in zip(found.items(), files)]
+
+
 def collect(gh, days, now):
     since = now - timedelta(days=days)
     since_s, until_s = (f"{t:%Y-%m-%dT%H:%M:%SZ}" for t in (since, now))
@@ -268,6 +393,7 @@ def collect(gh, days, now):
         attempts = fetch(needed, lambda i: [gh.get(f"actions/runs/{i}/attempts/{n}")
                                             for n in range(1, ci[i]["run_attempt"])] + [ci[i]])
         timelines = fetch(pr_runs, lambda n: list(gh.pages(f"issues/{n}/timeline")))
+        candidates = lock_candidates(gh, [p for p in prs if p["user"]["login"] == RENOVATE], pool)
     commits = list(gh.pages("commits", sha="main", since=f"{start:%Y-%m-%dT%H:%M:%SZ}"))
     moves = first_parent_moves(commits)
 
@@ -278,13 +404,15 @@ def collect(gh, days, now):
         pushes = {e["commit_id"]: e["actor"]["login"] for e in events
                   if e["event"] == "head_ref_force_pushed" and e.get("actor")}
         merger = next((e["actor"]["login"] for e in events if e["event"] == "merged" and e.get("actor")), "unknown")
+        latency = pr_latency(pr, runs, jobs, attempts)
+        split = renovate_fields(pr, merger, latency, candidates) if pr["user"]["login"] == RENOVATE else {}
         rows.append({
             "number": n, "branch": pr["head"]["ref"], "class": author_class(pr["user"]["login"], pr["head"]["ref"]),
             "created_at": pr["created_at"], "merged_at": pr["merged_at"], "merged_by": merger,
             "automerged": merger.endswith("[bot]"),
             "head_shas": len({r["head_sha"] for r in runs} | set(pushes) | {pr["head"]["sha"]}),
             "ci_run_ids": [r["id"] for r in runs],
-            **pr_latency(pr, runs, jobs, attempts), **churn(runs, pushes, moves)})
+            **latency, **split, **churn(runs, pushes, moves)})
 
     ci_rows = [{"id": r["id"], "event": r["event"], "branch": r["head_branch"], "created_at": r["created_at"],
                 "conclusion": r["conclusion"],
@@ -319,6 +447,29 @@ def present(rows, key):
     return [r[key] for r in rows if r[key] is not None]
 
 
+def render_renovate(rows):
+    out = ["## Renovate green → merge, by who merged and update type", ""]
+    split = renovate_split(rows)
+    if not split:
+        return out + ["No Renovate PRs merged in this window.", ""]
+    out += ["The wait runs from the first green CI run on any head, so a rebase doesn't restart it. "
+            "Check the PR counts before comparing buckets: below 10, p90 is the maximum.", ""]
+    out += table(["Merged by", "Update type", "PRs", "Categories", "With green CI", "First green → merge median", "p90",
+                  "Final green → merge median", f"Another {LOCKFILE} PR open at first green", "Wait overlapping one, total"],
+                 [[b["merge_kind"], b["update_type"], b["prs"], b["categories"], len(b["waits"]),
+                   dur(median(b["waits"])), dur(p90(b["waits"])), dur(median(b["final_waits"])),
+                   f"{b['queued']} of {b['lock_prs']}" if b["lock_prs"] else "–",
+                   dur(b["overlap_s"] if b["lock_prs"] else None)] for b in split])
+    out += table(["PR", "Merged by", "Update type (read from)", "Category", "First green → merge", "Final green → merge",
+                  f"{LOCKFILE} PRs open at first green", "Wait overlapping one"],
+                 [[f"#{r['number']}", r["merge_kind"], f"{r['update_type']} ({r['update_source']})", r["category"],
+                   dur(r["first_green_to_merge_s"]), dur(r["green_to_merge_s"]),
+                   "–" if r["lock_open_at_first_green"] is None
+                   else ", ".join(f"#{n}" for n in r["lock_open_at_first_green"]) or "none",
+                   dur(r["lock_overlap_s"])] for r in rows if r["class"] == "renovate"])
+    return out
+
+
 METHOD = """\
 - **Window**: PRs by merge time, runs by creation time. CI means `ci.yml`. The median averages the middle pair; p90 is nearest-rank, so with fewer than 10 samples it is the maximum.
 - **Author class**: from the PR author and branch prefix. "Human account" includes PRs that agents open with a person's login. **Automerged** means the merge event's actor is a bot.
@@ -327,6 +478,11 @@ METHOD = """\
 - **Push to green**: from the creation of the final head's first CI run, which stands in for the push, to the end of its first passing attempt in any run. It includes any approval wait on that head. A later failure on the same head doesn't undo green.
 - **Approval wait**: from an `action_required` attempt to the attempt that followed it, across CI runs on every head of the PR, stopping at the merge. Overlapping waits count once. It is waiting for a person, not for CI, and is not a subset of push to green. A run nobody approved adds nothing, so this can read low.
 - **Green to merge**: from the end of that passing attempt to the merge. The API can't say why: not looking, reviewing, waiting for another PR and waiting for Renovate's next pass look the same.
+- **Renovate split, merged by**: "automerge" means the merge event's actor is `renovate[bot]`. "Manual" is any other account, which includes an agent using a person's login. It says who merged, not whether Renovate's rules would have allowed automerge.
+- **Renovate split, update type**: from the "Update" column of the table in the PR body, because the labels carry no update type. The title is the fallback, and "unknown" means neither had it. A grouped PR counts as its largest update. These are Renovate's names: a `0.x` minor, such as `0.10` to `0.11`, can break callers under Cargo's rules.
+- **Renovate split, category**: from the PR's labels, else from its title.
+- **Renovate split, first green and final green**: first green is the earliest passing CI run on any head of the PR before the merge, even if the merged head never went green. Final green is the one on the merged head, as in the author table. When another PR lands and Renovate rebases this one, final green restarts and first green doesn't. First green to merge therefore includes the CI reruns after each rebase, and any later red run.
+- **Cargo.lock overlap (approximate)**: other PRs into main, by any author, that touch `Cargo.lock` too. One column lists those open at this PR's first green. "Wait overlapping one" is the part of first green to merge during which at least one was open, including any opened later. It shows that they were open together, not that one blocked the other, so it can overstate queueing: two PRs waiting together each count the other. Files are read from each PR's final state, and a PR that was closed and reopened counts as open throughout.
 - **PRs with no green time**: path-filtered PRs run no CI; others merged red or before CI finished. They count in open to merge, and in approval wait if CI ran.
 - **Runner time**: started to completed, summed over all jobs and attempts, not rounded up as billing does.
 - **Job timing**: successful runs whose jobs all ran in the latest attempt. Runner queue is job creation to start. Start offset is attempt start to job start, so it includes `needs`. Neither includes approval wait.
@@ -354,6 +510,8 @@ def render(d, repo):
                   "Approval wait", "Green → merge", "Runner time, total"], rows)
     out += ["PRs by final CI state: " + (", ".join(f"{k} {v}" for k, v in Counter(p["state"] for p in prs).most_common())
                                          or "none") + ".", ""]
+
+    out += render_renovate(prs)
 
     out += ["## CI jobs", ""]
     for event in ("pull_request", "push"):

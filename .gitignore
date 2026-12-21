@@ -44,3 +44,6 @@ TASK.md
 
 # Harness run artifacts (local evidence, never committed)
 /artifacts/
+
+# Python bytecode
+__pycache__/
