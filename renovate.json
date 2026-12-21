@@ -4,6 +4,7 @@
     "local>basher83/renovate-config",
     "local>basher83/renovate-config//presets/rust.json"
   ],
+  "rebaseWhen": "conflicted",
   "packageRules": [
     {
       "description": "CI's Update K8s Tag job owns the proxy image tag; Renovate must not pin or update it",
