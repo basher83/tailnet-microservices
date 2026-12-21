@@ -47,12 +47,23 @@ def load(results_dir):
     return rows
 
 
+def usable(r):
+    """A job feeds verdicts only if its tests passed and its cache state matches its phase."""
+    return r["exit_code"] == 0 and bool(r["cache_hit"]) == (r["phase"] == "warm")
+
+
 def values(rows, phase, variant, key):
-    return [r[key] for r in rows if r["phase"] == phase and r["variant"] == variant and r.get(key) is not None]
+    return [r[key] for r in rows
+            if r["phase"] == phase and r["variant"] == variant and usable(r) and r.get(key) is not None]
 
 
 def fmt(v, unit):
     return f"{v:.0f} {unit}" if unit == "MB" else f"{v:.2f} {unit}"
+
+
+def pct(v):
+    """Signed percentage with one decimal, never '-0.0%'."""
+    return f"{v if round(v, 1) else 0.0:+.1f}%"
 
 
 # A change smaller than this, with the whole 95% interval inside it, counts as "no meaningful change".
@@ -73,6 +84,7 @@ def bootstrap_ci(base, cand, seed=113):
 
 
 MIN_REPS_FOR_PROOF = 5
+ZERO_BASELINE = "not measurable (baseline has zero values)"
 
 
 def verdict(lo, hi, n):
@@ -93,12 +105,16 @@ def summarize(rows):
         base, cand = values(rows, phase, "baseline", key), values(rows, phase, "candidate", key)
         if not base or not cand:
             continue
-        mb, mc = statistics.median(base), statistics.median(cand)
-        change = (mc - mb) / mb * 100 if mb else 0.0
-        lo, hi = bootstrap_ci(base, cand)
-        out.append(dict(label=label, unit=unit, n=(len(base), len(cand)), base=mb, cand=mc,
-                        base_range=(min(base), max(base)), cand_range=(min(cand), max(cand)),
-                        change=change, ci=(lo, hi), verdict=verdict(lo, hi, min(len(base), len(cand)))))
+        s = dict(label=label, unit=unit, n=(len(base), len(cand)), base=statistics.median(base),
+                 cand=statistics.median(cand), base_range=(min(base), max(base)), cand_range=(min(cand), max(cand)))
+        # A % change from zero is undefined; a zero must not read as proof of no change.
+        if min(base) <= 0:
+            s.update(change=None, ci=None, verdict=ZERO_BASELINE)
+        else:
+            lo, hi = bootstrap_ci(base, cand)
+            s.update(change=(s["cand"] - s["base"]) / s["base"] * 100, ci=(lo, hi),
+                     verdict=verdict(lo, hi, min(len(base), len(cand))))
+        out.append(s)
     return out
 
 
@@ -118,6 +134,10 @@ def sanity(rows, planned_reps):
     checks.append((not any(r["cache_hit"] for r in cold), "no cold job restored a cache"))
     checks.append((all(r["compile_s"] is not None for r in rows), "cargo compile time parsed from every job"))
     return checks
+
+
+def charted(summary):
+    return [s for s in summary if s["change"] is not None]
 
 
 def mermaid(summary):
@@ -167,7 +187,7 @@ def svg(summary, theme, title):
         x0, x1 = sorted((zero, x(s["change"])))
         o.append(f'<rect x="{x0:.1f}" y="{y}" width="{max(x1 - x0, 2):.1f}" height="{bh}" rx="4" fill="{c["bar"]}"/>')
         # Label right of the bar's outer end or the zero line, clear of the category labels.
-        o.append(f'<text x="{max(x1, zero) + 6:.1f}" y="{y + 15}" font-size="11" fill="{c["t1"]}">{s["change"]:+.1f}%</text>')
+        o.append(f'<text x="{max(x1, zero) + 6:.1f}" y="{y + 15}" font-size="11" fill="{c["t1"]}">{pct(s["change"])}</text>')
     o.append(f'<line x1="{zero:.1f}" y1="{top - 8}" x2="{zero:.1f}" y2="{top + row_h * len(summary)}" stroke="{c["t2"]}"/>')
     o.append("</svg>")
     return "\n".join(o) + "\n"
@@ -188,28 +208,36 @@ def main():
     checks = sanity(rows, planned_reps)
     if not summary:
         checks.append((False, "no metric has results for both variants"))
+    zero = [s["label"] for s in summary if s["verdict"] == ZERO_BASELINE]
+    checks.append((not zero, "every baseline metric is above zero" + (f"; zero in: {', '.join(zero)}" if zero else "")))
     ok = all(c for c, _ in checks)
+    chart = charted(summary)
 
-    lines = [
-        "## CI bench: candidate vs baseline",
-        "",
+    lines = ["## CI bench: candidate vs baseline", ""]
+    if not ok:
+        # The PR comment posts before the run fails, so say so above the table.
+        lines += ["> [!WARNING]", "> Sanity checks failed; do not trust these verdicts. See the checks below.", ""]
+    lines += [
         f"- **Baseline:** `{env.get('baseline', '?')}`",
         f"- **Candidate:** `{env.get('candidate', '?')}`",
         f"- **Reps:** {reps} per variant. Each rep is a cold job (empty rust-cache, saved at the end) "
-        "then a warm job restoring that exact cache, both running the CI Test job's `mise run test` on `ubuntu-latest`.",
+        "then a warm job restoring that exact cache, both running the CI Test job's `mise run test` on `ubuntu-latest`. "
+        "Failed jobs and jobs whose cache state does not match their phase are left out of the verdicts.",
         f"- **Run:** {run_url} (attempt {rows[0]['attempt']}). Raw per-job JSON and light/dark SVG charts are in the `ci-bench-report` artifact.",
         "",
         "| Metric | Baseline median (range) | Candidate median (range) | Change | 95% CI | Verdict |",
         "| --- | --- | --- | --- | --- | --- |",
     ]
     for s in summary:
+        change = f"**{pct(s['change'])}**" if s["change"] is not None else "n/a"
+        ci = f"{pct(s['ci'][0])} to {pct(s['ci'][1])}" if s["ci"] else "n/a"
         lines.append(
             f"| {s['label']} | {fmt(s['base'], s['unit'])} ({fmt(s['base_range'][0], s['unit'])}–{fmt(s['base_range'][1], s['unit'])}) "
             f"| {fmt(s['cand'], s['unit'])} ({fmt(s['cand_range'][0], s['unit'])}–{fmt(s['cand_range'][1], s['unit'])}) "
-            f"| **{s['change']:+.1f}%** | {s['ci'][0]:+.1f}% to {s['ci'][1]:+.1f}% | {s['verdict']} |"
+            f"| {change} | {ci} | {s['verdict']} |"
         )
-    if summary:
-        lines += ["", mermaid(summary)]
+    if chart:
+        lines += ["", mermaid(chart)]
     lines += ["", "### Sanity checks", ""]
     lines += [f"- {'✅' if c else '❌'} {msg}" for c, msg in checks]
     lines += [
@@ -218,16 +246,18 @@ def main():
         "restored cache content = uncompressed `target/` plus cargo registry and git dirs after rust-cache restore. "
         f"95% CI = bootstrap interval ({BOOTSTRAP_RESAMPLES} resamples) for the % change in median. "
         "A verdict is \"proven\" only when the whole interval is below 0, above 0, "
-        f"or inside ±{EQUIVALENCE_PCT:.0f}%; otherwise, or with fewer than {MIN_REPS_FOR_PROOF} reps per variant, it is inconclusive and needs more reps.",
+        f"or inside ±{EQUIVALENCE_PCT:.0f}%; otherwise, or with fewer than {MIN_REPS_FOR_PROOF} reps per variant, it is inconclusive and needs more reps. "
+        "Each verdict is judged alone: with no real change, each timing metric reads \"proven\" about 3–4% of the time, "
+        "so expect a spurious one in roughly one run in seven, and more often if a run is repeated until something is proven.",
         "",
         "<!-- ci-bench-report -->",
     ]
     (out / "summary.md").write_text("\n".join(lines) + "\n")
     (out / "results.json").write_text(json.dumps(rows, indent=1) + "\n")
     title = f"{env.get('candidate', 'candidate')} vs {env.get('baseline', 'baseline')}"
-    if summary:
+    if chart:
         for theme in THEMES:
-            (out / f"chart-{theme}.svg").write_text(svg(summary, theme, title))
+            (out / f"chart-{theme}.svg").write_text(svg(chart, theme, title))
     return 0 if ok else 1
 
 
