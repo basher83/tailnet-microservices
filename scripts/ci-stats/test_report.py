@@ -206,7 +206,7 @@ class PrLatency(unittest.TestCase):
 class FakeGitHub(report.GitHub):
     """A GitHub client served from memory. Fakes that serve get() subclass this, so a
     pager that never ends fails the test at CALL_LIMIT instead of growing until it is killed."""
-    CALL_LIMIT = 200
+    CALL_LIMIT = report.MAX_PAGES + 100  # above the real cap, so a test past it means the pager loops
 
     def __init__(self):
         super().__init__("o/r", "unused")

@@ -323,7 +323,7 @@ class GitHub:
         for page in range(1, MAX_PAGES + 1):
             body = self.get(path, per_page=100, page=page, **params)
             items = body[key] if key else body
-            if items and items == previous:
+            if items == previous:
                 self.warn(f"GitHub repeated page {page - 1} of {path} as page {page}; the listing stops there.")
                 return
             yield from items
