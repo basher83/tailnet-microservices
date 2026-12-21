@@ -11,6 +11,13 @@
       "matchManagers": ["kustomize"],
       "matchPackageNames": ["ghcr.io/basher83/tailnet-microservices/**"],
       "enabled": false
+    },
+    {
+      "description": "Automerge minor updates of stable Rust crates once CI is green; 0.x minors can break and stay manual (#165)",
+      "matchCategories": ["rust"],
+      "matchUpdateTypes": ["minor"],
+      "matchCurrentVersion": "!/^0\\./",
+      "automerge": true
     }
   ]
 }
