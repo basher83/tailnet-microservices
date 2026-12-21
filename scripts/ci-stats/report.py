@@ -151,29 +151,32 @@ def pr_latency(pr, runs, jobs, attempts):
            "approval_wait_s": approval_wait(runs, attempts, pr["merged_at"]) if runs else None,
            "push_to_green_s": None, "green_to_merge_s": None,
            "first_green_at": None, "first_green_to_merge_s": None}
-    final = [r for r in runs if r["head_sha"] == pr["head"]["sha"]]
-    if not final:
-        return {**out, "state": "no CI run on final head"}
 
     def greens(runs):
         # One passing attempt of any run makes the head green; later failures don't undo it.
-        out = []
+        found = []
         for r in runs:
             for a in attempts[r["id"]]:
                 done = [j["completed_at"] for j in ran(jobs[r["id"]]) if j["run_attempt"] == a["run_attempt"]]
                 if a["conclusion"] == "success" and done:
-                    out.append(max(done))
-        return out
+                    found.append(max(done))
+        return found
 
+    # Any head counts here, so this can be set when the final head never went green.
+    first = min((g for g in greens(runs) if g <= pr["merged_at"]), default=None)
+    if first:
+        out.update(first_green_at=first, first_green_to_merge_s=secs(first, pr["merged_at"]))
+    final = [r for r in runs if r["head_sha"] == pr["head"]["sha"]]
+    if not final:
+        return {**out, "state": "no CI run on final head"}
     if not greens(final):
         return {**out, "state": "final head not green"}
-    green, first = min(greens(final)), min(greens(runs))
+    green = min(greens(final))
     if green > pr["merged_at"]:
         return {**out, "state": "merged before green"}
     return {**out, "state": "green then merged",
             "push_to_green_s": secs(final[0]["created_at"], green),
-            "green_to_merge_s": secs(green, pr["merged_at"]),
-            "first_green_at": first, "first_green_to_merge_s": secs(first, pr["merged_at"])}
+            "green_to_merge_s": secs(green, pr["merged_at"])}
 
 
 def update_type(title, body):
@@ -357,6 +360,8 @@ def lock_candidates(gh, merged, pool):
         if pr["updated_at"] < start:
             break
         found[pr["number"]] = pr
+    # An open PR can have sat untouched since before `start`.
+    found.update((pr["number"], pr) for pr in gh.pages("pulls", state="open", base="main"))
     files = pool.map(lambda n: list(gh.pages(f"pulls/{n}/files")), found)
     return [{"number": n, "created_at": pr["created_at"], "closed_at": pr["closed_at"],
              "touches_lock": any(f["filename"] == LOCKFILE for f in fs)} for (n, pr), fs in zip(found.items(), files)]
@@ -476,7 +481,7 @@ METHOD = """\
 - **Renovate split, merged by**: "automerge" means the merge event's actor is `renovate[bot]`. "Manual" is any other account, which includes an agent using a person's login. It says who merged, not whether Renovate's rules would have allowed automerge.
 - **Renovate split, update type**: from the "Update" column of the table in the PR body, because the labels carry no update type. The title is the fallback, and "unknown" means neither had it. A grouped PR counts as its largest update. These are Renovate's names: a `0.x` minor, such as `0.10` to `0.11`, can break callers under Cargo's rules.
 - **Renovate split, category**: from the PR's labels, else from its title.
-- **Renovate split, first green and final green**: first green is the earliest passing CI run on any head of the PR. Final green is the one on the merged head, as in the author table. When another PR lands and Renovate rebases this one, final green restarts and first green doesn't. First green to merge therefore includes the CI reruns after each rebase, and any later red run.
+- **Renovate split, first green and final green**: first green is the earliest passing CI run on any head of the PR before the merge, even if the merged head never went green. Final green is the one on the merged head, as in the author table. When another PR lands and Renovate rebases this one, final green restarts and first green doesn't. First green to merge therefore includes the CI reruns after each rebase, and any later red run.
 - **Cargo.lock overlap (approximate)**: other PRs into main, by any author, that touch `Cargo.lock` too. One column lists those open at this PR's first green. "Wait overlapping one" is the part of first green to merge during which at least one was open, including any opened later. It shows that they were open together, not that one blocked the other, so it can overstate queueing: two PRs waiting together each count the other. Files are read from each PR's final state, and a PR that was closed and reopened counts as open throughout.
 - **PRs with no green time**: path-filtered PRs run no CI; others merged red or before CI finished. They count in open to merge, and in approval wait if CI ran.
 - **Runner time**: started to completed, summed over all jobs and attempts, not rounded up as billing does.

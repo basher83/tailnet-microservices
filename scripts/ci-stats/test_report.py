@@ -112,6 +112,20 @@ class PrLatency(unittest.TestCase):
                 self.assertEqual((got["first_green_to_merge_s"], got["first_green_at"]), want)
                 self.assertEqual(got["green_to_merge_s"], 3600)
 
+    def test_an_earlier_green_counts_even_if_the_final_head_never_went_green(self):
+        early = [dict(j, completed_at=j["completed_at"].replace("T10", "T09")) for j in JOBS]
+        first, final = run(1, "s1", "2026-01-01T09:00:00Z"), run(2, "s2", "2026-01-01T10:00:00Z")
+        late = [dict(j, completed_at="2026-01-01T12:00:00Z") for j in JOBS]
+        cases = [("no CI run on final head", [first], JOBS), ("final head not green", [first, dict(final, conclusion="failure")], JOBS),
+                 ("merged before green", [first, final], late)]
+        for state, runs, jobs in cases:
+            with self.subTest(state):
+                got = report.pr_latency(PR, runs, {1: early, 2: jobs}, {r["id"]: [r] for r in runs})
+                self.assertEqual((got["state"], got["green_to_merge_s"], got["first_green_at"], got["first_green_to_merge_s"]),
+                                 (state, None, "2026-01-01T09:03:05Z", 7200))
+        got = report.pr_latency(PR, [final], {2: late}, {2: [final]})
+        self.assertIsNone(got["first_green_at"])
+
     def test_approval_wait_ends_at_the_approved_attempt_not_the_latest(self):
         # action_required 09:00 -> approved 09:20, failed -> rerun 10:00, green 10:03:05
         r = run(2, "s2", "2026-01-01T09:00:00Z", attempt=3, started="2026-01-01T10:00:00Z")
@@ -344,7 +358,7 @@ class PullsGitHub(report.GitHub):
 
     def pages(self, path, key=None, **params):
         if path == "pulls":
-            return iter([p for p in self.prs if params["state"] == "all" or p["closed_at"]])
+            return iter([p for p in self.prs if params["state"] in ("all", "closed" if p["closed_at"] else "open")])
         n = int(path.split("/")[1])
         return iter([{"filename": "Cargo.toml"}] + [{"filename": "Cargo.lock"}] * (n in self.lock))
 
@@ -362,6 +376,10 @@ class LockCandidates(unittest.TestCase):
         self.assertEqual([(p["number"], p["closed_at"], p["touches_lock"]) for p in got],
                          [(1, "2026-01-01T12:00:00Z", True), (2, None, True), (3, "2026-01-01T10:00:00Z", True),
                           (4, "2026-01-01T10:00:00Z", False)])
+
+    def test_an_open_pr_idle_since_before_the_wait_is_included(self):
+        me, idle = api_pr(1, "08:00", "12:00"), api_pr(2, "05:00", None, updated="2026-01-01T05:00:00Z")
+        self.assertEqual(sorted(p["number"] for p in self.fetch([me, idle], [me])), [1, 2])
 
     def test_a_merged_pr_missed_by_the_second_listing_is_kept(self):
         me = api_pr(1, "08:00", "12:00")
