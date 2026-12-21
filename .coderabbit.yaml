@@ -2,7 +2,11 @@
 reviews:
   profile: assertive
   path_filters:
-    - "!openwiki/**"
+    - "!openwiki/*/**"
+    - "!openwiki/.*"
+    - "!openwiki/.*/**"
+    - "!openwiki/[^I]*"
+    - "!openwiki/index.md"
     - "!.github/workflows/ci-failure-triage.lock.yml"
     - "!IMPLEMENTATION_PLAN*.md"
     - "!PROMPT_*.md"
