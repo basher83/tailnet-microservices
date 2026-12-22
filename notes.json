@@ -1,8 +1,8 @@
 {
   "version": 1,
   "cursors": {
-    "labelling_after": 153,
-    "investigation_after": 153
+    "labelling_after": 177,
+    "investigation_after": 177
   },
   "issues": [
     {
@@ -22,16 +22,28 @@
       "state": "commented",
       "updated_at": "2026-12-21",
       "note": "Maintainer filed items as #106,#162(merged),#163(merged),#164,#165(PR #169). Nothing pending for Repo Assist."
+    },
+    {
+      "number": 175,
+      "state": "commented",
+      "updated_at": "2026-12-22",
+      "note": "Cause: network.allowed lacks node; options posted. Needs maintainer decision, workflow edit blocked by #106."
+    },
+    {
+      "number": 177,
+      "state": "commented",
+      "updated_at": "2026-12-22",
+      "note": "Gap 2 test PR staged; ci.yml + gap 1 for maintainer."
     }
   ],
   "fixes": [
     {
-      "issue": 153,
+      "issue": 177,
       "pr": null,
-      "branch": "repo-assist/fix-issue-153-phoenix-server-filter",
+      "branch": "repo-assist/fix-issue-177-example-config-test",
       "status": "open",
-      "updated_at": "2026-12-21",
-      "note": "#156 (item 1) merged. Item 2 draft PR staged 2026-12-21 (since/name server filter, pin 1.27.0); stub-tested. Item 3 live."
+      "updated_at": "2026-12-22",
+      "note": "Draft PR staged: config.rs test loads example toml. ci.yml paths-ignore removal left to maintainer (workflow edit). Gap 1 untouched."
     }
   ],
   "checks": [
@@ -67,8 +79,8 @@
     },
     {
       "area": "docs",
-      "checked_at": "2026-12-21",
-      "result": "example.toml parses against Config (passthrough); README points to k8s/config.toml for OAuth. No drift.",
+      "checked_at": "2026-12-22",
+      "result": "example.toml now covered by unit test (PR for #177); fails on key renames.",
       "follow_up": null
     },
     {
@@ -79,8 +91,8 @@
     },
     {
       "area": "repo_assist_prs",
-      "checked_at": "2026-12-21",
-      "result": "#155,#156 merged. New draft PR for #153 item 2 staged.",
+      "checked_at": "2026-12-22",
+      "result": "#170 (#153 item 2) merged. New draft PR for #177 staged.",
       "follow_up": null
     },
     {
@@ -94,12 +106,12 @@
   "priorities": [
     {
       "task": 6,
-      "item": "#153 item 2 draft PR (branch repo-assist/fix-issue-153-phoenix-server-filter)",
-      "note": "Watch for review; needs live:validate run by maintainer."
+      "item": "#177 draft PR (branch repo-assist/fix-issue-177-example-config-test)",
+      "note": "Watch for review/CI."
     },
     {
       "task": 2,
-      "item": "#164/#124 workflow edits",
+      "item": "#164/#124/#175 workflow edits",
       "note": "Blocked until #106 allow-workflows; do not attempt."
     }
   ]
