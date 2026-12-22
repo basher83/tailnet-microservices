@@ -253,6 +253,34 @@ value = "oauth-2025-04-20"
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
+    /// The shipped example must keep loading as the passthrough config it
+    /// documents. Non-default values are asserted so a renamed optional key,
+    /// which serde would silently replace with its default, also fails here.
+    #[test]
+    fn test_repository_example_config_loads() {
+        let path = Path::new(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../anthropic-oauth-proxy.example.toml"
+        ));
+        let config = Config::load(path).unwrap();
+
+        assert_eq!(config.mode(), AuthMode::Passthrough);
+        assert_eq!(
+            config.proxy.listen_addr,
+            "0.0.0.0:8080".parse::<SocketAddr>().unwrap()
+        );
+        assert_eq!(config.proxy.upstream_url, "https://api.anthropic.com");
+        assert_eq!(config.proxy.timeout_secs, 60);
+        assert_eq!(config.proxy.max_connections, 1000);
+        let headers: Vec<_> = config
+            .headers
+            .iter()
+            .map(|h| (h.name.as_str(), h.value.as_str()))
+            .collect();
+        assert_eq!(headers, [("anthropic-beta", "oauth-2025-04-20")]);
+        assert!(config.admin.is_none());
+    }
+
     #[test]
     fn test_load_missing_file() {
         let result = Config::load(Path::new("/nonexistent/path/config.toml"));
