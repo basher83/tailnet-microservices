@@ -151,8 +151,9 @@ fi
 # cannot crowd proxy spans out of the --limit window. The lower bound is the
 # later of the pod start and 30 minutes ago. Kubernetes startTime is RFC 3339
 # UTC ("...Z"), which fromdateiso8601 parses directly.
-SPANS_SINCE=$(jq -nr --arg pod "$POD_START" '[($pod | fromdateiso8601), (now - 1800 | floor)] | max | todate')
-# phoenix-cli treats an empty --since as no lower bound at all.
+SPANS_SINCE=$(jq -nr --arg pod "$POD_START" '[($pod | fromdateiso8601), (now - 1800 | floor)] | max | todate') || SPANS_SINCE=
+# phoenix-cli treats an empty --since as no lower bound at all. The `||` above
+# keeps set -e from exiting on a jq parse error before this message prints.
 if [ -z "$SPANS_SINCE" ]; then
   echo "FAIL: could not parse proxy pod startTime: $POD_START"
   exit 1
@@ -172,10 +173,10 @@ for attempt in 1 2 3 4 5 6; do
   [ "$attempt" -lt 6 ] && sleep 5
 done
 if [ "${SPAN_COUNT:-0}" -lt 1 ]; then
-  echo "FAIL: Phoenix span query returned no proxy spans from the newest pod (started $POD_START)"
+  echo "FAIL: Phoenix span query returned no proxy spans since $SPANS_SINCE (newest pod started $POD_START)"
   exit 1
 fi
-echo "Phoenix proxy span count since pod start: $SPAN_COUNT"
+echo "Phoenix proxy span count since $SPANS_SINCE: $SPAN_COUNT"
 jq -c '.[0] | {name,status_code,attrs:{method:.attributes["http.request.method"],status:.attributes["http.response.status_code"],path:.attributes["url.path"],pool:.attributes["metadata.proxy.pool_mode"]}}' /tmp/anthropic-oauth-proxy-phoenix-proxy-spans.json
 """
 
