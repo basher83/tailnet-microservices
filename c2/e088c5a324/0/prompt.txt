@@ -1,0 +1,1 @@
+/homelab-infrastructure:lab-mode - Copilot setup: basher83/tailnet-microservices #180 covers the setup steps installing gh-aw v1.5.0. This has happened before: basher83/tailnet-microservices #158 fixed the same mismatch by hand. So the issue also asks for a way to stop it recurring, either through Renovate or a version check. fix it

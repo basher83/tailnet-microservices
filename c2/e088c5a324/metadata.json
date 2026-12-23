@@ -1,0 +1,16 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "c2e088c5a324",
+  "strategy": "manual-commit",
+  "branch": "fix/copilot-setup-derive-gh-aw-version",
+  "checkpoints_count": 1,
+  "files_touched": [
+    ".github/workflows/copilot-setup-steps.yml"
+  ],
+  "sessions": [
+    {
+      "metadata": "/c2/e088c5a324/0/metadata.json",
+      "prompt": "/c2/e088c5a324/0/prompt.txt"
+    }
+  ]
+}
