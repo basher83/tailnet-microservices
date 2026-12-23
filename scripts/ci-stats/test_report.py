@@ -59,7 +59,9 @@ class Classification(unittest.TestCase):
     def test_openwiki_is_not_counted_as_repo_assist(self):
         cases = {("renovate[bot]", "renovate/x"): "renovate",
                  ("github-actions[bot]", "repo-assist/x"): "repo-assist",
+                 ("some-app[bot]", "repo-assist/x"): "repo-assist",
                  ("github-actions[bot]", "openwiki/update"): "other bot",
+                 ("someone", "repo-assist/x"): "human account",
                  ("someone", "claude/x"): "human account"}
         for (login, ref), want in cases.items():
             with self.subTest(login=login, ref=ref):
