@@ -1,0 +1,61 @@
+name: Agentic Workflow Locks
+
+# ci.yml ignores **.md, so without this a gh-aw source edited without a
+# recompile would only fail at its next run, after merge (#177).
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/*.md"
+      - ".github/workflows/*.lock.yml"
+      - ".github/workflows/agentic-locks.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/*.md"
+      - ".github/workflows/*.lock.yml"
+      - ".github/workflows/agentic-locks.yml"
+
+jobs:
+  check:
+    name: Check gh-aw locks match sources
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      # Another compiler version would rewrite every lock header.
+      - name: Read gh-aw version from lock files
+        id: gh-aw
+        run: |
+          version=$(awk 'FNR == 1' .github/workflows/*.lock.yml | sed 's/^# gh-aw-metadata: .*"compiler_version":"\([^"]*\)".*/\1/' | sort -u)
+          if [[ ! $version =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Expected one compiler_version across the lock files, got: ${version//$'\n'/ }"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: github/gh-aw-actions/setup-cli@950c2444aa14cde04ddf5550a1e082fca3ae7811 # v1.5.5
+        with:
+          version: ${{ steps.gh-aw.outputs.version }}
+      - name: Recompile
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh aw compile --purge --no-check-update
+      # Compare only the metadata line, which holds the source hashes. Renovate
+      # updates action pins in the lock bodies, and a recompile reverts those.
+      - name: Compare lock metadata
+        env:
+          VERSION: ${{ steps.gh-aw.outputs.version }}
+        run: |
+          status=0
+          for lock in $( (git ls-files '.github/workflows/*.lock.yml'; ls .github/workflows/*.lock.yml) | sort -u); do
+            committed=$(git show "HEAD:$lock" 2>/dev/null | sed -n 1p)
+            compiled=$(sed -n 1p "$lock" 2>/dev/null || true)
+            if [[ -z $committed || $committed != "$compiled" ]]; then
+              echo "::error file=$lock::$lock does not match its .md source. Run 'gh aw compile --purge' with gh-aw $VERSION and commit the result."
+              status=1
+            fi
+          done
+          exit "$status"
