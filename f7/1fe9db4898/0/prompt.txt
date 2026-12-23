@@ -1,0 +1,16 @@
+Work in lab mode. Investigate why this morning's Repo Assist workflow run failed: pull the logs from the workflow run, get ground-source facts, and get the actual root cause.
+
+Run: https://github.com/basher83/tailnet-microservices/actions/runs/51315397700 (scheduled, Dec 23 10:59 UTC, main at 37ae1d8). GitHub issue: #189.
+
+What an earlier look through the GitHub API found, without the raw logs (check it, don't assume it):
+- Observed: in the `agent` job (158525359929), the first step to fail was "Put MagicDNS first for the AWF egress proxy", at 11:00:11 UTC, with the error "MagicDNS is not the first resolver in /run/systemd/resolve/resolv.conf". Setup Scripts and the agent itself were then skipped.
+- Observed: issue #189 blames "Redact secrets in logs", but that step ran later. Later steps failed with "Cannot find module" for files under gh-aw/actions.
+- Observed: a step with the same name passed at 11:00:30 UTC in the same run's `detection` job (158525572989), and in the previous day's scheduled run (51038923249, at d2236fe).
+- Unproven inference: the step restarts systemd-resolved and reads resolv.conf immediately, so it may sometimes read the file before it is updated.
+- Not checked: the raw logs, and whether commits between d2236fe and 37ae1d8 changed anything relevant.
+
+---
+
+Before any fix for the "Put MagicDNS first" failure, build something that captures metrics on it, so that if this happens again we can troubleshoot it. If there is quite literally no evidence available for the Dec 23 failure, that is acceptable.
+
+Make the step record enough about systemd-resolved and resolv.conf that the next failure shows its cause, and open that as a pull request on tailnet-microservices for review. Leave the restart-and-recheck part out for now: it hasn't been agreed, and it could hide the failure before it is understood.

@@ -1,0 +1,43 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "f71fe9db4898",
+  "strategy": "manual-commit",
+  "branch": "ci/magicdns-step-evidence",
+  "checkpoints_count": 1,
+  "files_touched": [
+    ".github/workflows/ci-failure-triage.lock.yml",
+    ".github/workflows/ci-failure-triage.md",
+    ".github/workflows/repo-assist.lock.yml",
+    ".github/workflows/repo-assist.md"
+  ],
+  "sessions": [
+    {
+      "metadata": "/f7/1fe9db4898/0/metadata.json",
+      "transcript": "/f7/1fe9db4898/0/full.jsonl",
+      "compact_transcript": "/f7/1fe9db4898/0/transcript.jsonl",
+      "content_hash": "/f7/1fe9db4898/0/content_hash.txt",
+      "prompt": "/f7/1fe9db4898/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 36,
+    "cache_creation_tokens": 270658,
+    "cache_read_tokens": 3385019,
+    "output_tokens": 37707,
+    "api_call_count": 18
+  },
+  "redaction": {
+    "replacements": 7,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 5,
+      "key_context": 2,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
