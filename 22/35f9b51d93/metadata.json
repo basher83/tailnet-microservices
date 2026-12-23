@@ -1,0 +1,40 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "2235f9b51d93",
+  "strategy": "manual-commit",
+  "branch": "fix/gh-aw-lock-check",
+  "checkpoints_count": 3,
+  "files_touched": [
+    ".github/workflows/repo-assist.md"
+  ],
+  "sessions": [
+    {
+      "metadata": "/22/35f9b51d93/0/metadata.json",
+      "transcript": "/22/35f9b51d93/0/full.jsonl",
+      "compact_transcript": "/22/35f9b51d93/0/transcript.jsonl",
+      "content_hash": "/22/35f9b51d93/0/content_hash.txt",
+      "prompt": "/22/35f9b51d93/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 2,
+    "cache_creation_tokens": 1962,
+    "cache_read_tokens": 146529,
+    "output_tokens": 450,
+    "api_call_count": 1
+  },
+  "redaction": {
+    "replacements": 10,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 3,
+      "credentialed_uri": 0,
+      "entropy": 7,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
