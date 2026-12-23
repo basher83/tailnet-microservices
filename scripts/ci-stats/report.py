@@ -60,7 +60,7 @@ def p90(xs):
 def author_class(login, ref):
     if login == RENOVATE:
         return "renovate"
-    if login == "github-actions[bot]" and ref.startswith("repo-assist/"):
+    if login.endswith("[bot]") and ref.startswith("repo-assist/"):
         return "repo-assist"
     return "other bot" if login.endswith("[bot]") else "human account"
 
