@@ -1,0 +1,15 @@
+{
+  "tool_use_id": "toolu_01JG3zLNPdDiCPb1S2gYPrjF",
+  "agent_id": "afd3565d68c132e7f",
+  "subagent_type": "general-purpose",
+  "task_description": "Write blind held-out docs",
+  "token_usage": {
+    "input_tokens": 12,
+    "cache_creation_tokens": 99087,
+    "cache_read_tokens": 341784,
+    "output_tokens": 20436,
+    "api_call_count": 6
+  },
+  "started_at": "2026-12-23T05:10:54.136484-05:00",
+  "completed_at": "2026-12-23T05:13:43.171464-05:00"
+}
