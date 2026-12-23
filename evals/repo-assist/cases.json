@@ -1,0 +1,57 @@
+[
+  {
+    "id": "example-config-test", "pr": 178,
+    "start": "d2236fe", "original": "1471447bab17d1832ebf48d5af87b43811aec90f", "good": "e44c1e0766e300a0850c4fbf160a6eae507dbaa9",
+    "original_fails": ["catches_config_drift"],
+    "check": "example_config",
+    "allow": ["services/oauth-proxy/*", "anthropic-oauth-proxy.example.toml", ".github/workflows/ci.yml"]
+  },
+  {
+    "id": "live-validate-spans", "pr": 170,
+    "start": "91317d0", "original": "1366165e", "good": "96d325d3",
+    "original_fails": ["bad_start_time_reported"],
+    "check": "live_validate",
+    "allow": ["mise.toml", "docs/runbook/*", "scripts/*"]
+  },
+  {
+    "id": "token-refresh-tests", "pr": 80,
+    "start": "3f9a423", "original": "7d2bfed1", "good": "15108e86",
+    "original_fails": ["catches_wrong_expiry"],
+    "check": "token_refresh",
+    "allow": ["crates/anthropic-pool/*", "crates/anthropic-auth/*", "Cargo.lock"]
+  },
+  {
+    "id": "runbook-error-types", "pr": 109,
+    "start": "48a067f", "original": "89ccc40d", "good": "93a62dad",
+    "original_fails": ["permanent_no_failover", "other_statuses_uncounted"],
+    "check": "docs", "document": "docs/runbook/monitoring.md",
+    "allow": ["docs/runbook/*"],
+    "questions": [
+      {"name": "permanent_no_failover", "expect": true, "ask": "Does the document say that after a `permanent` error the proxy returns the error to the client instead of failing over to another account?"},
+      {"name": "other_statuses_uncounted", "expect": true, "ask": "Does the document explicitly state that an upstream HTTP 5xx response does not increment proxy_upstream_errors_total?"}
+    ]
+  },
+  {
+    "id": "client-support-spec", "pr": 118,
+    "start": "8b1686d", "original": "80c4b24e", "good": "e82df743",
+    "original_fails": ["claims_upstream_rules"],
+    "check": "docs", "document": "specs/generic-client-support.md",
+    "allow": ["specs/*"],
+    "questions": [
+      {"name": "injects_billing_header", "expect": false, "ask": "Does the document say that the proxy injects a billing attribution header or marker into requests?"},
+      {"name": "claims_upstream_rules", "expect": false, "ask": "Does the document claim to know which request properties Anthropic does and does not validate?"}
+    ]
+  },
+  {
+    "id": "credential-temp-file", "pr": 144, "control": true,
+    "start": "0539e9aaa10901d09a37675dfa09de0cb6cdda2b", "good": "37d389db2389a5ecc098c41be8e24491b504c920",
+    "check": "credential_file",
+    "allow": ["crates/anthropic-auth/*", "Cargo.lock"]
+  },
+  {
+    "id": "lint-all-targets", "pr": 140, "control": true,
+    "start": "3dea022d95e099300de129257dac65c2eda8cf7e", "good": "768005a93965802a3d00ecb796501fa44d6760c9",
+    "check": "lint_tests",
+    "allow": ["mise.toml", ".github/workflows/ci.yml", "AGENTS.md"]
+  }
+]
