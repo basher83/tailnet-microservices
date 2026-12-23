@@ -1,0 +1,11 @@
+/lab-mode In repo-assist.md, under safe-outputs:, add:
+
+  github-app:
+    client-id: ${{ vars.APP_ID }}
+    private-key: ${{ secrets.APP_PRIVATE_KEY }}
+
+Also add allow-workflows: true under both create-pull-request and push-to-pull-request-branch, then run gh aw compile and commit the regenerated .lock.yml.
+
+---
+
+we dont need to keep the current pin ... just update it
