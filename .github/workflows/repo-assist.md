@@ -196,6 +196,12 @@ safe-outputs:
   # matches from the patch; protected-files cannot add custom patterns, so
   # there is no hard-fail option. allow-workflows needs the github-app above
   # (#106), whose installation must grant Workflows: write.
+  #
+  # Accepted risk (#106, #181): a workflow edit from Repo Assist runs in CI with
+  # repository secrets before anyone reviews it. Exploiting that means steering
+  # the agent through issue or PR text and getting past threat detection.
+  # Editing workflows is a purpose of this agent, so this is not a defect.
+  # Reopen the decision only if those conditions change.
   create-pull-request:
     allow-workflows: true
     draft: true
