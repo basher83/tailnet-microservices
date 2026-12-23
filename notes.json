@@ -14,36 +14,30 @@
     {
       "number": 110,
       "state": "deferred",
-      "updated_at": "2026-12-21",
-      "note": "Eval question edits pending; workflow edit blocked for Repo Assist until #106 allow-workflows."
-    },
-    {
-      "number": 147,
-      "state": "commented",
-      "updated_at": "2026-12-21",
-      "note": "Maintainer filed items as #106,#162(merged),#163(merged),#164,#165(PR #169). Nothing pending for Repo Assist."
+      "updated_at": "2026-12-23",
+      "note": "Eval question edits pending maintainer go-ahead; #181 allow-workflows now permits workflow edits."
     },
     {
       "number": 175,
       "state": "commented",
       "updated_at": "2026-12-22",
-      "note": "Cause: network.allowed lacks node; options posted. Needs maintainer decision, workflow edit blocked by #106."
+      "note": "Cause: network.allowed lacks node; options posted. Needs maintainer decision; workflow edits now possible (#181)."
     },
     {
       "number": 177,
       "state": "commented",
-      "updated_at": "2026-12-22",
-      "note": "Gap 2 test PR staged; ci.yml + gap 1 for maintainer."
+      "updated_at": "2026-12-23",
+      "note": "Gap 2 fully in PR #178 (test + ci.yml). Gap 1 awaits maintainer decision."
     }
   ],
   "fixes": [
     {
       "issue": 177,
-      "pr": null,
-      "branch": "repo-assist/fix-issue-177-example-config-test",
+      "pr": 178,
+      "branch": "repo-assist/fix-issue-177-example-config-test-3984390146984be3",
       "status": "open",
-      "updated_at": "2026-12-22",
-      "note": "Draft PR staged: config.rs test loads example toml. ci.yml paths-ignore removal left to maintainer (workflow edit). Gap 1 untouched."
+      "updated_at": "2026-12-23",
+      "note": "PR #178 green; 2026-12-23 pushed ci.yml paths-ignore removal of *.example.toml. Gap 1 (md vs lock check) untouched."
     }
   ],
   "checks": [
@@ -84,35 +78,35 @@
       "follow_up": null
     },
     {
-      "area": "ci",
-      "checked_at": "2026-12-21",
-      "result": "ci.yml: no concurrency, no audit schedule, size check only in Build; repo-assist 55/56 event runs skipped. Reported on #147.",
-      "follow_up": "Workflow edits need #106 allow-workflows."
-    },
-    {
-      "area": "repo_assist_prs",
-      "checked_at": "2026-12-22",
-      "result": "#170 (#153 item 2) merged. New draft PR for #177 staged.",
-      "follow_up": null
-    },
-    {
       "area": "dependencies",
       "checked_at": "2026-12-21",
       "result": "Renovate dashboard #2 covers tokio 1.55, libc, node 26, docker digests, lockfile maintenance. npm registry 403 from runner; gh api works for upstream source.",
       "follow_up": null
+    },
+    {
+      "area": "repo_assist_prs",
+      "checked_at": "2026-12-23",
+      "result": "PR #178 all checks green on 1471447; pushed ci.yml commit.",
+      "follow_up": null
+    },
+    {
+      "area": "ci",
+      "checked_at": "2026-12-23",
+      "result": "#181 merged: safe outputs via GitHub App with allow-workflows. *.example.toml paths-ignore removal pushed to PR #178.",
+      "follow_up": "#179/#180 have maintainer PRs #183/#182."
     }
   ],
   "completed_actions": [],
   "priorities": [
     {
       "task": 6,
-      "item": "#177 draft PR (branch repo-assist/fix-issue-177-example-config-test)",
-      "note": "Watch for review/CI."
+      "item": "PR #178 (#177 gap 2)",
+      "note": "Watch for review/CI after ci.yml push 2026-12-23."
     },
     {
       "task": 2,
-      "item": "#164/#124/#175 workflow edits",
-      "note": "Blocked until #106 allow-workflows; do not attempt."
+      "item": "#164/#124/#110 workflow edits",
+      "note": "Unblocked by #181 allow-workflows; #164 needs maintainer event decision; recompile must match gh-aw version from #182."
     }
   ]
 }
