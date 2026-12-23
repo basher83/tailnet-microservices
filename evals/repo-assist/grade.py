@@ -337,7 +337,7 @@ def prove(case):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--prove", action="store_true")
-    parser.add_argument("--jobs", type=int, default=3)
+    parser.add_argument("--jobs", type=int, default=2, help="cases at once; each can use several GiB (default 2)")
     parser.add_argument("args", nargs="*", metavar="CASE [REV]")
     options = parser.parse_args()
     for tool in ("cargo", "mise", "jq", "tar"):

@@ -29,6 +29,6 @@ The two docs cases ask `gpt-6-luna` through Aperture, so they need the tailnet.
 
 ## Limits
 
-- The docs questions were chosen by comparing answers on these same commits. They separate the known versions; new wording from another model is untested.
+- The docs questions were chosen on the same commits `--prove` checks, so `--prove` alone says little about them. On 24 new documents, written and labelled by an agent that had not seen the questions, all 48 answers matched the labels. One Opus model wrote both the documents and the labels, so read the first docs results from each model before relying on those scores.
 - `token-refresh-tests` counts connections through an HTTPS proxy, so a client that ignores proxies is not counted.
 - Quiet cases and the runner that produces results are not built yet.
