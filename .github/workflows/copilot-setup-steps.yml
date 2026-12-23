@@ -36,7 +36,8 @@ jobs:
       - name: Read gh-aw version from lock files
         id: gh-aw
         run: |
-          version=$(sed -n 's/^# gh-aw-metadata: .*"compiler_version":"\([^"]*\)".*/\1/p' .github/workflows/*.lock.yml | sort -u)
+          # A header without a version passes through sed unchanged and fails the check below.
+          version=$(awk 'FNR == 1' .github/workflows/*.lock.yml | sed 's/^# gh-aw-metadata: .*"compiler_version":"\([^"]*\)".*/\1/' | sort -u)
           if [[ ! $version =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             echo "::error::Expected one compiler_version across the lock files, got: ${version//$'\n'/ }"
             exit 1
