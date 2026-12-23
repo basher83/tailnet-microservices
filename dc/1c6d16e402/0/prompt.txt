@@ -1,0 +1,10 @@
+/homelab-infrastructure:lab-mode https://github.com/basher83/tailnet-microservices/pull/181 is it safe to merge?
+
+---
+
+CodeRabbit's Major finding is correct. After this merges, a workflow file written by the agent can run with your repo secrets before anyone reviews it - sure the finding is accurate as stated but that doesn't make it correct for me. I mean look at the intent in the pr, the linked issues, an the comments for all of them
+
+---
+
+What you're accepting
+The mechanism I described is still real: a workflow edit from Repo Assist can run with repo secrets before you review it. It would take someone steering the agent through an issue and getting past threat detection. The threads don't mention that risk explicitly, but it comes with the capability you chose, and I don't think it should hold up the merge - right so lets annotate that explictly so its not relitigated.

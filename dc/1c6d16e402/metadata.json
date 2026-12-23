@@ -1,0 +1,41 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "dc1c6d16e402",
+  "strategy": "manual-commit",
+  "branch": "worktree-repo-assist-risk-note",
+  "checkpoints_count": 2,
+  "files_touched": [
+    ".github/workflows/repo-assist.lock.yml",
+    ".github/workflows/repo-assist.md"
+  ],
+  "sessions": [
+    {
+      "metadata": "/dc/1c6d16e402/0/metadata.json",
+      "transcript": "/dc/1c6d16e402/0/full.jsonl",
+      "compact_transcript": "/dc/1c6d16e402/0/transcript.jsonl",
+      "content_hash": "/dc/1c6d16e402/0/content_hash.txt",
+      "prompt": "/dc/1c6d16e402/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 17,
+    "cache_creation_tokens": 132332,
+    "cache_read_tokens": 850896,
+    "output_tokens": 13465,
+    "api_call_count": 9
+  },
+  "redaction": {
+    "replacements": 30,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 2,
+      "credentialed_uri": 0,
+      "entropy": 28,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
