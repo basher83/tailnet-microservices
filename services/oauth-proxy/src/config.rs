@@ -271,7 +271,7 @@ value = "oauth-2025-04-20"
         );
         assert_eq!(config.proxy.upstream_url, "https://api.anthropic.com");
         assert_eq!(config.proxy.timeout_secs, 60);
-        assert_eq!(config.proxy.max_connections, 1000);
+        assert_eq!(config.proxy.max_connections, 500);
         let headers: Vec<_> = config
             .headers
             .iter()
