@@ -81,14 +81,53 @@ jobs:
           audience: ${{ secrets.TS_AUDIENCE }}
           tags: tag:ci
       - name: Put MagicDNS first for the AWF egress proxy
-        run: |
+        run: &magicdns-first |
           set -euo pipefail
+          conf=/run/systemd/resolve/resolv.conf
+          dropin=/etc/systemd/resolved.conf.d/10-magicdns.conf
+          servers() { awk '/^nameserver/{print $2}' | paste -sd, -; }
+          file_state() {
+            echo "$1: at=$(date -u '+%F %T.%N') $(stat -c 'inode=%i size=%s owner=%U mode=%a mtime=%y' "$conf" 2>&1) by_resolved=$(grep -c 'managed by man:systemd-resolved' "$conf" 2>/dev/null) servers=$(servers 2>/dev/null < "$conf")"
+          }
+          unit_state() {
+            echo "$1: $(systemctl show systemd-resolved --timestamp=us+utc -p MainPID,InvocationID,NRestarts,ActiveState,SubState,Result,ExecMainStartTimestamp,ActiveEnterTimestamp 2>&1 | paste -sd' ' -)"
+          }
+          # Runs only when the step fails. Job logs are public: print no search
+          # domains or Tailscale DNS routes. resolvectl goes last because calling it
+          # can start a stopped systemd-resolved.
+          evidence() {
+            local rc=$?
+            [ "$rc" = 0 ] && return
+            set +e
+            echo "::group::MagicDNS failure evidence"
+            unit_state "unit at failure"
+            for _ in 1 2 3 4 5 6 7 8 9 10; do file_state "file sample"; sleep 0.5; done
+            echo "--- paths"; ls -ld /run/systemd/resolve "$dropin"; ls -l /etc/resolv.conf /run/systemd/resolve
+            echo "--- drop-in"; cat "$dropin"
+            echo "--- space"; df -h /run /etc; df -i /run
+            echo "--- journal: systemd-resolved"; sudo journalctl --sync; sudo journalctl -b -u systemd-resolved -o short-precise --no-pager -n 200 | grep -vE 'search domain list|trust anchors|IN DS'
+            echo "--- journal: systemd-networkd"; sudo journalctl -b -u systemd-networkd -o short-precise --no-pager -n 50
+            echo "--- journal: PID 1"; sudo journalctl -b _PID=1 -o short-precise --no-pager -n 50
+            echo "--- tailscaled"; grep -aE 'systemd-resolved|configure resolved|dns: \[' "$HOME/tailscaled.log" | tail -n 30
+            echo "--- resolvectl"; timeout 5 resolvectl dns; timeout 5 resolvectl default-route
+            unit_state "unit after evidence"
+            echo "::endgroup::"
+            exit "$rc"
+          }
+          trap evidence EXIT
+
           sudo mkdir -p /etc/systemd/resolved.conf.d
-          printf '[Resolve]\nDNS=100.100.100.100\n' | sudo tee /etc/systemd/resolved.conf.d/10-magicdns.conf >/dev/null
+          printf '[Resolve]\nDNS=100.100.100.100\n' | sudo tee "$dropin" >/dev/null
+          unit_state "unit before"; file_state "file before"
+          restart_from=$(date +%s%N)
           sudo systemctl restart systemd-resolved
-          echo "AWF will read:"; grep '^nameserver' /run/systemd/resolve/resolv.conf
-          [ "$(awk '/^nameserver/{print $2; exit}' /run/systemd/resolve/resolv.conf)" = 100.100.100.100 ] \
-            || { echo "::error::MagicDNS is not the first resolver in /run/systemd/resolve/resolv.conf"; exit 1; }
+          # Check the bytes read here, so the log shows exactly what was judged.
+          seen=$(cat "$conf"); restart_to=$(date +%s%N)
+          echo "AWF will read:"; grep '^nameserver' <<<"$seen" || true
+          echo "restart took $(( (restart_to - restart_from) / 1000000 )) ms"
+          file_state "file after"; unit_state "unit after"
+          [ "$(awk '/^nameserver/{print $2; exit}' <<<"$seen")" = 100.100.100.100 ] \
+            || { echo "::error::MagicDNS is not the first resolver in $conf"; exit 1; }
           dig +short @100.100.100.100 anthropic-oauth-proxy.tailfb3ea.ts.net | grep -q . \
             || { echo "::error::MagicDNS did not resolve anthropic-oauth-proxy.tailfb3ea.ts.net"; exit 1; }
           dig +short @100.100.100.100 api.github.com | grep -q . \
@@ -105,18 +144,7 @@ jobs:
           audience: ${{ secrets.TS_AUDIENCE }}
           tags: tag:ci
       - name: Put MagicDNS first for the AWF egress proxy
-        run: |
-          set -euo pipefail
-          sudo mkdir -p /etc/systemd/resolved.conf.d
-          printf '[Resolve]\nDNS=100.100.100.100\n' | sudo tee /etc/systemd/resolved.conf.d/10-magicdns.conf >/dev/null
-          sudo systemctl restart systemd-resolved
-          echo "AWF will read:"; grep '^nameserver' /run/systemd/resolve/resolv.conf
-          [ "$(awk '/^nameserver/{print $2; exit}' /run/systemd/resolve/resolv.conf)" = 100.100.100.100 ] \
-            || { echo "::error::MagicDNS is not the first resolver in /run/systemd/resolve/resolv.conf"; exit 1; }
-          dig +short @100.100.100.100 anthropic-oauth-proxy.tailfb3ea.ts.net | grep -q . \
-            || { echo "::error::MagicDNS did not resolve anthropic-oauth-proxy.tailfb3ea.ts.net"; exit 1; }
-          dig +short @100.100.100.100 api.github.com | grep -q . \
-            || echo "::warning::MagicDNS did not resolve a public name; Squid will fall back to the next resolver"
+        run: *magicdns-first
 strict: true
 network:
   # The gateway host is added automatically from COPILOT_PROVIDER_BASE_URL.
