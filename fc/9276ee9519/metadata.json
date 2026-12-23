@@ -1,0 +1,40 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "fc9276ee9519",
+  "strategy": "manual-commit",
+  "branch": "fix/copilot-setup-derive-gh-aw-version",
+  "checkpoints_count": 1,
+  "files_touched": [
+    ".github/workflows/copilot-setup-steps.yml"
+  ],
+  "sessions": [
+    {
+      "metadata": "/fc/9276ee9519/0/metadata.json",
+      "transcript": "/fc/9276ee9519/0/full.jsonl",
+      "compact_transcript": "/fc/9276ee9519/0/transcript.jsonl",
+      "content_hash": "/fc/9276ee9519/0/content_hash.txt",
+      "prompt": "/fc/9276ee9519/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 11,
+    "cache_creation_tokens": 9827,
+    "cache_read_tokens": 943789,
+    "output_tokens": 4316,
+    "api_call_count": 6
+  },
+  "redaction": {
+    "replacements": 20,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 20,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
