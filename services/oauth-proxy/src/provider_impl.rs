@@ -227,7 +227,8 @@ fn extract_model(body: &serde_json::Value) -> Option<&str> {
 
 /// Remove Pi's documentation-routing hint from one system prompt text.
 ///
-/// Returns `None` when the text contains no hint, so callers leave it untouched.
+/// Returns `None`, and callers leave the text untouched, when the hint is absent
+/// or sits in a layout this function does not recognize.
 fn sanitize_pi_documentation_block(text: &str) -> Option<String> {
     const HINT: &str = "Pi documentation (read only when";
 
@@ -308,9 +309,9 @@ fn sanitize_system_prompt_for_plan_usage(body: &mut serde_json::Value) {
 /// - Array `system` with no text block starting with the prefix: prepend prefix block
 /// - Array `system` with any text block starting with the prefix: no modification
 ///
-/// String and missing `system` fields become arrays of content blocks, so
-/// cache_control and other per-block metadata survive round-tripping through
-/// the proxy. Any other `system` type is left as-is.
+/// String and missing `system` fields become arrays of content blocks. Existing
+/// array blocks are kept unchanged, so cache_control and other per-block
+/// metadata survive. Any other `system` type is left as-is.
 ///
 /// Applied to ALL models including Haiku. While Haiku doesn't require the
 /// prefix for model access, consistent injection avoids credential validation
