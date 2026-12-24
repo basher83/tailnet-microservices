@@ -1,0 +1,43 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "b12f759f1772",
+  "strategy": "manual-commit",
+  "branch": "feat/repo-assist-eval",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "evals/repo-assist/README.md",
+    "evals/repo-assist/cases.json",
+    "evals/repo-assist/grade.py",
+    "evals/repo-assist/test_grade.py"
+  ],
+  "sessions": [
+    {
+      "metadata": "/b1/2f759f1772/0/metadata.json",
+      "transcript": "/b1/2f759f1772/0/full.jsonl",
+      "compact_transcript": "/b1/2f759f1772/0/transcript.jsonl",
+      "content_hash": "/b1/2f759f1772/0/content_hash.txt",
+      "prompt": "/b1/2f759f1772/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 20,
+    "cache_creation_tokens": 140397,
+    "cache_read_tokens": 1213041,
+    "output_tokens": 13250,
+    "api_call_count": 11
+  },
+  "redaction": {
+    "replacements": 130,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 3,
+      "credentialed_uri": 0,
+      "entropy": 127,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}

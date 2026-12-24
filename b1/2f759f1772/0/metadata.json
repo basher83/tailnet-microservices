@@ -1,0 +1,85 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "b12f759f1772",
+  "session_id": "50e341a6-db97-461f-a8a8-1d5d00bc9a16",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-24T04:05:09.301939Z",
+  "branch": "feat/repo-assist-eval",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "evals/repo-assist/README.md",
+    "evals/repo-assist/cases.json",
+    "evals/repo-assist/grade.py",
+    "evals/repo-assist/test_grade.py"
+  ],
+  "agent": "Claude Code",
+  "model": "claude-opus-5-6",
+  "turn_id": "3635ed0614f4",
+  "checkpoint_transcript_start": 1514,
+  "transcript_lines_at_start": 1514,
+  "compact_transcript_start": 134,
+  "token_usage": {
+    "input_tokens": 20,
+    "cache_creation_tokens": 140397,
+    "cache_read_tokens": 1213041,
+    "output_tokens": 13250,
+    "api_call_count": 11
+  },
+  "session_token_usage": {
+    "input_tokens": 166,
+    "cache_creation_tokens": 703517,
+    "cache_read_tokens": 15459364,
+    "output_tokens": 107764,
+    "api_call_count": 87,
+    "subagent_tokens": {
+      "input_tokens": 12,
+      "cache_creation_tokens": 99087,
+      "cache_read_tokens": 341784,
+      "output_tokens": 20436,
+      "api_call_count": 6
+    },
+    "subagent_tokens_complete": true
+  },
+  "redaction": {
+    "replacements": 130,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 3,
+      "credentialed_uri": 0,
+      "entropy": 127,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "skill_events_version": 1,
+  "skill_events": [
+    {
+      "id": "prompt-skill-claude-code-homelab-infrastructure:lab-mode-2026-12-23T07:42:58.565217Z",
+      "event_type": "prompt_invocation",
+      "skill": {
+        "name": "homelab-infrastructure:lab-mode"
+      },
+      "source": {
+        "agent": "claude-code",
+        "signal": "prompt_slash_command",
+        "confidence": "explicit"
+      },
+      "turn_id": "f58057de59b7",
+      "timestamp": "2026-12-23T07:42:58.565217Z",
+      "native": {
+        "command": "/homelab-infrastructure:lab-mode"
+      },
+      "collapse": {
+        "target": "user_message",
+        "label": "/homelab-infrastructure:lab-mode",
+        "default_collapsed": true
+      }
+    }
+  ],
+  "session_metrics": {
+    "turn_count": 18
+  }
+}
