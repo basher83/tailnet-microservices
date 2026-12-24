@@ -2,7 +2,7 @@
   "version": 1,
   "cursors": {
     "labelling_after": 177,
-    "investigation_after": 177
+    "investigation_after": 189
   },
   "issues": [
     {
@@ -24,29 +24,14 @@
       "note": "Cause: network.allowed lacks node; options posted. Needs maintainer decision; workflow edits now possible (#181)."
     },
     {
-      "number": 177,
-      "state": "commented",
-      "updated_at": "2026-12-23",
-      "note": "Gap 2 fully in PR #178 (test + ci.yml). Gap 1 awaits maintainer decision."
+      "number": 106,
+      "state": "resolution_recommended",
+      "updated_at": "2026-12-24",
+      "note": "App-triggered CI run 51278958061 started without approval (push-to-PR). Close after next App-created PR also runs CI unapproved."
     }
   ],
-  "fixes": [
-    {
-      "issue": 177,
-      "pr": 178,
-      "branch": "repo-assist/fix-issue-177-example-config-test-3984390146984be3",
-      "status": "open",
-      "updated_at": "2026-12-23",
-      "note": "PR #178 green; 2026-12-23 pushed ci.yml paths-ignore removal of *.example.toml. Gap 1 (md vs lock check) untouched."
-    }
-  ],
+  "fixes": [],
   "checks": [
-    {
-      "area": "build",
-      "checked_at": "2026-12-14",
-      "result": "cargo clippy --workspace --all-targets -D warnings clean on main 3dea022 (clippy 0.1.100).",
-      "follow_up": null
-    },
     {
       "area": "tests",
       "checked_at": "2026-12-16",
@@ -57,12 +42,6 @@
       "area": "performance",
       "checked_at": "2026-12-16",
       "result": "Pool::select write lock per account is short; pools are tiny. No measurable opportunity.",
-      "follow_up": null
-    },
-    {
-      "area": "code",
-      "checked_at": "2026-12-17",
-      "result": "credentials.rs write_atomic created temp file 0644 then chmod; fixed in draft PR branch repo-assist/improve-credential-tmp-perms. quota/params/sse_inspect reviewed, no defect.",
       "follow_up": null
     },
     {
@@ -84,29 +63,41 @@
       "follow_up": null
     },
     {
-      "area": "repo_assist_prs",
-      "checked_at": "2026-12-23",
-      "result": "PR #178 all checks green on 1471447; pushed ci.yml commit.",
-      "follow_up": null
-    },
-    {
       "area": "ci",
       "checked_at": "2026-12-23",
       "result": "#181 merged: safe outputs via GitHub App with allow-workflows. *.example.toml paths-ignore removal pushed to PR #178.",
       "follow_up": "#179/#180 have maintainer PRs #183/#182."
+    },
+    {
+      "area": "code",
+      "checked_at": "2026-12-24",
+      "result": "provider_impl.rs inject_system_prompt rustdoc was detached by e6d461e; doc-only draft PR on repo-assist/improve-provider-impl-doc-placement. Array prefix check is any-block, not first-block.",
+      "follow_up": null
+    },
+    {
+      "area": "repo_assist_prs",
+      "checked_at": "2026-12-24",
+      "result": "PR #178 merged 2026-12-23. No other open repo-assist PRs before this run.",
+      "follow_up": null
+    },
+    {
+      "area": "build",
+      "checked_at": "2026-12-24",
+      "result": "Workspace clippy -D warnings clean and all tests pass on main 068c008.",
+      "follow_up": null
     }
   ],
   "completed_actions": [],
   "priorities": [
     {
-      "task": 6,
-      "item": "PR #178 (#177 gap 2)",
-      "note": "Watch for review/CI after ci.yml push 2026-12-23."
-    },
-    {
       "task": 2,
       "item": "#164/#124/#110 workflow edits",
       "note": "Unblocked by #181 allow-workflows; #164 needs maintainer event decision; recompile must match gh-aw version from #182."
+    },
+    {
+      "task": 6,
+      "item": "provider_impl doc-placement draft PR",
+      "note": "Watch CI and review; also confirms #106 acceptance for App-created PRs."
     }
   ]
 }
