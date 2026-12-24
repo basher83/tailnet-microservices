@@ -225,26 +225,9 @@ fn extract_model(body: &serde_json::Value) -> Option<&str> {
     body.get("model").and_then(|m| m.as_str())
 }
 
-/// Inject the required system prompt prefix for OAuth credential compliance.
+/// Remove Pi's documentation-routing hint from one system prompt text.
 ///
-/// The Anthropic API accepts `system` as either a plain string or an array of
-/// content blocks (`[{"type":"text","text":"..."}]`). This function handles both.
-///
-/// Rules:
-/// - No model field: skip (can't determine if injection is needed)
-/// - No `system` field: create as array with required prefix block
-/// - String `system` without prefix: convert to array, prepend prefix block
-/// - String `system` with prefix: convert to array (preserve prefix)
-/// - Array `system` whose first text block lacks prefix: prepend prefix block
-/// - Array `system` already has prefix: no modification
-///
-/// The output is always an array of content blocks so that cache_control and
-/// other per-block metadata survive round-tripping through the proxy.
-///
-/// Applied to ALL models including Haiku. While Haiku doesn't require the
-/// prefix for model access, consistent injection avoids credential validation
-/// edge cases. Loom (reference implementation) applies the prefix to all
-/// models under OAuth.
+/// Returns `None` when the text contains no hint, so callers leave it untouched.
 fn sanitize_pi_documentation_block(text: &str) -> Option<String> {
     const HINT: &str = "Pi documentation (read only when";
 
@@ -312,6 +295,27 @@ fn sanitize_system_prompt_for_plan_usage(body: &mut serde_json::Value) {
     }
 }
 
+/// Inject the required system prompt prefix for OAuth credential compliance.
+///
+/// The Anthropic API accepts `system` as either a plain string or an array of
+/// content blocks (`[{"type":"text","text":"..."}]`). This function handles both.
+///
+/// Rules:
+/// - No model field: skip (can't determine if injection is needed)
+/// - No `system` field: create as array with required prefix block
+/// - String `system` without prefix: convert to array, prepend prefix block
+/// - String `system` with prefix: convert to array (preserve prefix)
+/// - Array `system` with no text block starting with the prefix: prepend prefix block
+/// - Array `system` with any text block starting with the prefix: no modification
+///
+/// String and missing `system` fields become arrays of content blocks, so
+/// cache_control and other per-block metadata survive round-tripping through
+/// the proxy. Any other `system` type is left as-is.
+///
+/// Applied to ALL models including Haiku. While Haiku doesn't require the
+/// prefix for model access, consistent injection avoids credential validation
+/// edge cases. Loom (reference implementation) applies the prefix to all
+/// models under OAuth.
 fn inject_system_prompt(body: &mut serde_json::Value) {
     if extract_model(body).is_none() {
         return;
@@ -344,7 +348,7 @@ fn inject_system_prompt(body: &mut serde_json::Value) {
         }
         Some(existing) if existing.is_array() => {
             let arr = existing.as_array().unwrap();
-            // Check if the first text block already starts with the prefix
+            // Check if any text block already starts with the prefix
             let has_prefix = arr.iter().any(|block| {
                 block.get("type").and_then(|t| t.as_str()) == Some("text")
                     && block
