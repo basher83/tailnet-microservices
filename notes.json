@@ -2,7 +2,7 @@
   "version": 1,
   "cursors": {
     "labelling_after": 177,
-    "investigation_after": 189
+    "investigation_after": null
   },
   "issues": [
     {
@@ -27,15 +27,15 @@
       "number": 106,
       "state": "resolution_recommended",
       "updated_at": "2026-12-24",
-      "note": "App-triggered CI run 51278958061 started without approval (push-to-PR). Close after next App-created PR also runs CI unapproved."
+      "note": "Both acceptance paths met: App-created PR #196 CI run 51559428675 started attempt 1 unapproved. Closure recommended in #81."
     }
   ],
   "fixes": [],
   "checks": [
     {
       "area": "tests",
-      "checked_at": "2026-12-16",
-      "result": "Draft PR #143 open (credential reload tests). pool.rs/refresh.rs coverage reviewed: permanence classification, cooldown, disable, re-add all tested; no gap.",
+      "checked_at": "2026-12-24",
+      "result": "credentials.rs (atomic write, 0600, malformed, concurrency) and passthrough.rs covered; only gap is invalid header value skip (low value).",
       "follow_up": null
     },
     {
@@ -52,14 +52,14 @@
     },
     {
       "area": "docs",
-      "checked_at": "2026-12-22",
-      "result": "example.toml now covered by unit test (PR for #177); fails on key renames.",
+      "checked_at": "2026-12-24",
+      "result": "README/AGENTS/specs README/runbook relative links and backticked repo paths all resolve.",
       "follow_up": null
     },
     {
       "area": "dependencies",
-      "checked_at": "2026-12-21",
-      "result": "Renovate dashboard #2 covers tokio 1.55, libc, node 26, docker digests, lockfile maintenance. npm registry 403 from runner; gh api works for upstream source.",
+      "checked_at": "2026-12-24",
+      "result": "Renovate #2 healthy: lockfile maintenance scheduled, thiserror 2.0.24 pending checks.",
       "follow_up": null
     },
     {
@@ -77,7 +77,7 @@
     {
       "area": "repo_assist_prs",
       "checked_at": "2026-12-24",
-      "result": "PR #178 merged 2026-12-23. No other open repo-assist PRs before this run.",
+      "result": "PR #196 open, mergeable, all CI green; no update needed.",
       "follow_up": null
     },
     {
@@ -96,8 +96,8 @@
     },
     {
       "task": 6,
-      "item": "provider_impl doc-placement draft PR",
-      "note": "Watch CI and review; also confirms #106 acceptance for App-created PRs."
+      "item": "PR #196 provider_impl doc placement",
+      "note": "CI green and mergeable as of 2026-12-24; watch for review or conflicts."
     }
   ]
 }
