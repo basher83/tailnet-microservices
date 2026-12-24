@@ -8,7 +8,7 @@
 # Tailscale Operator via Service annotations (not a sidecar).
 
 # ---------- builder ----------
-FROM rust:1-bookworm@sha256:348bbd81d9ca743b08e1093f830fb4c0460cedbf34e99689bb8f68872a33efd8 AS builder
+FROM rust:1-bookworm@sha256:ee8a3230f0354f37138a93947f3e75893448215e160623e125340aa2da114b1d AS builder
 
 WORKDIR /src
 # Keep these builder inputs aligned with scripts/image-publication.sh.
