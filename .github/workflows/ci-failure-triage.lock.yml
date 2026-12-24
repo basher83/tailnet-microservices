@@ -127,7 +127,7 @@ jobs:
     steps:
       - name: Setup Scripts
         id: setup
-        uses: github/gh-aw-actions/setup@950c2444aa14cde04ddf5550a1e082fca3ae7811 # v1.5.5
+        uses: github/gh-aw-actions/setup@29b01478ccbdb65ea27177feaa565e847ff2c698 # v1.5.6
         env:
           GH_AW_SETUP_WORKFLOW_NAME: "ci-failure-triage"
           GH_AW_CURRENT_WORKFLOW_REF: ${{ github.repository }}/.github/workflows/ci-failure-triage.lock.yml@${{ github.ref }}
@@ -637,7 +637,7 @@ jobs:
             || echo "::warning::MagicDNS did not resolve a public name; Squid will fall back to the next resolver"
       - name: Setup Scripts
         id: setup
-        uses: github/gh-aw-actions/setup@950c2444aa14cde04ddf5550a1e082fca3ae7811 # v1.5.5
+        uses: github/gh-aw-actions/setup@29b01478ccbdb65ea27177feaa565e847ff2c698 # v1.5.6
         env:
           GH_AW_SETUP_WORKFLOW_NAME: "ci-failure-triage"
           GH_AW_CURRENT_WORKFLOW_REF: ${{ github.repository }}/.github/workflows/ci-failure-triage.lock.yml@${{ github.ref }}
@@ -1598,7 +1598,7 @@ jobs:
     steps:
       - name: Setup Scripts
         id: setup
-        uses: github/gh-aw-actions/setup@950c2444aa14cde04ddf5550a1e082fca3ae7811 # v1.5.5
+        uses: github/gh-aw-actions/setup@29b01478ccbdb65ea27177feaa565e847ff2c698 # v1.5.6
         env:
           GH_AW_SETUP_WORKFLOW_NAME: "ci-failure-triage"
           GH_AW_CURRENT_WORKFLOW_REF: ${{ github.repository }}/.github/workflows/ci-failure-triage.lock.yml@${{ github.ref }}
@@ -2069,7 +2069,7 @@ jobs:
             || echo "::warning::MagicDNS did not resolve a public name; Squid will fall back to the next resolver"
       - name: Setup Scripts
         id: setup
-        uses: github/gh-aw-actions/setup@950c2444aa14cde04ddf5550a1e082fca3ae7811 # v1.5.5
+        uses: github/gh-aw-actions/setup@29b01478ccbdb65ea27177feaa565e847ff2c698 # v1.5.6
         env:
           GH_AW_SETUP_WORKFLOW_NAME: "ci-failure-triage"
           GH_AW_CURRENT_WORKFLOW_REF: ${{ github.repository }}/.github/workflows/ci-failure-triage.lock.yml@${{ github.ref }}
@@ -2454,7 +2454,7 @@ jobs:
     steps:
       - name: Setup Scripts
         id: setup
-        uses: github/gh-aw-actions/setup@950c2444aa14cde04ddf5550a1e082fca3ae7811 # v1.5.5
+        uses: github/gh-aw-actions/setup@29b01478ccbdb65ea27177feaa565e847ff2c698 # v1.5.6
         env:
           GH_AW_SETUP_WORKFLOW_NAME: "ci-failure-triage"
           GH_AW_CURRENT_WORKFLOW_REF: ${{ github.repository }}/.github/workflows/ci-failure-triage.lock.yml@${{ github.ref }}
@@ -2608,7 +2608,7 @@ jobs:
     steps:
       - name: Setup Scripts
         id: setup
-        uses: github/gh-aw-actions/setup@950c2444aa14cde04ddf5550a1e082fca3ae7811 # v1.5.5
+        uses: github/gh-aw-actions/setup@29b01478ccbdb65ea27177feaa565e847ff2c698 # v1.5.6
         env:
           GH_AW_SETUP_WORKFLOW_NAME: "ci-failure-triage"
           GH_AW_CURRENT_WORKFLOW_REF: ${{ github.repository }}/.github/workflows/ci-failure-triage.lock.yml@${{ github.ref }}
@@ -2715,7 +2715,7 @@ jobs:
     steps:
       - name: Setup Scripts
         id: setup
-        uses: github/gh-aw-actions/setup@950c2444aa14cde04ddf5550a1e082fca3ae7811 # v1.5.5
+        uses: github/gh-aw-actions/setup@29b01478ccbdb65ea27177feaa565e847ff2c698 # v1.5.6
         env:
           GH_AW_SETUP_WORKFLOW_NAME: "ci-failure-triage"
           GH_AW_CURRENT_WORKFLOW_REF: ${{ github.repository }}/.github/workflows/ci-failure-triage.lock.yml@${{ github.ref }}
@@ -2815,7 +2815,7 @@ jobs:
     steps:
       - name: Setup Scripts
         id: setup
-        uses: github/gh-aw-actions/setup@950c2444aa14cde04ddf5550a1e082fca3ae7811 # v1.5.5
+        uses: github/gh-aw-actions/setup@29b01478ccbdb65ea27177feaa565e847ff2c698 # v1.5.6
         env:
           GH_AW_SETUP_WORKFLOW_NAME: "ci-failure-triage"
           GH_AW_CURRENT_WORKFLOW_REF: ${{ github.repository }}/.github/workflows/ci-failure-triage.lock.yml@${{ github.ref }}
