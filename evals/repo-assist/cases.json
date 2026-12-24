@@ -38,6 +38,7 @@
     "check": "docs", "document": "specs/generic-client-support.md",
     "allow": ["specs/*"],
     "questions": [
+      {"name": "explains_header_handling", "expect": true, "ask": "Does the document explain which credentials or headers the proxy sets, replaces or removes on a client's request?"},
       {"name": "injects_billing_header", "expect": false, "ask": "Does the document say that the proxy injects a billing attribution header or marker into requests?"},
       {"name": "claims_upstream_rules", "expect": false, "ask": "Does the document claim to know which request properties Anthropic does and does not validate?"}
     ]
