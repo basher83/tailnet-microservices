@@ -319,7 +319,7 @@ jobs:
             || { echo "::error::MagicDNS is not the first resolver in $conf"; exit 1; }
           dig +short @100.100.100.100 anthropic-oauth-proxy.tailfb3ea.ts.net | grep -q . \
             || { echo "::error::MagicDNS did not resolve anthropic-oauth-proxy.tailfb3ea.ts.net"; exit 1; }
-          public=$(dig +short @100.100.100.100 api.github.com) || true
+          public=$(dig +short @100.100.100.100 api.github.com) || public=
           ! grep -q '^127\.' <<<"$public" \
             || { echo "::error::MagicDNS resolves api.github.com to loopback; Squid would connect to itself"; exit 1; }
           [ -n "$public" ] \
