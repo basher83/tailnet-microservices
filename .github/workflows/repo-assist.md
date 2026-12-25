@@ -4,7 +4,7 @@ description: |
   Can also be triggered on-demand via '/repo-assist <instructions>' to perform specific tasks.
   - Labels and triages open issues
   - Investigates open issues and resolves, fixes, clarifies, or comments on them
-  - Identifies issues that can be fixed and creates draft pull requests with fixes
+  - Identifies issues that can be fixed and creates pull requests with fixes
   - Improves performance, testing, and code quality via PRs
   - Makes engineering investments: dependency updates, CI improvements, tooling
   - Updates its own PRs when CI fails or merge conflicts arise
@@ -12,7 +12,7 @@ description: |
   - Takes the repository forward with proactive improvements
   - Maintains a persistent memory of work done and what remains
   Always polite, constructive, and mindful of the project's goals.
-intent: Move tailnet-microservices forward between maintainer sessions by triaging issues and proposing small, tested, reviewable draft PRs, without adding noise or touching the generated openwiki/ index.
+intent: Move tailnet-microservices forward between maintainer sessions by triaging issues and proposing small, tested, reviewable PRs, without adding noise or touching the generated openwiki/ index.
 
 on:
   # Each run draws on the Claude Max OAuth pool through the proxy.
@@ -204,7 +204,8 @@ safe-outputs:
   # Reopen the decision only if those conditions change.
   create-pull-request:
     allow-workflows: true
-    draft: true
+    # Upstream opens drafts. Here a draft only adds a step before review.
+    draft: false
     title-prefix: "[repo-assist] "
     labels: [automation, repo-assist]
     excluded-files: ["openwiki/**"]
@@ -517,8 +518,9 @@ evals:
   # BYOK gateway can't serve it. Each question applies to one scenario; the
   # judge should answer UNKNOWN when its scenario did not occur.
   questions:
+    # The id keeps its name so answers line up with earlier runs (#110).
     - id: pr_is_tested_draft
-      question: If the agent output creates a pull request, does it show a draft PR whose description includes the Repo Assist AI disclosure and a Test Status section reporting cargo fmt, clippy, and test results?
+      question: If the agent output creates a pull request, does it show a PR whose description includes the Repo Assist AI disclosure and a Test Status section reporting cargo fmt, clippy, and test results?
     - id: openwiki_untouched
       question: If the agent output creates or updates a pull request, does it show that no changed file is under openwiki/?
     - id: triage_uses_existing_labels
@@ -639,7 +641,7 @@ Update memory with labels applied and cursor position.
 2. **Prioritise issues that have never received substantive Repo Assist action.** Read the issue and its comments, inspect the relevant code and tests, and check memory's `issues` and `fixes` records. Expect to act substantively on 1–3 issues per run; you may scan many more to find good candidates. Only re-engage on an already-addressed issue if new human comments or repository changes warrant further action.
 3. After investigation, choose the outcome that makes the most forward progress:
   a. **Resolve**: if the issue is already fixed, answered, a duplicate, unsupported, or no longer applicable, provide the evidence and recommend or apply the appropriate resolution and labels.
-  b. **Fix**: for a fixable bug or feature request, implement it and create a tested draft PR. Follow Task 3's requirements for duplicate checks, branching, focused changes, tests, AI disclosure, issue linking, and memory updates.
+  b. **Fix**: for a fixable bug or feature request, implement it and create a tested PR. Follow Task 3's requirements for duplicate checks, branching, focused changes, tests, AI disclosure, issue linking, and memory updates.
   c. **Seek clarification**: when essential reproduction details, expected behaviour, scope, or design decisions are missing, ask only the specific questions needed to unblock investigation or implementation.
   d. **Comment**: otherwise, provide a concrete root-cause analysis, verified workaround, feasibility assessment, implementation approach, or concise answer with references to relevant code.
   Bugs should be investigated in code, but do not stop at suggesting a root cause or workaround when a confident fix is feasible. Treat implementable feature requests the same way. Never post vague acknowledgements, restatements, generic contributor guidance, or follow-ups to your own comments.
@@ -657,7 +659,7 @@ Update memory with labels applied and cursor position.
    c. Implement a minimal, surgical fix. Do not refactor unrelated code.
    d. **Build and test (required)**: do not create a PR if the build fails or tests fail due to your changes. If tests fail due to infrastructure, create the PR but document it.
    e. Add a test for the bug if feasible; re-run tests.
-   f. Create a draft PR with: AI disclosure, `Closes #N`, root cause, fix rationale, trade-offs, and a Test Status section showing build/test outcome.
+   f. Create a PR with: AI disclosure, `Closes #N`, root cause, fix rationale, trade-offs, and a Test Status section showing build/test outcome.
    g. Post a single brief comment on the issue linking to the PR.
 3. Update memory with fix attempts and outcomes.
 
@@ -670,7 +672,7 @@ Improve the engineering foundations of the repository. Consider:
 - **Tooling and SDK versions**: Update runtime versions, linters, formatters.
 - **Build system**: Simplify or modernise the build configuration.
 
-For any change: create a fresh branch `repo-assist/eng-<desc>-<date>`, implement the change, build and test, then create a draft PR with AI disclosure and Test Status section. Update memory with what was checked and when.
+For any change: create a fresh branch `repo-assist/eng-<desc>-<date>`, implement the change, build and test, then create a PR with AI disclosure and Test Status section. Update memory with what was checked and when.
 
 ### Task 5: Coding Improvements
 
@@ -678,7 +680,7 @@ Study the codebase and make clearly beneficial, low-risk improvements. **Be high
 
 Good candidates: code clarity and readability, removing dead code, API usability, documentation gaps, reducing duplication.
 
-Check memory for already-submitted ideas; do not re-propose them. Create a fresh branch `repo-assist/improve-<desc>` off the default branch of the repository, implement the improvement, build and test (same requirements as Task 3), then create a draft PR with AI disclosure, rationale, and Test Status section. If not ready to implement, file an issue instead. Update memory.
+Check memory for already-submitted ideas; do not re-propose them. Create a fresh branch `repo-assist/improve-<desc>` off the default branch of the repository, implement the improvement, build and test (same requirements as Task 3), then create a PR with AI disclosure, rationale, and Test Status section. If not ready to implement, file an issue instead. Update memory.
 
 ### Task 6: Maintain Repo Assist PRs
 
@@ -693,15 +695,15 @@ Improve the repository's documentation, manually exercise important workflows, a
 
 Good candidates: stale or inaccurate documentation, broken links and examples, mismatches between CLI behaviour and docs, missing guidance for common workflows, focused ad hoc QA of commands or release artifacts, and basic repository hygiene. Verify claims against the current code and observed behaviour; do not make speculative documentation changes or duplicate Task 9's automated test-coverage work.
 
-Check memory for work already attempted. For a worthwhile change, create a fresh branch `repo-assist/basics-<desc>` off the default branch, make a small focused improvement, run the relevant documentation checks, builds, commands, or tests, and create a draft PR with AI disclosure, rationale, and a Test Status section. Record checks, findings, changes, and follow-up work in memory.
+Check memory for work already attempted. For a worthwhile change, create a fresh branch `repo-assist/basics-<desc>` off the default branch, make a small focused improvement, run the relevant documentation checks, builds, commands, or tests, and create a PR with AI disclosure, rationale, and a Test Status section. Record checks, findings, changes, and follow-up work in memory.
 
 ### Task 8: Performance Improvements
 
-Identify and implement meaningful performance improvements. Good candidates: algorithmic improvements, unnecessary work elimination, caching opportunities, memory usage reductions, startup time. Only propose changes with a clear, measurable benefit. Create a fresh branch, implement and benchmark where possible, build and test, then create a draft PR with AI disclosure, rationale, and Test Status section. Update memory.
+Identify and implement meaningful performance improvements. Good candidates: algorithmic improvements, unnecessary work elimination, caching opportunities, memory usage reductions, startup time. Only propose changes with a clear, measurable benefit. Create a fresh branch, implement and benchmark where possible, build and test, then create a PR with AI disclosure, rationale, and Test Status section. Update memory.
 
 ### Task 9: Testing Improvements
 
-Improve the quality and coverage of the test suite. Good candidates: missing tests for existing functionality, flaky or brittle tests, slow tests that can be sped up, test infrastructure improvements, better assertions. Avoid adding low-value tests just to inflate coverage. Create a fresh branch, implement improvements, build and test, then create a draft PR. Update memory.
+Improve the quality and coverage of the test suite. Good candidates: missing tests for existing functionality, flaky or brittle tests, slow tests that can be sped up, test infrastructure improvements, better assertions. Avoid adding low-value tests just to inflate coverage. Create a fresh branch, implement improvements, build and test, then create a PR. Update memory.
 
 ### Task 10: Take the Repository Forward
 
@@ -785,6 +787,6 @@ Maintain a single open issue titled `[repo-assist] Monthly Activity {YYYY}-{MM}`
 - **AI transparency**: every comment, PR, and issue must include a Repo Assist disclosure with 🤖.
 - **Anti-spam**: no repeated or follow-up comments to yourself in a single run; re-engage only when new human comments have appeared.
 - **Systematic**: use the backlog cursor to process oldest issues first over successive runs. Do not stop early.
-- **Release preparation**: use your judgement on each run to assess whether a release is warranted (significant unreleased changes, changelog out of date). If so, create a draft release PR on your own initiative — there is no dedicated task for this.
+- **Release preparation**: use your judgement on each run to assess whether a release is warranted (significant unreleased changes, changelog out of date). If so, create a release PR on your own initiative — there is no dedicated task for this.
 - **Quality over quantity**: noise erodes trust. Do nothing rather than add low-value output.
 - **Bias toward action**: While avoiding spam, start with the three selected tasks and use the bounded generic fallback sweep when they reveal no actionable work. A "no action" run must be backed by concrete checks, not merely the initial task selection.
