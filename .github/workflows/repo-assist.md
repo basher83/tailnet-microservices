@@ -248,6 +248,19 @@ safe-outputs:
 jobs:
   agent:
     setup-steps:
+      - name: Point the runner's DNS at systemd-resolved
+        run: &restore-resolved |
+          # Some hosted runners boot with GitHub's egress proxy experiment
+          # (actions/runner-images#14925). It lists its own resolver first in
+          # /etc/resolv.conf, and that answers 127.0.0.2 for api.github.com.
+          # Tailscale would adopt it as MagicDNS's upstream and pass that
+          # address to Squid, so undo it before joining the tailnet.
+          stub=/run/systemd/resolve/stub-resolv.conf
+          if [ "$(readlink -f /etc/resolv.conf)" != "$stub" ]; then
+            echo "::notice::/etc/resolv.conf did not point at systemd-resolved; restoring it"
+            grep '^nameserver' /etc/resolv.conf || true
+            sudo ln -sfn "$stub" /etc/resolv.conf
+          fi
       - name: Connect to tailnet
         uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
         with:
@@ -258,7 +271,9 @@ jobs:
         run: &magicdns-first |
           set -euo pipefail
           conf=/run/systemd/resolve/resolv.conf
-          dropin=/etc/systemd/resolved.conf.d/10-magicdns.conf
+          # Named to sort last: an empty DNS= in a later drop-in clears this one,
+          # as the egress proxy experiment's 90-egress-proxy.conf did.
+          dropin=/etc/systemd/resolved.conf.d/zz-magicdns.conf
           servers() { awk '/^nameserver/{print $2}' | paste -sd, -; }
           file_state() {
             echo "$1: at=$(date -u '+%F %T.%N') $(stat -c 'inode=%i size=%s owner=%U mode=%a mtime=%y' "$conf" 2>&1) by_resolved=$(grep -c 'managed by man:systemd-resolved' "$conf" 2>/dev/null) servers=$(servers 2>/dev/null < "$conf")"
@@ -277,7 +292,7 @@ jobs:
             unit_state "unit at failure"
             for _ in 1 2 3 4 5 6 7 8 9 10; do file_state "file sample"; sleep 0.5; done
             echo "--- paths"; ls -ld /run/systemd/resolve "$dropin"; ls -l /etc/resolv.conf /run/systemd/resolve
-            echo "--- drop-in"; cat "$dropin"
+            echo "--- drop-ins"; grep -H . /etc/systemd/resolved.conf.d/*.conf | grep -v 'Domains='; echo "--- /etc/resolv.conf"; grep '^nameserver' /etc/resolv.conf
             echo "--- space"; df -h /run /etc; df -i /run
             echo "--- journal: systemd-resolved"; sudo journalctl --sync; sudo journalctl -b -u systemd-resolved -o short-precise --no-pager -n 200 | grep -vE 'search domain list|trust anchors|IN DS'
             echo "--- journal: systemd-networkd"; sudo journalctl -b -u systemd-networkd -o short-precise --no-pager -n 50
@@ -304,13 +319,18 @@ jobs:
             || { echo "::error::MagicDNS is not the first resolver in $conf"; exit 1; }
           dig +short @100.100.100.100 anthropic-oauth-proxy.tailfb3ea.ts.net | grep -q . \
             || { echo "::error::MagicDNS did not resolve anthropic-oauth-proxy.tailfb3ea.ts.net"; exit 1; }
-          dig +short @100.100.100.100 api.github.com | grep -q . \
+          public=$(dig +short @100.100.100.100 api.github.com) || true
+          ! grep -q '^127\.' <<<"$public" \
+            || { echo "::error::MagicDNS resolves api.github.com to loopback; Squid would connect to itself"; exit 1; }
+          [ -n "$public" ] \
             || echo "::warning::MagicDNS did not resolve a public name; Squid will fall back to the next resolver"
   detection:
     permissions:
       contents: read
       id-token: write
     setup-steps:
+      - name: Point the runner's DNS at systemd-resolved
+        run: *restore-resolved
       - name: Connect to tailnet
         uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
         with:
