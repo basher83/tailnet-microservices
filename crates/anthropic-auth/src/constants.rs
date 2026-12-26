@@ -24,7 +24,8 @@ pub const AUTHORIZE_ENDPOINT: &str = "https://claude.ai/oauth/authorize";
 pub const SCOPES: &str = "user:profile user:inference user:sessions:claude_code user:mcp_servers";
 
 /// Required system prompt prefix for Opus/Sonnet access.
-/// Anthropic requires this exact string at the start of the system prompt
-/// to authorize Claude Code sessions.
+/// At least one `system` text block must start with this exact string to
+/// authorize Claude Code sessions. Whether Anthropic needs it in the first
+/// block is untested (issue 208).
 pub const REQUIRED_SYSTEM_PROMPT_PREFIX: &str =
     "You are Claude Code, Anthropic's official CLI for Claude.";

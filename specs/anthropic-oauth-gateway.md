@@ -342,7 +342,7 @@ Client-provided `anthropic-beta` values are merged (deduplicated) with the requi
 
 ### System Prompt Prefix Injection
 
-OAuth mode injects the required system prompt prefix for all models, including Haiku. Earlier versions treated Haiku as exempt, but current code applies the prefix consistently to avoid credential-validation edge cases. The first text block must start with the exact phrase:
+OAuth mode injects the required system prompt prefix for all models, including Haiku. Earlier versions treated Haiku as exempt, but current code applies the prefix consistently to avoid credential-validation edge cases. At least one `system` text block must start with the exact phrase; it need not be the first block:
 
 ```text
 You are Claude Code, Anthropic's official CLI for Claude.
@@ -359,6 +359,8 @@ The gateway inspects the request body:
 | Array `system` with a prefixed text block | No modification |
 | Array `system` without a prefixed text block | Prepend a prefix text block and preserve existing blocks |
 | Other `system` shape | Leave unchanged |
+
+The array rule accepts the prefix in any text block. That fits genuine Claude Code 2.1.280, whose first `system` block was captured as its attribution string, not the prefix (see `docs/audits/header-provenance.md`). The capture notes do not record the later blocks, and no live request has tested whether Anthropic accepts the prefix outside the first block ([#208](https://github.com/basher83/tailnet-microservices/issues/208)).
 
 ```rust
 fn inject_system_prompt(body: &mut serde_json::Value) {
