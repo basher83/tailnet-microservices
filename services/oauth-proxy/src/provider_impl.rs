@@ -684,8 +684,8 @@ mod tests {
 
     #[test]
     fn inject_array_system_with_prefix_in_later_block_noop() {
-        // Genuine Claude Code 2.1.280 sends its attribution string as the first
-        // system block, so the prefix arrives in a later block.
+        // Claude Code 2.1.280 was captured sending its attribution string as the
+        // first system block. A prefix in a later block must still count.
         let system = serde_json::json!([
             { "type": "text", "text": "x-anthropic-billing-header: cc_version=2.1.280.351;" },
             { "type": "text", "text": format!("{REQUIRED_SYSTEM_PROMPT_PREFIX} Extra context.") },
@@ -697,6 +697,21 @@ mod tests {
         });
         inject_system_prompt(&mut body);
         assert_eq!(body["system"], system);
+    }
+
+    #[test]
+    fn inject_array_system_with_prefix_mid_text_gets_prefix() {
+        // The phrase counts only at the start of a block.
+        let mut body = serde_json::json!({
+            "model": "claude-sonnet-4-20250514",
+            "system": [
+                { "type": "text", "text": format!("Note: {REQUIRED_SYSTEM_PROMPT_PREFIX}") },
+            ],
+            "messages": []
+        });
+        inject_system_prompt(&mut body);
+        assert_has_prefix(&body);
+        assert_eq!(system_texts(&body).len(), 2);
     }
 
     #[test]

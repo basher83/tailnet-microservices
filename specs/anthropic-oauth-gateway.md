@@ -360,7 +360,7 @@ The gateway inspects the request body:
 | Array `system` without a prefixed text block | Prepend a prefix text block and preserve existing blocks |
 | Other `system` shape | Leave unchanged |
 
-The array rule accepts the prefix in any text block because genuine Claude Code 2.1.280 sends its attribution string as the first `system` block (see `docs/audits/header-provenance.md`), so its prefix can only appear in a later block. That capture recorded the first block; no test has checked the later blocks or sent a deliberately reordered request.
+The array rule accepts the prefix in any text block. That fits genuine Claude Code 2.1.280, whose first `system` block was captured as its attribution string, not the prefix (see `docs/audits/header-provenance.md`). The capture notes do not record the later blocks, and no live request has tested whether Anthropic accepts the prefix outside the first block ([#208](https://github.com/basher83/tailnet-microservices/issues/208)).
 
 ```rust
 fn inject_system_prompt(body: &mut serde_json::Value) {
