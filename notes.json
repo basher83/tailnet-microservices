@@ -98,7 +98,7 @@
     {
       "area": "tests",
       "checked_at": "2026-12-26",
-      "result": "Added pool test for 60s inline-refresh window (branch repo-assist/tests-20261226). refresh.rs, pool.rs, credentials, passthrough well covered.",
+      "result": "PR opened (branch repo-assist/tests-oauth-transient-20261226): OAuth Transient 529 returns once, no failover, pool stays healthy. Mutation-verified.",
       "follow_up": null
     }
   ],
