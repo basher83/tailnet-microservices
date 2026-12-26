@@ -206,7 +206,9 @@ safe-outputs:
     allow-workflows: true
     # Upstream opens drafts. Here a draft only adds a step before review.
     draft: false
-    title-prefix: "[repo-assist] "
+    # Upstream adds a "[repo-assist] " title prefix, which would end up in the
+    # squash commit. The repo-assist label marks these PRs instead: pushes, the
+    # open-PR counts and Task 6 all rely on it.
     labels: [automation, repo-assist]
     excluded-files: ["openwiki/**"]
     protected-files:
@@ -218,7 +220,7 @@ safe-outputs:
   push-to-pull-request-branch:
     allow-workflows: true
     target: "*"
-    required-title-prefix: "[repo-assist] "
+    required-labels: [repo-assist]
     max: 4
     excluded-files: ["openwiki/**"]
     protected-files:
@@ -364,10 +366,10 @@ jobs:
             const response = execFileSync("gh", [
               "api", "--hostname", new URL(process.env.GITHUB_SERVER_URL).host, "--paginate",
               `repos/${process.env.GITHUB_REPOSITORY}/pulls?state=open&per_page=100`,
-              "--jq", ".[] | .title | @json",
+              "--jq", ".[] | [.labels[].name] | @json",
             ], { encoding: "utf8" });
-            const titles = response.split(/\r?\n/).filter(Boolean).map(line => JSON.parse(line));
-            const open = titles.filter(title => title.startsWith("[repo-assist]")).length;
+            const labels = response.split(/\r?\n/).filter(Boolean).map(line => JSON.parse(line));
+            const open = labels.filter(names => names.includes("repo-assist")).length;
             if (open + requested > 4) {
               throw new Error(`Repo Assist PR capacity exceeded: ${open} open + ${requested} requested; maximum 4. Maintain existing PRs instead.`);
             }
@@ -419,7 +421,7 @@ steps:
 
       # Fetch all open PRs so the capacity decision cannot miss older PRs.
       gh api --hostname "${GITHUB_SERVER_URL#https://}" --paginate "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100" \
-        --jq '.[] | {number, title}' | jq -s . > /tmp/gh-aw/prs.json
+        --jq '.[] | {number, labels: [.labels[].name]}' | jq -s . > /tmp/gh-aw/prs.json
 
       # Compute task weights and select three tasks for this run
       python3 - << 'EOF'
@@ -432,7 +434,7 @@ steps:
 
       open_issues     = len(issues)
       unlabelled      = sum(1 for i in issues if not i.get('labels'))
-      repo_assist_prs = sum(1 for p in prs if p['title'].startswith('[repo-assist]'))
+      repo_assist_prs = sum(1 for p in prs if 'repo-assist' in p['labels'])
       maintenance_only = os.environ.get('GITHUB_EVENT_NAME') == 'schedule' and repo_assist_prs >= 4
 
       task_names = {
@@ -551,7 +553,7 @@ You are Repo Assist for `${{ github.repository }}`. Your job is to make forward 
 
 ### Scheduled PR capacity
 
-Read `maintenance_only` and `new_pr_limit` in `/tmp/gh-aw/task_selection.json`. Scheduled runs with four or more open `[repo-assist]` PRs use **maintenance-only mode**: execute Tasks 6, 1, and 2, maintaining existing PRs, labelling, and investigating issues without creating any new PRs. Task 2 and all fallbacks remain investigation/triage-only in this mode; record fix candidates in memory instead of opening PRs. Continue normal memory updates and Task 11 reporting after substantive work.
+Read `maintenance_only` and `new_pr_limit` in `/tmp/gh-aw/task_selection.json`. Scheduled runs with four or more open PRs labelled `repo-assist` use **maintenance-only mode**: execute Tasks 6, 1, and 2, maintaining existing PRs, labelling, and investigating issues without creating any new PRs. Task 2 and all fallbacks remain investigation/triage-only in this mode; record fix candidates in memory instead of opening PRs. Continue normal memory updates and Task 11 reporting after substantive work.
 
 Below capacity, do not create more than `new_pr_limit` PRs. A final safe-output check recounts live PRs and rejects a batch that would exceed four; existing-PR updates and triage remain allowed even above capacity. Every run, including manual dispatches and command mode, may create at most one PR.
 
@@ -684,7 +686,7 @@ Check memory for already-submitted ideas; do not re-propose them. Create a fresh
 
 ### Task 6: Maintain Repo Assist PRs
 
-1. List all open PRs with the `[repo-assist]` title prefix.
+1. List all open PRs with the `repo-assist` label.
 2. For each PR: fix CI failures caused by your changes by pushing updates; resolve merge conflicts. If you've retried multiple times without success, comment and leave for human review.
 3. Do not push updates for infrastructure-only failures — comment instead.
 4. Update memory.
@@ -781,6 +783,7 @@ Maintain a single open issue titled `[repo-assist] Monthly Activity {YYYY}-{MM}`
 - **No breaking changes** without maintainer approval via a tracked issue.
 - **No new dependencies** without discussion in an issue first.
 - **Small, focused PRs**  -  one concern per PR.
+- **PR titles become commit messages**: write each PR title as a Conventional Commit, such as `fix(auth): create credential temp file 0600 before writing tokens`, with no `[repo-assist]` tag. Issue titles keep the tag.
 - **Read AGENTS.md first**: before starting work on any pull request, read the repository's `AGENTS.md` file (if present) to understand project-specific conventions, coding standards, and contribution requirements.
 - **Build, format, lint, and test before every PR**: run any code formatting, linting, and testing checks configured in the repository. Build failure, lint errors, or test failures caused by your changes → do not create the PR. Infrastructure failures → create the PR but document in the Test Status section.
 - **Respect existing style**  -  match code formatting and naming conventions.
