@@ -683,6 +683,23 @@ mod tests {
     }
 
     #[test]
+    fn inject_array_system_with_prefix_in_later_block_noop() {
+        // Genuine Claude Code 2.1.280 sends its attribution string as the first
+        // system block, so the prefix arrives in a later block.
+        let system = serde_json::json!([
+            { "type": "text", "text": "x-anthropic-billing-header: cc_version=2.1.280.351;" },
+            { "type": "text", "text": format!("{REQUIRED_SYSTEM_PROMPT_PREFIX} Extra context.") },
+        ]);
+        let mut body = serde_json::json!({
+            "model": "claude-sonnet-4-20250514",
+            "system": system.clone(),
+            "messages": []
+        });
+        inject_system_prompt(&mut body);
+        assert_eq!(body["system"], system);
+    }
+
+    #[test]
     fn inject_array_system_preserves_cache_control() {
         let mut body = serde_json::json!({
             "model": "claude-opus-4-6",
