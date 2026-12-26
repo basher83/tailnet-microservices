@@ -39,10 +39,26 @@ jobs:
       - uses: github/gh-aw-actions/setup-cli@29b01478ccbdb65ea27177feaa565e847ff2c698 # v1.5.6
         with:
           version: ${{ steps.gh-aw.outputs.version }}
+      # When gh-aw can't look up the age of an engine release it pins, it only
+      # warns, and the installer doesn't check a pinned version again. Require
+      # the "0 warnings" summary, so a reworded warning can't slip through.
+      # --json leaves this warning out.
       - name: Recompile
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh aw compile --purge --no-check-update
+          COMPILE_LOG: ${{ runner.temp }}/gh-aw-compile.log
+        run: |
+          set -o pipefail
+          gh aw compile --purge --no-check-update 2>&1 | tee "$COMPILE_LOG"
+          if grep -q ', 0 warnings$' "$COMPILE_LOG"; then
+            exit 0
+          fi
+          if grep -q 'Could not validate engine\.cooldown' "$COMPILE_LOG"; then
+            echo "::error::gh-aw couldn't check the age of a pinned engine release. Its warning above names the release, the URL and the reason. The lookup is always anonymous, so a token won't help. If the reason is a rate limit or a network error, re-run this job. It works from a GitHub runner or any machine that can reach that URL; Claude cloud sessions block it with HTTP 403."
+          else
+            echo "::error::gh aw compile didn't report 0 warnings. Fix the warnings above, or change this check if the summary line's wording changed."
+          fi
+          exit 1
       # Compare only the metadata line, which holds the source hashes. Renovate
       # updates action pins in the lock bodies, and a recompile reverts those.
       - name: Compare lock metadata
