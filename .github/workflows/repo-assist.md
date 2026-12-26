@@ -206,8 +206,6 @@ safe-outputs:
     allow-workflows: true
     # Upstream opens drafts. Here a draft only adds a step before review.
     draft: false
-    # CodeRabbit skips PRs that a bot opens, so ask Copilot for the review (#205).
-    reviewers: [copilot]
     # Upstream adds a "[repo-assist] " title prefix, which would end up in the
     # squash commit. The GitHub App that opens these PRs marks them instead:
     # pushes, the open-PR counts and Task 6 go by the author
