@@ -4,7 +4,7 @@ name: Agentic Workflow Locks
 # recompile would only fail at its next run, after merge (#177).
 on:
   push:
-    branches: [main]
+    branches: [proof/release-age-blocked]
     paths:
       - ".github/workflows/*.md"
       - ".github/workflows/*.lock.yml"
@@ -39,6 +39,10 @@ jobs:
       - uses: github/gh-aw-actions/setup-cli@29b01478ccbdb65ea27177feaa565e847ff2c698 # v1.5.6
         with:
           version: ${{ steps.gh-aw.outputs.version }}
+      - name: Block the release lookup (proof only)
+        run: |
+          echo "127.0.0.1 api.github.com" | sudo tee -a /etc/hosts
+          ! curl -sS -m 5 https://api.github.com/repos/github/copilot-cli/releases/tags/v1.0.115
       - name: Recompile
         env:
           GH_TOKEN: ${{ github.token }}
