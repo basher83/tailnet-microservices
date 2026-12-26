@@ -940,7 +940,7 @@ mod tests {
             &dir,
             &[
                 ("soon", now_millis + 30_000),
-                ("later", now_millis + 300_000),
+                ("later", now_millis + 90_000),
             ],
         )
         .await;
