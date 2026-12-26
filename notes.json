@@ -1,7 +1,7 @@
 {
   "version": 1,
   "cursors": {
-    "labelling_after": 177,
+    "labelling_after": 197,
     "investigation_after": null
   },
   "issues": [
@@ -28,9 +28,24 @@
       "state": "resolution_recommended",
       "updated_at": "2026-12-24",
       "note": "Both acceptance paths met: App-created PR #196 CI run 51559428675 started attempt 1 unapproved. Closure recommended in #81."
+    },
+    {
+      "number": 197,
+      "state": "commented",
+      "updated_at": "2026-12-26",
+      "note": "Linked fix branch and evidence; maintainer may want headers:capture before merge."
     }
   ],
-  "fixes": [],
+  "fixes": [
+    {
+      "issue": 197,
+      "pr": null,
+      "branch": "repo-assist/fix-issue-197-system-prefix-any-block",
+      "status": "open",
+      "updated_at": "2026-12-26",
+      "note": "Draft PR: spec says prefix in any system text block (2.1.280 capture evidence) + later-block test. No code change."
+    }
+  ],
   "checks": [
     {
       "area": "tests",
@@ -58,8 +73,8 @@
     },
     {
       "area": "dependencies",
-      "checked_at": "2026-12-24",
-      "result": "Renovate #2 healthy: lockfile maintenance scheduled, thiserror 2.0.24 pending checks.",
+      "checked_at": "2026-12-26",
+      "result": "Renovate #2: only lock file maintenance pending.",
       "follow_up": null
     },
     {
@@ -82,8 +97,8 @@
     },
     {
       "area": "build",
-      "checked_at": "2026-12-24",
-      "result": "Workspace clippy -D warnings clean and all tests pass on main 068c008.",
+      "checked_at": "2026-12-26",
+      "result": "Workspace fmt, clippy -D warnings, all tests pass on 6763910 + #197 change.",
       "follow_up": null
     }
   ],
@@ -98,6 +113,11 @@
       "task": 6,
       "item": "PR #196 provider_impl doc placement",
       "note": "CI green and mergeable as of 2026-12-24; watch for review or conflicts."
+    },
+    {
+      "task": 6,
+      "item": "#197 spec/test PR",
+      "note": "Draft on repo-assist/fix-issue-197-system-prefix-any-block; record PR number next run."
     }
   ]
 }
