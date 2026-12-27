@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:8547afb96cca5a818ad968202ddb67bf0a8f48f6b301e5e59f82a91850dbf66a",
+  "pageVersion": "sha256:053f63aef3c80657d6eac0064b918f23d86de4cb41d1b21d4f8c3dbb38da40aa",
   "claims": [
     {
       "id": "claim_f0505a6da2114ab988598857bad01e34",
@@ -26,7 +26,7 @@
         },
         {
           "resource": "repo://services/oauth-proxy/src/provider_impl.rs",
-          "version": "repo-file-v1:sha256:73b176b165527f1065a29694e9bc47cc294b50006da078ed3b48e623c9fa6d93"
+          "version": "repo-file-v1:sha256:7127795d6fcd71743eda1dc7662887eb3be1b19fde4aaccf70bc3eab338c9441"
         },
         {
           "resource": "repo://services/oauth-proxy/src/proxy.rs",
@@ -226,7 +226,7 @@
         },
         {
           "resource": "repo://services/oauth-proxy/src/provider_impl.rs",
-          "version": "repo-file-v1:sha256:73b176b165527f1065a29694e9bc47cc294b50006da078ed3b48e623c9fa6d93"
+          "version": "repo-file-v1:sha256:7127795d6fcd71743eda1dc7662887eb3be1b19fde4aaccf70bc3eab338c9441"
         },
         {
           "resource": "repo://services/oauth-proxy/src/proxy.rs",
@@ -342,7 +342,7 @@
         },
         {
           "resource": "repo://services/oauth-proxy/src/config.rs",
-          "version": "repo-file-v1:sha256:f7de9b07e166190560779d65b3b7702339fbb9c130295eb081de38f5c05f1da1"
+          "version": "repo-file-v1:sha256:15e1a8505c92014ec3c4f2f14d1c07c9f357aa6bc7f594ea5e024b9c82adff1b"
         },
         {
           "resource": "repo://services/oauth-proxy/src/main.rs",
@@ -632,7 +632,7 @@
     }
   ],
   "verification": {
-    "by": "openwiki/0.9.0",
-    "at": "2026-12-14T00:35:00.924Z"
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-27T15:53:24.397Z"
   }
 }

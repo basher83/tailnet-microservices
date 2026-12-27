@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:d7b78cdfd488a1c0587a9d70da4e933376402193a4a0390ac11d9bf19592bab3",
+  "pageVersion": "sha256:d21986427ab2717d9a25b404d9ff6e36d0623e1147da73a283b05bfe4360dd59",
   "claims": [
     {
       "id": "claim_9225aa371def4a7abfcfefd23fe67361",
@@ -52,7 +52,7 @@
       "evidence": [
         {
           "resource": "repo://crates/anthropic-auth/src/constants.rs",
-          "version": "repo-file-v1:sha256:0cfd5bba5a6f7bccf9dbbd7e8b2b050ea6a0d030818675c506ad785dc1d2cdd2"
+          "version": "repo-file-v1:sha256:2309bc33974613ca9d4a898aef4112573b91ff12607ae2d1e9e354fde3084166"
         },
         {
           "resource": "repo://crates/anthropic-auth/src/pkce.rs",
@@ -378,7 +378,7 @@
         },
         {
           "resource": "repo://mise.toml",
-          "version": "repo-file-v1:sha256:200aee59bb885ffd58664761219ff187ed87c6d8a1753fa955eba02fa07a201c"
+          "version": "repo-file-v1:sha256:afff318b8911f12f03e2fb51668e7b18ba0715b1d22401b5f21eb4799d28f302"
         },
         {
           "resource": "repo://services/oauth-proxy/src/main.rs",
@@ -407,8 +407,8 @@
           "version": "repo-lines-v1:sha256:2350c8c27c076b6e670dcee888d877003d23a4c70f9ba997183daa598d3afa23:eyJzZWxlY3RlZExpbmVDb3VudCI6ODIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2YWViNmE0N2ZiZjE5ZDFjYjA2N2RhNzYxOWMzNDQwODg0NTBlNTllMzRjNTM2OWQ3NzE5YzJhN2YwODFmMGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhmZDYyNmVjNGZiYzllNWYzYjllMzU3OGFjZWNkMDg3NTAyODA2OWQ1OWE1NjQ2NTgxMmNiYmFiMjIzMTNiY2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE0OGJkM2ViZjYyZGFhMzA0NWUzZmFhMmNmMzA1MzAzM2JiNzgwYmQ0MDFmM2YyMTA1NmI5NzZkYzU0ODBmYzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBiNzljMmE0MmQ4MjJmNDdmYWQxMjBjZTAzZThjNTg2MzZiZTA4YmNlZmM2NjE0NDUxNDVjNmU5ZmRhMjVjZWYifQ"
         },
         {
-          "resource": "repo://mise.toml#L81-L178",
-          "version": "repo-lines-v1:sha256:216f19bc6ae3b392e12e7688e4509a3fa34740b99dac182c0e9602fbe0cea21c:eyJzZWxlY3RlZExpbmVDb3VudCI6OTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZmYzc1Mjk1YTExNGVjZjVkNzQ0ZTBmNTRiNTc0MmU2MDQ3MzI3MWNkMjUwMTk1M2MzNzllZGEzYWE4M2I5OGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJhY2UxMWEzMzFkZjY4MTg5ODllODVmZTZjMmYzYjIyODQ2ZWU1MmNhNmQzM2Y5Yjg1ZTYzYzJmYjU3YjY5ZWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUxOWJmMmVmNzNmMDRkOTVkMDQ2OWMwNWI4MGM4MWU2YjhlZWNhM2U2NjgzM2JjYzJjYTk1NjRhMmEzNDU3OTgifQ"
+          "resource": "repo://mise.toml#L81-L187",
+          "version": "repo-lines-v1:sha256:ac828a96ef542f4ccb15f9a2d9a02d23e4cd3a64d7b461c12b06614632d61a8f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI2ZmM3NTI5NWExMTRlY2Y1ZDc0NGUwZjU0YjU3NDJlNjA0NzMyNzFjZDI1MDE5NTNjMzc5ZWRhM2FhODNiOThhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiYWNlMTFhMzMxZGY2ODE4OTg5ZTg1ZmU2YzJmM2IyMjg0NmVlNTJjYTZkMzNmOWI4NWU2M2MyZmI1N2I2OWViIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI1MTliZjJlZjczZjA0ZDk1ZDA0NjljMDViODBjODFlNmI4ZWVjYTNlNjY4MzNiY2MyY2E5NTY0YTJhMzQ1Nzk4In0"
         },
         {
           "resource": "repo://services/oauth-proxy/src/admin.rs#L336-L880",
@@ -426,7 +426,7 @@
         },
         {
           "resource": "repo://mise.toml",
-          "version": "repo-file-v1:sha256:200aee59bb885ffd58664761219ff187ed87c6d8a1753fa955eba02fa07a201c"
+          "version": "repo-file-v1:sha256:afff318b8911f12f03e2fb51668e7b18ba0715b1d22401b5f21eb4799d28f302"
         },
         {
           "resource": "repo://scripts/oauth-reauth.sh",
@@ -451,10 +451,28 @@
           "version": "repo-file-v1:sha256:cd379a2f0a26f877a1ab91b867c03fb58d417d493afd527586a7e506d1e744f3"
         }
       ]
+    },
+    {
+      "id": "claim_8180d428a2c6468b90c40dd2502a19fe",
+      "statement": "The separate mise live:validate task validates an existing deployment rather than enrolling an account: it prints the deployed proxy’s /health body and checks a real Pi inference response.",
+      "evidence": [
+        {
+          "resource": "repo://docs/runbook/accounts.md#L80-L94",
+          "version": "repo-lines-v1:sha256:14279d540278bd6b38052fdc9dcc4a944f2efa78ac299dcc8f7f77ab9664c3d8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlMzE3OTc1YmRhZjUzYTkwOTNkNzIxNDBmZGNlNGMwMDM0MjI3ZjFiM2JlNWM0MjJmOTE4MWFmMTgyMmY5YjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2YTA3MWEzZTAyOGNlYzNiMTcwZDg2ZDNjNTg5MjNlYmE3ZTYzNGY2MWMyYTRlN2I0NmEzZmZlYWVkYTBlNmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQzMzM0MjdhN2NjNDVlMzEzMzY3NDRjYjA1ZTM2MThhNGU0YzY5NTgxMWY3OTdjZTZlOGRmYjgzZTAwM2VhYTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFlM2MyMWM5NjhhY2ZlOWQ0YzM2NWE5MDU0YzQxNzlkNGVhNzIwMTA4Nzc0NzkxMmMxY2U4YmM4NmMwNTZjNzkifQ"
+        },
+        {
+          "resource": "repo://mise.toml#L129-L141",
+          "version": "repo-lines-v1:sha256:fb1c3cd0291dfdedfb0914c389410741fd2ec1597a9b7cea36fee58c7578c95c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhmZGM2ODUyOWVjNzdiN2I4MGViNTQ5YmFmNWJjYTlkOTczMjkzZGQ1NWMwNjEwNWIwYjE3NjA3OWFhM2M1ZWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAyZjZkM2Q5NDBiYWUyM2I4ZTQ2M2Y4MzZkODBiZjM1MDgwMmYwMDIzYjI5YjI2MzI3OWUyOWQ4MzEzODNhZWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM5ZjUwZjA4MWE0NWMyNGYwMzQ5YmQwZGViYWYwOWJhMDYyOGYyYThjMWFlYjkwOTYxNmQxZTA1MGUwYTE4OTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU0NjEzM2FiZjhiYTIzOWFmYWYwZTE4ZGE5NzQxOTZkYmI5ZjQ5OTYxODM0YmQyMzk4YzFlOTFkMjA3NTQzYWQifQ"
+        },
+        {
+          "resource": "repo://mise.toml#L81-L83",
+          "version": "repo-lines-v1:sha256:3d37244495302486afac3eb3a186d2badd0b15c3092a5bc2179ce9bec4706966:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmZjNzUyOTVhMTE0ZWNmNWQ3NDRlMGY1NGI1NzQyZTYwNDczMjcxY2QyNTAxOTUzYzM3OWVkYTNhYTgzYjk4YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTMzODZmYTBlN2FiMDdkOWNmNmY5ZTJkZDgwZjI3NDJkNGY1NzE0YjY0MTNlZjRmZDA3YjIzYzZiYTlhMzY4ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmFjZTExYTMzMWRmNjgxODk4OWU4NWZlNmMyZjNiMjI4NDZlZTUyY2E2ZDMzZjliODVlNjNjMmZiNTdiNjllYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTRkOTlhYTlmYWFhMjZiYTNlY2Q2ODFjMzNiNzAzODA5MGI4ZmIxZWU4NzRmYTQwMjdjMTk0NGEyMzg3OTVkNSJ9"
+        }
+      ]
     }
   ],
   "verification": {
-    "by": "openwiki/0.9.0",
-    "at": "2026-12-20T15:04:56.471Z"
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-27T15:53:24.397Z"
   }
 }

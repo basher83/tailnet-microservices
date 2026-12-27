@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:70c582e4c5bd7e75c4f8ae21357c10ab5893924fe065c43f52f02f3ecd0a54b0",
+  "pageVersion": "sha256:db35af690848826a7d55781ebef78033f62ed784e36296de68b3af9618cf5068",
   "claims": [
     {
       "id": "claim_3a7bcb2cb0564a4aa3aeb1b34c13e104",
@@ -8,11 +8,11 @@
       "evidence": [
         {
           "resource": "repo://.github/workflows/ci.yml",
-          "version": "repo-file-v1:sha256:4e4423fad7d87022d57004996d533d8723ccf73d1b53e3f8de206b8a91960881"
+          "version": "repo-file-v1:sha256:ec2fc21ccabd2624b516b16403795029e7e2e8dae18bd89eafe206242a22d38e"
         },
         {
           "resource": "repo://mise.toml",
-          "version": "repo-file-v1:sha256:200aee59bb885ffd58664761219ff187ed87c6d8a1753fa955eba02fa07a201c"
+          "version": "repo-file-v1:sha256:afff318b8911f12f03e2fb51668e7b18ba0715b1d22401b5f21eb4799d28f302"
         }
       ]
     },
@@ -22,7 +22,7 @@
       "evidence": [
         {
           "resource": "repo://.github/workflows/ci.yml",
-          "version": "repo-file-v1:sha256:4e4423fad7d87022d57004996d533d8723ccf73d1b53e3f8de206b8a91960881"
+          "version": "repo-file-v1:sha256:ec2fc21ccabd2624b516b16403795029e7e2e8dae18bd89eafe206242a22d38e"
         },
         {
           "resource": "repo://scripts/image-publication.sh",
@@ -36,7 +36,7 @@
       "evidence": [
         {
           "resource": "repo://.github/workflows/ci.yml",
-          "version": "repo-file-v1:sha256:4e4423fad7d87022d57004996d533d8723ccf73d1b53e3f8de206b8a91960881"
+          "version": "repo-file-v1:sha256:ec2fc21ccabd2624b516b16403795029e7e2e8dae18bd89eafe206242a22d38e"
         },
         {
           "resource": "repo://k8s/deployment.yaml",
@@ -44,7 +44,7 @@
         },
         {
           "resource": "repo://k8s/kustomization.yaml",
-          "version": "repo-file-v1:sha256:e27b6519af79d6b4d277d0e885c1c7207a9e747b444370d9ccf52b73344a0bec"
+          "version": "repo-file-v1:sha256:40bfbe75161031181b4318910c4cdbcc05549acc20c18b29ffb3ba001329a540"
         },
         {
           "resource": "repo://scripts/pin-image.sh",
@@ -62,11 +62,11 @@
       "evidence": [
         {
           "resource": "repo://.github/workflows/ci.yml",
-          "version": "repo-file-v1:sha256:4e4423fad7d87022d57004996d533d8723ccf73d1b53e3f8de206b8a91960881"
+          "version": "repo-file-v1:sha256:ec2fc21ccabd2624b516b16403795029e7e2e8dae18bd89eafe206242a22d38e"
         },
         {
           "resource": "repo://.github/workflows/manifests.yml",
-          "version": "repo-file-v1:sha256:9ed6ef212203381607dc2fc53c20f4c024a7742d547daeba7581fd76aae67432"
+          "version": "repo-file-v1:sha256:caf8f02c08d4c5c4a3f1c747e7d19462ceabcb488437a6e3843557676622a010"
         }
       ]
     },
@@ -76,7 +76,7 @@
       "evidence": [
         {
           "resource": "repo://.github/workflows/manifests.yml#L19-L32",
-          "version": "repo-lines-v1:sha256:88432895b73333c2b9757a0dd10d14a26ad47fa0c88d6c395baabfc7ae20a98e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5ZDgwMTU0ZWQ0MmZjNWM3NzliMTMzMTU3OGI1OGI4OWM4MDFlYWNlNzRmMjRjZDQ4ZWI0YTIzNTc5NDBhOTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3MzYyMGRmMTA0ODQyODk3YzRkOGJkNTA0N2E2ZDUwMjRmODc1MzVlNDI0YTgwOTJlMjkxNDQ3ZjYyM2ViYzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE2NzQ4NDI1YjRjOWIwMDE3ZTUyMzkxZjI2ZDBhMmM0YzkxNGY1NjYwYzAxN2Y4YmUwODUxZTAwOWUxZWI1ZmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "version": "repo-lines-v1:sha256:730a1abc143c215207e2dd658a2db861c8f8e33d610833cae4f8503384f5ed87:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5ZDgwMTU0ZWQ0MmZjNWM3NzliMTMzMTU3OGI1OGI4OWM4MDFlYWNlNzRmMjRjZDQ4ZWI0YTIzNTc5NDBhOTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3MzYyMGRmMTA0ODQyODk3YzRkOGJkNTA0N2E2ZDUwMjRmODc1MzVlNDI0YTgwOTJlMjkxNDQ3ZjYyM2ViYzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE2NzQ4NDI1YjRjOWIwMDE3ZTUyMzkxZjI2ZDBhMmM0YzkxNGY1NjYwYzAxN2Y4YmUwODUxZTAwOWUxZWI1ZmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://mise.toml#L65-L72",
@@ -110,7 +110,7 @@
       "evidence": [
         {
           "resource": "repo://Dockerfile",
-          "version": "repo-file-v1:sha256:309254bdf8d7c2f5ffd99bac496adb9c5ca39cada9f3c99a9a8906508ce49a61"
+          "version": "repo-file-v1:sha256:a1efe1ea47fd3672a1d37451cfd7d76f5691713713ae7f18623b2679b2e0537e"
         }
       ]
     },
@@ -124,7 +124,7 @@
         },
         {
           "resource": "repo://k8s/kustomization.yaml",
-          "version": "repo-file-v1:sha256:e27b6519af79d6b4d277d0e885c1c7207a9e747b444370d9ccf52b73344a0bec"
+          "version": "repo-file-v1:sha256:40bfbe75161031181b4318910c4cdbcc05549acc20c18b29ffb3ba001329a540"
         },
         {
           "resource": "repo://services/oauth-proxy/src/main.rs",
@@ -306,7 +306,7 @@
         },
         {
           "resource": "repo://mise.toml",
-          "version": "repo-file-v1:sha256:200aee59bb885ffd58664761219ff187ed87c6d8a1753fa955eba02fa07a201c"
+          "version": "repo-file-v1:sha256:afff318b8911f12f03e2fb51668e7b18ba0715b1d22401b5f21eb4799d28f302"
         }
       ]
     },
@@ -342,7 +342,7 @@
       "evidence": [
         {
           "resource": "repo://mise.toml",
-          "version": "repo-file-v1:sha256:200aee59bb885ffd58664761219ff187ed87c6d8a1753fa955eba02fa07a201c"
+          "version": "repo-file-v1:sha256:afff318b8911f12f03e2fb51668e7b18ba0715b1d22401b5f21eb4799d28f302"
         }
       ]
     },
@@ -352,7 +352,7 @@
       "evidence": [
         {
           "resource": "repo://mise.toml",
-          "version": "repo-file-v1:sha256:200aee59bb885ffd58664761219ff187ed87c6d8a1753fa955eba02fa07a201c"
+          "version": "repo-file-v1:sha256:afff318b8911f12f03e2fb51668e7b18ba0715b1d22401b5f21eb4799d28f302"
         }
       ]
     },
@@ -376,11 +376,11 @@
       "evidence": [
         {
           "resource": "repo://.github/workflows/ci.yml",
-          "version": "repo-file-v1:sha256:4e4423fad7d87022d57004996d533d8723ccf73d1b53e3f8de206b8a91960881"
+          "version": "repo-file-v1:sha256:ec2fc21ccabd2624b516b16403795029e7e2e8dae18bd89eafe206242a22d38e"
         },
         {
           "resource": "repo://.github/workflows/manifests.yml",
-          "version": "repo-file-v1:sha256:9ed6ef212203381607dc2fc53c20f4c024a7742d547daeba7581fd76aae67432"
+          "version": "repo-file-v1:sha256:caf8f02c08d4c5c4a3f1c747e7d19462ceabcb488437a6e3843557676622a010"
         },
         {
           "resource": "repo://docs/runbook/deployment.md",
@@ -402,7 +402,7 @@
         },
         {
           "resource": "repo://k8s/kustomization.yaml",
-          "version": "repo-file-v1:sha256:e27b6519af79d6b4d277d0e885c1c7207a9e747b444370d9ccf52b73344a0bec"
+          "version": "repo-file-v1:sha256:40bfbe75161031181b4318910c4cdbcc05549acc20c18b29ffb3ba001329a540"
         }
       ]
     },
@@ -450,7 +450,7 @@
       "evidence": [
         {
           "resource": "repo://.github/workflows/ci.yml",
-          "version": "repo-file-v1:sha256:4e4423fad7d87022d57004996d533d8723ccf73d1b53e3f8de206b8a91960881"
+          "version": "repo-file-v1:sha256:ec2fc21ccabd2624b516b16403795029e7e2e8dae18bd89eafe206242a22d38e"
         },
         {
           "resource": "repo://scripts/image-publication.sh",
@@ -468,7 +468,7 @@
         },
         {
           "resource": "repo://Dockerfile",
-          "version": "repo-file-v1:sha256:309254bdf8d7c2f5ffd99bac496adb9c5ca39cada9f3c99a9a8906508ce49a61"
+          "version": "repo-file-v1:sha256:a1efe1ea47fd3672a1d37451cfd7d76f5691713713ae7f18623b2679b2e0537e"
         },
         {
           "resource": "repo://scripts/image-publication.sh",
@@ -496,11 +496,11 @@
       "evidence": [
         {
           "resource": "repo://.github/workflows/manifests.yml",
-          "version": "repo-file-v1:sha256:9ed6ef212203381607dc2fc53c20f4c024a7742d547daeba7581fd76aae67432"
+          "version": "repo-file-v1:sha256:caf8f02c08d4c5c4a3f1c747e7d19462ceabcb488437a6e3843557676622a010"
         },
         {
           "resource": "repo://mise.toml",
-          "version": "repo-file-v1:sha256:200aee59bb885ffd58664761219ff187ed87c6d8a1753fa955eba02fa07a201c"
+          "version": "repo-file-v1:sha256:afff318b8911f12f03e2fb51668e7b18ba0715b1d22401b5f21eb4799d28f302"
         },
         {
           "resource": "repo://scripts/pin-image.sh",
@@ -566,7 +566,7 @@
         },
         {
           "resource": "repo://k8s/kustomization.yaml",
-          "version": "repo-file-v1:sha256:e27b6519af79d6b4d277d0e885c1c7207a9e747b444370d9ccf52b73344a0bec"
+          "version": "repo-file-v1:sha256:40bfbe75161031181b4318910c4cdbcc05549acc20c18b29ffb3ba001329a540"
         }
       ]
     },
@@ -594,7 +594,7 @@
       "evidence": [
         {
           "resource": "repo://.github/workflows/manifests.yml",
-          "version": "repo-file-v1:sha256:9ed6ef212203381607dc2fc53c20f4c024a7742d547daeba7581fd76aae67432"
+          "version": "repo-file-v1:sha256:caf8f02c08d4c5c4a3f1c747e7d19462ceabcb488437a6e3843557676622a010"
         },
         {
           "resource": "repo://docs/runbook/deployment.md",
@@ -628,7 +628,7 @@
       "evidence": [
         {
           "resource": "repo://.github/workflows/ci.yml",
-          "version": "repo-file-v1:sha256:4e4423fad7d87022d57004996d533d8723ccf73d1b53e3f8de206b8a91960881"
+          "version": "repo-file-v1:sha256:ec2fc21ccabd2624b516b16403795029e7e2e8dae18bd89eafe206242a22d38e"
         },
         {
           "resource": "repo://scripts/test-image-publication.sh",
@@ -646,7 +646,7 @@
       "evidence": [
         {
           "resource": "repo://.github/workflows/manifests.yml#L25-L32",
-          "version": "repo-lines-v1:sha256:d4f8152a34d4888d8b43b5e4f1f4278733aa90437172f1090fbea17a9967af07:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzg5OTkxMTAzZjZiYTg4OGUzZGU3NjUxYzVhMzA1Yzc3ZTU1NDc2NzczYWJhODM5NTkxZWNjNWJkMGYyYWIxZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDczNjIwZGYxMDQ4NDI4OTdjNGQ4YmQ1MDQ3YTZkNTAyNGY4NzUzNWU0MjRhODA5MmUyOTE0NDdmNjIzZWJjOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDQzNTcwYWQ1YzUzZWMyMThmNGRiMzViM2EwOWYyZTI2ZTgzOGQyYTEzOWY0ZjZkYjA2MzkzMDNiMzlhZDZjMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+          "version": "repo-lines-v1:sha256:bb413322f0cbc151f5025b36fffe77477c0bb72cf7abb5bebc8ea646881588f7:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzg5OTkxMTAzZjZiYTg4OGUzZGU3NjUxYzVhMzA1Yzc3ZTU1NDc2NzczYWJhODM5NTkxZWNjNWJkMGYyYWIxZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDczNjIwZGYxMDQ4NDI4OTdjNGQ4YmQ1MDQ3YTZkNTAyNGY4NzUzNWU0MjRhODA5MmUyOTE0NDdmNjIzZWJjOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDQzNTcwYWQ1YzUzZWMyMThmNGRiMzViM2EwOWYyZTI2ZTgzOGQyYTEzOWY0ZjZkYjA2MzkzMDNiMzlhZDZjMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
         },
         {
           "resource": "repo://mise.toml#L4-L12",
@@ -676,7 +676,7 @@
         },
         {
           "resource": "repo://k8s/kustomization.yaml#L1-L6",
-          "version": "repo-lines-v1:sha256:d7211fde2fdf15190b2dd4c42bb02c405291ad5a5df9dd81b7e60bce9a7807bf:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMThkMjMyMzFmMTI2ZjE1YjNjMzY2MTRhMzQ1ZjU4Yzg1OTA3ZDQyZjc2NWZmZGJlN2MwMWY0YTBmMmZmYjk0NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMmEyNThjOWRiYzFkZmU0OTQ1YmZhNzNjYjMyYTUxODg4ZTc3ZGFhN2ViMGNlOWYyNDNkNjMwNDA1MWM3MTExNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGQ4NjViMmIzOTQwM2NmZGE5OGNhNWIzOWM2NjVlMGVjZWE1ZDk4Y2U3YTY1MGY0YjgwMzVjMGYyOWJmYTlhMCJ9"
+          "version": "repo-lines-v1:sha256:26a5c5cf0294dc7ca38eeea9d9e1cea3ad5f6b727765e29350b31d8676830a2c:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMThkMjMyMzFmMTI2ZjE1YjNjMzY2MTRhMzQ1ZjU4Yzg1OTA3ZDQyZjc2NWZmZGJlN2MwMWY0YTBmMmZmYjk0NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzdiYTJlM2Y5ODFmYTU3NzA2ODNiNDExZGY3MjRjOGVmOWI4OTI2NWNkMWQ2MjI3ZWQyMjQ5MTJkOTdiZGRkNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGQ4NjViMmIzOTQwM2NmZGE5OGNhNWIzOWM2NjVlMGVjZWE1ZDk4Y2U3YTY1MGY0YjgwMzVjMGYyOWJmYTlhMCJ9"
         },
         {
           "resource": "repo://mise.toml#L95-L100",
@@ -701,44 +701,72 @@
           "version": "repo-lines-v1:sha256:e930c1cf696422c560824d23a97b905c433c51b3d682568d72707ff30158473d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVkZTJmNTMyOGVlNmU4MDUwZThhYWZkOGRjODY5YTA2OWNkOTU4NGVkYWFmNTRmZTU4OWQ3M2MzYjdkY2Q3OTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjllZDBkYWRlMmI5ZGRjYmI0OGYwZjM4MjkxYjM0NTU2MjliMDQ4ZTQwMTIyMTU5M2E2NGI3YzI4MTdkOGU5YTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQxZmZjYWJkYWM4ODA4M2EyM2Q1YjJlYTY4NDJlYzY0NzhkNDlhMzEwZmJmODg1YTQzOTE4ZDE3Y2IxOGNlMWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdhMjk5YmI1NTM2ZTBjYzcwY2YxZDIxZWVhNDdjNzU2NWEyNmM3MTQ3NDJlNDgyZjA1YWVmZTI0OTJmYjdiN2MifQ"
         },
         {
-          "resource": "repo://mise.toml#L82-L181",
-          "version": "repo-lines-v1:sha256:3c98c676a4faff8d80b4be40ebf04a21f0865487e5ce5037656e8cf2f96e796f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4N2UzZjQxYTA2ZmRiNDU5ZDg1NTBjODA2ZDRhN2Q4MzFmZGM1MzA2ZjFmY2NmZjg1OWEyYzM3NGYzNTAwMDBiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI2NjUyNTIwN2UxNjJkOGQ1MzBkZjAwMDhmMTQyMTZmYWRhN2VjMDVlMmQ5NzE2YmE0YTdlODU0YWExMjFkYzUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJjNzg0NTFmNWJhZDY0ZTk2NjE1NzFhYzQ4NmQ0NmFhZDNhZmYzOTRiMWU2MDBjN2UxNTExYTUzNjNmZTlhM2M3IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJjYmRlZGM3NjRmYjA5YjA0Y2I5OWEyMzBiZmY2NjNmZDg4MWNlMzllMWVmMzcwNmQ0YjExNjU0MDM2Yjg1NzA3In0"
+          "resource": "repo://mise.toml#L82-L190",
+          "version": "repo-lines-v1:sha256:917bd7ad907c94cccef7b20c5a35e547f75934d375363274c485a5d601649256:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4N2UzZjQxYTA2ZmRiNDU5ZDg1NTBjODA2ZDRhN2Q4MzFmZGM1MzA2ZjFmY2NmZjg1OWEyYzM3NGYzNTAwMDBiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI2NjUyNTIwN2UxNjJkOGQ1MzBkZjAwMDhmMTQyMTZmYWRhN2VjMDVlMmQ5NzE2YmE0YTdlODU0YWExMjFkYzUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJjNzg0NTFmNWJhZDY0ZTk2NjE1NzFhYzQ4NmQ0NmFhZDNhZmYzOTRiMWU2MDBjN2UxNTExYTUzNjNmZTlhM2M3IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJjYmRlZGM3NjRmYjA5YjA0Y2I5OWEyMzBiZmY2NjNmZDg4MWNlMzllMWVmMzcwNmQ0YjExNjU0MDM2Yjg1NzA3In0"
         }
       ]
     },
     {
       "id": "claim_695bca8779004a409d4f0817a3d82081",
-      "statement": "live:validate explicitly fails for missing proxy pods, a Tailscale proxy pod count other than one, a failed Ingress backend or HTTP health check, or a Pi response other than live-proxy-ok; it prints the health JSON without asserting the OAuth pool status from that body.",
+      "statement": "live:validate requires at least one proxy pod, exactly one Tailscale proxy pod, the expected Ingress backend entry, and HTTP 200 from tailnet health. It prints the health JSON without asserting OAuth pool health. The Pi smoke uses the anthropic-proxy provider with claude-haiku-5-5, thinking off, and no tools, context files, or session; it fails unless the last output line is exactly live-proxy-ok.",
       "evidence": [
         {
-          "resource": "repo://mise.toml#L118-L148",
-          "version": "repo-lines-v1:sha256:dc9a242d45276400bccc24af2d4088d56234ceb420c215dda2b04b23705fb949:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI0ZmJlZjU3OGQ4MGM0MGU5ZDFkZjZlNWNiY2M5NTZiYjI5MTFjNzc3MWM5MjJhNWQ4OTI2YTkzMmNmYjYxYzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1ZGU2ZTZhNGQ1N2RkOWZmYzRkOTVhODYxMjU4YjcyNGJjMDA3OWI2ZGI0YjE5NWNjNmFlMGZmMGE3OTcyNzYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUxMWJkN2QwZjFmZjcwZjhhZDBjM2I5OWJhYmM1MzRmODBhMzQ5ZjU5OTg2NjNmMjI1OGY2OTA3OTIwZGE0MTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJjOGZmZmE4NWYxMjFiNTg1ODNjYzZiMTU2ZDNiN2NhZjAzYjE1NDMyNDFlMmIzMmY0YzVjZDQ3ZjZhN2FmNzEifQ"
+          "resource": "repo://mise.toml#L112-L137",
+          "version": "repo-lines-v1:sha256:04a1a460671ce5e5b2a3007d8226fa3168332d47f043a70839d33cd3cb6a44c2:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3YzY4Y2FmM2NhMTZiNzdjZGRlZWRkODNmN2MwNGU1YTMxYTI0YWFhMjFjNTk2ZDg4MzM1YjI2OGY4N2NkZmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM3NjlkMjM3Y2Q0MjBiOWQzOGI5ODFhMGE0ZjY3NzAxOTBhNGE4M2RjYTFmZTU2YzRmNWJhMWUyY2JjMGVmNzYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFhZmI1YWFhZTY4ZDZiMzk2MWUyMWI0YThjMGI4MWIyNjk2NmUzNTViMDllOGI4YzIyYjFkZTRmMDY2ODkwNjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUzNzQ2YTNkNjYxYWUxYWY0MGRmMDU2NzVmMzgzMjhjOTRkYjc0ZDZkMTBlOWQzZTNlYmU1YWMyNzUwOTg2MjUifQ"
         }
       ]
     },
     {
       "id": "claim_a43917b8bd404f40a18e799d2d02dbbc",
-      "statement": "After the Pi smoke request, live:validate uses the newest proxy pod's startTime as a cutoff, queries at most 50 Phoenix spans from the last 30 minutes, and selects proxy_request spans for /v1/messages in OAuth mode at or after that cutoff. It normalizes fractional-second and timezone-offset timestamps and retries empty results up to six times with five-second inter-attempt sleeps before failing for absence.",
+      "statement": "After the Pi smoke, live:validate fails if the newest proxy pod lacks a parseable startTime. It computes one Phoenix lower bound as the later of that time and 30 minutes ago, and applies the lower bound and proxy_request span-name filter server-side before the 50-span limit per query. It filters returned spans locally for /v1/messages and OAuth pool mode, querying up to six times with five-second waits between attempts with no matches and failing if none match.",
       "evidence": [
         {
-          "resource": "repo://mise.toml#L149-L181",
-          "version": "repo-lines-v1:sha256:7c381388d62b9e13160dd56e3bfc64eb2a0fda6a3a6c5071ae95d4b7a01736ba:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzODcyZjI4MWUwODllYzJjNjA1MjhlNmZmYjkwNGY3YzExZWE1ZDgyMGVjZGE5NjAzNzMzZWQ1ZjExOTc1MjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY2NTI1MjA3ZTE2MmQ4ZDUzMGRmMDAwOGYxNDIxNmZhZGE3ZWMwNWUyZDk3MTZiYTRhN2U4NTRhYTEyMWRjNTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ4NDlmYjcyNTZlZGZkNThiZmM3ODAxYTA1OTc2ODIyZTQzNGVhMmVmODk1NGI4MjNiZGY1OWU3OTY5MjgzN2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNiZGVkYzc2NGZiMDliMDRjYjk5YTIzMGJmZjY2M2ZkODgxY2UzOWUxZWYzNzA2ZDRiMTE2NTQwMzZiODU3MDcifQ"
+          "resource": "repo://mise.toml#L132-L181",
+          "version": "repo-lines-v1:sha256:652b3eb02b2339e027122258996ea0310f9323862ff87ec583d4fa32dfa8b53e:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFmZDExYTI4ZjE5MTkyOTg1M2YwYmYxOGFlMDNkOWM2ODQzZjA5YzcyMTkyYTZhOWY3NmY2ODczMjY3YTMxYjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzMDNlY2RkNGE0ZDEwZjE5YzczZmQ0MmZkMTI0MzdmZDMzNTRhODI2ODE2MDVkYTUyNTVhOTdhMzkwNjhkYmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg5MjM2NDE1NWRjYWFkNWVkYzg0M2Y4MmU4MDY1MTU4ZTQxMDVlYTk5NTQ3OTBjNjdmNDUwZDU3MmRkNzU4YjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3NDYwNGQ2Y2ViODdlMmFjYmQ4MjNjMTIwMGQxNjBiZDk2YzA0NmQ1YWRlZjM5YjkwZTM3MzQ4NGZkMTNiYzQifQ"
         }
       ]
     },
     {
       "id": "claim_c64047c1721a417685f61631b3d5307a",
-      "statement": "live:validate's Phoenix filter checks matching span presence after the newest pod's start-time cutoff, not exact pod identity, request/trace correlation to the Pi smoke, or successful span status; concurrent matching traffic can satisfy the check.",
+      "statement": "A passing live:validate Phoenix check establishes matching span presence in the bounded query window, not exact pod identity, request or trace correlation to the Pi smoke, or successful span status; concurrent matching traffic can satisfy it.",
       "evidence": [
         {
-          "resource": "repo://mise.toml#L149-L183",
-          "version": "repo-lines-v1:sha256:bb26e055a02a9296a2c332497c6da4e1460b8a8773efdf5ab8c59d6bccbe6349:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzODcyZjI4MWUwODllYzJjNjA1MjhlNmZmYjkwNGY3YzExZWE1ZDgyMGVjZGE5NjAzNzMzZWQ1ZjExOTc1MjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwNjBjMjIxNjkwMTM4NDQwZmVmZDJiYzI1NzdhOTRmMTNlNGQwOWZhYWRiMDk5Nzk4OGM4MGVjYjAxOWJiMjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ4NDlmYjcyNTZlZGZkNThiZmM3ODAxYTA1OTc2ODIyZTQzNGVhMmVmODk1NGI4MjNiZGY1OWU3OTY5MjgzN2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFiZjNmMmIyZDYxNDIxYTA3MTA1NWQ0MmI2YTBhYjVjN2RiMjJkYmM2YTMwMzlmYmQzODhlZGIxODE3NWZjNTMifQ"
+          "resource": "repo://mise.toml#L138-L181",
+          "version": "repo-lines-v1:sha256:14de48db6307371e0bf5ad0cecbbb5cf81fb65191ed194b7dad8aba7cc9df368:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM2OTVmYzEyY2Q2ZTM5MGNiZDU1ZWQyNjJiNDc4ZjRhOTk1NGZhODFiNDc1ODEzODY3MWY1MWEwZmVlZDNkZDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzMDNlY2RkNGE0ZDEwZjE5YzczZmQ0MmZkMTI0MzdmZDMzNTRhODI2ODE2MDVkYTUyNTVhOTdhMzkwNjhkYmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYwZTk0ZmQ2YmU4ZjZmZmUzYTlhZjI5N2IxZWU3NDI1Y2U2ZWVkMjRlMTljY2UxMzQ1NDcyMGQ0MDRhODA3NTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3NDYwNGQ2Y2ViODdlMmFjYmQ4MjNjMTIwMGQxNjBiZDk2YzA0NmQ1YWRlZjM5YjkwZTM3MzQ4NGZkMTNiYzQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1f46a36357ed40bfb9fa7975e0ac0aae",
+      "statement": "Runtime CI cancels superseded runs for the same PR but gives main and release-tag pushes run-specific concurrency groups. Overlapping main publications are handled at the Git pin step by checking for newer image inputs and rechecking after rejected pushes, not by cancelling main runs.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/ci.yml#L28-L34",
+          "version": "repo-lines-v1:sha256:1bd71dbc705ad40ba7aee31c9b5501865294780055780cf5e74d72da1bbda808:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGM0OTg1MzMzNDdkNmM2Y2YwZDE0OWQ3MDg3YTIxYTI0NzgwYTc5NjgwMGI2YTk5NzMxMGVjNmQxM2M3NDhiZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODRhZmUyNGRhZjM0ZDFiNWNmODNmY2FhM2Y1NmFhNGMxMDdjMDU4MDM5Yzg1N2JjYjZkNTE2ZDYyMTk0N2YwNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjk1ZDY5YzQwYWY2YTlhNWNlZTA0NzI0MDMxNTRmMTJkZGVmNzY5YzgxMWNlOTJhMTI0NWYwYzAxOWJmMWNhNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWI5ZTNhOGE2ODcyNGNiM2I1YmUxM2E0ODgwNTdjMzZkNWM3YWY1NDhjMjM0OTMxZDI3MWZhMmNiYmNmZDhmNSJ9"
+        },
+        {
+          "resource": "repo://scripts/push-image-pin.sh#L47-L79",
+          "version": "repo-lines-v1:sha256:fc919f63cf8895f64d2fa9d49e3714f1149d23dab332acb8fc1e93cbed4040bb:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMyYWQ0MTQ5OWVmYjE2YTIwY2EwYzI1OWEyNDcyMzBhNDM0YTk2MDM1ZmUxMjkyNjY2ZWFjYjc4NGI2Y2VmZmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQxMTdmYTAwNmJhOTIwODUwMGIyOTMwY2U2OWNiZGU0MzZjNjQ3YWZhOTE3Y2I3Mzk2YTliYzkxMTFhNDZkZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY3MzNlODMyMWQyZGU2YWNiMTkwZjhlYmMzYTU3NDEyZDkyNTQ3NTVmOTY3MWJiM2E2NjYwZWIxZjNkMDk2NDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3f86a32c2c614ec4b84728c67adc4de8",
+      "statement": "The Dockerfile pins both the Rust builder base and the Debian slim runtime base by digest. Those are build inputs, separate from the digest of the published proxy image selected by the Kubernetes Kustomization.",
+      "evidence": [
+        {
+          "resource": "repo://Dockerfile#L9-L25",
+          "version": "repo-lines-v1:sha256:0a2c66861d5540e78a0bb41ba1de9b9686013a3eb8bcbaccc4fe5b78eaabd83e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQxOTdmZWExNTc2ZmVjNzBkMGIyY2ExMGJhZDM0NzQ1MWM1ZjE1NmZlNzM3MDlkZGJlZDQxNzMxY2VlZWQ0ODkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE3YWNkMDc5NjAzNGMzYWFjOTc0NWZmZDdkZWFjZTBlN2I4MDliMmQ4NzM2MWE2ODdiZDM2NzFiMTllNzhlNzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRjMTdjMTJlMmRjODc4ZGI5NWNkMWJlZjMxODY4ZjkzYjgxMThmMjU0ZGJmMTY5ZjFkNjA2ZjEyMzczMDBlZTcifQ"
+        },
+        {
+          "resource": "repo://k8s/kustomization.yaml#L1-L6",
+          "version": "repo-lines-v1:sha256:26a5c5cf0294dc7ca38eeea9d9e1cea3ad5f6b727765e29350b31d8676830a2c:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMThkMjMyMzFmMTI2ZjE1YjNjMzY2MTRhMzQ1ZjU4Yzg1OTA3ZDQyZjc2NWZmZGJlN2MwMWY0YTBmMmZmYjk0NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzdiYTJlM2Y5ODFmYTU3NzA2ODNiNDExZGY3MjRjOGVmOWI4OTI2NWNkMWQ2MjI3ZWQyMjQ5MTJkOTdiZGRkNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGQ4NjViMmIzOTQwM2NmZGE5OGNhNWIzOWM2NjVlMGVjZWE1ZDk4Y2U3YTY1MGY0YjgwMzVjMGYyOWJmYTlhMCJ9"
         }
       ]
     }
   ],
   "verification": {
-    "by": "openwiki/0.9.0",
-    "at": "2026-12-20T15:04:56.471Z"
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-27T15:53:24.397Z"
   }
 }
