@@ -439,4 +439,23 @@ mod tests {
             .map(|(k, v)| (k.to_owned(), v.to_owned()))
         );
     }
+
+    /// A 200 the client can't use (here, no rotated refresh token) must stay
+    /// transient so callers keep the account, and the error must not echo the
+    /// access token from the body.
+    #[tokio::test]
+    async fn refresh_token_unusable_success_is_transient() {
+        let (url, _request) =
+            mock_token_endpoint(200, r#"{"access_token":"at_secret","expires_in":3600}"#).await;
+
+        let result = refresh_token_at(&mock_client(), &url, "rt_valid").await;
+
+        match result {
+            Err(Error::TokenExchange(msg)) => assert!(
+                !msg.contains("at_secret"),
+                "error must not contain the access token: {msg}"
+            ),
+            other => panic!("unusable 200 must be a transient TokenExchange, got {other:?}"),
+        }
+    }
 }
