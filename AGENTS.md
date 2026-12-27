@@ -167,6 +167,10 @@ Prefer focused, reviewable changes. For non-mechanical work, treat roughly 500 c
 
 Several modules are already large. Do not add substantial new behavior to `main.rs`, `proxy.rs`, `admin.rs`, `config.rs`, `provider_impl.rs`, or `pool.rs` without first considering whether a cohesive module should own it. Do not split code merely to satisfy a line count; keep invariants, tests, and module documentation close to their implementation.
 
+## Follow-up work
+
+This applies to authors, reviewers, and subagents. When you name needed work that you are leaving out of the task, in a review, a comment, a reply, or a PR or issue body, find its issue or file one first, then link it in the same sentence. If no issue can be filed, write "untracked" and why.
+
 ## Final review checklist
 
 Before finalizing, verify:
