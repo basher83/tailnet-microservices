@@ -316,6 +316,8 @@ Not all 429s are quota exhaustion. The classifier inspects the error message bod
 | 401, 403 | Any | `Permanent` |
 | 408, 500, 502, 503, 504 | Any | `Transient` |
 
+If the error body cannot be read, the client gets a proxy-generated 502 instead of the upstream status. A 401 or 403 still disables the account. A 429 leaves it available, because the quota message is unknown.
+
 ### Cooldown
 
 Default: 2 hours (configurable via `cooldown_secs`). Conservative — the actual 5-hour window is rolling, so 2h is a safe recovery margin.

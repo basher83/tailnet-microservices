@@ -428,6 +428,9 @@ async fn shutdown_signal() {
 mod bodyless_and_rejection_tests;
 
 #[cfg(test)]
+mod upstream_error_tests;
+
+#[cfg(test)]
 mod tests {
     use super::*;
     use axum::body::Body;
@@ -460,7 +463,10 @@ mod tests {
     }
 
     /// Build test app state pointing at the given upstream URL with specified headers.
-    fn test_app_state(upstream_url: &str, headers: Vec<config::HeaderInjection>) -> AppState {
+    pub(super) fn test_app_state(
+        upstream_url: &str,
+        headers: Vec<config::HeaderInjection>,
+    ) -> AppState {
         let metrics = ServiceMetrics::new();
         let provider_headers: Vec<provider::passthrough::HeaderInjection> = headers
             .iter()
