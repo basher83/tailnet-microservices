@@ -109,9 +109,13 @@ impl RotatingTokenEndpoint {
 
     /// Wait until this many refresh requests have arrived in total.
     pub(crate) async fn wait_for_requests(&self, count: usize) {
-        while self.refresh_tokens_received().len() < count {
-            tokio::time::sleep(std::time::Duration::from_millis(1)).await;
-        }
+        tokio::time::timeout(std::time::Duration::from_secs(5), async {
+            while self.refresh_tokens_received().len() < count {
+                tokio::time::sleep(std::time::Duration::from_millis(1)).await;
+            }
+        })
+        .await
+        .expect("the expected refresh request never arrived");
     }
 }
 
