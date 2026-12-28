@@ -98,11 +98,17 @@ pub trait Provider: Send + Sync {
     ///
     /// `account_id` identifies which account experienced the error. Providers
     /// without account pools ignore this parameter.
-    fn report_error(
-        &self,
-        account_id: &str,
+    ///
+    /// `sent_headers` are the headers of the failed request, as
+    /// `prepare_request` left them. They tell the provider which credential was
+    /// rejected, since the account may have a newer one by now. They hold that
+    /// credential, so never log them.
+    fn report_error<'a>(
+        &'a self,
+        account_id: &'a str,
+        sent_headers: &'a reqwest::header::HeaderMap,
         classification: ErrorClassification,
-    ) -> Pin<Box<dyn Future<Output = Result<()>> + Send + '_>>;
+    ) -> Pin<Box<dyn Future<Output = Result<()>> + Send + 'a>>;
 
     /// Provider health for the /health endpoint.
     fn health(&self) -> Pin<Box<dyn Future<Output = ProviderHealth> + Send + '_>>;

@@ -232,3 +232,42 @@ async fn account_removed_mid_refresh_stays_removed() {
     assert!(pool.credential_store().is_empty().await);
     assert!(!pool.credential_store().save_if_unsaved().await.unwrap());
 }
+
+/// The token is already retired at the endpoint, but its replacement has not
+/// arrived yet, so the stored token is still the rejected one.
+#[tokio::test]
+async fn rejected_request_during_refresh_keeps_the_account() {
+    let endpoint = RotatingTokenEndpoint::start().await;
+    let dir = tempfile::tempdir().unwrap();
+    let pool = single_account_pool(&dir, &endpoint.url, mock_token_endpoint::client()).await;
+
+    let refreshing = tokio::spawn({
+        let pool = pool.clone();
+        async move { refresh_cycle(&pool, BACKGROUND_THRESHOLD).await }
+    });
+    endpoint.wait_for_requests(1).await;
+    pool.report_error("a", "at_a", provider::ErrorClassification::Permanent)
+        .await;
+    endpoint.release();
+    refreshing.await.unwrap();
+
+    assert_eq!(pool.select().await.unwrap().access_token, "at_1");
+    assert_refreshed_once(&pool, &endpoint).await;
+}
+
+#[tokio::test]
+async fn only_a_rejection_of_the_current_token_disables_the_account() {
+    let endpoint = RotatingTokenEndpoint::start().await;
+    let dir = tempfile::tempdir().unwrap();
+    let pool = single_account_pool(&dir, &endpoint.url, mock_token_endpoint::client()).await;
+    endpoint.release();
+    refresh_cycle(&pool, BACKGROUND_THRESHOLD).await;
+
+    pool.report_error("a", "at_a", provider::ErrorClassification::Permanent)
+        .await;
+    assert_refreshed_once(&pool, &endpoint).await;
+
+    pool.report_error("a", "at_1", provider::ErrorClassification::Permanent)
+        .await;
+    assert_eq!(pool.health().await["accounts_disabled"], 1);
+}

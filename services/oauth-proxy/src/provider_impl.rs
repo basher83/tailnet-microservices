@@ -162,14 +162,23 @@ impl Provider for AnthropicOAuthProvider {
         anthropic_pool::classify_status(status, body)
     }
 
-    fn report_error(
-        &self,
-        account_id: &str,
+    fn report_error<'a>(
+        &'a self,
+        account_id: &'a str,
+        sent_headers: &'a HeaderMap,
         classification: ErrorClassification,
-    ) -> Pin<Box<dyn Future<Output = provider::Result<()>> + Send + '_>> {
-        let account_id = account_id.to_string();
+    ) -> Pin<Box<dyn Future<Output = provider::Result<()>> + Send + 'a>> {
         Box::pin(async move {
-            self.pool.report_error(&account_id, classification).await;
+            let access_token = sent_headers
+                .get(reqwest::header::AUTHORIZATION)
+                .and_then(|value| value.to_str().ok())
+                .and_then(|value| value.strip_prefix("Bearer "))
+                .ok_or_else(|| {
+                    ProviderError::Internal("failed request carried no Bearer token".into())
+                })?;
+            self.pool
+                .report_error(account_id, access_token, classification)
+                .await;
             Ok(())
         })
     }

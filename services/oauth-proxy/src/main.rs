@@ -2991,11 +2991,12 @@ mod tests {
             provider::ErrorClassification::Transient
         }
 
-        fn report_error(
-            &self,
-            _account_id: &str,
+        fn report_error<'a>(
+            &'a self,
+            _account_id: &'a str,
+            _sent_headers: &'a reqwest::header::HeaderMap,
             _classification: provider::ErrorClassification,
-        ) -> std::pin::Pin<Box<dyn std::future::Future<Output = provider::Result<()>> + Send + '_>>
+        ) -> std::pin::Pin<Box<dyn std::future::Future<Output = provider::Result<()>> + Send + 'a>>
         {
             Box::pin(async { Ok(()) })
         }

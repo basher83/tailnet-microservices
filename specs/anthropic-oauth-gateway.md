@@ -118,11 +118,13 @@ pub trait Provider: Send + Sync {
     fn classify_error(&self, status: u16, body: &str) -> ErrorClassification;
 
     /// Report an error back to the provider (e.g., mark account as cooling).
-    fn report_error(
-        &self,
-        account_id: &str,
+    /// `sent_headers` show which credential the failed request carried.
+    fn report_error<'a>(
+        &'a self,
+        account_id: &'a str,
+        sent_headers: &'a reqwest::header::HeaderMap,
         classification: ErrorClassification,
-    ) -> Pin<Box<dyn Future<Output = Result<()>> + Send + '_>>;
+    ) -> Pin<Box<dyn Future<Output = Result<()>> + Send + 'a>>;
 
     /// Health status for the /health endpoint.
     fn health(&self) -> Pin<Box<dyn Future<Output = ProviderHealth> + Send + '_>>;
@@ -273,7 +275,8 @@ pub enum AccountStatus {
 |---------|---------|-----------|--------|
 | `Available` | Request succeeds | `Available` | None |
 | `Available` | 429 + quota message | `CoolingDown` | Log, failover to next |
-| `Available` | 401/403 | `Disabled` | Log error, return upstream error immediately |
+| `Available` | 401/403 on the account's current token | `Disabled` | Log error, return upstream error immediately |
+| `Available` | 401/403 on a token that a refresh has replaced, or is replacing | `Available` | Log, return upstream error immediately; the next request uses the new token |
 | `Available` | Transient error | `Available` | Retry (existing retry loop) |
 | `CoolingDown` | Cooldown expired | `Available` | Log recovery |
 | `CoolingDown` | Token refresh permanently rejected | `Disabled` | Log error |

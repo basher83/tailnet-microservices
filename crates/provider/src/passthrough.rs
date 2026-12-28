@@ -76,11 +76,12 @@ impl Provider for PassthroughProvider {
         ErrorClassification::Transient
     }
 
-    fn report_error(
-        &self,
-        _account_id: &str,
+    fn report_error<'a>(
+        &'a self,
+        _account_id: &'a str,
+        _sent_headers: &'a reqwest::header::HeaderMap,
         _classification: ErrorClassification,
-    ) -> Pin<Box<dyn Future<Output = crate::Result<()>> + Send + '_>> {
+    ) -> Pin<Box<dyn Future<Output = crate::Result<()>> + Send + 'a>> {
         // No-op: passthrough has no account state to update.
         Box::pin(async { Ok(()) })
     }
