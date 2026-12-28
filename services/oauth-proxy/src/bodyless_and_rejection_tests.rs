@@ -687,3 +687,57 @@ async fn error_exits_include_status_and_latency_ms_in_logs() {
     assert!(warn_429["fields"]["latency_ms"].is_u64());
     assert_eq!(warn_429["fields"]["failovers"], 1);
 }
+
+#[tokio::test]
+async fn late_401_on_a_replaced_token_keeps_the_account() {
+    let dir = tempfile::tempdir().unwrap();
+    let store = test_oauth_credential_store(&dir, &["acct-1"]).await;
+    let old = store.get("acct-1").await.unwrap().access;
+    let store_in_upstream = store.clone();
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let upstream_url = format!("http://{}", listener.local_addr().unwrap());
+    let seen = Arc::new(Mutex::new(Vec::new()));
+    let seen2 = seen.clone();
+    tokio::spawn(async move {
+        let app = Router::new().fallback(move |req: Request<Body>| {
+            let (store, seen) = (store_in_upstream.clone(), seen2.clone());
+            async move {
+                seen.lock()
+                    .unwrap()
+                    .push(req.headers()["authorization"].to_str().unwrap().to_string());
+                // A refresh replaces the token while this request is in flight.
+                store
+                    .update_token(
+                        "acct-1",
+                        "at_new".into(),
+                        "rt_new".into(),
+                        4_102_444_800_000,
+                    )
+                    .await
+                    .unwrap();
+                (
+                    StatusCode::UNAUTHORIZED,
+                    r#"{"error":{"type":"authentication_error"}}"#,
+                )
+            }
+        });
+        axum::serve(listener, app).await.unwrap();
+    });
+    let pool = Arc::new(anthropic_pool::Pool::new(
+        vec!["acct-1".into()],
+        Duration::from_secs(7200),
+        store,
+        reqwest::Client::new(),
+    ));
+    let app = build_router(test_oauth_app_state(&upstream_url, pool.clone(), 1), 1000);
+    app.oneshot(
+        Request::builder()
+            .uri("/v1/models")
+            .body(Body::empty())
+            .unwrap(),
+    )
+    .await
+    .unwrap();
+    assert_eq!(seen.lock().unwrap()[0], format!("Bearer {old}"));
+    assert_eq!(pool.health().await["accounts_disabled"], 0);
+}
