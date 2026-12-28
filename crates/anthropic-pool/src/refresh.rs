@@ -409,6 +409,35 @@ mod tests {
         assert_eq!(pool.health().await["accounts_available"], 1);
     }
 
+    /// A restart loads the file, so tokens that could not be saved have to reach
+    /// it as soon as writing works again, not at the next refresh hours later.
+    #[tokio::test]
+    async fn next_cycle_saves_tokens_that_an_earlier_write_could_not() {
+        let endpoint = MockTokenEndpoint::start(
+            200,
+            r#"{"access_token":"at_new","refresh_token":"rt_new","expires_in":28800}"#,
+        )
+        .await;
+        let dir = tempfile::tempdir().unwrap();
+        let store = test_store(&dir, &[("a", now_millis() + 1000)]).await;
+        let pool = test_pool(store, &endpoint);
+        // Without its directory, the file can't be written.
+        std::fs::remove_dir_all(dir.path()).unwrap();
+
+        refresh_cycle(&pool, Duration::from_secs(900)).await;
+        refresh_cycle(&pool, Duration::from_secs(900)).await;
+        assert_eq!(pool.select().await.unwrap().access_token, "at_new");
+
+        std::fs::create_dir(dir.path()).unwrap();
+        refresh_cycle(&pool, Duration::from_secs(900)).await;
+
+        let after_restart = CredentialStore::load(dir.path().join("credentials.json"))
+            .await
+            .unwrap();
+        assert_eq!(after_restart.get("a").await.unwrap().refresh, "rt_new");
+        assert_eq!(endpoint.request_bodies().len(), 1);
+    }
+
     #[tokio::test]
     async fn refresh_cycle_disables_account_on_invalid_grant() {
         let endpoint = MockTokenEndpoint::start(400, r#"{"error":"invalid_grant"}"#).await;
