@@ -92,7 +92,7 @@ fn register_startup_metrics() {
     );
     describe_counter!(
         "pool_credential_save_failures_total",
-        "Failed writes of refreshed tokens to the credential file"
+        "Failed writes of the credential file"
     );
     // Published from the start, so that the first failure is an increase.
     metrics::counter!("pool_credential_save_failures_total").increment(0);

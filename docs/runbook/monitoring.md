@@ -78,7 +78,7 @@ OAuth mode adds five additional metrics:
 
 `pool_token_refreshes_total` (counter) with labels `account_id` and `result`. Tracks token refresh attempts (success or failure).
 
-`pool_credential_save_failures_total` (counter). Incremented when refreshed tokens could not be written to `/data/credentials.json`, and again on each background cycle (default: every 5 minutes) that still can't write them.
+`pool_credential_save_failures_total` (counter). Incremented when credentials could not be written to `/data/credentials.json`, and again on each background cycle (default: every 5 minutes) that still can't write them.
 
 `pool_quota_exhaustions_total` (counter) with label `account_id`. Incremented when an account hits its usage quota (429 with quota message).
 
@@ -110,7 +110,7 @@ Alert on any disabled account (OAuth mode). This is the refresh-token-expired ca
 sum(pool_account_status{status="disabled"}) > 0
 ```
 
-Alert when refreshed tokens could not be saved. The proxy keeps working from memory, but a restart before a save succeeds loads the old refresh token and can lose the account. Fix the volume before you restart the pod. The log line `saved credentials that an earlier write could not` shows that it recovered:
+Alert when refreshed tokens could not be saved. The proxy keeps working from memory, but a restart before a save succeeds loads the old refresh token and can lose the account. Fix the volume before you restart the pod. It has recovered when a background cycle passes without another increase:
 
 ```text
 increase(pool_credential_save_failures_total[15m]) > 0
@@ -142,7 +142,7 @@ Log lines to grep for:
 | `inline refresh rejected (permanent), disabling account` / `inline refresh failed (transient), skipping account this round` | WARN | Request-path refresh; same permanent/transient split |
 | `token refresh succeeded after its caller stopped waiting` | INFO | The client disconnected or waited 30 seconds; the refresh finished anyway. The new token is in use, and on disk unless `failed to save credentials` is logged just before. `pool_token_refreshes_total` does not count this success, and for a background refresh it has already counted a failure |
 | `token refresh failed after its caller stopped waiting` | WARN | Same, but the refresh failed. A rejected token disables the account on the next attempt |
-| `failed to save credentials; a restart before they are saved can lose the account` | ERROR | The credential file could not be written. Do not restart the pod until `saved credentials that an earlier write could not` follows |
+| `failed to save credentials; a restart before they are saved can lose the account` | ERROR | The credential file could not be written. Do not restart the pod while this repeats every cycle (5 minutes). `saved credentials that an earlier write could not` (INFO) confirms the retry worked, but is not logged if another write saved them first |
 | `provider prepare_request failed` … `pool_exhausted` | ERROR | A client got a 503; one line per request (includes `status` and `latency_ms`) |
 | `request rejected` | WARN | Proxy rejected a client request with HTTP 400 before reaching upstream (`reason="invalid_json"` for malformed/empty non-`GET`/`HEAD` JSON, or `reason="body_read_error"` for unreadable/>10 MiB bodies); includes `status`, `latency_ms`, `reason`, and `error` |
 | `request failed (all accounts quota exhausted)` | WARN | Exhausted `max_failover_attempts` (sized from startup account count, min 1) on quota 429s and returned the final 429 to the client (`status`, `latency_ms`, `failovers`); accounts hot-added via the admin API after startup may remain untried until restart (loaded automatically when `oauth.providers = []`, as in `k8s/config.toml`; if `oauth.providers` is non-empty, add the new ID there before restarting) |

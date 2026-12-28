@@ -213,3 +213,22 @@ async fn account_can_be_added_while_a_refresh_is_in_flight() {
         }
     }
 }
+
+/// Removing the account mid-refresh leaves nothing to save. The removal must
+/// hold, and must not be left as a failed save to retry.
+#[tokio::test]
+async fn account_removed_mid_refresh_stays_removed() {
+    let endpoint = RotatingTokenEndpoint::start().await;
+    let dir = tempfile::tempdir().unwrap();
+    let pool = single_account_pool(&dir, &endpoint.url, mock_token_endpoint::client()).await;
+
+    tokio::join!(refresh_cycle(&pool, BACKGROUND_THRESHOLD), async {
+        endpoint.wait_for_requests(1).await;
+        pool.remove_account("a").await;
+        pool.credential_store().remove("a").await.unwrap();
+        endpoint.release();
+    });
+
+    assert!(pool.credential_store().is_empty().await);
+    assert!(!pool.credential_store().save_if_unsaved().await.unwrap());
+}

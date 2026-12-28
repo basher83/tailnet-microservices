@@ -488,6 +488,10 @@ mod tests {
             .await
             .unwrap();
         assert_eq!(after_restart.get("a").await.unwrap().refresh, "rt_new");
+
+        // Nothing is left to save, so a write that would fail isn't tried.
+        std::fs::remove_dir_all(dir.path()).unwrap();
+        refresh_cycle(&pool, Duration::from_secs(900)).await;
         assert_eq!(failures.0.load(Ordering::SeqCst), failures_reported);
         assert_eq!(endpoint.request_bodies().len(), 1);
     }
