@@ -451,6 +451,15 @@ Before each proxied request, the gateway checks the selected account's token exp
 | Refresh permanently rejected (`invalid_grant` / 401 / 403) | Mark account `Disabled`, failover to next |
 | Refresh fails transiently (network / 5xx / 429) | Leave account `Available`, skip this selection, failover to next |
 
+### One Refresh at a Time
+
+A refresh token works once: the token endpoint issues a new one with every successful refresh. The proxy treats a rejected refresh token as a dead grant and disables the account, so it must never send the same one twice. Requests and the background task share one refresh path, `Pool::refresh_if_expiring`:
+
+- One refresh runs per account at a time. A caller that waited reads the stored token again before deciding to refresh.
+- If the refresh it waited for failed, the waiting caller fails too, without its own attempt.
+- The refresh runs in its own task, so a client that disconnects does not stop the new tokens from being stored.
+- A refresh that gets no answer within 30 seconds is a transient failure.
+
 ### Proactive Background Refresh
 
 A background tokio task runs independently of request flow:

@@ -1,4 +1,8 @@
-//! Proactive background token refresh
+//! Token refresh, shared by the request path and the background task
+//!
+//! `Pool::refresh_if_expiring` is the only caller of the token endpoint's
+//! refresh grant. A refresh token works once, so it admits one refresh per
+//! account at a time.
 //!
 //! Spawns a periodic task that checks all accounts and refreshes tokens
 //! approaching expiration. This prevents most request-time refresh latency.
@@ -7,9 +11,115 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use tracing::{debug, info, warn};
+use tracing::{Instrument, debug, info, warn};
 
 use crate::pool::{AccountStatus, Pool, refresh_failure_is_permanent};
+
+/// What [`Pool::refresh_if_expiring`] found or did.
+pub(crate) enum RefreshOutcome {
+    /// The stored token is good for longer than the threshold. That includes a
+    /// token that another caller refreshed while this one waited.
+    NotExpiring { access_token: String },
+    /// This call refreshed the token.
+    Refreshed { access_token: String },
+    /// This call tried to refresh the token and failed.
+    Failed(anthropic_auth::Error),
+    /// This call waited for another caller's refresh, and that one failed.
+    OtherCallerFailed,
+    /// The credential store does not know the account.
+    NoCredential,
+}
+
+impl Pool {
+    /// Return the account's access token, refreshing it first if it expires
+    /// within `threshold`.
+    ///
+    /// The token endpoint retires a refresh token when it is used, and a second
+    /// use is answered like a dead grant, which disables the account. So:
+    ///
+    /// - One refresh runs per account at a time. A caller that waited reads the
+    ///   stored token again. If the refresh it waited for failed, it does not
+    ///   try again itself, so waiting callers never queue up one timeout each.
+    /// - The refresh runs in its own task. A caller dropped midway, such as a
+    ///   request whose client disconnected, does not lose the new token.
+    pub(crate) async fn refresh_if_expiring(
+        &self,
+        account_id: &str,
+        threshold: Duration,
+    ) -> RefreshOutcome {
+        let store = self.credential_store();
+        let Some(credential) = store.get(account_id).await else {
+            return RefreshOutcome::NoCredential;
+        };
+        if !expires_within(&credential, threshold) {
+            return RefreshOutcome::NotExpiring {
+                access_token: credential.access,
+            };
+        }
+
+        let lock = self.refresh_lock(account_id);
+        let (guard, waited) = match lock.clone().try_lock_owned() {
+            Ok(guard) => (guard, false),
+            Err(_) => (lock.lock_owned().await, true),
+        };
+
+        // Another caller may have refreshed the token since the read above.
+        let Some(credential) = store.get(account_id).await else {
+            return RefreshOutcome::NoCredential;
+        };
+        if !expires_within(&credential, threshold) {
+            return RefreshOutcome::NotExpiring {
+                access_token: credential.access,
+            };
+        }
+        if waited {
+            return RefreshOutcome::OtherCallerFailed;
+        }
+
+        debug!(account_id, "token expiring within threshold, refreshing");
+        let store = store.clone();
+        let client = self.http_client().clone();
+        let token_endpoint = self.token_endpoint().to_string();
+        let account_id = account_id.to_string();
+        let refresh = async move {
+            let _guard = guard;
+            let requested_at = now_millis();
+            let token =
+                anthropic_auth::refresh_token_at(&client, &token_endpoint, &credential.refresh)
+                    .await?;
+            if let Err(e) = store
+                .update_token(
+                    &account_id,
+                    token.access_token.clone(),
+                    token.refresh_token,
+                    requested_at + token.expires_in * 1000,
+                )
+                .await
+            {
+                warn!(account_id, error = %e, "failed to persist refreshed token");
+            }
+            Ok(token.access_token)
+        };
+        match tokio::spawn(refresh.in_current_span()).await {
+            Ok(Ok(access_token)) => RefreshOutcome::Refreshed { access_token },
+            Ok(Err(e)) => RefreshOutcome::Failed(e),
+            Err(e) => RefreshOutcome::Failed(anthropic_auth::Error::Http(format!(
+                "token refresh task failed: {e}"
+            ))),
+        }
+    }
+}
+
+fn now_millis() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_millis() as u64
+}
+
+fn expires_within(credential: &anthropic_auth::Credential, threshold: Duration) -> bool {
+    credential.expires <= now_millis() + threshold.as_millis() as u64
+}
 
 /// Spawn a background task that proactively refreshes expiring tokens.
 ///
@@ -46,64 +156,28 @@ pub fn spawn_refresh_task(
 
 /// Run one refresh cycle: check all accounts and refresh expiring tokens.
 async fn refresh_cycle(pool: &Pool, threshold: Duration) {
-    let ids = pool.account_ids().await;
-    let store = pool.credential_store();
-    let client = pool.http_client();
-    let threshold_millis = threshold.as_millis() as u64;
-
-    let now_millis = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .unwrap_or_default()
-        .as_millis() as u64;
-
-    for id in &ids {
+    for id in &pool.account_ids().await {
         match pool.status(id).await {
             Some(AccountStatus::Available) | Some(AccountStatus::CoolingDown { .. }) => {}
             Some(AccountStatus::Disabled) | None => continue,
         }
 
-        let credential = match store.get(id).await {
-            Some(c) => c,
-            None => continue,
-        };
-
-        // Skip if token is not expiring within threshold
-        if credential.expires > now_millis + threshold_millis {
-            continue;
-        }
-
-        debug!(
-            account_id = id,
-            "token expiring within threshold, refreshing"
-        );
-
-        match anthropic_auth::refresh_token_at(client, pool.token_endpoint(), &credential.refresh)
-            .await
-        {
-            Ok(token_response) => {
-                let new_expires = now_millis + (token_response.expires_in * 1000);
-                if let Err(e) = store
-                    .update_token(
-                        id,
-                        token_response.access_token,
-                        token_response.refresh_token,
-                        new_expires,
-                    )
-                    .await
-                {
-                    warn!(account_id = id, error = %e, "failed to persist refreshed token");
-                }
+        match pool.refresh_if_expiring(id, threshold).await {
+            RefreshOutcome::NotExpiring { .. }
+            | RefreshOutcome::OtherCallerFailed
+            | RefreshOutcome::NoCredential => {}
+            RefreshOutcome::Refreshed { .. } => {
                 metrics::counter!("pool_token_refreshes_total", "account_id" => id.to_string(), "result" => "success")
                     .increment(1);
                 info!(account_id = id, "background token refresh succeeded");
             }
-            Err(e) if refresh_failure_is_permanent(&e) => {
+            RefreshOutcome::Failed(e) if refresh_failure_is_permanent(&e) => {
                 metrics::counter!("pool_token_refreshes_total", "account_id" => id.to_string(), "result" => "failure")
                     .increment(1);
                 warn!(account_id = id, error = %e, "refresh token rejected, disabling account");
                 pool.set_status(id, AccountStatus::Disabled).await;
             }
-            Err(e) => {
+            RefreshOutcome::Failed(e) => {
                 metrics::counter!("pool_token_refreshes_total", "account_id" => id.to_string(), "result" => "failure")
                     .increment(1);
                 warn!(account_id = id, error = %e, "background refresh failed (transient), will retry next cycle");
@@ -141,13 +215,6 @@ mod tests {
                 .unwrap();
         }
         Arc::new(store)
-    }
-
-    fn now_millis() -> u64 {
-        std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .unwrap()
-            .as_millis() as u64
     }
 
     /// An HTTP client whose every request goes to a local proxy that counts

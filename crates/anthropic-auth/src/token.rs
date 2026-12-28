@@ -82,6 +82,10 @@ async fn exchange_code_at(
         .map_err(|e| Error::TokenExchange(format!("invalid token response: {e}")))
 }
 
+/// How long to wait for the token endpoint to answer a refresh. Callers for the
+/// same account wait on one refresh, so an unanswered one must end.
+const REFRESH_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(30);
+
 /// Refresh an access token using a refresh token.
 ///
 /// Called proactively by the background refresh task (before expiration)
@@ -102,6 +106,7 @@ pub async fn refresh_token_at(
 ) -> Result<TokenResponse> {
     let response = client
         .post(token_endpoint)
+        .timeout(REFRESH_TIMEOUT)
         .form(&[
             ("grant_type", "refresh_token"),
             ("refresh_token", refresh),
