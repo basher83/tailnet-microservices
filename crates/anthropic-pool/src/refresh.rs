@@ -113,6 +113,10 @@ async fn refresh_cycle(pool: &Pool, threshold: Duration) {
 }
 
 #[cfg(test)]
+#[path = "refresh_overlap_tests.rs"]
+mod overlap_tests;
+
+#[cfg(test)]
 mod tests {
     use super::*;
     use crate::mock_token_endpoint::{self, MockTokenEndpoint};
