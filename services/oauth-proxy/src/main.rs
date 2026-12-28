@@ -3613,6 +3613,87 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn oauth_provider_transient_error_returns_once_without_penalizing_account() {
+        // A transient upstream error (here 529 overloaded) must be returned to the
+        // client verbatim from a single upstream call: no failover to the second
+        // account, and no cooldown or disable on the account that saw it.
+        let dir = tempfile::tempdir().unwrap();
+        let store = test_oauth_credential_store(&dir, &["acct-1", "acct-2"]).await;
+        let pool = Arc::new(anthropic_pool::Pool::new(
+            vec!["acct-1".into(), "acct-2".into()],
+            Duration::from_secs(7200),
+            store,
+            reqwest::Client::new(),
+        ));
+
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        let upstream_url = format!("http://{addr}");
+
+        let upstream_body =
+            r#"{"type":"error","error":{"type":"overloaded_error","message":"Overloaded"}}"#;
+        let call_count = Arc::new(AtomicUsize::new(0));
+        let cc = call_count.clone();
+        let _server = tokio::spawn(async move {
+            let app = axum::Router::new().fallback(move |_: axum::http::Request<Body>| {
+                let cc = cc.clone();
+                async move {
+                    cc.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+                    (
+                        StatusCode::from_u16(529).unwrap(),
+                        [("x-upstream-marker", "transient")],
+                        upstream_body,
+                    )
+                }
+            });
+            axum::serve(listener, app).await.unwrap();
+        });
+
+        let state = test_oauth_app_state(&upstream_url, pool.clone(), 2);
+        let app = build_router(state, 1000);
+
+        let response = app
+            .oneshot(
+                Request::builder()
+                    .method("POST")
+                    .uri("/v1/messages")
+                    .header("content-type", "application/json")
+                    .body(Body::from(
+                        serde_json::json!({
+                            "model": "claude-sonnet-4-20250514",
+                            "messages": []
+                        })
+                        .to_string(),
+                    ))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+
+        assert_eq!(response.status().as_u16(), 529);
+        assert_eq!(
+            response.headers().get("x-upstream-marker").unwrap(),
+            "transient"
+        );
+        let body = axum::body::to_bytes(response.into_body(), 1024 * 1024)
+            .await
+            .unwrap();
+        assert_eq!(body, upstream_body.as_bytes());
+        assert_eq!(
+            call_count.load(std::sync::atomic::Ordering::SeqCst),
+            1,
+            "transient errors must not trigger failover"
+        );
+
+        let health = pool.health().await;
+        assert_eq!(health["status"], "healthy");
+        assert_eq!(
+            health["accounts_available"], 2,
+            "transient errors must not cool down or disable the account"
+        );
+    }
+
+    #[tokio::test]
     async fn oauth_provider_pool_exhausted_returns_503() {
         // Single account, will be exhausted by quota error
         let dir = tempfile::tempdir().unwrap();
