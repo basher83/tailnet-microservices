@@ -460,7 +460,7 @@ A refresh token works once: the token endpoint issues a new one with every succe
 - The refresh runs in its own task, so a client that disconnects does not stop the new tokens from being stored.
 - A caller waits up to 30 seconds and then treats the refresh as a transient failure. The refresh itself keeps waiting for an answer for 120 seconds, and no other refresh of that account starts until it ends.
 
-One gap remains. If the endpoint uses up the refresh token and its answer never arrives (a lost connection, or no answer in 120 seconds), the next attempt sends the used token and the account is disabled.
+The account can still be lost if the endpoint uses up the refresh token and the new one never reaches the credential file. That happens when the answer is lost or takes over 120 seconds, when the process exits during a refresh, or when the file write fails and the process restarts before a later write succeeds ([issue 217](https://github.com/basher83/tailnet-microservices/issues/217)).
 
 ### Proactive Background Refresh
 

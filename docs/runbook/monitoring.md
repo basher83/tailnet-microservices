@@ -72,7 +72,7 @@ Scrape `GET /metrics` on port 8080. The endpoint is never empty: at startup the 
 
 OAuth mode adds four additional metrics:
 
-`pool_account_status` (gauge) with labels `account_id` and `status`. Tracks the current state of each account in the pool (available, cooling_down, disabled). Re-derived from pool state on every scrape, so it matches `/health` and follows background or inline refresh disables, cooldown expiry, and admin changes. Accounts removed from the pool report 0 for every status. If pool state is not available within 1 second (for example, behind a slow inline token refresh), the scrape serves the previous values and the proxy logs a warning.
+`pool_account_status` (gauge) with labels `account_id` and `status`. Tracks the current state of each account in the pool (available, cooling_down, disabled). Re-derived from pool state on every scrape, so it matches `/health` and follows background or inline refresh disables, cooldown expiry, and admin changes. Accounts removed from the pool report 0 for every status. If pool state is not available within 1 second (for example, behind a blocked pool lock), the scrape serves the previous values and the proxy logs a warning.
 
 `pool_failovers_total` (counter) with labels `from_account` and `reason`. Incremented when the proxy fails over from one account to the next due to quota exhaustion.
 
@@ -132,7 +132,7 @@ Log lines to grep for:
 | `refresh token rejected, disabling account` | WARN | Permanent failure; the **first** occurrence is the outage start. Not repeated while the account remains disabled, and absent if an inline refresh disabled it first (`inline refresh rejected (permanent), disabling account`); builds predating the [issue #85](https://github.com/basher83/tailnet-microservices/issues/85) fix ([PR #86](https://github.com/basher83/tailnet-microservices/pull/86)) repeat it every 5 min for an already-disabled account, so do not read the latest one as "it just happened" |
 | `background refresh failed (transient), will retry next cycle` | WARN | Transient (network/5xx/429); account stays `available` |
 | `inline refresh rejected (permanent), disabling account` / `inline refresh failed (transient), skipping account this round` | WARN | Request-path refresh; same permanent/transient split |
-| `token refresh succeeded after its caller stopped waiting` | INFO | The client disconnected or waited 30 seconds; the new token is stored. Not counted in `pool_token_refreshes_total` |
+| `token refresh succeeded after its caller stopped waiting` | INFO | The client disconnected or waited 30 seconds; the refresh finished anyway. The new token is in use, and on disk unless `failed to persist refreshed token` is logged just before. `pool_token_refreshes_total` does not count this success, and for a background refresh it has already counted a failure |
 | `token refresh failed after its caller stopped waiting` | WARN | Same, but the refresh failed. A rejected token disables the account on the next attempt |
 | `provider prepare_request failed` … `pool_exhausted` | ERROR | A client got a 503; one line per request (includes `status` and `latency_ms`) |
 | `request rejected` | WARN | Proxy rejected a client request with HTTP 400 before reaching upstream (`reason="invalid_json"` for malformed/empty non-`GET`/`HEAD` JSON, or `reason="body_read_error"` for unreadable/>10 MiB bodies); includes `status`, `latency_ms`, `reason`, and `error` |

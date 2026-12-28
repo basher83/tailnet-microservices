@@ -12,7 +12,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use anthropic_auth::{Credential, CredentialStore};
-use tracing::{Instrument, debug, info, warn};
+use tracing::{debug, info, warn};
 
 use crate::pool::{AccountStatus, Pool, refresh_failure_is_permanent};
 
@@ -110,7 +110,9 @@ impl Pool {
                 }
             }
         };
-        tokio::spawn(refresh.in_current_span());
+        // Outside the caller's span, which would otherwise stay open, and so look
+        // slow, until this task ends.
+        tokio::spawn(refresh);
 
         match tokio::time::timeout(REFRESH_WAIT, result_rx).await {
             Ok(Ok(Ok(access_token))) => RefreshOutcome::Refreshed { access_token },
