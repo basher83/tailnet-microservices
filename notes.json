@@ -1,7 +1,7 @@
 {
   "version": 1,
   "cursors": {
-    "labelling_after": 223,
+    "labelling_after": 228,
     "investigation_after": null
   },
   "issues": [
@@ -28,16 +28,30 @@
       "state": "resolution_recommended",
       "updated_at": "2026-12-28",
       "note": "Maintainer confirmed both acceptance checks 2026-12-28; closure listed in #81."
+    },
+    {
+      "number": 225,
+      "state": "awaiting_approval",
+      "updated_at": "2026-12-28",
+      "note": "Commented: bench-* caches (6.56 of 10.64 GB) match every miss after Dec 8. Offered a ci-bench.yml cleanup step (actions: write)."
     }
   ],
   "fixes": [
     {
       "issue": 219,
-      "pr": null,
+      "pr": 226,
       "branch": "repo-assist/fix-issue-219-upstream-error-accounting",
       "status": "open",
       "updated_at": "2026-12-28",
-      "note": "Counts transient/passthrough errors in errors_total; unreadable error body gives 502 + response_read. Stalled error body filed as a separate issue the same day."
+      "note": "PR #226, CI passing. Stalled error body is #227."
+    },
+    {
+      "issue": 220,
+      "pr": null,
+      "branch": "repo-assist/fix-issue-220-connection-named-headers",
+      "status": "open",
+      "updated_at": "2026-12-28",
+      "note": "end_to_end_headers in proxy.rs strips Connection-named headers on requests and both response paths. Merges cleanly with #223 and #226."
     }
   ],
   "checks": [
@@ -67,9 +81,9 @@
     },
     {
       "area": "ci",
-      "checked_at": "2026-12-23",
-      "result": "#181 merged: safe outputs via GitHub App with allow-workflows. *.example.toml paths-ignore removal pushed to PR #178.",
-      "follow_up": "#179/#180 have maintainer PRs #183/#182."
+      "checked_at": "2026-12-28",
+      "result": "Actions cache at 10.64 GB (limit 10 GB); ci-bench.yml leaves 20 caches per run that nothing reuses. See #225.",
+      "follow_up": "Cleanup step if the maintainer agrees on #225."
     },
     {
       "area": "code",
@@ -80,7 +94,7 @@
     {
       "area": "build",
       "checked_at": "2026-12-28",
-      "result": "fmt, clippy -D warnings, build, all workspace tests pass on c021ddf + #219 fix. mise and entire are not installed on the runner; use cargo directly.",
+      "result": "fmt, clippy -D warnings, build, all workspace tests pass on c021ddf + #220 fix. mise, entire and gh-aw are not installed on the runner; use cargo directly.",
       "follow_up": null
     },
     {
@@ -92,7 +106,7 @@
     {
       "area": "repo_assist_prs",
       "checked_at": "2026-12-28",
-      "result": "#209, #211, #212 merged. Open: the #219 fix PR.",
+      "result": "Open: #226 (#219 fix, CI passing) and the #220 fix PR.",
       "follow_up": null
     }
   ],
@@ -101,27 +115,27 @@
     {
       "task": 2,
       "item": "#164 restrict /repo-assist events",
-      "note": "Maintainer answered 2026-12-28: use [issue_comment, pull_request_comment]. Needs gh aw compile with the version the locks use."
+      "note": "Maintainer answered 2026-12-28: use [issue_comment, pull_request_comment]. Needs gh aw compile; gh-aw is not on the runner, locks use v1.5.5."
     },
     {
       "task": 3,
-      "item": "Stalled upstream error body issue",
-      "note": "Bound the OAuth error body read with a timeout, after the #219 PR merges. Repro: mock sends 529 headers + 1 byte, then nothing."
+      "item": "#227 stalled upstream error body",
+      "note": "Bound the OAuth error body read with a timeout, after PR #226 merges. Repro: mock sends 529 headers + 1 byte, then nothing."
     },
     {
       "task": 3,
-      "item": "#220 Connection-named headers",
-      "note": "Independent of #223. Strip on requests and both response paths."
-    },
-    {
-      "task": 3,
-      "item": "#217 and #221 pool fixes",
-      "note": "Wait for #223. #217: own result label plus save retry. #221: pass used access token to report_error (Provider trait change)."
+      "item": "#217, #221 and #228 pool fixes",
+      "note": "Wait for #223. #217: own result label plus save retry. #221: pass used access token to report_error (Provider trait change). #228: no disable when the stored token has expired."
     },
     {
       "task": 2,
       "item": "#124/#110 workflow edits",
       "note": "#110 needs maintainer go-ahead; #124 trigger had not happened as of 2026-12-24."
+    },
+    {
+      "task": 4,
+      "item": "#225 bench cache cleanup",
+      "note": "If approved: delete the run caches in a final ci-bench.yml step."
     }
   ]
 }
