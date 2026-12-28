@@ -453,12 +453,14 @@ Before each proxied request, the gateway checks the selected account's token exp
 
 ### One Refresh at a Time
 
-A refresh token works once: the token endpoint issues a new one with every successful refresh. The proxy treats a rejected refresh token as a dead grant and disables the account, so it must never send the same one twice. Requests and the background task share one refresh path, `Pool::refresh_if_expiring`:
+A refresh token works once: the token endpoint issues a new one with every successful refresh. The proxy treats a rejected refresh token as a dead grant and disables the account, so sending one that was already used takes a healthy account out of the pool. Requests and the background task share one refresh path, `Pool::refresh_if_expiring`:
 
 - One refresh runs per account at a time. A caller that waited reads the stored token again before deciding to refresh.
 - If the refresh it waited for failed, the waiting caller fails too, without its own attempt.
 - The refresh runs in its own task, so a client that disconnects does not stop the new tokens from being stored.
-- A refresh that gets no answer within 30 seconds is a transient failure.
+- A caller waits up to 30 seconds and then treats the refresh as a transient failure. The refresh itself keeps waiting for an answer for 120 seconds, and no other refresh of that account starts until it ends.
+
+One gap remains. If the endpoint uses up the refresh token and its answer never arrives (a lost connection, or no answer in 120 seconds), the next attempt sends the used token and the account is disabled.
 
 ### Proactive Background Refresh
 

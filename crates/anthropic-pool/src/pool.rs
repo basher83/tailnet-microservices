@@ -125,7 +125,7 @@ impl Pool {
         self
     }
 
-    /// OAuth token endpoint used for refresh (for background refresh).
+    /// OAuth token endpoint used for refresh.
     pub(crate) fn token_endpoint(&self) -> &str {
         &self.token_endpoint
     }
@@ -150,7 +150,8 @@ impl Pool {
     ///
     /// Returns `PoolExhausted` with pool counts if no account is available.
     pub async fn select(&self) -> Result<SelectedAccount> {
-        let ids = self.account_ids.read().await;
+        // A copy, so a refresh below does not hold up adding or removing accounts.
+        let ids = self.account_ids().await;
         let n = ids.len();
         if n == 0 {
             return Err(Error::PoolExhausted(
@@ -358,12 +359,12 @@ impl Pool {
         })
     }
 
-    /// Get the credential store reference (for background refresh).
+    /// Get the credential store reference.
     pub fn credential_store(&self) -> &std::sync::Arc<CredentialStore> {
         &self.credential_store
     }
 
-    /// Get the HTTP client reference (for background refresh).
+    /// Get the HTTP client reference.
     pub fn http_client(&self) -> &reqwest::Client {
         &self.http_client
     }

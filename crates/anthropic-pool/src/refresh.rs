@@ -11,9 +11,13 @@
 use std::sync::Arc;
 use std::time::Duration;
 
+use anthropic_auth::{Credential, CredentialStore};
 use tracing::{Instrument, debug, info, warn};
 
 use crate::pool::{AccountStatus, Pool, refresh_failure_is_permanent};
+
+/// How long a caller waits for a refresh, its own or another caller's.
+const REFRESH_WAIT: Duration = Duration::from_secs(30);
 
 /// What [`Pool::refresh_if_expiring`] found or did.
 pub(crate) enum RefreshOutcome {
@@ -22,9 +26,11 @@ pub(crate) enum RefreshOutcome {
     NotExpiring { access_token: String },
     /// This call refreshed the token.
     Refreshed { access_token: String },
-    /// This call tried to refresh the token and failed.
+    /// This call tried to refresh the token, and that failed or got no answer
+    /// in time.
     Failed(anthropic_auth::Error),
-    /// This call waited for another caller's refresh, and that one failed.
+    /// This call waited for another caller's refresh, and that one failed or
+    /// got no answer in time.
     OtherCallerFailed,
     /// The credential store does not know the account.
     NoCredential,
@@ -40,8 +46,9 @@ impl Pool {
     /// - One refresh runs per account at a time. A caller that waited reads the
     ///   stored token again. If the refresh it waited for failed, it does not
     ///   try again itself, so waiting callers never queue up one timeout each.
-    /// - The refresh runs in its own task. A caller dropped midway, such as a
-    ///   request whose client disconnected, does not lose the new token.
+    /// - The refresh runs in its own task, which stores the new token even if
+    ///   the caller is gone: a request whose client disconnected, or a caller
+    ///   that stopped waiting after [`REFRESH_WAIT`].
     pub(crate) async fn refresh_if_expiring(
         &self,
         account_id: &str,
@@ -60,7 +67,10 @@ impl Pool {
         let lock = self.refresh_lock(account_id);
         let (guard, waited) = match lock.clone().try_lock_owned() {
             Ok(guard) => (guard, false),
-            Err(_) => (lock.lock_owned().await, true),
+            Err(_) => match tokio::time::timeout(REFRESH_WAIT, lock.lock_owned()).await {
+                Ok(guard) => (guard, true),
+                Err(_) => return RefreshOutcome::OtherCallerFailed,
+            },
         };
 
         // Another caller may have refreshed the token since the read above.
@@ -81,33 +91,65 @@ impl Pool {
         let client = self.http_client().clone();
         let token_endpoint = self.token_endpoint().to_string();
         let account_id = account_id.to_string();
+        let (result_tx, result_rx) = tokio::sync::oneshot::channel();
         let refresh = async move {
             let _guard = guard;
-            let requested_at = now_millis();
-            let token =
-                anthropic_auth::refresh_token_at(&client, &token_endpoint, &credential.refresh)
-                    .await?;
-            if let Err(e) = store
-                .update_token(
-                    &account_id,
-                    token.access_token.clone(),
-                    token.refresh_token,
-                    requested_at + token.expires_in * 1000,
-                )
-                .await
-            {
-                warn!(account_id, error = %e, "failed to persist refreshed token");
+            let result =
+                refresh_and_store(&store, &client, &token_endpoint, &account_id, &credential).await;
+            // The caller logs the result. If it is gone, nobody else will.
+            match result_tx.send(result) {
+                Ok(()) => {}
+                Err(Ok(_)) => {
+                    info!(
+                        account_id,
+                        "token refresh succeeded after its caller stopped waiting"
+                    );
+                }
+                Err(Err(e)) => {
+                    warn!(account_id, error = %e, "token refresh failed after its caller stopped waiting");
+                }
             }
-            Ok(token.access_token)
         };
-        match tokio::spawn(refresh.in_current_span()).await {
-            Ok(Ok(access_token)) => RefreshOutcome::Refreshed { access_token },
-            Ok(Err(e)) => RefreshOutcome::Failed(e),
-            Err(e) => RefreshOutcome::Failed(anthropic_auth::Error::Http(format!(
-                "token refresh task failed: {e}"
+        tokio::spawn(refresh.in_current_span());
+
+        match tokio::time::timeout(REFRESH_WAIT, result_rx).await {
+            Ok(Ok(Ok(access_token))) => RefreshOutcome::Refreshed { access_token },
+            Ok(Ok(Err(e))) => RefreshOutcome::Failed(e),
+            Ok(Err(_)) => RefreshOutcome::Failed(anthropic_auth::Error::Http(
+                "token refresh task ended without a result".into(),
+            )),
+            Err(_) => RefreshOutcome::Failed(anthropic_auth::Error::Http(format!(
+                "no answer to token refresh within {}s, still waiting in the background",
+                REFRESH_WAIT.as_secs()
             ))),
         }
     }
+}
+
+/// Exchange the refresh token and store the new tokens. Returns the new access
+/// token.
+async fn refresh_and_store(
+    store: &CredentialStore,
+    client: &reqwest::Client,
+    token_endpoint: &str,
+    account_id: &str,
+    credential: &Credential,
+) -> anthropic_auth::Result<String> {
+    let requested_at = now_millis();
+    let token =
+        anthropic_auth::refresh_token_at(client, token_endpoint, &credential.refresh).await?;
+    if let Err(e) = store
+        .update_token(
+            account_id,
+            token.access_token.clone(),
+            token.refresh_token,
+            requested_at + token.expires_in * 1000,
+        )
+        .await
+    {
+        warn!(account_id, error = %e, "failed to persist refreshed token");
+    }
+    Ok(token.access_token)
 }
 
 fn now_millis() -> u64 {
@@ -117,7 +159,7 @@ fn now_millis() -> u64 {
         .as_millis() as u64
 }
 
-fn expires_within(credential: &anthropic_auth::Credential, threshold: Duration) -> bool {
+fn expires_within(credential: &Credential, threshold: Duration) -> bool {
     credential.expires <= now_millis() + threshold.as_millis() as u64
 }
 
@@ -194,7 +236,6 @@ mod overlap_tests;
 mod tests {
     use super::*;
     use crate::mock_token_endpoint::{self, MockTokenEndpoint};
-    use anthropic_auth::{Credential, CredentialStore};
 
     /// Create a test credential store.
     async fn test_store(dir: &tempfile::TempDir, accounts: &[(&str, u64)]) -> Arc<CredentialStore> {
