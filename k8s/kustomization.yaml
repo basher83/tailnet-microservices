@@ -1,9 +1,9 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 images:
-- digest: sha256:3d8da230bfd8fc4cb26d2c2b615b823ab81466fa796c2978619a9e50952b9a58
+- digest: sha256:e6e4701224fe5188a7814da588d52236042be23c55a3d0b520c89976ff799ad8
   name: ghcr.io/basher83/tailnet-microservices/anthropic-oauth-proxy
-  newTag: sha-a5004e4
+  newTag: sha-a423ff2
 namespace: anthropic-oauth-proxy
 configMapGenerator:
 - files:
