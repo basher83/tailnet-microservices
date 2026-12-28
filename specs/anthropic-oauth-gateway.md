@@ -276,7 +276,7 @@ pub enum AccountStatus {
 | `Available` | Request succeeds | `Available` | None |
 | `Available` | 429 + quota message | `CoolingDown` | Log, failover to next |
 | `Available` | 401/403 on the account's current token | `Disabled` | Log error, return upstream error immediately |
-| `Available` | 401/403 on a token that a refresh has replaced, or is replacing | `Available` | Log, return upstream error immediately; the next request uses the new token |
+| `Available` | 401/403 on a token that a refresh has replaced, or is replacing | `Available` | Log, return upstream error immediately; requests use the new token once it is stored |
 | `Available` | Transient error | `Available` | Retry (existing retry loop) |
 | `CoolingDown` | Cooldown expired | `Available` | Log recovery |
 | `CoolingDown` | Token refresh permanently rejected | `Disabled` | Log error |

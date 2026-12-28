@@ -26,7 +26,7 @@ const INLINE_REFRESH_THRESHOLD: Duration = Duration::from_secs(60);
 ///
 /// Transitions:
 /// - Available → CoolingDown (quota exhausted 429)
-/// - Available → Disabled (401/403 permanent error)
+/// - Available → Disabled (401/403 on the current token)
 /// - CoolingDown → Available (cooldown expired)
 /// - CoolingDown → Disabled (refresh failure while cooling)
 /// - Disabled → Available (`add_account` with the same ID) or removed by admin
@@ -276,9 +276,11 @@ impl Pool {
         // Held to the end, so no refresh starts between the check and the change.
         let lock = self.refresh_lock(account_id);
         let Ok(_guard) = lock.try_lock() else {
+            // A refresh holds the lock, or another rejection that is being
+            // judged right now.
             info!(
                 account_id,
-                "rejected while its token was being refreshed, account not disabled"
+                "rejected during a token refresh or another rejection, not disabled by this one"
             );
             return;
         };

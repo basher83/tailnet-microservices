@@ -18,7 +18,7 @@ use std::pin::Pin;
 /// Passthrough mode always returns Transient (no pool to failover).
 /// OAuth mode uses this to drive account state transitions:
 /// - QuotaExceeded triggers cooldown and failover to next account
-/// - Permanent disables the account entirely
+/// - Permanent disables the account, unless the rejected credential has been replaced
 /// - Transient uses existing retry logic (no pool action)
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ErrorClassification {
@@ -26,7 +26,7 @@ pub enum ErrorClassification {
     Transient,
     /// 5-hour quota exhausted, failover to next account
     QuotaExceeded,
-    /// Invalid credentials (401/403), disable account
+    /// Invalid credentials (401/403)
     Permanent,
 }
 
