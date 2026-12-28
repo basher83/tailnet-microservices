@@ -326,6 +326,8 @@ Default: 2 hours (configurable via `cooldown_secs`). Conservative — the actual
 
 The gateway modifies both headers and body before forwarding.
 
+In both modes, hop-by-hop headers are removed from requests and responses: the fixed list in `proxy.rs`, plus any header the sender names in `Connection` (RFC 9110 section 7.6.1). Request headers are removed before the provider injects its own, so a client can't use `Connection` to drop an injected header.
+
 ### Header Injection (OAuth Mode)
 
 | Header | Value | Notes |
