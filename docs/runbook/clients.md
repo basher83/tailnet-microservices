@@ -87,11 +87,11 @@ Configure the proxy in Copilot settings as an **Anthropic** custom provider (ver
 Headless Copilot CLI runs (for example `.github/workflows/ci-failure-triage.md`) use the same Anthropic contract via environment variables:
 
 ```yaml
-COPILOT_MODEL: claude-opus-5-5
+COPILOT_MODEL: claude-opus-5-6
 COPILOT_PROVIDER_TYPE: anthropic
 COPILOT_PROVIDER_BASE_URL: https://anthropic-oauth-proxy.tailfb3ea.ts.net
 COPILOT_PROVIDER_API_KEY: unused-gateway-strips-auth
-COPILOT_PROVIDER_MODEL_ID: claude-opus-5-5
+COPILOT_PROVIDER_MODEL_ID: claude-opus-5-6
 ```
 
 Standalone Copilot CLI invocations require `COPILOT_MODEL` or `--model <id>`; if `COPILOT_PROVIDER_MODEL_ID` is set, it overrides the wire model sent upstream (`--model` alone will not change it), so either match `COPILOT_PROVIDER_MODEL_ID` to the selected model or leave it unset when switching via `--model`. `gh-aw` workflows set `engine.model` (which compiles to `COPILOT_MODEL`) alongside matching `COPILOT_PROVIDER_MODEL_ID`. Use a non-empty placeholder key (avoid a bare `-`, which breaks `gh-aw` YAML generation). In `gh-aw` workflows, keep `model-catalog: false`: `gh-aw`'s pre-run catalogue probe requests OpenAI-style `/models` (without `/v1`), which Anthropic answers with `404`, unlike the Copilot desktop app's `GET /v1/models`.

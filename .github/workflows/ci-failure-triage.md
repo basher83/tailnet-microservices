@@ -45,12 +45,12 @@ permissions:
 # another model name.
 engine:
   id: copilot
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   env:
     COPILOT_PROVIDER_BASE_URL: https://anthropic-oauth-proxy.tailfb3ea.ts.net
     COPILOT_PROVIDER_TYPE: anthropic
     COPILOT_PROVIDER_API_KEY: unused-gateway-strips-auth
-    COPILOT_PROVIDER_MODEL_ID: claude-opus-5-5
+    COPILOT_PROVIDER_MODEL_ID: claude-opus-5-6
     COPILOT_PROVIDER_VISION: "true"
     COPILOT_PROVIDER_MAX_PROMPT_TOKENS: "872000"
     COPILOT_PROVIDER_MAX_OUTPUT_TOKENS: "128000"
