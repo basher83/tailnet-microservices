@@ -4,8 +4,8 @@ title: OAuth Enrollment and Account Replacement
 description: Trace browser-based PKCE enrollment from the proxy admin listener through token exchange, credential persistence, and pool activation. Use token-free status to confirm a replacement before removing a disabled account.
 tags: [oauth, pkce, account-pool, operations]
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-12-20T15:04:56.471Z
+  - by: openwiki/0.11.0
+    at: 2026-12-27T15:53:24.397Z
 sources:
   - id: openwiki-source-ec4f1f87f5041613a707a769
     resource: repo://crates/anthropic-auth/src/constants.rs
@@ -41,7 +41,7 @@ sources:
     resource: repo://services/oauth-proxy/src/config.rs
   - id: openwiki-source-d3bd7a03738f70416156dc9b
     resource: repo://services/oauth-proxy/src/main.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-20T15:04:56.471Z" }
+generated: { by: "openwiki/0.11.0", at: "2026-12-27T15:53:24.397Z" }
 ---
 
 # OAuth Enrollment and Account Replacement
@@ -50,9 +50,9 @@ Enrollment adds a subscription account to the running proxy without a restart. U
 
 ## Admin access and browser handoff
 
-On macOS, `mise run oauth:reauth` runs the [launcher script](../../scripts/oauth-reauth.sh): it uses the current Kubernetes context to open a `127.0.0.1`-only port-forward to admin port `9090` on an automatically selected local port, calls `init-oauth`, and opens the authorization URL with `open`. It requires `kubectl`, `curl`, `jq`, and `open`, and prints the local admin URL and new account ID. **It is only a tunnel and browser-init launcher:** it does not read or submit authentication codes, delete accounts, or restart the service. Use its printed admin URL for the [manual runbook’s completion and verification steps](../../docs/runbook/accounts.md#adding-an-account-pkce-flow), rather than starting a second flow. Leave the helper running until verification finishes, then press Ctrl-C to close the tunnel.
+On macOS, [`mise run oauth:reauth`](../../mise.toml#L75-L77) runs the [launcher script](../../scripts/oauth-reauth.sh): it uses the current Kubernetes context to open a `127.0.0.1`-only port-forward to admin port `9090` on an automatically selected local port, calls `init-oauth`, and opens the authorization URL with `open`. It requires `kubectl`, `curl`, `jq`, and `open`, and prints the local admin URL and new account ID. **It is only a tunnel and browser-init launcher:** it does not read or submit authentication codes, delete accounts, or restart the service. Use its printed admin URL for the [manual runbook’s completion and verification steps](../../docs/runbook/accounts.md#adding-an-account-pkce-flow), rather than starting a second flow. Leave the helper running until verification finishes, then press Ctrl-C to close the tunnel.
 
-The service starts a separate admin listener only in OAuth pool mode (`[oauth]` present) and with `[admin].enabled = true`. It uses `[admin].listen_addr` (default `0.0.0.0:9090`). Kubernetes exposes port `9090` through a dedicated ClusterIP service; the Tailscale Ingress targets the inference service, not the admin service. The admin router does not install an authentication check, so keep access restricted. An admin bind failure is logged without stopping the main listener; a working inference endpoint does not prove admin is reachable. See [Service Runtime](../architecture/service-runtime.md) for listener ownership.
+The service starts a separate admin listener only in OAuth pool mode (`[oauth]` present) and with `[admin].enabled = true`. It uses `[admin].listen_addr` (default `0.0.0.0:9090`). Kubernetes exposes port `9090` through a [dedicated ClusterIP service](../../k8s/admin-service.yaml); the Tailscale Ingress targets the inference service, not the admin service. The admin router does not install an authentication check, so keep access restricted. An admin bind failure is logged without stopping the main listener; a working inference endpoint does not prove admin is reachable. See [Service Runtime](../architecture/service-runtime.md) for listener ownership.
 
 ```mermaid
 sequenceDiagram
@@ -117,4 +117,6 @@ Follow the runbook: [port-forward to admin](../../docs/runbook/accounts.md#acces
 
 ## Validation when changing the flow
 
-The [admin router tests](../../services/oauth-proxy/src/admin.rs) cover the random state and `code=true` request shape, missing or unknown state, expiry, consumption on ID mismatch, token-free listings, and deletion of present and absent entries. The [PKCE](../../crates/anthropic-auth/src/pkce.rs) tests pin the verifier and challenge encoding, the [credential store tests](../../crates/anthropic-auth/src/credentials.rs) check reload, Unix permissions, and concurrent writes, and the [token tests](../../crates/anthropic-auth/src/token.rs) pin the token URL and permanent refresh-error classification. The Unix credential tests also verify that both a fresh temporary file and a stale `0644` temporary file are empty and `0600` before tokens are written. Loopback mock-token tests also assert the exact authorization-code form fields and parse a successful token response, reject an invalid authorization code as `TokenExchange`, and verify that an invalid refresh token becomes `InvalidCredentials` with the expected refresh-grant form. These checks do not exercise successful hosted consent. Use the PKCE runbook for that handoff and see [Validation](../testing/validation.md) for the deployed client smoke check.
+The [admin router tests](../../services/oauth-proxy/src/admin.rs) cover the random state and `code=true` request shape, missing or unknown state, expiry, consumption on ID mismatch, token-free listings, and deletion of present and absent entries. The [PKCE](../../crates/anthropic-auth/src/pkce.rs) tests pin the verifier and challenge encoding, the [credential store tests](../../crates/anthropic-auth/src/credentials.rs) check reload, Unix permissions, and concurrent writes, and the [token tests](../../crates/anthropic-auth/src/token.rs) pin the token URL and permanent refresh-error classification. The Unix credential tests also verify that both a fresh temporary file and a stale `0644` temporary file are empty and `0600` before tokens are written. Loopback mock-token tests also assert the exact authorization-code form fields and parse a successful token response, reject an invalid authorization code as `TokenExchange`, and verify that an invalid refresh token becomes `InvalidCredentials` with the expected refresh-grant form. These checks do not exercise successful hosted consent.
+
+Use the [PKCE runbook](../../docs/runbook/accounts.md#adding-an-account-pkce-flow) to exercise hosted consent. After enrollment, [`mise run live:validate`](../../mise.toml#L81-L178) is a read-only check of the deployed proxy path: it prints the `/health` body and checks a real Pi response, but does not enroll an account. See [Validation](../testing/validation.md) for the deployed client smoke check.

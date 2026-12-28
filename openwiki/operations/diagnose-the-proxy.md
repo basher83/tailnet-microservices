@@ -4,8 +4,8 @@ title: Diagnose Proxy, Pool, and Streaming Failures
 description: Isolate tailnet routing, deployment drift, OAuth pool failures, and HTTP-success streaming errors. Interpret health JSON, scrape-derived metrics, structured logs, and Phoenix traces without mistaking listener health or handler completion for successful inference.
 tags: [operations, diagnostics, oauth, observability, proxy]
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-12-20T15:04:56.471Z
+  - by: openwiki/0.11.0
+    at: 2026-12-27T15:53:24.397Z
 sources:
   - id: openwiki-source-a68657f2e9f62ccb5e5dd7d1
     resource: repo://crates/anthropic-auth/src/credentials.rs
@@ -43,6 +43,8 @@ sources:
     resource: repo://k8s/service.yaml
   - id: openwiki-source-72b5d686f860ea86c8592080
     resource: repo://mise.toml
+  - id: openwiki-source-9c51f2149a3d93758353629f
+    resource: repo://scripts/oauth-reauth.sh
   - id: openwiki-source-12c638addc0c5618eddcb3ee
     resource: repo://services/oauth-proxy/src/admin.rs
   - id: openwiki-source-c0563a6d9ba77c0a588dd047
@@ -65,7 +67,7 @@ sources:
     resource: repo://services/oauth-proxy/src/telemetry_tests.rs
   - id: openwiki-source-73343b6d775ff60ab885254f
     resource: repo://services/oauth-proxy/src/telemetry.rs
-generated: { by: "openwiki/0.9.0", at: "2026-12-20T15:04:56.471Z" }
+generated: { by: "openwiki/0.11.0", at: "2026-12-27T15:53:24.397Z" }
 ---
 
 # Diagnose Proxy, Pool, and Streaming Failures
@@ -83,7 +85,7 @@ kubectl -n anthropic-oauth-proxy get ingress,svc,pods,pvc -o wide
 kubectl -n anthropic-oauth-proxy get deploy anthropic-oauth-proxy -o 'jsonpath={.spec.template.spec.containers[0].image}{"\n"}'
 ```
 
-Record the failure time, HTTP status, redacted error details, client/model, and `req_…` ID if present; do not capture prompts, tokens, or whole request/credential objects. Compare the intended `origin/main:k8s/kustomization.yaml` **digest** (and human-readable tag) with the Deployment template image and ArgoCD's last sync revision. A Healthy application need not be running the intended code, and a tag alone is not immutable: rebuilding the same commit can overwrite it.
+Keep saved logs access-restricted and redact excerpts before sharing. Record the failure time, HTTP status, redacted error details, client/model, and `req_…` ID if present; do not capture prompts, tokens, or whole request/credential objects. Compare the intended `origin/main:k8s/kustomization.yaml` **digest** (and human-readable tag) with the Deployment template image and ArgoCD's last sync revision. A Healthy application need not be running the intended code, and a tag alone is not immutable: rebuilding the same commit can overwrite it.
 
 The repository's [`mise run live:validate`](../../mise.toml) fetches `origin/main`, then strips leading YAML whitespace and list prefixes before matching `newTag:` and `digest:`. This matters because the [kustomization](../../k8s/kustomization.yaml) can store the digest as `- digest: …`; an anchored key match without stripping that prefix can miss the immutable pin. The task prints main's tag/digest, the Deployment template image (labelled `Image deployed`), and the last ArgoCD sync time/revision. Digest drift remains a **warning, not a failing gate**; tag comparison is used only when main has no digest.
 
@@ -95,7 +97,9 @@ kubectl -n anthropic-oauth-proxy get pods -l app=anthropic-oauth-proxy -o json \
   | jq '.items[] | {pod:.metadata.name,startTime:.status.startTime,containers:[.status.containerStatuses[]? | {name,ready,image,imageID,state}]}'
 ```
 
-A matching template is not proof that a replacement container is ready; nor should an image-ID string be assumed identical to the pinned OCI index digest without checking which image object it identifies. The [deployment runbook](../../docs/runbook/deployment.md) describes the index pin and rollout procedures. The live task also exercises Pi and queries Phoenix: review deployment-specific hostnames such as `https://<proxy-tailnet-fqdn>` and `https://<phoenix-tailnet-fqdn>`, and use [validation](../testing/validation.md) for detailed prerequisites and limits. Follow [deployment verification](../../docs/runbook/deployment.md#verify-deployment), not an unplanned rollout, when evidence differs.
+A matching template is not proof that a replacement container is ready; nor should an image-ID string be assumed identical to the pinned OCI index digest without checking which image object it identifies. The [deployment runbook](../../docs/runbook/deployment.md) explains the index pin. Follow [deployment verification](../../docs/runbook/deployment.md#verify-deployment), not an unplanned rollout, when evidence differs.
+
+The live task checks for tailnet `/health` HTTP 200 and prints the JSON without gating on pool status. It separately expects the last line of a minimal Pi request to be `live-proxy-ok` (`anthropic-proxy`, `claude-haiku-5-5`, thinking off, no tools, context files, or session). That smoke covers one client shape, not the failing workload. Check the task's proxy and Phoenix targets and see [validation](../testing/validation.md) for prerequisites.
 
 ## 2. Locate the failing boundary
 
@@ -125,7 +129,7 @@ The [Ingress](../../k8s/ingress.yaml) targets only proxy Service port 80, which 
 kubectl -n anthropic-oauth-proxy port-forward deployment/anthropic-oauth-proxy 8080:8080
 # Read bodies, not just status codes
 curl -fsS http://localhost:8080/health | jq .
-curl -fsS https://<proxy-tailnet-fqdn>/health | jq '{status,mode,uptime_seconds,requests_served,errors_total,pool}'
+curl -fsS 'https://<proxy-tailnet-fqdn>/health' | jq '{status,mode,uptime_seconds,requests_served,errors_total,pool}'
 ```
 
 `/health` returns HTTP 200 even for an empty or wholly unavailable OAuth pool. Read `.status`, `.mode`, and `.pool`: all available is `healthy`, some available is `degraded`, none is `unhealthy`. Health reads status, not credential validity or inference results. Expired cooldowns transition during selection; health may still display `cooling_down` with zero seconds remaining. Startup, liveness, and readiness all probe this same endpoint. Health and metrics bypass proxy concurrency limiting; `health_and_metrics_bypass_concurrency_limit` tests responsiveness under load, **not** usable credentials or successful inference. ([Runtime and probes](../../services/oauth-proxy/src/main.rs), [pool health](../../crates/anthropic-pool/src/pool.rs), [manifest](../../k8s/deployment.yaml).)
@@ -153,6 +157,8 @@ These return account IDs/statuses, not tokens. If 8080 works but 9090 does not, 
 [Selection](../../crates/anthropic-pool/src/pool.rs) refreshes tokens within 60 seconds of expiry. [Background refresh](../../crates/anthropic-pool/src/refresh.rs) uses the configured interval/threshold (committed values: 300/900 seconds), skips its immediate startup tick, and **skips disabled or removed accounts**. Cooling-down accounts are still refreshed so their tokens can be usable when cooldown ends. A permanent rejection stops background attempts for that account; a flat refresh-failure counter is therefore not recovery. If inline refresh disabled it first, there may be no background rejection event at all. Repeated rejection warnings every cycle characterize older builds, not the current disabled-account behavior; preserve the first rejection per account rather than dating the incident from the latest old-build warning. `Pool::add_account` with the same ID restores `Available` and allows background refresh again, but merely resetting status is not a substitute for a fresh grant. Tests `refresh_cycle_skips_disabled_accounts`, `refresh_resumes_after_disabled_account_is_re_added`, and `refresh_cycle_refreshes_cooling_down_accounts` pin these boundaries.
 
 **Status is process-local, credentials are persisted.** `Pool::new` rebuilds every configured account as `Available`; cooldown/disabled status is not in the [credential file](../../crates/anthropic-auth/src/credentials.rs). Restarting can reset status, contrary to older runbook wording, but cannot repair an expired/revoked grant. Follow [PKCE recovery](../../docs/runbook/accounts.md#adding-an-account-pkce-flow): enroll a fresh grant, confirm availability and a real client response, then remove the old exact account ID. Do not remove the last grant first. Observed grant lifetimes and inferred expiry/rotation causes in the runbook are planning evidence, not vendor guarantees.
+
+On macOS, [`mise run oauth:reauth`](../../mise.toml#L75-L77) starts the browser flow through a loopback-only admin tunnel in the current Kubernetes context. Check the context before starting. The task prints the local admin URL and new account ID; it does not read or submit the authorization code, remove accounts, or restart the proxy. Use the [PKCE checklist](../../docs/runbook/accounts.md#adding-an-account-pkce-flow) to finish and verify recovery while the tunnel is open. Keep codes and tokens out of logs and incident notes.
 
 ## 4. Classify the actual request failure
 
@@ -186,7 +192,7 @@ Use the [deployment/restart and rollback procedure](deploy-and-roll-back.md), no
 | Model discovery rejected locally | Empty-body **GET and HEAD** skip JSON parsing in OAuth mode, still select an account and receive OAuth headers, and forward zero bytes. `GET /v1/models` supports quota failover. A non-empty GET/HEAD still requires valid JSON; empty POST/PUT/PATCH/DELETE are rejected before pool selection. Check the deployed revision if a bodyless discovery GET gets local `Invalid JSON body`. |
 | Wrong client API or path prefix | The proxy appends the inbound path/query without translating APIs. For Copilot's Anthropic provider use `https://<proxy-tailnet-fqdn>` with **no `/v1` suffix**: the client adds `/v1/models` or `/v1/messages`. `/v1/v1/...`, OpenAI `/chat/completions` or `/responses`, and the `gh-aw` catalogue probe `/models` are routing/contract mistakes, not invalid JSON or pool failures. |
 | Stale wire identity | Upstream 400 with `details.error_code="claude_code_version_too_old"` points to per-model enforcement against the hardcoded `USER_AGENT`. Follow [header parity procedures](../../docs/runbook/header-parity.md) and on-wire capture evidence rather than guessing from a billing marker. Current [provider code](../../services/oauth-proxy/src/provider_impl.rs) advertises `claude-cli/2.1.332 (external, sdk-cli)` and strips the retired `x-anthropic-billing-header` instead of injecting it. |
-| Pi prompt-sanitizer regression | Pi/OpenClaw extra-usage 400 while curl works is a different class: compare the exact client version/request shape against the deployed proxy. The sanitizer recognizes `Pi documentation (read only when` in the older bare paragraph and newer `<docs>…</docs>` form; a changed layout can stop matching. Extend the `sanitize_pi_documentation_block_*` regression tests first, then verify the failing client locally. Do not change identity headers first or generalize the observed classifier behavior into a universal billing rule. |
+| Pi prompt-sanitizer regression | An upstream extra-usage 400 from Pi/OpenClaw while curl works is a different class. Reproduce with the failing client version against the deployed build; a bare curl request does not exercise the client's system prompt. The sanitizer recognizes `Pi documentation (read only when` in the older bare paragraph and newer `<docs>…</docs>` form; a changed layout can stop matching. Extend the `sanitize_pi_documentation_block_*` regression tests first, then verify the failing client locally. Do not change identity headers first or generalize the observed classifier behavior into a universal billing rule. |
 
 For setup, safe local reproduction, and detailed compatibility evidence use [client probes](../../docs/runbook/clients.md), [400 troubleshooting](../../docs/runbook/troubleshooting.md#proxy-returning-400-bad-request), and the [client contract](../integrations/anthropic-client-contract.md). The [bodyless/rejection tests](../../services/oauth-proxy/src/bodyless_and_rejection_tests.rs) pin zero-byte GET/HEAD forwarding, auth replacement, query preservation, GET failover, malformed non-empty GET, empty POST, oversized bodies, and content-free rejection logs. Sanitizer fixtures live in [provider_impl.rs](../../services/oauth-proxy/src/provider_impl.rs).
 
@@ -242,10 +248,10 @@ The `proxy_request` span records HTTP method/status, URL path and server address
 
 [Local telemetry tests](../../services/oauth-proxy/src/telemetry_tests.rs) check disabled initialization, JSON metadata/types, and no-panic recording without a layer. They do **not** prove live Phoenix ingestion. After a real request, query the deployed Phoenix project and correlate its proxy request/account IDs with logs when available.
 
-The [`mise run live:validate` Phoenix check](../../mise.toml) is more constrained than an arbitrary recent-span presence check:
+The [`mise run live:validate` Phoenix check](../../mise.toml#L133-L180) is a bounded ingestion check, separate from the Pi smoke:
 
-- After the Pi smoke, it finds the **newest matching proxy pod's `.status.startTime`** and queries the selected Phoenix project for the last 30 minutes, with a limit of 50 spans per query.
-- It counts only spans named `proxy_request` with `url.path="/v1/messages"`, flattened `metadata.proxy.pool_mode="oauth"`, and `start_time` **at or after** that pod-start cutoff. It normalizes supported timestamps to epoch seconds: optional fractional seconds are discarded, `Z` or no timezone is treated as UTC, and numeric offsets in `±HH:MM` or `±HHMM` form are applied before comparison.
-- It retries the query up to **six times**, waiting five seconds between unsuccessful attempts, to allow the batch exporter to deliver spans. At least one qualifying span passes the check; exhausting the attempts without one fails it.
+- After the smoke, the task reads the **newest matching proxy pod's `.status.startTime`**. A missing or unparseable start time fails the task before Phoenix is queried. The lower bound is the later of that start time and 30 minutes ago.
+- Phoenix filters by that lower bound (`--since`) and span name (`--name proxy_request`) **before** applying the 50-span limit. The task then checks for `url.path="/v1/messages"` and flattened `metadata.proxy.pool_mode="oauth"` in the returned proxy spans. Other `proxy_request` traffic can still fill the limited result set before the local path and mode checks.
+- The task looks for at least one qualifying span, with up to **six** queries and five-second waits on misses to allow for batch export. It prints the first match's HTTP and span status but requires neither to indicate success.
 
-This is a **time-cutoff ingestion check**, not a pod-identity attribute match: it excludes spans older than the newest pod's start, but does not establish which pod emitted a qualifying span. It also does not correlate the exact Pi request ID or require a successful HTTP/span status, and a passing handler span cannot establish stream completion. An empty result can reflect exporter/query delay or the bounded query window/limit; inspect deployed exporter configuration, collector reachability and the returned spans before attributing it to inference failure. Keep queries and reports metadata-only. See [validation](../testing/validation.md) for detailed task prerequisites and test boundaries, [monitoring procedures](../../docs/runbook/monitoring.md) for operations, and [request workflow](../workflows/proxy-request.md) for control flow.
+A passing query shows that Phoenix ingested a qualifying handler span in the window. It does **not** identify the emitting pod, match the exact Pi request ID, or establish stream completion. On a miss, check the cutoff, project, exporter configuration, collector reachability, and the returned spans before attributing it to inference failure. Keep queries and reports metadata-only. See [validation](../testing/validation.md) for task prerequisites, [monitoring procedures](../../docs/runbook/monitoring.md) for operations, and [request workflow](../workflows/proxy-request.md) for control flow.

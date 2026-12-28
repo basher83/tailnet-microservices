@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:638634c06731d6a11661b79284400c33a89a111b1751b2e6ceb4a9a9de42338a",
+  "pageVersion": "sha256:09e31dead8e0b9f7329ece741f06a0c3f4dfe5a4dcb7245d12970e7876b8bfc1",
   "claims": [
     {
       "id": "claim_aef5f4a1a5b84a05b7b097dde3bef779",
@@ -38,7 +38,7 @@
         },
         {
           "resource": "repo://k8s/kustomization.yaml#L1-L6",
-          "version": "repo-lines-v1:sha256:d7211fde2fdf15190b2dd4c42bb02c405291ad5a5df9dd81b7e60bce9a7807bf:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMThkMjMyMzFmMTI2ZjE1YjNjMzY2MTRhMzQ1ZjU4Yzg1OTA3ZDQyZjc2NWZmZGJlN2MwMWY0YTBmMmZmYjk0NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMmEyNThjOWRiYzFkZmU0OTQ1YmZhNzNjYjMyYTUxODg4ZTc3ZGFhN2ViMGNlOWYyNDNkNjMwNDA1MWM3MTExNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGQ4NjViMmIzOTQwM2NmZGE5OGNhNWIzOWM2NjVlMGVjZWE1ZDk4Y2U3YTY1MGY0YjgwMzVjMGYyOWJmYTlhMCJ9"
+          "version": "repo-lines-v1:sha256:26a5c5cf0294dc7ca38eeea9d9e1cea3ad5f6b727765e29350b31d8676830a2c:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMThkMjMyMzFmMTI2ZjE1YjNjMzY2MTRhMzQ1ZjU4Yzg1OTA3ZDQyZjc2NWZmZGJlN2MwMWY0YTBmMmZmYjk0NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzdiYTJlM2Y5ODFmYTU3NzA2ODNiNDExZGY3MjRjOGVmOWI4OTI2NWNkMWQ2MjI3ZWQyMjQ5MTJkOTdiZGRkNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGQ4NjViMmIzOTQwM2NmZGE5OGNhNWIzOWM2NjVlMGVjZWE1ZDk4Y2U3YTY1MGY0YjgwMzVjMGYyOWJmYTlhMCJ9"
         },
         {
           "resource": "repo://mise.toml#L80-L113",
@@ -657,11 +657,11 @@
           "version": "repo-lines-v1:sha256:860e66bb9a108a6232fa22379fcc12bedaa53fbfeba9efcc6148ddbcb355828f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3YzA2YzU2MWQ1YzMyNzM0MzY4NTI2OGE0NmIzMzkxZjM5OThlZWU4OTBkMmJlNTFmMGQyMWNjNGE1M2FlNmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM2NDYxYTE3OGQ2MmU1ZGEzYjdjNDkzNTJlZjljODRkYzUzOTUzMGJiYjAzOGYxNWEyOTkxYmY4Y2RiN2YxZGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY3MjUwZTVmOWUyODhmNWMzZjg0MjczNTFkNzVhZTczMGVmNjk5NzE4ZTljNmI1NzY0ODFkZWEyOWI4MmVlYjUifQ"
         },
         {
-          "resource": "repo://services/oauth-proxy/src/provider_impl.rs#L248-L315",
-          "version": "repo-lines-v1:sha256:d235abbb10652369e0a1369cfa03209fbe498ecf031fb5a82fffbbad34a9cca5:eyJzZWxlY3RlZExpbmVDb3VudCI6NjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE1NThmM2EwZTMwMWJiZGE2ZWRlNmJkYmY4ZWI0YmJiNzdkNDc3OWM0MmZmMmI0ZWE2MjM5OGU0N2RjMWEwMzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjN2RlMjAzNzJjMzMwMTU2MTBiMDIwMjFhYTgwNmIxNDlhMjZmYTUxZjRjYjE2ZDM3ZmYzNGUxOTM2OGQ0MDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMwN2E5NGY4ZGQ0MjUxMWVjNWM3Nzk4ODFkYjJiZmQ2MTRhNzAwYmMzZTJlZGM4NTFiODZjY2NlYTFiYmIyZGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNhODM2Njk2NDA2NGFiZDdhMmQ5NGQ3Zjg5Nzg2MWU2YmM0MjVhZjQwNGY4NmMyYWUxNzNiODk4YmFjZDRjMWEifQ"
+          "resource": "repo://services/oauth-proxy/src/provider_impl.rs#L320-L320",
+          "version": "repo-lines-v1:sha256:3c7de20372c33015610b02021aa806b149a26fa51f4cb16d37ff34e19368d400:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2M3ZGUyMDM3MmMzMzAxNTYxMGIwMjAyMWFhODA2YjE0OWEyNmZhNTFmNGNiMTZkMzdmZjM0ZTE5MzY4ZDQwMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2M3ZGUyMDM3MmMzMzAxNTYxMGIwMjAyMWFhODA2YjE0OWEyNmZhNTFmNGNiMTZkMzdmZjM0ZTE5MzY4ZDQwMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzA3YTk0ZjhkZDQyNTExZWM1Yzc3OTg4MWRiMmJmZDYxNGE3MDBiYzNlMmVkYzg1MWI4NmNjY2VhMWJiYjJkYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2E4MzY2OTY0MDY0YWJkN2EyZDk0ZDdmODk3ODYxZTZiYzQyNWFmNDA0Zjg2YzJhZTE3M2I4OThiYWNkNGMxYSJ9"
         },
         {
-          "resource": "repo://services/oauth-proxy/src/provider_impl.rs#L477-L551",
+          "resource": "repo://services/oauth-proxy/src/provider_impl.rs#L482-L556",
           "version": "repo-lines-v1:sha256:0b56e17fa16d2cf57cc466cb423d6d8ccc10dac91e6157b74ad840b0398feee1:eyJzZWxlY3RlZExpbmVDb3VudCI6NzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkyYjVlZGY1OTQ5Y2ZlYTY3ODIyY2Y2OTExMzIzNjNkNjhkNmYxZTE2OWY1ZTBkNGY3YzE0ZTVmYTFlNmQ0ZTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlNzVjNzBkOTQ2MzYyNWUxMDc5ZmQ4ZmM4ZWU2MmFkMmU5MmM0MmJlYWFiZmQ4NWI3OGQ4ZTBhNDk3OWI5NGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYyZDgyOGEwMzdhYzFjODE1MzViMWQ1NTAwODMyMzIzYmZiYjg2NmEzYTNmODdlN2E2OGMxM2EyYmFlNTZmZmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY3MTQxOWM5ZjY4ZDViNDYyYzlmZWQzZmQ1OTRiZTM2OTZhN2E0ZjcyMGNiZDkxYmExMjcwZjk5NzMyZjQ3MjMifQ"
         }
       ]
@@ -811,32 +811,64 @@
           "version": "repo-lines-v1:sha256:f3b40726a5a2c7ef58540d8c102fbedc84cd6dfab6febb300771da6eec68b713:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVlOTFlNTFjZTUzOGVmMTIwZWUyMGNiZGY5NDE1OGJhY2UxY2MxMTc5MDZmODY0ZmVkMmQ5NGUzNzExMGNiMjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4YzI1YzFkMjE2Mzg2OWM3YWJjZDNkY2JlNjIwNTY5ZTBhMThiNDIwMjQyZDM4ZWVkZDQwZjgwOTM3Y2EwZTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlY2IxNzMxOTlkMTJhZThhOTk2ZDk5ODljNzRiOGUxMWMyMzhiZTlkNzY5MGZhY2QyMjVmNmYwZjJlZjM0MDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU2OGIxOTNkNDIyMGRkMGJiOTM2MmVmYWViYjVhZTI4Zjc5M2ZiYzVlNzFjOTYyNTBiOTEyZjM4Yzk1ZTQ0YjkifQ"
         },
         {
-          "resource": "repo://mise.toml#L90-L179",
-          "version": "repo-lines-v1:sha256:acb2d81f6097bea7b684a503ddf9ba5d198a30920de84b0da40ab2be3580eb7d:eyJzZWxlY3RlZExpbmVDb3VudCI6OTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkZDQ1OTllMDBlMTQzZjJjMDNhNWVhYzI2YWNhZDMyMjY0OGEyMjg5M2I1NGEwNWUxNjdmZTM1NDJkNTA4N2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyMzg2NDA3ZTFhYzFjM2U0OTE1NTU4MGE5Y2RhYTM0Y2U1OGQ5Zjg0NDA5ZmZhYWMyMTFmZGZjMTcyZjM4ZTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjllZWU0ZmMzM2NmZGZjYTRhOWRhMWZhMTU3YjcyZWExN2QzNGM3YjUzYjJlOGQyMDEwM2Q4MDNiMGI1Nzc3OTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJmMDA2ZjJmZjc2MWY3NzkwMTk1NDRkN2JjZjhkZmU3MGEzNjM1NmE3OGUzMzhkNDYyYWI4NTc0ZmM1YjUwZmQifQ"
+          "resource": "repo://mise.toml#L90-L188",
+          "version": "repo-lines-v1:sha256:7b63e0c7657e22b765dbd374d513e2236192d948131c3daaeb1ea40aff54eed4:eyJzZWxlY3RlZExpbmVDb3VudCI6OTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkZDQ1OTllMDBlMTQzZjJjMDNhNWVhYzI2YWNhZDMyMjY0OGEyMjg5M2I1NGEwNWUxNjdmZTM1NDJkNTA4N2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyMzg2NDA3ZTFhYzFjM2U0OTE1NTU4MGE5Y2RhYTM0Y2U1OGQ5Zjg0NDA5ZmZhYWMyMTFmZGZjMTcyZjM4ZTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjllZWU0ZmMzM2NmZGZjYTRhOWRhMWZhMTU3YjcyZWExN2QzNGM3YjUzYjJlOGQyMDEwM2Q4MDNiMGI1Nzc3OTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJmMDA2ZjJmZjc2MWY3NzkwMTk1NDRkN2JjZjhkZmU3MGEzNjM1NmE3OGUzMzhkNDYyYWI4NTc0ZmM1YjUwZmQifQ"
         }
       ]
     },
     {
       "id": "claim_a5dd662f23b147cea3eca07b1bddb255",
-      "statement": "After its Pi smoke, live:validate queries up to 50 recent Phoenix spans from the last 30 minutes and counts only proxy_request spans for /v1/messages in OAuth mode whose start_time is at or after the newest matching proxy pod's startTime. Timestamp comparison discards optional fractional seconds, treats Z or absent timezones as UTC, and applies numeric offsets with or without a colon. The query retries up to six times with five-second waits for batch-export delay and requires at least one qualifying span; it does not match pod-identity attributes, correlate the exact Pi request ID, require a successful span/HTTP status, or establish stream completion.",
+      "statement": "After the Pi smoke, live:validate fails before querying Phoenix if the newest matching proxy pod's startTime is missing or cannot be parsed; otherwise it uses the later of that start time and 30 minutes ago as the lower bound. Phoenix applies that time filter and the proxy_request name filter before the 50-span limit, and the task filters the returned spans to /v1/messages in OAuth mode. It makes up to six queries with five-second waits between misses and requires at least one match. A match establishes bounded ingestion of a qualifying handler span, not emitting-pod identity, exact Pi request correlation, successful HTTP or span status, or stream completion.",
       "evidence": [
         {
-          "resource": "repo://mise.toml#L133-L179",
-          "version": "repo-lines-v1:sha256:99f69a36faca0d08d40fbe64374dd018615c26e8fd6bc318fcb42421eebf5c9c:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2ZjdjMDg4MGE5MTM4OGExNDU2ZjFlMjRkODJiMDE4OWRkYmJiZjk1MWMxNzdkNTRhNDNhY2RhOTJmMzgwN2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyMzg2NDA3ZTFhYzFjM2U0OTE1NTU4MGE5Y2RhYTM0Y2U1OGQ5Zjg0NDA5ZmZhYWMyMTFmZGZjMTcyZjM4ZTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYzYTQ1Y2RhZTcwOTZiNDdmYTU1ZjZjZGYyYzFmMzVmNzAyYjRhM2UyOWUwYWVmMTU3NmZmYzU4ZGFlYWRjYTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJmMDA2ZjJmZjc2MWY3NzkwMTk1NDRkN2JjZjhkZmU3MGEzNjM1NmE3OGUzMzhkNDYyYWI4NTc0ZmM1YjUwZmQifQ"
+          "resource": "repo://mise.toml#L133-L180",
+          "version": "repo-lines-v1:sha256:ad73754c50a7a647fd3e19ae952363f3bbddf3315c589a128a500d8c9280654e:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2ZjdjMDg4MGE5MTM4OGExNDU2ZjFlMjRkODJiMDE4OWRkYmJiZjk1MWMxNzdkNTRhNDNhY2RhOTJmMzgwN2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZjMTI5YTc0ZTU0NWVjZTkzYzk4ODc1NDQxNTA3MjdhYzE4MmRhYjE4NWYwYTU5YzQ3MDM2ZTA3YzI0NTEzOGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYzYTQ1Y2RhZTcwOTZiNDdmYTU1ZjZjZGYyYzFmMzVmNzAyYjRhM2UyOWUwYWVmMTU3NmZmYzU4ZGFlYWRjYTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY5YzBlMTc3M2UyNTUwODE1YzhjNGVkMmNkOTVhM2NmODdhM2MwNjEyM2E4YTdlMmIyN2ZiYTNkNGRiZTVkN2QifQ"
         },
         {
-          "resource": "repo://services/oauth-proxy/src/proxy.rs#L56-L97",
-          "version": "repo-lines-v1:sha256:7d57ca7d817a5fa47989618f66fa3ca2927b24c4a551aea851d7c39cd17dc02f:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjYTkzNDczNDEwODIwMTE4ZmE0YTJlMTUzNjUyZDE5NWI5MjJkYzdhNTMwYWQzMWQ1YWIyYjRlZTcyZTdhMTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE5YjJmOTk3NjdmN2Y3Y2I3MzQ5NGQzZDhkMjRmYjEwYTNkZTFiMTRkYWRiYzg5YWIxOWY0NzU5NWU3YjJiMDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE3ZGZhOTdjNDZhMzM5MDIzOGRiNDMzZGE3YmE2YzdmZGM3YzJkNzkyODZjZGEyNzgxMDkyM2VjN2YwNjFlZDgifQ"
+          "resource": "repo://services/oauth-proxy/src/proxy.rs#L155-L196",
+          "version": "repo-lines-v1:sha256:b03cccf70f302aa9cc6b7b23cd07c2694df55ed7a1919a9243358ee95998d654:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI5YmU3ZDE5ODA1ZDcyZTE3MTM0OGIyNTA3ZWQ0YzAxNWI2OTc2ZjViODdiMjc3NjcxNzAzNzY4NGYzNmEyMjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM5YzAwNTBiYjJjYjhmNWJiYjM2NTRmZDFlM2Q4MmU5YjQ4ZWE0MjgyNTA2YmI0MjJmZDk3OTljZGNjNzE0ZGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRiNmMxZmZmMDQxNDc2YmMwODA3MzkxYmY1Zjk1YWVkZThmZDI3Zjk5M2Q1NTViNDdhZTEzYTA1MjgzMTg1NGEifQ"
         },
         {
-          "resource": "repo://services/oauth-proxy/src/telemetry.rs#L46-L49",
-          "version": "repo-lines-v1:sha256:efadc236701408f78100833c328bde58b3e98cc36ff6b14859a6ff3dd9ba5f69:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzhlNDRjMDZmMjNmNTdjNzEyODdmZjNhMzU2ZTZkZjEyMmM5MTlkYTFiZWYzNzljNzk2MWQ1ODQ4MWM2NDQ4NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjNkMjQ4MjIwZWU3MTQyZjRkN2RjZDQ5N2I5MDIzY2M0MWZjY2NhNTI2MjA4MGU1ODRmOGRkMmIzNmQ1ZDVlOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTQ3MDg3OWFjOWJiM2Y5YThlMTI2NzUyNWViMTQwMzZlNWRiNGI2OGQxNTYzMDk1YjM4NzMwNjgwNjQzOGNmNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzlmZDBlNGVlMDE2MTM1ZGUxMjM3M2VkZDRlMDIwNTI0MjQ2NjJkZjdjYzVlNGU0ZjMwYmY0OTYyNzU4MDlmNSJ9"
+          "resource": "repo://services/oauth-proxy/src/proxy.rs#L484-L513",
+          "version": "repo-lines-v1:sha256:880ec629e4830347cf39324f62123bb9297eca2438256fd85b79d3a90fa0e41e:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2MDJhNTc4MmIwNzI3YTJiNmYxZGUzM2ZlZTkyYzM0NDkxNmQ4ZGFmYjdiZjFlN2M0YTIxNjI3MWVhODM2ZGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkZTQ2M2Q2NjViNDBhZDgyYjRkOTYxMWYxYjE2YWQ5ZTYwODMxMTQ5N2NlYjIzNjVmNDZmZWRjNTAyODZiMTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc5ZTY2ZmJlYzlmNzQzZjViYjg2NjI5MGE2YjA3NWEwZjZmOTAxN2U4MDVhNzAyMzM2YTI1ZmE3MWIyZWVkNzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZiZmY0YjJhOThmOWUwYWU4NjVlNzUwMTlmNzY1YTIyY2UxNTI2ZTdiNjVlOWQ0YmJkODM4NzA1Y2FmYWNmZTAifQ"
+        },
+        {
+          "resource": "repo://services/oauth-proxy/src/telemetry.rs#L44-L49",
+          "version": "repo-lines-v1:sha256:ec8040372c71f2dacc23acff4f986424057a660bfa982b647ad9ed94f0e8f036:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGU1MmE5ODhhYmZlNzA2Yjk3YWY5ZGUxZTNjMmI4YzgyZDhlZTI3NTExNTlmYTYyNWMzYWJkYzFkYTFmOWU5ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjNkMjQ4MjIwZWU3MTQyZjRkN2RjZDQ5N2I5MDIzY2M0MWZjY2NhNTI2MjA4MGU1ODRmOGRkMmIzNmQ1ZDVlOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTRkZTcxMjA2NWYzNGViMTk2ZDMzM2UyOTQyNmIyMzk4NjIyOGExZWY4ZjJkOWVkOTQwYmMyM2ZhYzcyZjIzNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzlmZDBlNGVlMDE2MTM1ZGUxMjM3M2VkZDRlMDIwNTI0MjQ2NjJkZjdjYzVlNGU0ZjMwYmY0OTYyNzU4MDlmNSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_6b2d7d5b8d6040a18f64499951a6f7ba",
+      "statement": "The live:validate tailnet health check requires HTTP 200 and prints the health JSON without gating on pool status. Its separate Pi smoke requires the last output line to be live-proxy-ok for provider anthropic-proxy and model claude-haiku-5-5 with thinking off and tools, context files, and session disabled; it exercises that client shape rather than validating arbitrary workloads.",
+      "evidence": [
+        {
+          "resource": "repo://mise.toml#L125-L138",
+          "version": "repo-lines-v1:sha256:53119fcfb706a983bb14ed560850457154c6fdea7eeaeb418edfd4bc32dfed22:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUyMTcyNjRjY2IwZGQ4NzBhMmM3ODQyNDBhOWMwN2U3M2M5ZTk0NjdiMmNjYTdhMmQ2MDFiMDk0YTYxZjNlMDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM2OTVmYzEyY2Q2ZTM5MGNiZDU1ZWQyNjJiNDc4ZjRhOTk1NGZhODFiNDc1ODEzODY3MWY1MWEwZmVlZDNkZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcyMGEzNmI1NTliM2JkN2Q2YTdhOWVmOTUzZjYyZjA4NmFhZWMxNzUzNDNiMTA2NzkxNzUwMmIwMTUwYjlmOGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQyMzQ5NmNkOWViMDMyMjM1ODI4YWQ2OTkyNDMwNmRjMTU2NDVlZTUzNDNhNTQ0YTQyNzJjNGRiYTdmMjVlYjMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7c4cf97f9fde4a2ebcdee273be6f8213",
+      "statement": "On macOS, mise run oauth:reauth starts browser reauthorization through a loopback-only admin tunnel in the current Kubernetes context and prints the local admin URL and new account ID. It does not read or submit the authorization code, remove accounts, or restart the service; operators finish the manual exchange and verify recovery with the tunnel still open.",
+      "evidence": [
+        {
+          "resource": "repo://docs/runbook/accounts.md#L15-L19",
+          "version": "repo-lines-v1:sha256:61438b5eea477dec3adc2a5a72d7dfb28e8feded0f0151d0b8f9248910e09bb3:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODZhZWI2YTQ3ZmJmMTlkMWNiMDY3ZGE3NjE5YzM0NDA4ODQ1MGU1OWUzNGM1MzY5ZDc3MTljMmE3ZjA4MWYwZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjUyNWI3NjRmY2JjZDEyNWVhZDZlMGFiMDNjNGViZTk4Y2ZlMjAxMjc2YmI1OGQwZjY5YjQ0Y2Q3MTE5M2UxOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTQ4YmQzZWJmNjJkYWEzMDQ1ZTNmYWEyY2YzMDUzMDMzYmI3ODBiZDQwMWYzZjIxMDU2Yjk3NmRjNTQ4MGZjOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWMzOTdkMGRmODU3YjY0OTAzODY0ZDQzYzViYWIxNjRmODY1NDk5ZWIzOWIwYWExNDE5ZWUwZWNjYTgwNGU5YSJ9"
+        },
+        {
+          "resource": "repo://mise.toml#L75-L77",
+          "version": "repo-lines-v1:sha256:f7099ff104e9cae797ce07d0c11401988faa45015c35f5704af7445aad24f181:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2Y5MGUyODIzZGUyMWQyMDZlOTg2Y2E3MmNmNWYyODBmZmUzZjEyYmE5ZWY4ODAxM2Q1YTY0NTM0ZmUwMmI4NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzFjNjlmMmRjNWM3NTcxN2M1MWIxOTYxZTRkMzUxYWVjZjhjMTc3MjY5OGY3OWRhMTVkY2E5ZTlkNzhhZDFjOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTI5MWZkNTEzOGNiODViN2VhZmZiMGZhMzA3Yjc3MDRlNDY1ZjkzMWE2ODU5ODA4N2U0MGY5OWJhYTFlNGQyNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmFjZTExYTMzMWRmNjgxODk4OWU4NWZlNmMyZjNiMjI4NDZlZTUyY2E2ZDMzZjliODVlNjNjMmZiNTdiNjllYiJ9"
+        },
+        {
+          "resource": "repo://scripts/oauth-reauth.sh#L12-L62",
+          "version": "repo-lines-v1:sha256:b65f825a61b6e833153c98aa2b006fd924a0ae1e27a747963a8d8e7a45264566:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmMTRhOWJkZTkyNmRhN2Y5ZGNjODdkMmNjMTg5OGQ3NGYyMmJkOGI5NDVmOGJkYjY2NDg2ODE0Njg4NmZjNTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjllNTZmM2Y5YjYxMDc2MWRmNzFkODNkN2NkMmIwOGRmNzU3MjdjMzJkNWU0NGIzOGQ0YjExNjliNDMxMGFkOGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM2NWQzMTNkOWU0ODMxM2Q4YjY5MjNhNmE0MTk2ZWE4NjQwYTU2ODYwNDE3ZGY3NGExODhlZTQwOTBhOWE2MjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     }
   ],
   "verification": {
-    "by": "openwiki/0.9.0",
-    "at": "2026-12-20T15:04:56.471Z"
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-27T15:53:24.397Z"
   }
 }
