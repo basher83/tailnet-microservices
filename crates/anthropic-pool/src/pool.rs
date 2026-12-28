@@ -925,6 +925,49 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn inline_refresh_only_for_tokens_expiring_within_sixty_seconds() {
+        let endpoint = MockTokenEndpoint::start(
+            200,
+            r#"{"access_token":"at_new","refresh_token":"rt_new","expires_in":3600}"#,
+        )
+        .await;
+        let dir = tempfile::tempdir().unwrap();
+        let now_millis = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_millis() as u64;
+        let store = test_store(
+            &dir,
+            &[
+                ("soon", now_millis + 30_000),
+                ("later", now_millis + 90_000),
+            ],
+        )
+        .await;
+        let pool = Pool::new(
+            vec!["soon".into(), "later".into()],
+            Duration::from_secs(7200),
+            store,
+            mock_token_endpoint::client(),
+        )
+        .with_token_endpoint(&endpoint.url);
+
+        let first = pool.select().await.unwrap();
+        let second = pool.select().await.unwrap();
+
+        assert_eq!(
+            [
+                (first.id.as_str(), first.access_token.as_str()),
+                (second.id.as_str(), second.access_token.as_str()),
+            ],
+            [("soon", "at_new"), ("later", "at_later")]
+        );
+        let bodies = endpoint.request_bodies();
+        assert_eq!(bodies.len(), 1);
+        assert!(bodies[0].contains("refresh_token=rt_soon"));
+    }
+
+    #[tokio::test]
     async fn inline_refresh_invalid_grant_disables_account() {
         // Anthropic reports a revoked refresh token as HTTP 400 invalid_grant.
         let endpoint = MockTokenEndpoint::start(400, r#"{"error":"invalid_grant"}"#).await;
