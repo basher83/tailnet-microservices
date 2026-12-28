@@ -460,7 +460,7 @@ A refresh token works once: the token endpoint issues a new one with every succe
 - The refresh runs in its own task, so a client that disconnects does not stop the new tokens from being stored.
 - A caller waits up to 30 seconds and then treats the refresh as a transient failure. The refresh itself keeps waiting for an answer for 120 seconds, and no other refresh of that account starts until it ends.
 
-The account can still be lost if the endpoint uses up the refresh token and the new one never reaches the credential file. That happens when the answer is lost or takes over 120 seconds, when the process exits during a refresh, or when the file write fails and the process restarts before a later write succeeds ([issue 217](https://github.com/basher83/tailnet-microservices/issues/217)).
+The account can still be lost if the endpoint uses up the refresh token and the new one never reaches the credential file. That happens when the answer is lost or takes over 120 seconds, when the process exits during a refresh, or when the file write fails and the process restarts before a later write succeeds. Each background cycle retries a failed write and counts it in `pool_credential_save_failures_total`.
 
 ### Proactive Background Refresh
 
@@ -634,6 +634,7 @@ Existing metrics are preserved. New metrics for OAuth:
 | `pool_account_status` | Gauge | `account_id`, `status` |
 | `pool_failovers_total` | Counter | `from_account`, `reason` |
 | `pool_token_refreshes_total` | Counter | `account_id`, `result` |
+| `pool_credential_save_failures_total` | Counter | none |
 | `pool_quota_exhaustions_total` | Counter | `account_id` |
 
 ---

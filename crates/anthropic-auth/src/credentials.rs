@@ -9,6 +9,7 @@
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use serde::{Deserialize, Serialize};
 use tokio::sync::Mutex;
@@ -41,6 +42,9 @@ pub struct Credential {
 pub struct CredentialStore {
     path: PathBuf,
     state: Mutex<HashMap<String, Credential>>,
+    /// Whether memory holds changes that the file does not. Changed only while
+    /// `state` is locked.
+    unsaved: AtomicBool,
 }
 
 impl CredentialStore {
@@ -69,6 +73,7 @@ impl CredentialStore {
         Ok(Self {
             path,
             state: Mutex::new(state),
+            unsaved: AtomicBool::new(false),
         })
     }
 
@@ -78,7 +83,27 @@ impl CredentialStore {
     /// File permissions are set to 0600 (owner read/write only).
     pub async fn save(&self) -> Result<()> {
         let state = self.state.lock().await;
-        write_atomic(&self.path, &state).await
+        self.persist(&state).await
+    }
+
+    /// Persist the in-memory state if an earlier write did not reach the disk.
+    ///
+    /// Returns whether there was anything to save.
+    pub async fn save_if_unsaved(&self) -> Result<bool> {
+        let state = self.state.lock().await;
+        if !self.unsaved.load(Ordering::Relaxed) {
+            return Ok(false);
+        }
+        self.persist(&state).await?;
+        Ok(true)
+    }
+
+    /// Write `state` to disk, and remember it as unsaved until that succeeds.
+    async fn persist(&self, state: &HashMap<String, Credential>) -> Result<()> {
+        self.unsaved.store(true, Ordering::Relaxed);
+        write_atomic(&self.path, state).await?;
+        self.unsaved.store(false, Ordering::Relaxed);
+        Ok(())
     }
 
     /// Get a clone of a specific credential.
@@ -98,7 +123,7 @@ impl CredentialStore {
         let mut state = self.state.lock().await;
         state.insert(account_id.clone(), credential);
         debug!(account_id, "added credential");
-        write_atomic(&self.path, &state).await
+        self.persist(&state).await
     }
 
     /// Remove a credential and persist to disk.
@@ -109,7 +134,7 @@ impl CredentialStore {
         let removed = state.remove(account_id);
         if removed.is_some() {
             debug!(account_id, "removed credential");
-            write_atomic(&self.path, &state).await?;
+            self.persist(&state).await?;
         }
         Ok(removed)
     }
@@ -133,7 +158,7 @@ impl CredentialStore {
         credential.refresh = refresh;
         credential.expires = expires;
         debug!(account_id, "updated token");
-        write_atomic(&self.path, &state).await
+        self.persist(&state).await
     }
 
     /// Number of stored credentials.

@@ -12,7 +12,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use anthropic_auth::{Credential, CredentialStore};
-use tracing::{debug, info, warn};
+use tracing::{debug, error, info, warn};
 
 use crate::pool::{AccountStatus, Pool, refresh_failure_is_permanent};
 
@@ -140,7 +140,7 @@ async fn refresh_and_store(
     let requested_at = now_millis();
     let token =
         anthropic_auth::refresh_token_at(client, token_endpoint, &credential.refresh).await?;
-    if let Err(e) = store
+    match store
         .update_token(
             account_id,
             token.access_token.clone(),
@@ -149,9 +149,22 @@ async fn refresh_and_store(
         )
         .await
     {
-        warn!(account_id, error = %e, "failed to persist refreshed token");
+        Ok(()) => {}
+        Err(anthropic_auth::Error::NotFound(_)) => {
+            debug!(
+                account_id,
+                "account removed during its refresh, nothing to save"
+            );
+        }
+        Err(e) => record_save_failure(&e),
     }
     Ok(token.access_token)
+}
+
+/// Count and log a credential file that could not be written.
+fn record_save_failure(e: &anthropic_auth::Error) {
+    metrics::counter!("pool_credential_save_failures_total").increment(1);
+    error!(error = %e, "failed to save credentials; a restart before they are saved can lose the account");
 }
 
 fn now_millis() -> u64 {
@@ -198,8 +211,19 @@ pub fn spawn_refresh_task(
     })
 }
 
-/// Run one refresh cycle: check all accounts and refresh expiring tokens.
+/// Run one refresh cycle: check all accounts and refresh expiring tokens, then
+/// save any tokens that an earlier write could not.
 async fn refresh_cycle(pool: &Pool, threshold: Duration) {
+    refresh_expiring_accounts(pool, threshold).await;
+
+    match pool.credential_store().save_if_unsaved().await {
+        Ok(true) => info!("saved credentials that an earlier write could not"),
+        Ok(false) => {}
+        Err(e) => record_save_failure(&e),
+    }
+}
+
+async fn refresh_expiring_accounts(pool: &Pool, threshold: Duration) {
     for id in &pool.account_ids().await {
         match pool.status(id).await {
             Some(AccountStatus::Available) | Some(AccountStatus::CoolingDown { .. }) => {}
@@ -238,6 +262,8 @@ mod overlap_tests;
 mod tests {
     use super::*;
     use crate::mock_token_endpoint::{self, MockTokenEndpoint};
+    use metrics::{Counter, Gauge, Histogram, Key, KeyName, Metadata, SharedString, Unit};
+    use std::sync::atomic::{AtomicU64, Ordering};
 
     /// Create a test credential store.
     async fn test_store(dir: &tempfile::TempDir, accounts: &[(&str, u64)]) -> Arc<CredentialStore> {
@@ -409,6 +435,29 @@ mod tests {
         assert_eq!(pool.health().await["accounts_available"], 1);
     }
 
+    /// Records only `pool_credential_save_failures_total`.
+    #[derive(Default)]
+    struct SaveFailures(Arc<AtomicU64>);
+
+    impl metrics::Recorder for SaveFailures {
+        fn describe_counter(&self, _: KeyName, _: Option<Unit>, _: SharedString) {}
+        fn describe_gauge(&self, _: KeyName, _: Option<Unit>, _: SharedString) {}
+        fn describe_histogram(&self, _: KeyName, _: Option<Unit>, _: SharedString) {}
+        fn register_counter(&self, key: &Key, _: &Metadata<'_>) -> Counter {
+            if key.name() == "pool_credential_save_failures_total" {
+                Counter::from_arc(self.0.clone())
+            } else {
+                Counter::noop()
+            }
+        }
+        fn register_gauge(&self, _: &Key, _: &Metadata<'_>) -> Gauge {
+            Gauge::noop()
+        }
+        fn register_histogram(&self, _: &Key, _: &Metadata<'_>) -> Histogram {
+            Histogram::noop()
+        }
+    }
+
     /// A restart loads the file, so tokens that could not be saved have to reach
     /// it as soon as writing works again, not at the next refresh hours later.
     #[tokio::test]
@@ -421,11 +470,15 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let store = test_store(&dir, &[("a", now_millis() + 1000)]).await;
         let pool = test_pool(store, &endpoint);
+        let failures = SaveFailures::default();
+        let _recording = metrics::set_default_local_recorder(&failures);
         // Without its directory, the file can't be written.
         std::fs::remove_dir_all(dir.path()).unwrap();
 
         refresh_cycle(&pool, Duration::from_secs(900)).await;
         refresh_cycle(&pool, Duration::from_secs(900)).await;
+        let failures_reported = failures.0.load(Ordering::SeqCst);
+        assert!(failures_reported >= 2, "each cycle reports the failed save");
         assert_eq!(pool.select().await.unwrap().access_token, "at_new");
 
         std::fs::create_dir(dir.path()).unwrap();
@@ -435,6 +488,7 @@ mod tests {
             .await
             .unwrap();
         assert_eq!(after_restart.get("a").await.unwrap().refresh, "rt_new");
+        assert_eq!(failures.0.load(Ordering::SeqCst), failures_reported);
         assert_eq!(endpoint.request_bodies().len(), 1);
     }
 
