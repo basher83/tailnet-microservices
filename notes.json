@@ -1,7 +1,7 @@
 {
   "version": 1,
   "cursors": {
-    "labelling_after": 208,
+    "labelling_after": 223,
     "investigation_after": null
   },
   "issues": [
@@ -26,11 +26,20 @@
     {
       "number": 106,
       "state": "resolution_recommended",
-      "updated_at": "2026-12-24",
-      "note": "Both acceptance paths met: App-created PR #196 CI run 51559428675 started attempt 1 unapproved. Closure recommended in #81."
+      "updated_at": "2026-12-28",
+      "note": "Maintainer confirmed both acceptance checks 2026-12-28; closure listed in #81."
     }
   ],
-  "fixes": [],
+  "fixes": [
+    {
+      "issue": 219,
+      "pr": null,
+      "branch": "repo-assist/fix-issue-219-upstream-error-accounting",
+      "status": "open",
+      "updated_at": "2026-12-28",
+      "note": "Counts transient/passthrough errors in errors_total; unreadable error body gives 502 + response_read. Stalled error body filed as a separate issue the same day."
+    }
+  ],
   "checks": [
     {
       "area": "performance",
@@ -52,8 +61,8 @@
     },
     {
       "area": "dependencies",
-      "checked_at": "2026-12-26",
-      "result": "Renovate #2: only lock file maintenance pending.",
+      "checked_at": "2026-12-28",
+      "result": "Renovate #2: only lock file maintenance pending. #215 waits on a gh-aw release after v1.5.6.",
       "follow_up": null
     },
     {
@@ -70,8 +79,8 @@
     },
     {
       "area": "build",
-      "checked_at": "2026-12-26",
-      "result": "Workspace fmt, clippy -D warnings, all tests pass on 6763910 + #197 change.",
+      "checked_at": "2026-12-28",
+      "result": "fmt, clippy -D warnings, build, all workspace tests pass on c021ddf + #219 fix. mise and entire are not installed on the runner; use cargo directly.",
       "follow_up": null
     },
     {
@@ -82,8 +91,8 @@
     },
     {
       "area": "repo_assist_prs",
-      "checked_at": "2026-12-27",
-      "result": "#196 merged, #197 closed via #201. Open: #209, #211, plus the 2026-12-27 tests PR.",
+      "checked_at": "2026-12-28",
+      "result": "#209, #211, #212 merged. Open: the #219 fix PR.",
       "follow_up": null
     }
   ],
@@ -91,13 +100,28 @@
   "priorities": [
     {
       "task": 2,
-      "item": "#164/#124/#110 workflow edits",
-      "note": "Unblocked by #181 allow-workflows; #164 needs maintainer event decision; recompile must match gh-aw version from #182."
+      "item": "#164 restrict /repo-assist events",
+      "note": "Maintainer answered 2026-12-28: use [issue_comment, pull_request_comment]. Needs gh aw compile with the version the locks use."
     },
     {
-      "task": 6,
-      "item": "Test PRs #209, #211 and refresh-unusable-success PR",
-      "note": "Opened 2026-12-26/27; watch CI and review comments."
+      "task": 3,
+      "item": "Stalled upstream error body issue",
+      "note": "Bound the OAuth error body read with a timeout, after the #219 PR merges. Repro: mock sends 529 headers + 1 byte, then nothing."
+    },
+    {
+      "task": 3,
+      "item": "#220 Connection-named headers",
+      "note": "Independent of #223. Strip on requests and both response paths."
+    },
+    {
+      "task": 3,
+      "item": "#217 and #221 pool fixes",
+      "note": "Wait for #223. #217: own result label plus save retry. #221: pass used access token to report_error (Provider trait change)."
+    },
+    {
+      "task": 2,
+      "item": "#124/#110 workflow edits",
+      "note": "#110 needs maintainer go-ahead; #124 trigger had not happened as of 2026-12-24."
     }
   ]
 }
