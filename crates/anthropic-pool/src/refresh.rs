@@ -327,4 +327,27 @@ mod tests {
         );
         assert_eq!(store.get("a").await.unwrap().access, "at_a");
     }
+
+    #[tokio::test]
+    async fn refresh_cycle_keeps_account_on_unusable_success() {
+        let endpoint =
+            MockTokenEndpoint::start(200, r#"{"access_token":"at_new","expires_in":3600}"#).await;
+        let dir = tempfile::tempdir().unwrap();
+        let expires = now_millis() + 1000;
+        let store = test_store(&dir, &[("a", expires)]).await;
+        let pool = test_pool(store.clone(), &endpoint);
+
+        refresh_cycle(&pool, Duration::from_secs(900)).await;
+
+        assert_eq!(endpoint.request_bodies().len(), 1);
+        assert_eq!(
+            pool.health().await["accounts"],
+            serde_json::json!([{"id": "a", "status": "available"}])
+        );
+        let cred = store.get("a").await.unwrap();
+        assert_eq!(
+            (cred.access.as_str(), cred.refresh.as_str(), cred.expires),
+            ("at_a", "rt_a", expires)
+        );
+    }
 }
