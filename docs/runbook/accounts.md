@@ -55,6 +55,8 @@ Use this checklist to add an account, or to re-auth one that went `disabled`. Ru
 
    Expected: `{"account_id": "<new id from step 3>", "status": "added"}`. You must finish steps 3–5 within **10 minutes**. If you don't, start again at step 3.
 
+   If Anthropic rejects the code, the answer is a 502 with the HTTP status and OAuth error code, for example `error code invalid_grant`. The proxy leaves out Anthropic's own text, here and in the log. Start again at step 3, because each `state` works only once.
+
 6. **Verify that the pod has the new account:**
 
    ```bash
