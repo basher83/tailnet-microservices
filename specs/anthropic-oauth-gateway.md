@@ -451,6 +451,17 @@ Before each proxied request, the gateway checks the selected account's token exp
 | Refresh permanently rejected (`invalid_grant` / 401 / 403) | Mark account `Disabled`, failover to next |
 | Refresh fails transiently (network / 5xx / 429) | Leave account `Available`, skip this selection, failover to next |
 
+### One Refresh at a Time
+
+A refresh token works once: the token endpoint issues a new one with every successful refresh. The proxy treats a rejected refresh token as a dead grant and disables the account, so sending one that was already used takes a healthy account out of the pool. Requests and the background task share one refresh path, `Pool::refresh_if_expiring`:
+
+- One refresh runs per account at a time. A caller that waited reads the stored token again before deciding to refresh.
+- If the refresh it waited for failed, the waiting caller fails too, without its own attempt.
+- The refresh runs in its own task, so a client that disconnects does not stop the new tokens from being stored.
+- A caller waits up to 30 seconds and then treats the refresh as a transient failure. The refresh itself keeps waiting for an answer for 120 seconds, and no other refresh of that account starts until it ends.
+
+The account can still be lost if the endpoint uses up the refresh token and the new one never reaches the credential file. That happens when the answer is lost or takes over 120 seconds, when the process exits during a refresh, or when the file write fails and the process restarts before a later write succeeds ([issue 217](https://github.com/basher83/tailnet-microservices/issues/217)).
+
 ### Proactive Background Refresh
 
 A background tokio task runs independently of request flow:

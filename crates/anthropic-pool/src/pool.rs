@@ -13,10 +13,14 @@ use std::time::{Duration, Instant};
 
 use anthropic_auth::CredentialStore;
 use provider::ErrorClassification;
-use tokio::sync::RwLock;
+use tokio::sync::{Mutex, RwLock};
 use tracing::{debug, info, warn};
 
 use crate::error::{Error, Result};
+use crate::refresh::RefreshOutcome;
+
+/// A request refreshes a token that expires within this window before using it.
+const INLINE_REFRESH_THRESHOLD: Duration = Duration::from_secs(60);
 
 /// Runtime status of a pool account.
 ///
@@ -70,6 +74,9 @@ pub struct Pool {
     /// `anthropic_auth::TOKEN_ENDPOINT` in production; tests point it at a local
     /// mock server.
     token_endpoint: String,
+    /// One lock per account, held by whichever refresh is in flight. See
+    /// `Pool::refresh_if_expiring`.
+    refresh_locks: std::sync::Mutex<HashMap<String, std::sync::Arc<Mutex<()>>>>,
 }
 
 /// Whether a token-refresh failure is permanent (the refresh token is revoked or
@@ -107,6 +114,7 @@ impl Pool {
             credential_store,
             http_client,
             token_endpoint: anthropic_auth::TOKEN_ENDPOINT.to_string(),
+            refresh_locks: std::sync::Mutex::new(HashMap::new()),
         }
     }
 
@@ -117,9 +125,19 @@ impl Pool {
         self
     }
 
-    /// OAuth token endpoint used for refresh (for background refresh).
+    /// OAuth token endpoint used for refresh.
     pub(crate) fn token_endpoint(&self) -> &str {
         &self.token_endpoint
+    }
+
+    /// The lock that admits one token refresh at a time for this account.
+    pub(crate) fn refresh_lock(&self, account_id: &str) -> std::sync::Arc<Mutex<()>> {
+        self.refresh_locks
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .entry(account_id.to_string())
+            .or_default()
+            .clone()
     }
 
     /// Select the next available account via round-robin.
@@ -132,7 +150,8 @@ impl Pool {
     ///
     /// Returns `PoolExhausted` with pool counts if no account is available.
     pub async fn select(&self) -> Result<SelectedAccount> {
-        let ids = self.account_ids.read().await;
+        // A copy, so a refresh below does not hold up adding or removing accounts.
+        let ids = self.account_ids().await;
         let n = ids.len();
         if n == 0 {
             return Err(Error::PoolExhausted(
@@ -169,83 +188,45 @@ impl Pool {
                 continue;
             }
 
-            // Get credential from store
-            let credential = match self.credential_store.get(id).await {
-                Some(c) => c,
-                None => {
+            // Request-time refresh: if the token expires within 60 seconds, refresh inline
+            match self.refresh_if_expiring(id, INLINE_REFRESH_THRESHOLD).await {
+                RefreshOutcome::NotExpiring { access_token } => {
+                    return Ok(SelectedAccount {
+                        id: id.clone(),
+                        access_token,
+                    });
+                }
+                RefreshOutcome::Refreshed { access_token } => {
+                    info!(account_id = id, "inline token refresh succeeded");
+                    return Ok(SelectedAccount {
+                        id: id.clone(),
+                        access_token,
+                    });
+                }
+                RefreshOutcome::NoCredential => {
                     warn!(
                         account_id = id,
                         "account in pool but not in credential store, disabling"
                     );
-                    self.statuses
-                        .write()
-                        .await
-                        .insert(id.clone(), AccountStatus::Disabled);
-                    continue;
+                    self.set_status(id, AccountStatus::Disabled).await;
                 }
-            };
-
-            // Request-time refresh: if token expires within 60 seconds, refresh inline
-            let now_millis = std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH)
-                .unwrap_or_default()
-                .as_millis() as u64;
-            let refresh_threshold_millis = 60_000;
-
-            if credential.expires <= now_millis + refresh_threshold_millis {
-                debug!(
-                    account_id = id,
-                    "token expiring soon, attempting inline refresh"
-                );
-                match anthropic_auth::refresh_token_at(
-                    &self.http_client,
-                    &self.token_endpoint,
-                    &credential.refresh,
-                )
-                .await
-                {
-                    Ok(token_response) => {
-                        let new_expires = now_millis + (token_response.expires_in * 1000);
-                        if let Err(e) = self
-                            .credential_store
-                            .update_token(
-                                id,
-                                token_response.access_token.clone(),
-                                token_response.refresh_token,
-                                new_expires,
-                            )
-                            .await
-                        {
-                            warn!(account_id = id, error = %e, "failed to persist refreshed token");
-                        }
-                        info!(account_id = id, "inline token refresh succeeded");
-                        return Ok(SelectedAccount {
-                            id: id.clone(),
-                            access_token: token_response.access_token,
-                        });
-                    }
-                    Err(e) => {
-                        if refresh_failure_is_permanent(&e) {
-                            warn!(account_id = id, error = %e, "inline refresh rejected (permanent), disabling account");
-                            self.statuses
-                                .write()
-                                .await
-                                .insert(id.clone(), AccountStatus::Disabled);
-                        } else {
-                            // Transient failure: do not disable. Skip this account for
-                            // this selection; it stays Available so the next request or
-                            // the background refresh task can retry.
-                            warn!(account_id = id, error = %e, "inline refresh failed (transient), skipping account this round");
-                        }
-                        continue;
-                    }
+                RefreshOutcome::Failed(e) if refresh_failure_is_permanent(&e) => {
+                    warn!(account_id = id, error = %e, "inline refresh rejected (permanent), disabling account");
+                    self.set_status(id, AccountStatus::Disabled).await;
+                }
+                // Transient failure: do not disable. Skip this account for this
+                // selection; it stays Available so the next request or the
+                // background refresh task can retry.
+                RefreshOutcome::Failed(e) => {
+                    warn!(account_id = id, error = %e, "inline refresh failed (transient), skipping account this round");
+                }
+                RefreshOutcome::OtherCallerFailed => {
+                    debug!(
+                        account_id = id,
+                        "refresh by another caller failed, skipping account this round"
+                    );
                 }
             }
-
-            return Ok(SelectedAccount {
-                id: id.clone(),
-                access_token: credential.access,
-            });
         }
 
         // All accounts exhausted
@@ -378,12 +359,12 @@ impl Pool {
         })
     }
 
-    /// Get the credential store reference (for background refresh).
+    /// Get the credential store reference.
     pub fn credential_store(&self) -> &std::sync::Arc<CredentialStore> {
         &self.credential_store
     }
 
-    /// Get the HTTP client reference (for background refresh).
+    /// Get the HTTP client reference.
     pub fn http_client(&self) -> &reqwest::Client {
         &self.http_client
     }
@@ -398,7 +379,7 @@ impl Pool {
         self.statuses.read().await.get(account_id).cloned()
     }
 
-    /// Set an account's status directly (used by background refresh on failure).
+    /// Set an account's status directly (used when a refresh is rejected).
     pub async fn set_status(&self, account_id: &str, status: AccountStatus) {
         self.statuses
             .write()

@@ -10,7 +10,7 @@
 //! 2. User authorizes via `pkce::build_authorization_url()`
 //! 3. Gateway calls `token::exchange_code()` with the authorization code
 //! 4. Credential stored via `credentials::CredentialStore::add()`
-//! 5. Background task calls `token::refresh_token()` proactively
+//! 5. The pool calls `token::refresh_token_at()` before the access token expires
 //! 6. Updated tokens saved via `credentials::CredentialStore::update_token()`
 
 pub mod constants;

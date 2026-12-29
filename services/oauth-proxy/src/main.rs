@@ -362,8 +362,8 @@ async fn health_handler(State(state): State<AppState>) -> impl IntoResponse {
     )
 }
 
-/// Upper bound on waiting for pool state during a scrape. Pool locks can be
-/// held across an inline token refresh; a scrape must not stall behind them.
+/// Upper bound on waiting for pool state during a scrape, so that a held pool
+/// lock can never stall it.
 const METRICS_POOL_HEALTH_TIMEOUT: Duration = Duration::from_secs(1);
 
 /// Prometheus metrics endpoint — returns metrics in text exposition format.
@@ -2965,7 +2965,7 @@ mod tests {
     }
 
     /// Provider whose health check never completes, standing in for a pool
-    /// whose locks are held across a slow inline token refresh.
+    /// whose locks are held.
     struct StalledHealthProvider;
 
     impl provider::Provider for StalledHealthProvider {

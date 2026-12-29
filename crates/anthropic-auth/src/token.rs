@@ -82,6 +82,10 @@ async fn exchange_code_at(
         .map_err(|e| Error::TokenExchange(format!("invalid token response: {e}")))
 }
 
+/// How long to wait for the token endpoint to answer a refresh. The endpoint may
+/// have issued new tokens already, and giving up loses them, so this is long.
+const REFRESH_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(120);
+
 /// Refresh an access token using a refresh token.
 ///
 /// Called proactively by the background refresh task (before expiration)
@@ -102,6 +106,7 @@ pub async fn refresh_token_at(
 ) -> Result<TokenResponse> {
     let response = client
         .post(token_endpoint)
+        .timeout(REFRESH_TIMEOUT)
         .form(&[
             ("grant_type", "refresh_token"),
             ("refresh_token", refresh),
@@ -109,7 +114,7 @@ pub async fn refresh_token_at(
         ])
         .send()
         .await
-        .map_err(|e| Error::Http(format!("token refresh request failed: {e}")))?;
+        .map_err(|e| Error::Http(format!("token refresh request failed: {}", e.without_url())))?;
 
     let status = response.status();
     if !status.is_success() {
@@ -123,7 +128,7 @@ pub async fn refresh_token_at(
     response
         .json::<TokenResponse>()
         .await
-        .map_err(|e| Error::TokenExchange(format!("invalid refresh response: {e}")))
+        .map_err(|e| Error::TokenExchange(format!("invalid refresh response: {}", e.without_url())))
 }
 
 /// Classify a non-success response from the token endpoint.
@@ -138,20 +143,36 @@ pub async fn refresh_token_at(
 /// Everything else (5xx, 429, other 400s such as `invalid_request`) is treated
 /// as transient: the background refresh task leaves the account unchanged and
 /// retries on the next cycle.
+///
+/// Callers log the error, so it never quotes the response. It gives the status, and
+/// the error code and reason if they are ones listed here.
 fn classify_token_endpoint_error(status: reqwest::StatusCode, body: &str) -> Error {
-    let invalid_grant = serde_json::from_str::<serde_json::Value>(body)
-        .ok()
-        .and_then(|v| v.get("error").and_then(|e| e.as_str()).map(str::to_owned))
-        .as_deref()
-        == Some("invalid_grant");
+    let body: serde_json::Value = serde_json::from_str(body).unwrap_or_default();
+    let code = match body["error"].as_str() {
+        // The codes of RFC 6749 §5.2.
+        Some("invalid_request") => "invalid_request",
+        Some("invalid_client") => "invalid_client",
+        Some("invalid_grant") => "invalid_grant",
+        Some("unauthorized_client") => "unauthorized_client",
+        Some("unsupported_grant_type") => "unsupported_grant_type",
+        Some("invalid_scope") => "invalid_scope",
+        _ => "unrecognized",
+    };
+    // The descriptions Anthropic has sent, see docs/runbook/accounts.md.
+    let reason = match body["error_description"].as_str() {
+        Some("Refresh token expired") => "expired",
+        Some("Refresh token not found or invalid") => "not found or invalid",
+        _ => "unrecognized",
+    };
+    let detail = format!("HTTP {status}, error code {code}, reason: {reason}");
 
     if status == reqwest::StatusCode::UNAUTHORIZED
         || status == reqwest::StatusCode::FORBIDDEN
-        || invalid_grant
+        || code == "invalid_grant"
     {
-        Error::InvalidCredentials(format!("refresh token rejected ({status}): {body}"))
+        Error::InvalidCredentials(format!("refresh token rejected: {detail}"))
     } else {
-        Error::TokenExchange(format!("token refresh returned {status}: {body}"))
+        Error::TokenExchange(format!("token refresh failed: {detail}"))
     }
 }
 
@@ -235,6 +256,49 @@ mod tests {
             classify_token_endpoint_error(StatusCode::BAD_REQUEST, "not json at all"),
             Error::TokenExchange(_)
         ));
+    }
+
+    /// The error ends up in the log, so it names the rejection without quoting
+    /// the response body, which could hold anything, even the token we sent.
+    #[test]
+    fn refresh_error_names_the_rejection_without_quoting_the_body() {
+        for (status, body, expected) in [
+            (
+                StatusCode::BAD_REQUEST,
+                r#"{"error":"invalid_grant","error_description":"Refresh token expired"}"#,
+                "invalid credentials: refresh token rejected: HTTP 400 Bad Request, \
+                 error code invalid_grant, reason: expired",
+            ),
+            (
+                StatusCode::BAD_REQUEST,
+                r#"{"error":"invalid_grant","error_description":"Refresh token not found or invalid"}"#,
+                "invalid credentials: refresh token rejected: HTTP 400 Bad Request, \
+                 error code invalid_grant, reason: not found or invalid",
+            ),
+            (
+                StatusCode::UNAUTHORIZED,
+                r#"{"error":"rt_secret","error_description":"Refresh token expired: rt_secret"}"#,
+                "invalid credentials: refresh token rejected: HTTP 401 Unauthorized, \
+                 error code unrecognized, reason: unrecognized",
+            ),
+            (
+                StatusCode::BAD_REQUEST,
+                r#"{"error":"invalid_request","error_description":"bad token rt_secret"}"#,
+                "token exchange failed: token refresh failed: HTTP 400 Bad Request, \
+                 error code invalid_request, reason: unrecognized",
+            ),
+            (
+                StatusCode::BAD_GATEWAY,
+                "upstream could not handle rt_secret",
+                "token exchange failed: token refresh failed: HTTP 502 Bad Gateway, \
+                 error code unrecognized, reason: unrecognized",
+            ),
+        ] {
+            assert_eq!(
+                classify_token_endpoint_error(status, body).to_string(),
+                expected
+            );
+        }
     }
 
     #[test]
@@ -440,21 +504,26 @@ mod tests {
         );
     }
 
-    /// A 200 the client can't use (here, no rotated refresh token) must stay
+    /// A 200 the client can't use (here, a text where a number belongs) must stay
     /// transient so callers keep the account, and the error must not echo the
-    /// access token from the body.
+    /// body.
     #[tokio::test]
     async fn refresh_token_unusable_success_is_transient() {
-        let (url, _request) =
-            mock_token_endpoint(200, r#"{"access_token":"at_secret","expires_in":3600}"#).await;
+        let (url, _request) = mock_token_endpoint(
+            200,
+            r#"{"access_token":"at_secret","refresh_token":"rt_secret","expires_in":"at_secret"}"#,
+        )
+        .await;
 
         let result = refresh_token_at(&mock_client(), &url, "rt_valid").await;
 
         match result {
-            Err(Error::TokenExchange(msg)) => assert!(
-                !msg.contains("at_secret"),
-                "error must not contain the access token: {msg}"
-            ),
+            Err(Error::TokenExchange(msg)) => {
+                assert_eq!(
+                    msg,
+                    "invalid refresh response: error decoding response body"
+                );
+            }
             other => panic!("unusable 200 must be a transient TokenExchange, got {other:?}"),
         }
     }
