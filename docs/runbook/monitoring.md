@@ -122,7 +122,7 @@ The refresh token itself has expired or been revoked — the token endpoint retu
 
 The Anthropic token endpoint (`https://platform.claude.com/v1/oauth/token`) is unreachable, or returned a 5xx/429. Check outbound network connectivity from the pod. Transient failures do **not** disable the account — it stays `available` and is retried on the next request and on the next refresh cycle (default: every 5 minutes). Requests that need the same token wait up to 30 seconds for the refresh already in flight, then fail over, or get a 503 when no other account is available. If Anthropic's answer is lost after it used up the refresh token, the next attempt is rejected and does disable the account.
 
-An account marked `disabled` in the pool health indicates its refresh token is permanently invalid. Remove it and re-authenticate. Refresh tokens have been observed to expire ~6 weeks after keychain extraction (`error_description: "Refresh token expired"`); see [Accounts → Refresh Token Lifetime](./accounts.md#refresh-token-lifetime-and-re-auth) for observed dates and the re-auth cadence to plan for.
+An account marked `disabled` in the pool health indicates its refresh token is permanently invalid. Remove it and re-authenticate. Refresh tokens have been observed to expire ~6 weeks after keychain extraction (logged as `reason: expired`); see [Accounts → Refresh Token Lifetime](./accounts.md#refresh-token-lifetime-and-re-auth) for observed dates and the re-auth cadence to plan for.
 
 Log lines to grep for:
 
