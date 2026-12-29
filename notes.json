@@ -1,7 +1,7 @@
 {
   "version": 1,
   "cursors": {
-    "labelling_after": 228,
+    "labelling_after": 231,
     "investigation_after": null
   },
   "issues": [
@@ -28,12 +28,6 @@
       "state": "resolution_recommended",
       "updated_at": "2026-12-28",
       "note": "Maintainer confirmed both acceptance checks 2026-12-28; closure listed in #81."
-    },
-    {
-      "number": 225,
-      "state": "awaiting_approval",
-      "updated_at": "2026-12-28",
-      "note": "Commented: bench-* caches (6.56 of 10.64 GB) match every miss after Dec 8. Offered a ci-bench.yml cleanup step (actions: write)."
     }
   ],
   "fixes": [
@@ -47,18 +41,26 @@
     },
     {
       "issue": 220,
-      "pr": null,
-      "branch": "repo-assist/fix-issue-220-connection-named-headers",
+      "pr": 229,
+      "branch": "repo-assist/fix-issue-220-connection-named-headers-6b133d162e1ebe41",
       "status": "open",
-      "updated_at": "2026-12-28",
-      "note": "end_to_end_headers in proxy.rs strips Connection-named headers on requests and both response paths. Merges cleanly with #223 and #226."
+      "updated_at": "2026-12-29",
+      "note": "PR #229, CI passing."
+    },
+    {
+      "issue": 230,
+      "pr": null,
+      "branch": "repo-assist/fix-issue-230-exchange-error-body",
+      "status": "open",
+      "updated_at": "2026-12-29",
+      "note": "known_error_code in anthropic-auth token.rs; body removed from log and admin 502. Merges cleanly with #223, #226, #229. Maintainer may want the text kept for the admin client."
     }
   ],
   "checks": [
     {
       "area": "performance",
-      "checked_at": "2026-12-16",
-      "result": "Pool::select write lock per account is short; pools are tiny. No measurable opportunity.",
+      "checked_at": "2026-12-29",
+      "result": "proxy.rs request path: per-attempt body/header clones are needed for failover and retry. No measured opportunity.",
       "follow_up": null
     },
     {
@@ -81,9 +83,9 @@
     },
     {
       "area": "ci",
-      "checked_at": "2026-12-28",
-      "result": "Actions cache at 10.64 GB (limit 10 GB); ci-bench.yml leaves 20 caches per run that nothing reuses. See #225.",
-      "follow_up": "Cleanup step if the maintainer agrees on #225."
+      "checked_at": "2026-12-29",
+      "result": "Maintainer PR #231 clears ci-bench caches per run (#225 stays open: correlation only).",
+      "follow_up": null
     },
     {
       "area": "code",
@@ -93,8 +95,8 @@
     },
     {
       "area": "build",
-      "checked_at": "2026-12-28",
-      "result": "fmt, clippy -D warnings, build, all workspace tests pass on c021ddf + #220 fix. mise, entire and gh-aw are not installed on the runner; use cargo directly.",
+      "checked_at": "2026-12-29",
+      "result": "fmt, clippy -D warnings, build, all workspace tests pass on c021ddf + #230 fix. mise, entire and gh-aw are not installed on the runner; use cargo directly.",
       "follow_up": null
     },
     {
@@ -105,8 +107,8 @@
     },
     {
       "area": "repo_assist_prs",
-      "checked_at": "2026-12-28",
-      "result": "Open: #226 (#219 fix, CI passing) and the #220 fix PR.",
+      "checked_at": "2026-12-29",
+      "result": "Open: #226 and #229 (CI passing) and the #230 fix PR. gh pr checks/statusCheckRollup are blocked; read check-runs by gh api.",
       "follow_up": null
     }
   ],
@@ -131,11 +133,6 @@
       "task": 2,
       "item": "#124/#110 workflow edits",
       "note": "#110 needs maintainer go-ahead; #124 trigger had not happened as of 2026-12-24."
-    },
-    {
-      "task": 4,
-      "item": "#225 bench cache cleanup",
-      "note": "If approved: delete the run caches in a final ci-bench.yml step."
     }
   ]
 }
