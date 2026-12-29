@@ -114,7 +114,7 @@ pub async fn refresh_token_at(
         ])
         .send()
         .await
-        .map_err(|e| Error::Http(format!("token refresh request failed: {e}")))?;
+        .map_err(|e| Error::Http(format!("token refresh request failed: {}", e.without_url())))?;
 
     let status = response.status();
     if !status.is_success() {
@@ -128,7 +128,7 @@ pub async fn refresh_token_at(
     response
         .json::<TokenResponse>()
         .await
-        .map_err(|e| Error::TokenExchange(format!("invalid refresh response: {e}")))
+        .map_err(|e| Error::TokenExchange(format!("invalid refresh response: {}", e.without_url())))
 }
 
 /// Classify a non-success response from the token endpoint.
@@ -144,7 +144,7 @@ pub async fn refresh_token_at(
 /// as transient: the background refresh task leaves the account unchanged and
 /// retries on the next cycle.
 ///
-/// Callers log the error, so it never quotes the body. It gives the status, and
+/// Callers log the error, so it never quotes the response. It gives the status, and
 /// the error code and reason if they are ones listed here.
 fn classify_token_endpoint_error(status: reqwest::StatusCode, body: &str) -> Error {
     let body: serde_json::Value = serde_json::from_str(body).unwrap_or_default();
@@ -504,21 +504,26 @@ mod tests {
         );
     }
 
-    /// A 200 the client can't use (here, no rotated refresh token) must stay
+    /// A 200 the client can't use (here, a text where a number belongs) must stay
     /// transient so callers keep the account, and the error must not echo the
-    /// access token from the body.
+    /// body.
     #[tokio::test]
     async fn refresh_token_unusable_success_is_transient() {
-        let (url, _request) =
-            mock_token_endpoint(200, r#"{"access_token":"at_secret","expires_in":3600}"#).await;
+        let (url, _request) = mock_token_endpoint(
+            200,
+            r#"{"access_token":"at_secret","refresh_token":"rt_secret","expires_in":"at_secret"}"#,
+        )
+        .await;
 
         let result = refresh_token_at(&mock_client(), &url, "rt_valid").await;
 
         match result {
-            Err(Error::TokenExchange(msg)) => assert!(
-                !msg.contains("at_secret"),
-                "error must not contain the access token: {msg}"
-            ),
+            Err(Error::TokenExchange(msg)) => {
+                assert_eq!(
+                    msg,
+                    "invalid refresh response: error decoding response body"
+                );
+            }
             other => panic!("unusable 200 must be a transient TokenExchange, got {other:?}"),
         }
     }
