@@ -141,6 +141,37 @@ jobs:
           path: result.json
           retention-days: 30
 
+  # The cold jobs save caches under this run's ID, so no later run can restore
+  # them. Left behind, they use up the repository's cache limit, and GitHub can
+  # then evict caches that other workflows still need (#225).
+  clear-caches:
+    name: Clear caches
+    needs: [cold, warm]
+    # always(): also after a failed or cancelled run. Fork and Dependabot PRs
+    # get a read-only token, which can't delete caches.
+    if: ${{ always() && (github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Delete this run's caches
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          # The trailing dash keeps a longer run ID from matching. Every attempt
+          # of this run is covered.
+          KEY: bench-${{ github.run_id }}-
+        run: |
+          list() { gh cache list --key "$KEY" --limit 100 --json id,sizeInBytes --jq "$1"; }
+          list '"Found \(length) caches, \((map(.sizeInBytes) | add // 0) / 1e9 * 100 | round / 100) GB"'
+          ids=$(list '.[].id')
+          # GitHub can evict an entry first, so judge by what is left, not by each delete.
+          for id in $ids; do gh cache delete "$id" || true; done
+          left=$(list length)
+          echo "$left left"
+          [ "$left" = 0 ] || { echo "::error::$left bench caches with key prefix $KEY were not deleted"; exit 1; }
+
   report-tests:
     name: Report tests
     runs-on: ubuntu-latest
