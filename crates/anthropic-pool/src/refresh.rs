@@ -12,7 +12,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use anthropic_auth::{Credential, CredentialStore};
-use tracing::{debug, error, info, warn};
+use tracing::{debug, info, warn};
 
 use crate::pool::{AccountStatus, Pool, refresh_failure_is_permanent};
 
@@ -156,15 +156,20 @@ async fn refresh_and_store(
                 "account removed during its refresh, nothing to save"
             );
         }
-        Err(e) => record_save_failure(&e),
+        Err(
+            anthropic_auth::Error::Io(_)
+            | anthropic_auth::Error::CredentialParse(_)
+            | anthropic_auth::Error::Http(_)
+            | anthropic_auth::Error::TokenExchange(_)
+            | anthropic_auth::Error::InvalidCredentials(_),
+        ) => count_save_failure(),
     }
     Ok(token.access_token)
 }
 
-/// Count and log a credential file that could not be written.
-fn record_save_failure(e: &anthropic_auth::Error) {
+/// Count a credential file that could not be written. The store has logged it.
+fn count_save_failure() {
     metrics::counter!("pool_credential_save_failures_total").increment(1);
-    error!(error = %e, "failed to save credentials; a restart before they are saved can lose the account");
 }
 
 fn now_millis() -> u64 {
@@ -216,8 +221,8 @@ pub fn spawn_refresh_task(
 async fn refresh_cycle(pool: &Pool, threshold: Duration) {
     refresh_expiring_accounts(pool, threshold).await;
 
-    if let Err(e) = pool.credential_store().save_if_unsaved().await {
-        record_save_failure(&e);
+    if pool.credential_store().save_if_unsaved().await.is_err() {
+        count_save_failure();
     }
 }
 

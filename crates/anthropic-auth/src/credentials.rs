@@ -13,7 +13,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use serde::{Deserialize, Serialize};
 use tokio::sync::Mutex;
-use tracing::{debug, info};
+use tracing::{debug, error, info};
 
 use crate::error::{Error, Result};
 
@@ -100,11 +100,14 @@ impl CredentialStore {
 
     /// Write `state` to disk, and remember it as unsaved until that succeeds.
     ///
-    /// The log line for a success after a failure tells operators that a restart
-    /// is safe again, see docs/runbook/monitoring.md.
+    /// Operators compare the two log lines to know whether a restart is safe, see
+    /// docs/runbook/monitoring.md. Both are logged while `state` is locked, so the
+    /// last one is always about the last write.
     async fn persist(&self, state: &HashMap<String, Credential>) -> Result<()> {
         let earlier_write_failed = self.unsaved.swap(true, Ordering::Relaxed);
-        write_atomic(&self.path, state).await?;
+        write_atomic(&self.path, state).await.inspect_err(|e| {
+            error!(error = %e, "failed to save credentials; a restart before they are saved can lose the account");
+        })?;
         self.unsaved.store(false, Ordering::Relaxed);
         if earlier_write_failed {
             info!("saved credentials that an earlier write could not");
@@ -191,9 +194,7 @@ async fn write_atomic(path: &Path, data: &HashMap<String, Credential>) -> Result
     let json = serde_json::to_string_pretty(data)
         .map_err(|e| Error::CredentialParse(format!("serializing credentials: {e}")))?;
 
-    let dir = path
-        .parent()
-        .ok_or_else(|| Error::Io("credential path has no parent directory".into()))?;
+    let dir = parent_directory(path)?;
 
     let tmp_path = dir.join(format!(".credentials.tmp.{}", std::process::id()));
 
@@ -219,6 +220,15 @@ async fn write_atomic(path: &Path, data: &HashMap<String, Credential>) -> Result
 
     debug!(path = %path.display(), "persisted credentials");
     Ok(())
+}
+
+/// The directory that holds `path`, which is `.` for a bare file name.
+fn parent_directory(path: &Path) -> Result<&Path> {
+    match path.parent() {
+        Some(dir) if dir.as_os_str().is_empty() => Ok(Path::new(".")),
+        Some(dir) => Ok(dir),
+        None => Err(Error::Io("credential path has no parent directory".into())),
+    }
 }
 
 /// Make a rename in `dir` durable (unix only).
@@ -524,9 +534,9 @@ mod tests {
     }
 
     /// Counts the log lines that say a failed save has been made up for.
-    struct RecoveryLines(std::sync::Arc<std::sync::atomic::AtomicUsize>);
+    struct SaveLines(std::sync::Arc<std::sync::Mutex<Vec<&'static str>>>);
 
-    impl tracing::Subscriber for RecoveryLines {
+    impl tracing::Subscriber for SaveLines {
         fn enabled(&self, _: &tracing::Metadata<'_>) -> bool {
             true
         }
@@ -550,26 +560,29 @@ mod tests {
             }
             let mut message = Message(String::new());
             event.record(&mut message);
-            if message.0 == "saved credentials that an earlier write could not" {
-                self.0.fetch_add(1, Ordering::SeqCst);
+            if message.0.starts_with("failed to save credentials") {
+                self.0.lock().unwrap().push("failed");
+            } else if message.0 == "saved credentials that an earlier write could not" {
+                self.0.lock().unwrap().push("saved");
             }
         }
         fn enter(&self, _: &tracing::span::Id) {}
         fn exit(&self, _: &tracing::span::Id) {}
     }
 
-    /// The runbook tells operators to wait for this line before a restart, so it
-    /// has to appear whichever write saves the credentials.
+    /// The runbook tells operators to restart only when the last of these lines
+    /// says that the credentials are saved, so the store has to log both, in order,
+    /// whichever write it is.
     #[tokio::test]
-    async fn any_write_that_makes_up_for_a_failed_one_logs_it() {
-        let lines = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
-        let _logging = tracing::subscriber::set_default(RecoveryLines(lines.clone()));
+    async fn every_failed_write_and_the_one_that_makes_up_for_it_are_logged() {
+        let lines = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+        let _logging = tracing::subscriber::set_default(SaveLines(lines.clone()));
         let dir = tempfile::tempdir().unwrap();
         let store = CredentialStore::load(dir.path().join("credentials.json"))
             .await
             .unwrap();
         store.add("a".into(), test_credential("a")).await.unwrap();
-        assert_eq!(lines.load(Ordering::SeqCst), 0, "nothing had failed");
+        assert!(lines.lock().unwrap().is_empty(), "nothing had failed");
 
         // Without its directory, the file can't be written.
         std::fs::remove_dir_all(dir.path()).unwrap();
@@ -577,14 +590,23 @@ mod tests {
             .update_token("a", "at_new".into(), "rt_new".into(), 1)
             .await
             .unwrap_err();
-        store.save().await.unwrap_err();
-        assert_eq!(lines.load(Ordering::SeqCst), 0, "nothing is saved yet");
+        store.save_if_unsaved().await.unwrap_err();
+        assert_eq!(*lines.lock().unwrap(), ["failed", "failed"]);
 
         std::fs::create_dir(dir.path()).unwrap();
         store.add("b".into(), test_credential("b")).await.unwrap();
-        assert_eq!(lines.load(Ordering::SeqCst), 1);
+        assert_eq!(*lines.lock().unwrap(), ["failed", "failed", "saved"]);
 
         store.save().await.unwrap();
-        assert_eq!(lines.load(Ordering::SeqCst), 1, "it was already saved");
+        assert_eq!(lines.lock().unwrap().len(), 3, "it was already saved");
+    }
+
+    #[tokio::test]
+    async fn a_relative_credential_path_has_a_directory_to_sync() {
+        for path in ["credentials.json", "./credentials.json"] {
+            let dir = parent_directory(Path::new(path)).unwrap();
+            assert_eq!(dir, Path::new("."), "{path}");
+            sync_directory(dir).await.unwrap();
+        }
     }
 }
