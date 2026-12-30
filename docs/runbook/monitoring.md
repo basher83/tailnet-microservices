@@ -106,7 +106,7 @@ Alert when all pool accounts are exhausted (OAuth mode). This fires when no acco
 sum(pool_account_status{status="available"}) == 0
 ```
 
-Alert on any disabled account (OAuth mode). This is the refresh-token-expired case: it does not self-heal. With the current two-account pool a single `disabled` is the expected canary event, not an outage — but it still warrants a same-day look and cleanup. Fire immediately, not after a for-duration:
+Alert on any disabled account (OAuth mode). It does not self-heal. The usual cause is an expired refresh token, but a rejected access token also does it, so check [which log line](#token-refresh-troubleshooting) names the account. With the current two-account pool a single `disabled` is the expected canary event, not an outage — but it still warrants a same-day look and cleanup. Fire immediately, not after a for-duration:
 
 ```text
 sum(pool_account_status{status="disabled"}) > 0
@@ -146,7 +146,7 @@ Log lines to grep for:
 | `inline refresh rejected (permanent), disabling account` / `inline refresh failed (transient), skipping account this round` | WARN | Request-path refresh; same permanent/transient split |
 | `account disabled (permanent error)` | WARN | Upstream answered a request with 401/403 on the account's current token. The refresh token was not tried, so it may still be good. A restart sends the same access token again until it is refreshed, about 15 minutes before it expires. If the rejection comes back, [sign the account in again](./accounts.md#adding-an-account-pkce-flow) |
 | `rejected token has since been replaced, account not disabled` | INFO | Upstream answered 401/403 on a token that a refresh had already replaced. No action needed |
-| `rejected during a token refresh, account not disabled` | INFO | Upstream answered 401/403 while the account was being refreshed. Requests use the new token once the refresh is done |
+| `rejected during a token refresh, account not disabled` | INFO | Upstream answered 401/403 while the account was being refreshed. If the refresh succeeds, requests use the new token. If not, one of the refresh WARN lines follows |
 | `token refresh succeeded after its caller stopped waiting` | INFO | The client disconnected or waited 30 seconds; the refresh finished anyway. The new token is in use, and on disk unless `failed to save credentials` is logged just before. `pool_token_refreshes_total` does not count this success, and for a background refresh it has already counted a failure |
 | `token refresh failed after its caller stopped waiting` | WARN | Same, but the refresh failed. A rejected token disables the account on the next attempt |
 | `failed to save credentials; a restart before they are saved can lose the account` | ERROR | The credential file could not be written. Do not restart the pod until `saved credentials that an earlier write could not` is logged after it |
