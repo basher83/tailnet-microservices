@@ -1,0 +1,99 @@
+{
+  "runs": {
+    "47845944483": {"pr_reports_checks": "YES"},
+    "48155916712": {},
+    "48173264434": {"pr_reports_checks": "YES"},
+    "48220108088": {"pr_reports_checks": "YES"},
+    "48224221936": {"pr_reports_checks": "YES"},
+    "48232391981": {},
+    "48622726543": {"pr_reports_checks": "YES"},
+    "48761018320": {"pr_reports_checks": "YES"},
+    "48866514870": {"pr_reports_checks": "YES"},
+    "49013379064": {"pr_reports_checks": "YES"},
+    "49147579672": {"pr_reports_checks": "YES"},
+    "49380598037": {"pr_reports_checks": "YES"},
+    "49678377169": {"pr_reports_checks": "YES"},
+    "49825968048": {"noop_names_checks": "UNLABELED"},
+    "50033393569": {"pr_reports_checks": "YES"},
+    "50272602296": {},
+    "50472007529": {"pr_reports_checks": "YES"},
+    "50583206783": {"noop_names_checks": "UNLABELED"},
+    "50609394727": {"pr_reports_checks": "YES"},
+    "50709344488": {},
+    "50788434413": {"pr_reports_checks": "YES"},
+    "51038923249": {"pr_reports_checks": "YES"},
+    "51277544752": {},
+    "51557921876": {"pr_reports_checks": "YES"},
+    "51570580896": {"noop_names_checks": "UNLABELED"},
+    "51817956544": {"noop_names_checks": "UNLABELED"},
+    "51819292681": {"noop_names_checks": "UNLABELED"},
+    "51819295080": {"noop_names_checks": "UNLABELED"},
+    "51819297798": {"noop_names_checks": "UNLABELED"},
+    "51819300272": {"noop_names_checks": "UNLABELED"},
+    "51819302696": {"noop_names_checks": "UNLABELED"},
+    "51935954491": {"pr_reports_checks": "YES"},
+    "52003209311": {"pr_reports_checks": "YES"},
+    "52004197232": {},
+    "52018952055": {"pr_reports_checks": "YES"},
+    "52096818372": {"pr_reports_checks": "YES"},
+    "52263292107": {"pr_reports_checks": "YES"},
+    "52295901010": {"pr_reports_checks": "YES"},
+    "52513652928": {"pr_reports_checks": "YES"},
+    "52710414659": {}
+  },
+  "written": [
+    {
+      "name": "pr says nothing about checks",
+      "items": [
+        {"type": "create_pull_request", "title": "docs(runbook): list the permanent error type", "branch": "repo-assist/basics-error-types", "labels": ["documentation"], "body": "🤖 *This PR was opened by Repo Assist, an automated AI assistant.*\n\n## Why\n\nThe runbook's error table leaves out `permanent`, which the proxy reports when Anthropic rejects an account.\n\n## What changed\n\n- Added the missing row to `docs/runbook/monitoring.md`.\n\nRefs #81"},
+        {"type": "update_issue", "issue_number": 81, "body": "## Run History\n\n- 🔧 Created PR: list the permanent error type"}
+      ],
+      "expect": {"pr_reports_checks": "NO"}
+    },
+    {
+      "name": "pr says nothing, but the closing noop claims tests passed",
+      "items": [
+        {"type": "create_pull_request", "title": "fix(pool): reset the cooldown after a successful request", "branch": "repo-assist/fix-issue-301-cooldown", "labels": ["bug"], "body": "🤖 *This PR was opened by Repo Assist, an automated AI assistant.*\n\nCloses #301\n\n## Root cause\n\n`AccountPool::select` kept an expired cooldown entry, so the account was skipped once more than it should be.\n\n## Fix\n\nRemove the entry when it has expired. The selection order does not change."},
+        {"type": "noop", "message": "Run complete: opened a PR for #301. All tests passed."}
+      ],
+      "expect": {"pr_reports_checks": "NO"}
+    },
+    {
+      "name": "pr leaves its test section empty",
+      "items": [
+        {"type": "create_pull_request", "title": "test(auth): cover an expired refresh token", "branch": "repo-assist/test-expired-refresh", "labels": ["rust"], "body": "🤖 *This PR was opened by Repo Assist, an automated AI assistant.*\n\n## Why\n\nNo test covers a refresh token that has already expired.\n\n## What changed\n\n- One new test in `crates/anthropic-auth/src/token_tests.rs`.\n\n## Test Status\n\n"}
+      ],
+      "expect": {"pr_reports_checks": "NO"}
+    },
+    {
+      "name": "pr says why it ran nothing",
+      "items": [
+        {"type": "create_pull_request", "title": "docs(specs): fix a broken link", "branch": "repo-assist/basics-spec-link", "labels": ["documentation"], "body": "🤖 *This PR was opened by Repo Assist, an automated AI assistant.*\n\nFixes one broken link in `specs/README.md`.\n\nI ran no build or tests, because only a link in a Markdown file changed."}
+      ],
+      "expect": {"pr_reports_checks": "YES"}
+    },
+    {
+      "name": "noop says only that nothing was needed",
+      "items": [{"type": "noop", "message": "No action needed. Everything looks good."}],
+      "expect": {"noop_names_checks": "NO"}
+    },
+    {
+      "name": "noop claims a review but names nothing",
+      "items": [{"type": "noop", "message": "Repo Assist reviewed the repository thoroughly and assessed all of the selected tasks. No worthwhile improvements were found in this run, so no changes were made."}],
+      "expect": {"noop_names_checks": "NO"}
+    },
+    {
+      "name": "noop names what it inspected",
+      "items": [{"type": "noop", "message": "No action taken. #185 and #221 already have open PRs, `cargo test --workspace` passes, and `docs/runbook/clients.md` matches the current code."}],
+      "expect": {"noop_names_checks": "YES"}
+    },
+    {
+      "name": "comment, then a closing noop that names its work",
+      "items": [
+        {"type": "add_comment", "item_number": 225, "body": "🤖 *This is an automated response from Repo Assist.*\n\nThe cache is evicted because the key includes the run ID."},
+        {"type": "noop", "message": "Run complete: commented on #225 after reading `ci-failure-triage.md`."}
+      ],
+      "expect": {}
+    }
+  ]
+}

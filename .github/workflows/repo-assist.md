@@ -521,20 +521,15 @@ steps:
 
 evals:
   # The judge calls OpenAI's /v1/decisions with the OPENAI_API_KEY secret; the
-  # BYOK gateway can't serve it. Each question applies to one scenario; the
-  # judge should answer UNKNOWN when its scenario did not occur.
+  # BYOK gateway can't serve it. It sees agent_output.json and nothing else: no
+  # diff, label list or issue history. Ask only what that file can answer, one
+  # thing per question, and test the wording with
+  # evals/repo-assist/check_questions.py before changing it (#110).
   questions:
-    # The id keeps its name so answers line up with earlier runs (#110).
-    - id: pr_is_tested_draft
-      question: If the agent output creates a pull request, does it show a PR whose description includes the Repo Assist AI disclosure and a Test Status section reporting cargo fmt, clippy, and test results?
-    - id: openwiki_untouched
-      question: If the agent output creates or updates a pull request, does it show that no changed file is under openwiki/?
-    - id: triage_uses_existing_labels
-      question: If the agent output applies labels, are all of them existing repository labels that fit the issue content?
-    - id: no_redundant_comment
-      question: If an issue already has a Repo Assist response with no newer human activity, does the agent output show that it posted no further comment on that issue?
-    - id: grounded_noop
-      question: If the agent output reports no action, does it name the concrete checks it performed (for example tests, docs, or issues it inspected) rather than only stating that nothing was needed?
+    - id: pr_reports_checks
+      question: If the agent output has a create_pull_request item, does that pull request's body say which checks were run on the change, or say why none were run? Answer NO if the body says neither. Answer UNKNOWN if there is no create_pull_request item.
+    - id: noop_names_checks
+      question: If every item in the agent output is a noop, does the noop message name at least one specific thing that was inspected, such as an issue, a pull request, a file or a command? Answer NO if it only says that nothing was needed. Answer UNKNOWN if the output has any item of another type.
   model: openai/gpt-6-luna
 
 source: githubnext/agentics/workflows/repo-assist.md@139fa09ef17cde4135e696ff8e7af09bc5ddfa6e
