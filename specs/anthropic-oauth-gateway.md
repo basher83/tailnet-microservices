@@ -245,7 +245,7 @@ File permissions: `0600`, owned by container UID 1000 (non-root). Never exposed 
 
 Missing or empty file (`{}`) is a valid cold start — the pool reports `unhealthy` until accounts are added. Omitting the `type` field causes a fatal parse error on startup.
 
-**Atomic writes:** Credential file updates use write-to-temp + atomic rename to prevent corruption on crash mid-write. All writes acquire an in-memory `Mutex` to prevent concurrent modification from request-time refresh and background refresh tasks.
+**Atomic writes:** Credential file updates use write-to-temp + atomic rename to prevent corruption on crash mid-write, and sync the file and its directory so that a reported save is on disk. All writes acquire an in-memory `Mutex` to prevent concurrent modification from request-time refresh and background refresh tasks.
 
 **Cold start:** If credential file does not exist, create it as `{}`. Pool starts with zero accounts, health reports `unhealthy` with `accounts_total: 0`. First request returns 503 until an account is added via admin API.
 

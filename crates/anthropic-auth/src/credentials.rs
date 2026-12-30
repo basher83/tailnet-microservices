@@ -205,13 +205,32 @@ async fn write_atomic(path: &Path, data: &HashMap<String, Credential>) -> Result
     file.flush()
         .await
         .map_err(|e| Error::Io(format!("writing temp credential file: {e}")))?;
+    // A failing volume can accept a write and lose it afterwards. Report that here,
+    // while the tokens are still in memory.
+    file.sync_all()
+        .await
+        .map_err(|e| Error::Io(format!("syncing temp credential file: {e}")))?;
     drop(file);
 
     tokio::fs::rename(&tmp_path, path)
         .await
         .map_err(|e| Error::Io(format!("renaming temp credential file: {e}")))?;
+    sync_directory(dir).await?;
 
     debug!(path = %path.display(), "persisted credentials");
+    Ok(())
+}
+
+/// Make a rename in `dir` durable (unix only).
+#[cfg(unix)]
+async fn sync_directory(dir: &Path) -> Result<()> {
+    let sync = async { tokio::fs::File::open(dir).await?.sync_all().await };
+    sync.await
+        .map_err(|e| Error::Io(format!("syncing credential directory: {e}")))
+}
+
+#[cfg(not(unix))]
+async fn sync_directory(_dir: &Path) -> Result<()> {
     Ok(())
 }
 
@@ -558,6 +577,7 @@ mod tests {
             .update_token("a", "at_new".into(), "rt_new".into(), 1)
             .await
             .unwrap_err();
+        store.save().await.unwrap_err();
         assert_eq!(lines.load(Ordering::SeqCst), 0, "nothing is saved yet");
 
         std::fs::create_dir(dir.path()).unwrap();
