@@ -211,7 +211,7 @@ Practical guidance:
 
 ## Credential Persistence
 
-OAuth credentials are stored in `/data/credentials.json` on a PersistentVolumeClaim. Pod restarts preserve tokens — no need to re-authenticate accounts after restart.
+OAuth credentials are stored in `/data/credentials.json` on a PersistentVolumeClaim. Pod restarts preserve tokens, so accounts need no new login afterwards, unless [the last save failed](./monitoring.md#credential-save-failures).
 
 The single-replica constraint exists because PKCE state is held in-memory. Running multiple pods would split the init/complete flow across pods. This does not affect credential persistence (PVC survives pod restarts).
 

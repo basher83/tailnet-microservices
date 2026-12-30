@@ -124,7 +124,7 @@ Common failures at this stage:
 
 The ConfigMap is generated from `k8s/config.toml` by kustomize. To change configuration, edit the file, commit, and push to `main`. ArgoCD detects the ConfigMap hash change and triggers a rollout.
 
-To force a restart without a config change (e.g., to pick up refreshed credentials from the PVC):
+To force a restart without a config change (e.g., to pick up refreshed credentials from the PVC), first check the log for [credentials that are not saved yet](./monitoring.md#credential-save-failures):
 
 ```bash
 kubectl -n anthropic-oauth-proxy rollout restart deployment/anthropic-oauth-proxy

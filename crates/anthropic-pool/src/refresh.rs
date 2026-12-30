@@ -481,7 +481,10 @@ mod tests {
         refresh_cycle(&pool, Duration::from_secs(900)).await;
         refresh_cycle(&pool, Duration::from_secs(900)).await;
         let failures_reported = failures.0.load(Ordering::SeqCst);
-        assert!(failures_reported >= 2, "each cycle reports the failed save");
+        assert_eq!(
+            failures_reported, 3,
+            "the refresh and the retry in each of two cycles"
+        );
         assert_eq!(pool.select().await.unwrap().access_token, "at_new");
 
         std::fs::create_dir(dir.path()).unwrap();

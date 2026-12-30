@@ -110,16 +110,18 @@ Alert on any disabled account (OAuth mode). This is the refresh-token-expired ca
 sum(pool_account_status{status="disabled"}) > 0
 ```
 
-Alert when refreshed tokens could not be saved. The proxy keeps working from memory, but a restart before a save succeeds loads the old refresh token and can lose the account. Fix the volume, and don't restart the pod until the log says `saved credentials that an earlier write could not`, after the last `failed to save credentials` line. A counter that stops increasing, or an alert that clears, doesn't prove that the tokens are saved. If the volume can't be fixed without a restart, expect that the account may be rejected afterwards and need a [new login](./accounts.md#refresh-token-lifetime-and-re-auth). The alert clears up to 15 minutes after the last failure:
-
-```text
-increase(pool_credential_save_failures_total[15m]) > 0
-```
-
 Alert on high failover rate indicating quota pressure across accounts:
 
 ```text
 rate(pool_failovers_total[5m]) > 0.05
+```
+
+### Credential Save Failures
+
+Alert when refreshed tokens could not be saved. The proxy keeps working from memory when a write returns an error ([a volume that hangs blocks requests instead](https://github.com/basher83/tailnet-microservices/issues/236)), but a restart before a save succeeds loads the old refresh token and can lose the account. Fix the volume, and don't restart the pod until the log says `saved credentials that an earlier write could not`, after the last `failed to save credentials` line. A counter that stops increasing, or an alert that clears, doesn't prove that the tokens are saved. If the volume can't be fixed without a restart, expect that the account may be rejected afterwards and need a [new login](./accounts.md#refresh-token-lifetime-and-re-auth). The alert clears up to 15 minutes after the last failure:
+
+```text
+increase(pool_credential_save_failures_total[15m]) > 0
 ```
 
 ### Token Refresh Troubleshooting
@@ -143,7 +145,7 @@ Log lines to grep for:
 | `token refresh succeeded after its caller stopped waiting` | INFO | The client disconnected or waited 30 seconds; the refresh finished anyway. The new token is in use, and on disk unless `failed to save credentials` is logged just before. `pool_token_refreshes_total` does not count this success, and for a background refresh it has already counted a failure |
 | `token refresh failed after its caller stopped waiting` | WARN | Same, but the refresh failed. A rejected token disables the account on the next attempt |
 | `failed to save credentials; a restart before they are saved can lose the account` | ERROR | The credential file could not be written. Do not restart the pod until `saved credentials that an earlier write could not` is logged after it |
-| `failed to store credential` / `credential removal failed (account already removed from pool)` | WARN | The admin API could not add or remove an account on disk; `failed to save credentials` is logged with it, and the same wait applies before a restart. Not counted in `pool_credential_save_failures_total` until the 5-minute retry also fails |
+| `failed to store credential` / `credential removal failed (account already removed from pool)` | WARN | The admin API could not add or remove an account on disk; `failed to save credentials` is logged with it, and the same wait applies before a restart. After a failed add, the account is not in the pool until a restart loads it. Not counted in `pool_credential_save_failures_total` until the 5-minute retry also fails |
 | `saved credentials that an earlier write could not` | INFO | The credential file is up to date again, whether the 5-minute retry or another write saved it. A restart is safe if no failure line follows it |
 | `provider prepare_request failed` … `pool_exhausted` | ERROR | A client got a 503; one line per request (includes `status` and `latency_ms`) |
 | `request rejected` | WARN | Proxy rejected a client request with HTTP 400 before reaching upstream (`reason="invalid_json"` for malformed/empty non-`GET`/`HEAD` JSON, or `reason="body_read_error"` for unreadable/>10 MiB bodies); includes `status`, `latency_ms`, `reason`, and `error` |

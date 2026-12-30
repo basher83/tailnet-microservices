@@ -102,7 +102,7 @@ impl CredentialStore {
     ///
     /// Operators compare the two log lines to know whether a restart is safe, see
     /// docs/runbook/monitoring.md. Both are logged while `state` is locked, so the
-    /// last one is always about the last write.
+    /// last one is about the last write that finished.
     async fn persist(&self, state: &HashMap<String, Credential>) -> Result<()> {
         let earlier_write_failed = self.unsaved.swap(true, Ordering::Relaxed);
         write_atomic(&self.path, state).await.inspect_err(|e| {
@@ -533,7 +533,7 @@ mod tests {
         assert_eq!(parsed.len(), 10);
     }
 
-    /// Counts the log lines that say a failed save has been made up for.
+    /// Records, in order, the log lines about failed and made-up saves.
     struct SaveLines(std::sync::Arc<std::sync::Mutex<Vec<&'static str>>>);
 
     impl tracing::Subscriber for SaveLines {
