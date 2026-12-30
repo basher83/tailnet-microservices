@@ -33,6 +33,8 @@ curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/health
 
 If DNS or TLS fails inside the pod, check that the runtime image has `ca-certificates` installed (it does in the default Dockerfile) and that the pod has outbound internet access.
 
+If the message starts with `failed to read upstream <status> error body`, Anthropic did answer, with that status, but the connection broke before the whole error arrived. The log line `failed to read upstream error body` carries the same status as `upstream_status`.
+
 ### Proxy Returning 504 Gateway Timeout
 
 Upstream did not respond within the configured `timeout_secs`. The code default is 180 seconds, and the production K8s config currently sets `timeout_secs = 180`. The proxy automatically retries initial-response timeouts up to 2 times (3 total attempts) with 100ms backoff between attempts. If all attempts time out, it returns 504.

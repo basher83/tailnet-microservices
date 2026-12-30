@@ -26,7 +26,27 @@ pub struct TokenResponse {
     pub expires_in: u64,
 }
 
+/// The response's OAuth error code if RFC 6749 §5.2 defines it, otherwise
+/// `unrecognized`. Returning only fixed strings keeps response text out of errors.
+fn known_error_code(body: &str) -> &'static str {
+    const CODES: [&str; 6] = [
+        "invalid_request",
+        "invalid_client",
+        "invalid_grant",
+        "unauthorized_client",
+        "unsupported_grant_type",
+        "invalid_scope",
+    ];
+    let body: serde_json::Value = serde_json::from_str(body).unwrap_or_default();
+    CODES
+        .into_iter()
+        .find(|code| body["error"] == *code)
+        .unwrap_or("unrecognized")
+}
+
 /// Exchange an authorization code for tokens (initial OAuth flow).
+///
+/// Errors never quote the response, because the admin API logs and returns them.
 ///
 /// This is the second step of the PKCE flow: the user has authorized
 /// in their browser, and we received the authorization code. We send
@@ -63,7 +83,12 @@ async fn exchange_code_at(
         ])
         .send()
         .await
-        .map_err(|e| Error::Http(format!("token exchange request failed: {e}")))?;
+        .map_err(|e| {
+            Error::Http(format!(
+                "token exchange request failed: {}",
+                e.without_url()
+            ))
+        })?;
 
     let status = response.status();
     if !status.is_success() {
@@ -72,14 +97,15 @@ async fn exchange_code_at(
             .await
             .unwrap_or_else(|_| String::from("<no body>"));
         return Err(Error::TokenExchange(format!(
-            "token endpoint returned {status}: {body}"
+            "token endpoint returned {status}, error code {}",
+            known_error_code(&body)
         )));
     }
 
     response
         .json::<TokenResponse>()
         .await
-        .map_err(|e| Error::TokenExchange(format!("invalid token response: {e}")))
+        .map_err(|e| Error::TokenExchange(format!("invalid token response: {}", e.without_url())))
 }
 
 /// How long to wait for the token endpoint to answer a refresh. The endpoint may
@@ -477,6 +503,44 @@ mod tests {
             matches!(result, Err(Error::TokenExchange(ref msg)) if msg.contains("400")),
             "rejected code must surface as TokenExchange, got {result:?}"
         );
+    }
+
+    /// The admin API logs this error and returns it, so it must not quote the
+    /// response, which could hold anything, even the code we sent.
+    #[tokio::test]
+    async fn exchange_error_names_the_failure_without_quoting_the_response() {
+        for (status, body, expected) in [
+            (
+                400,
+                r#"{"error":"invalid_grant","error_description":"Invalid code the-code"}"#,
+                "token endpoint returned 400 Bad Request, error code invalid_grant",
+            ),
+            (
+                400,
+                r#"{"error":"the-code"}"#,
+                "token endpoint returned 400 Bad Request, error code unrecognized",
+            ),
+            (
+                502,
+                "could not handle the-code",
+                "token endpoint returned 502 Bad Gateway, error code unrecognized",
+            ),
+            (
+                200,
+                r#"{"access_token":"at_secret","refresh_token":"rt_secret","expires_in":"at_secret"}"#,
+                "invalid token response: error decoding response body",
+            ),
+        ] {
+            let (url, _request) = mock_token_endpoint(status, body).await;
+
+            let result =
+                exchange_code_at(&mock_client(), &url, "the-code", "state", "verifier").await;
+
+            match result {
+                Err(Error::TokenExchange(msg)) => assert_eq!(msg, expected),
+                other => panic!("failed exchange must be a TokenExchange, got {other:?}"),
+            }
+        }
     }
 
     #[tokio::test]
