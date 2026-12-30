@@ -1,0 +1,41 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "e6100ad1fb4f",
+  "strategy": "manual-commit",
+  "branch": "fix/repo-assist-evals",
+  "checkpoints_count": 1,
+  "files_touched": [
+    ".github/workflows/repo-assist.lock.yml",
+    ".github/workflows/repo-assist.md"
+  ],
+  "sessions": [
+    {
+      "metadata": "/e6/100ad1fb4f/0/metadata.json",
+      "transcript": "/e6/100ad1fb4f/0/full.jsonl",
+      "compact_transcript": "/e6/100ad1fb4f/0/transcript.jsonl",
+      "content_hash": "/e6/100ad1fb4f/0/content_hash.txt",
+      "prompt": "/e6/100ad1fb4f/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 24,
+    "cache_creation_tokens": 184948,
+    "cache_read_tokens": 1641235,
+    "output_tokens": 11093,
+    "api_call_count": 12
+  },
+  "redaction": {
+    "replacements": 6,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 5,
+      "key_context": 1,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
