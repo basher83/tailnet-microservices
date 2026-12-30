@@ -234,11 +234,8 @@ pub async fn proxy_request(
     // Uses append() instead of insert() to preserve multi-value headers
     // (e.g. multiple Cookie or Accept-Encoding values from the client).
     let mut original_headers = reqwest::header::HeaderMap::new();
-    for (name, value) in request.headers() {
-        if !is_hop_by_hop(name.as_str())
-            && name != axum::http::header::HOST
-            && name != axum::http::header::CONTENT_LENGTH
-        {
+    for (name, value) in end_to_end_headers(request.headers()) {
+        if name != axum::http::header::HOST && name != axum::http::header::CONTENT_LENGTH {
             original_headers.append(name.clone(), value.clone());
         }
     }
@@ -653,10 +650,8 @@ fn build_buffered_response(
     body: axum::body::Bytes,
 ) -> Response {
     let mut response = Response::builder().status(status);
-    for (name, value) in resp_headers {
-        if !is_hop_by_hop(name.as_str()) {
-            response = response.header(name, value);
-        }
+    for (name, value) in end_to_end_headers(resp_headers) {
+        response = response.header(name, value);
     }
     response
         .body(axum::body::Body::from(body))
@@ -683,10 +678,8 @@ where
     S: Stream<Item = Result<Bytes, reqwest::Error>> + Send + 'static,
 {
     let mut response = Response::builder().status(status);
-    for (name, value) in resp_headers {
-        if !is_hop_by_hop(name.as_str()) {
-            response = response.header(name, value);
-        }
+    for (name, value) in end_to_end_headers(resp_headers) {
+        response = response.header(name, value);
     }
     let idle_stream = IdleTimeoutStream::new(body, idle_timeout);
     response
@@ -700,7 +693,24 @@ where
         })
 }
 
-/// Check if a header is hop-by-hop (should be stripped before forwarding)
+/// Headers safe to forward: everything except the fixed hop-by-hop list and the
+/// headers the sender named in `Connection` (RFC 9110 section 7.6.1).
+fn end_to_end_headers(
+    headers: &axum::http::HeaderMap,
+) -> impl Iterator<Item = (&axum::http::HeaderName, &axum::http::HeaderValue)> {
+    let connection_named: Vec<axum::http::HeaderName> = headers
+        .get_all(axum::http::header::CONNECTION)
+        .iter()
+        .flat_map(|value| value.as_bytes().split(|b| *b == b','))
+        .filter_map(|token| axum::http::HeaderName::from_bytes(token.trim_ascii()).ok())
+        .collect();
+    headers
+        .iter()
+        .filter(move |(name, _)| !is_hop_by_hop(name.as_str()) && !connection_named.contains(name))
+}
+
+/// Check if a header is on the fixed hop-by-hop list. Forwarding code should use
+/// `end_to_end_headers`, which also honors `Connection`.
 pub fn is_hop_by_hop(name: &str) -> bool {
     HOP_BY_HOP_HEADERS
         .iter()

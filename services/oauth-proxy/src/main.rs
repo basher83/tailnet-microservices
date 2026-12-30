@@ -672,6 +672,51 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn proxy_strips_request_headers_named_in_connection() {
+        let (upstream_url, _server) = start_echo_server().await;
+
+        let state = test_app_state(
+            &upstream_url,
+            vec![config::HeaderInjection {
+                name: "x-injected".into(),
+                value: "from-proxy".into(),
+            }],
+        );
+        let app = build_router(state, 1000);
+
+        let response = app
+            .oneshot(
+                Request::builder()
+                    .uri("/test")
+                    .header("connection", "close, X-Hop-One ,,x-injected")
+                    .header("connection", "x-hop-two")
+                    .header("x-hop-one", "drop-me")
+                    .header("x-hop-two", "drop-me")
+                    .header("x-injected", "from-client")
+                    .header("x-custom", "preserved")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+
+        assert_eq!(response.status(), StatusCode::OK);
+        let body = axum::body::to_bytes(response.into_body(), 1024 * 1024)
+            .await
+            .unwrap();
+        let json: serde_json::Value = serde_json::from_slice(&body).unwrap();
+        let echoed = &json["echoed_headers"];
+
+        assert!(echoed.get("x-hop-one").is_none());
+        assert!(echoed.get("x-hop-two").is_none());
+        assert_eq!(echoed["x-custom"], "preserved");
+        assert_eq!(
+            echoed["x-injected"], "from-proxy",
+            "a client must not be able to remove a header the proxy injects"
+        );
+    }
+
+    #[tokio::test]
     async fn proxy_returns_502_for_dead_upstream() {
         // Point at an unreachable upstream to trigger a connection error
         let state = test_app_state("http://127.0.0.1:1", vec![]);
@@ -1191,6 +1236,69 @@ mod tests {
             response.headers().get("proxy-authenticate").is_none(),
             "hop-by-hop 'proxy-authenticate' header must be stripped from response"
         );
+    }
+
+    #[tokio::test]
+    async fn proxy_strips_response_headers_named_in_connection() {
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let upstream_url = format!("http://{}", listener.local_addr().unwrap());
+        let _server = tokio::spawn(async move {
+            let app = axum::Router::new().fallback(|request: Request<Body>| async move {
+                let status = if request.uri().path() == "/v1/messages" {
+                    StatusCode::from_u16(529).unwrap()
+                } else {
+                    StatusCode::OK
+                };
+                (
+                    status,
+                    [
+                        ("connection", "X-Hop"),
+                        ("x-hop", "drop-me"),
+                        ("x-legit-header", "keep-me"),
+                    ],
+                    "body",
+                )
+            });
+            axum::serve(listener, app).await.unwrap();
+        });
+
+        let dir = tempfile::tempdir().unwrap();
+        let store = test_oauth_credential_store(&dir, &["acct-1"]).await;
+        let pool = Arc::new(anthropic_pool::Pool::new(
+            vec!["acct-1".into()],
+            Duration::from_secs(7200),
+            store,
+            reqwest::Client::new(),
+        ));
+
+        // The passthrough 200 is streamed; the OAuth 529 is buffered for classification.
+        let cases = [
+            (test_app_state(&upstream_url, vec![]), "/test", 200),
+            (
+                test_oauth_app_state(&upstream_url, pool, 1),
+                "/v1/messages",
+                529,
+            ),
+        ];
+        for (state, path, expected_status) in cases {
+            let response = build_router(state, 1000)
+                .oneshot(
+                    Request::builder()
+                        .method("POST")
+                        .uri(path)
+                        .body(Body::from(
+                            r#"{"model":"claude-sonnet-4-20250514","messages":[]}"#,
+                        ))
+                        .unwrap(),
+                )
+                .await
+                .unwrap();
+
+            assert_eq!(response.status().as_u16(), expected_status);
+            assert_eq!(response.headers()["x-legit-header"], "keep-me", "{path}");
+            assert!(response.headers().get("connection").is_none(), "{path}");
+            assert!(response.headers().get("x-hop").is_none(), "{path}");
+        }
     }
 
     #[tokio::test]
