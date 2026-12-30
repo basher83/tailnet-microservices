@@ -183,7 +183,7 @@ Before finalizing, verify:
 - Tests are deterministic, local, and cover the owning layer.
 - Current documentation was updated without treating historical material as authoritative.
 - The narrowest sufficient validation was run, and any unverified live behavior is reported explicitly.
-- The PR body names where each check ran under `## Environment`, above `## Verification`: cloud session, MacBook Pro, Mac Studio, or GitHub runner. `## Verification` quotes any warning. `## Not proven`, below it, names each claim about the change that no check proves, with what blocked the check, and stops, with no issue link and no case for merging. A gap there blocks the merge until it is proven or the operator clears it. A deploy step that is left goes under `## Scope`.
+- The PR body opens with the proof, above the reasoning. `## Verification` comes first, with the results and any warning quoted. In a Repo Assist PR, that is the Test Status section, right after the disclosure. `## Not proven` comes next and names each claim about the change that no check proves, with what blocked the check, and stops, with no issue link and no case for merging. A gap there blocks the merge until it is proven or the operator clears it. Then `## Environment` names where each check ran: cloud session, MacBook Pro, Mac Studio, or GitHub runner. A deploy step that is left goes under `## Scope`.
 
 <!-- entire-agent:begin -->
 Read .entire/agent-guide.md for this repository's workflow, source inspection, and verification guidance.
