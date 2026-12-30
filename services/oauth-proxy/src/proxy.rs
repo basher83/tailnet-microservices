@@ -379,7 +379,47 @@ pub async fn proxy_request(
                         if let Some(ref acct) = account_id {
                             // Buffer error body for classification
                             let resp_headers = upstream_response.headers().clone();
-                            let error_body = upstream_response.bytes().await.unwrap_or_default();
+                            let error_body = match upstream_response.bytes().await {
+                                Ok(body) => body,
+                                Err(e) => {
+                                    // A 401 or 403 is permanent whatever the body says,
+                                    // so losing the body must not keep the account in use.
+                                    let classification =
+                                        state.provider.classify_error(status.as_u16(), "");
+                                    if classification == provider::ErrorClassification::Permanent {
+                                        let _ =
+                                            state.provider.report_error(acct, classification).await;
+                                    }
+                                    let elapsed = start.elapsed();
+                                    state
+                                        .errors_total
+                                        .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                                    let err_status = StatusCode::BAD_GATEWAY;
+                                    crate::metrics::record_request(
+                                        err_status.as_u16(),
+                                        &method_str,
+                                        elapsed.as_secs_f64(),
+                                    );
+                                    crate::metrics::record_upstream_error("response_read");
+                                    error!(
+                                        account_id = acct,
+                                        status = err_status.as_u16(),
+                                        upstream_status = status.as_u16(),
+                                        latency_ms = elapsed.as_millis() as u64,
+                                        error = %e,
+                                        "failed to read upstream error body"
+                                    );
+                                    span_recorder.status_code = err_status.as_u16();
+                                    return error_response(
+                                        err_status,
+                                        &format!(
+                                            "failed to read upstream {} error body: {e}",
+                                            status.as_u16()
+                                        ),
+                                        &request_id,
+                                    );
+                                }
+                            };
                             let error_body_str = String::from_utf8_lossy(&error_body).to_string();
 
                             let classification = state
@@ -434,6 +474,9 @@ pub async fn proxy_request(
                                     // Return error to client (existing timeout retry
                                     // handles transport-level retries)
                                     let elapsed = start.elapsed();
+                                    state
+                                        .errors_total
+                                        .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
                                     crate::metrics::record_request(
                                         status.as_u16(),
                                         &method_str,
@@ -457,6 +500,9 @@ pub async fn proxy_request(
                             // Passthrough mode: no account, stream error response directly
                             let resp_headers = upstream_response.headers().clone();
                             let elapsed = start.elapsed();
+                            state
+                                .errors_total
+                                .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
                             crate::metrics::record_request(
                                 status.as_u16(),
                                 &method_str,
