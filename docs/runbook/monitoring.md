@@ -110,7 +110,7 @@ Alert on any disabled account (OAuth mode). This is the refresh-token-expired ca
 sum(pool_account_status{status="disabled"}) > 0
 ```
 
-Alert when refreshed tokens could not be saved. The proxy keeps working from memory, but a restart before a save succeeds loads the old refresh token and can lose the account. Fix the volume before you restart the pod. It has recovered when a background cycle passes without another increase:
+Alert when refreshed tokens could not be saved. The proxy keeps working from memory, but a restart before a save succeeds loads the old refresh token and can lose the account. Fix the volume before you restart the pod. The save has recovered when a background cycle (5 minutes) passes without another increase. The alert clears up to 15 minutes after the last failure:
 
 ```text
 increase(pool_credential_save_failures_total[15m]) > 0
