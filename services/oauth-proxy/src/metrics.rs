@@ -90,6 +90,12 @@ fn register_startup_metrics() {
         "pool_token_refreshes_total",
         "OAuth token refresh attempts by result"
     );
+    describe_counter!(
+        "pool_credential_save_failures_total",
+        "Failed writes of the credential file"
+    );
+    // Published from the start, so that the first failure is an increase.
+    metrics::counter!("pool_credential_save_failures_total").increment(0);
 
     metrics::gauge!("proxy_build_info", "version" => env!("CARGO_PKG_VERSION")).set(1.0);
 }

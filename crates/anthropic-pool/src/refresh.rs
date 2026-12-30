@@ -140,7 +140,7 @@ async fn refresh_and_store(
     let requested_at = now_millis();
     let token =
         anthropic_auth::refresh_token_at(client, token_endpoint, &credential.refresh).await?;
-    if let Err(e) = store
+    match store
         .update_token(
             account_id,
             token.access_token.clone(),
@@ -149,9 +149,27 @@ async fn refresh_and_store(
         )
         .await
     {
-        warn!(account_id, error = %e, "failed to persist refreshed token");
+        Ok(()) => {}
+        Err(anthropic_auth::Error::NotFound(_)) => {
+            debug!(
+                account_id,
+                "account removed during its refresh, nothing to save"
+            );
+        }
+        Err(
+            anthropic_auth::Error::Io(_)
+            | anthropic_auth::Error::CredentialParse(_)
+            | anthropic_auth::Error::Http(_)
+            | anthropic_auth::Error::TokenExchange(_)
+            | anthropic_auth::Error::InvalidCredentials(_),
+        ) => count_save_failure(),
     }
     Ok(token.access_token)
+}
+
+/// Count a credential file that could not be written. The store has logged it.
+fn count_save_failure() {
+    metrics::counter!("pool_credential_save_failures_total").increment(1);
 }
 
 fn now_millis() -> u64 {
@@ -198,8 +216,17 @@ pub fn spawn_refresh_task(
     })
 }
 
-/// Run one refresh cycle: check all accounts and refresh expiring tokens.
+/// Run one refresh cycle: check all accounts and refresh expiring tokens, then
+/// save any tokens that an earlier write could not.
 async fn refresh_cycle(pool: &Pool, threshold: Duration) {
+    refresh_expiring_accounts(pool, threshold).await;
+
+    if pool.credential_store().save_if_unsaved().await.is_err() {
+        count_save_failure();
+    }
+}
+
+async fn refresh_expiring_accounts(pool: &Pool, threshold: Duration) {
     for id in &pool.account_ids().await {
         match pool.status(id).await {
             Some(AccountStatus::Available) | Some(AccountStatus::CoolingDown { .. }) => {}
@@ -238,6 +265,8 @@ mod overlap_tests;
 mod tests {
     use super::*;
     use crate::mock_token_endpoint::{self, MockTokenEndpoint};
+    use metrics::{Counter, Gauge, Histogram, Key, KeyName, Metadata, SharedString, Unit};
+    use std::sync::atomic::{AtomicU64, Ordering};
 
     /// Create a test credential store.
     async fn test_store(dir: &tempfile::TempDir, accounts: &[(&str, u64)]) -> Arc<CredentialStore> {
@@ -407,6 +436,70 @@ mod tests {
         assert_eq!(bodies.len(), 1);
         assert!(bodies[0].contains("refresh_token=rt_a"));
         assert_eq!(pool.health().await["accounts_available"], 1);
+    }
+
+    /// Records only `pool_credential_save_failures_total`.
+    #[derive(Default)]
+    struct SaveFailures(Arc<AtomicU64>);
+
+    impl metrics::Recorder for SaveFailures {
+        fn describe_counter(&self, _: KeyName, _: Option<Unit>, _: SharedString) {}
+        fn describe_gauge(&self, _: KeyName, _: Option<Unit>, _: SharedString) {}
+        fn describe_histogram(&self, _: KeyName, _: Option<Unit>, _: SharedString) {}
+        fn register_counter(&self, key: &Key, _: &Metadata<'_>) -> Counter {
+            if key.name() == "pool_credential_save_failures_total" {
+                Counter::from_arc(self.0.clone())
+            } else {
+                Counter::noop()
+            }
+        }
+        fn register_gauge(&self, _: &Key, _: &Metadata<'_>) -> Gauge {
+            Gauge::noop()
+        }
+        fn register_histogram(&self, _: &Key, _: &Metadata<'_>) -> Histogram {
+            Histogram::noop()
+        }
+    }
+
+    /// A restart loads the file, so tokens that could not be saved have to reach
+    /// it as soon as writing works again, not at the next refresh hours later.
+    #[tokio::test]
+    async fn next_cycle_saves_tokens_that_an_earlier_write_could_not() {
+        let endpoint = MockTokenEndpoint::start(
+            200,
+            r#"{"access_token":"at_new","refresh_token":"rt_new","expires_in":28800}"#,
+        )
+        .await;
+        let dir = tempfile::tempdir().unwrap();
+        let store = test_store(&dir, &[("a", now_millis() + 1000)]).await;
+        let pool = test_pool(store, &endpoint);
+        let failures = SaveFailures::default();
+        let _recording = metrics::set_default_local_recorder(&failures);
+        // Without its directory, the file can't be written.
+        std::fs::remove_dir_all(dir.path()).unwrap();
+
+        refresh_cycle(&pool, Duration::from_secs(900)).await;
+        refresh_cycle(&pool, Duration::from_secs(900)).await;
+        let failures_reported = failures.0.load(Ordering::SeqCst);
+        assert_eq!(
+            failures_reported, 3,
+            "the refresh and the retry in each of two cycles"
+        );
+        assert_eq!(pool.select().await.unwrap().access_token, "at_new");
+
+        std::fs::create_dir(dir.path()).unwrap();
+        refresh_cycle(&pool, Duration::from_secs(900)).await;
+
+        let after_restart = CredentialStore::load(dir.path().join("credentials.json"))
+            .await
+            .unwrap();
+        assert_eq!(after_restart.get("a").await.unwrap().refresh, "rt_new");
+
+        // Nothing is left to save, so a write that would fail isn't tried.
+        std::fs::remove_dir_all(dir.path()).unwrap();
+        refresh_cycle(&pool, Duration::from_secs(900)).await;
+        assert_eq!(failures.0.load(Ordering::SeqCst), failures_reported);
+        assert_eq!(endpoint.request_bodies().len(), 1);
     }
 
     #[tokio::test]

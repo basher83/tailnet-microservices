@@ -70,13 +70,15 @@ Scrape `GET /metrics` on port 8080. The endpoint is never empty: at startup the 
 
 `proxy_upstream_errors_total` (counter) with label `error_type` tracks upstream failures. Error types: `timeout` (upstream did not respond within `timeout_secs`), `connection` (TCP connection to upstream failed), `invalid_request` (request body exceeded 10 MiB limit or malformed request). OAuth mode adds `quota_exhausted` (an account returned a quota-exhaustion 429 and the proxy put it in cooldown; this is counted once per failover attempt, including the last one, so a single request can add several) and `permanent` (upstream returned 401 or 403, the proxy disabled the account, and it returned the error to the client without failing over). Other upstream HTTP error statuses, such as a 5xx or a 429 that is not a quota-exhaustion message, are not counted here; they appear only in the `status` label of `proxy_requests_total` and `proxy_request_duration_seconds`. The `stream_*` types count error events that Anthropic sends inside an HTTP 200 SSE response, which `proxy_requests_total` still records as `status="200"`. They are `stream_overloaded_error`, `stream_api_error`, `stream_rate_limit_error`, and `stream_other` (any other error type). The proxy checks only the start of a successful `text/event-stream` body. It stops at the first `message_start`, the first error event, or 8 KiB of decoded data. It decodes identity and gzip bodies. Bodies it cannot decode (another encoding, or corrupt gzip) increment the separate `proxy_sse_uninspected_total` counter instead, so coverage gaps stay visible without triggering the upstream-error alert. The proxy forwards the bytes unchanged and does not retry. Each detection also logs a `warn` line, "upstream stream reported an error event", that contains only `request_id` and `error_type`. The OTel request span closes before the body streams, so its `error.type` does not reflect these events.
 
-OAuth mode adds four additional metrics:
+OAuth mode adds five additional metrics:
 
 `pool_account_status` (gauge) with labels `account_id` and `status`. Tracks the current state of each account in the pool (available, cooling_down, disabled). Re-derived from pool state on every scrape, so it matches `/health` and follows background or inline refresh disables, cooldown expiry, and admin changes. Accounts removed from the pool report 0 for every status. If pool state is not available within 1 second (for example, behind a blocked pool lock), the scrape serves the previous values and the proxy logs a warning.
 
 `pool_failovers_total` (counter) with labels `from_account` and `reason`. Incremented when the proxy fails over from one account to the next due to quota exhaustion.
 
 `pool_token_refreshes_total` (counter) with labels `account_id` and `result`. Tracks token refresh attempts (success or failure).
+
+`pool_credential_save_failures_total` (counter). Incremented when credentials could not be written to `/data/credentials.json`, and again on each background cycle (default: every 5 minutes) that still can't write them.
 
 `pool_quota_exhaustions_total` (counter) with label `account_id`. Incremented when an account hits its usage quota (429 with quota message).
 
@@ -114,6 +116,14 @@ Alert on high failover rate indicating quota pressure across accounts:
 rate(pool_failovers_total[5m]) > 0.05
 ```
 
+### Credential Save Failures
+
+Alert when refreshed tokens could not be saved. The proxy keeps working from memory when a write returns an error ([a volume that hangs blocks requests instead](https://github.com/basher83/tailnet-microservices/issues/236)), but a restart before a save succeeds loads the old refresh token and can lose the account. Fix the volume, and don't restart the pod until the log says `saved credentials that an earlier write could not`, after the last `failed to save credentials` line. A counter that stops increasing, or an alert that clears, doesn't prove that the tokens are saved. If the volume can't be fixed without a restart, expect that the account may be rejected afterwards and need a [new login](./accounts.md#refresh-token-lifetime-and-re-auth). The alert clears up to 15 minutes after the last failure:
+
+```text
+increase(pool_credential_save_failures_total[15m]) > 0
+```
+
 ### Token Refresh Troubleshooting
 
 If `pool_token_refreshes_total{result="failure"}` is incrementing, accounts are failing to refresh their OAuth tokens. Common causes:
@@ -132,8 +142,11 @@ Log lines to grep for:
 | `refresh token rejected, disabling account` | WARN | Permanent failure; the **first** occurrence is the outage start. Not repeated while the account remains disabled, and absent if an inline refresh disabled it first (`inline refresh rejected (permanent), disabling account`); builds predating the [issue #85](https://github.com/basher83/tailnet-microservices/issues/85) fix ([PR #86](https://github.com/basher83/tailnet-microservices/pull/86)) repeat it every 5 min for an already-disabled account, so do not read the latest one as "it just happened" |
 | `background refresh failed (transient), will retry next cycle` | WARN | Transient (network/5xx/429); account stays `available` |
 | `inline refresh rejected (permanent), disabling account` / `inline refresh failed (transient), skipping account this round` | WARN | Request-path refresh; same permanent/transient split |
-| `token refresh succeeded after its caller stopped waiting` | INFO | The client disconnected or waited 30 seconds; the refresh finished anyway. The new token is in use, and on disk unless `failed to persist refreshed token` is logged just before. `pool_token_refreshes_total` does not count this success, and for a background refresh it has already counted a failure |
+| `token refresh succeeded after its caller stopped waiting` | INFO | The client disconnected or waited 30 seconds; the refresh finished anyway. The new token is in use, and on disk unless `failed to save credentials` is logged just before. `pool_token_refreshes_total` does not count this success, and for a background refresh it has already counted a failure |
 | `token refresh failed after its caller stopped waiting` | WARN | Same, but the refresh failed. A rejected token disables the account on the next attempt |
+| `failed to save credentials; a restart before they are saved can lose the account` | ERROR | The credential file could not be written. Do not restart the pod until `saved credentials that an earlier write could not` is logged after it |
+| `failed to store credential` / `credential removal failed (account already removed from pool)` | WARN | The admin API could not add or remove an account on disk; `failed to save credentials` is logged with it, and the same wait applies before a restart. After a failed add, the account is not in the pool until a restart loads it. Not counted in `pool_credential_save_failures_total` until the 5-minute retry also fails |
+| `saved credentials that an earlier write could not` | INFO | The credential file is up to date again, whether the 5-minute retry or another write saved it. A restart is safe if no failure line follows it |
 | `provider prepare_request failed` … `pool_exhausted` | ERROR | A client got a 503; one line per request (includes `status` and `latency_ms`) |
 | `request rejected` | WARN | Proxy rejected a client request with HTTP 400 before reaching upstream (`reason="invalid_json"` for malformed/empty non-`GET`/`HEAD` JSON, or `reason="body_read_error"` for unreadable/>10 MiB bodies); includes `status`, `latency_ms`, `reason`, and `error` |
 | `request failed (all accounts quota exhausted)` | WARN | Exhausted `max_failover_attempts` (sized from startup account count, min 1) on quota 429s and returned the final 429 to the client (`status`, `latency_ms`, `failovers`); accounts hot-added via the admin API after startup may remain untried until restart (loaded automatically when `oauth.providers = []`, as in `k8s/config.toml`; if `oauth.providers` is non-empty, add the new ID there before restarting) |

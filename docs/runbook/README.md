@@ -69,7 +69,7 @@ Admin API (port-forward, [details](./accounts.md#accessing-the-admin-api)):
 kubectl -n anthropic-oauth-proxy port-forward deployment/anthropic-oauth-proxy 9090:9090
 ```
 
-Restart / ArgoCD-safe rollback ([details](./deployment.md#rollback)):
+Restart / ArgoCD-safe rollback ([details](./deployment.md#rollback)). Before a restart, check the log for [credentials that are not saved yet](./monitoring.md#credential-save-failures):
 
 ```bash
 kubectl -n anthropic-oauth-proxy rollout restart deployment/anthropic-oauth-proxy
