@@ -271,3 +271,27 @@ async fn only_a_rejection_of_the_current_token_disables_the_account() {
         .await;
     assert_eq!(pool.health().await["accounts_disabled"], 1);
 }
+
+/// A late rejection of a replaced token must not hide a rejection of the current
+/// one that arrives at the same moment. The overlap needs luck, so try often.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn overlapping_rejections_are_all_judged() {
+    let endpoint = RotatingTokenEndpoint::start().await;
+    let dir = tempfile::tempdir().unwrap();
+    let pool = single_account_pool(&dir, &endpoint.url, mock_token_endpoint::client()).await;
+
+    for round in 0..2000 {
+        pool.add_account("a".into()).await;
+        let reports = ["at_replaced", "at_a"].map(|token| {
+            let pool = pool.clone();
+            tokio::spawn(async move {
+                pool.report_error("a", token, provider::ErrorClassification::Permanent)
+                    .await;
+            })
+        });
+        for report in reports {
+            report.await.unwrap();
+        }
+        assert_eq!(pool.health().await["accounts_disabled"], 1, "round {round}");
+    }
+}

@@ -30,7 +30,8 @@ pub(crate) enum RefreshOutcome {
     /// in time.
     Failed(anthropic_auth::Error),
     /// This call waited for another caller's refresh, and that one failed or
-    /// got no answer in time.
+    /// got no answer in time. Also returned in the rare case that it waited for
+    /// `Pool::disable_if_current` instead, which holds the same lock briefly.
     OtherCallerFailed,
     /// The credential store does not know the account.
     NoCredential,

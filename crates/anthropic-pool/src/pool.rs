@@ -77,6 +77,8 @@ pub struct Pool {
     /// One lock per account, held by whichever refresh is in flight. See
     /// `Pool::refresh_if_expiring`.
     refresh_locks: std::sync::Mutex<HashMap<String, std::sync::Arc<Mutex<()>>>>,
+    /// Lets one rejection be judged at a time. See `Pool::disable_if_current`.
+    rejection_check: Mutex<()>,
 }
 
 /// Whether a token-refresh failure is permanent (the refresh token is revoked or
@@ -115,6 +117,7 @@ impl Pool {
             http_client,
             token_endpoint: anthropic_auth::TOKEN_ENDPOINT.to_string(),
             refresh_locks: std::sync::Mutex::new(HashMap::new()),
+            rejection_check: Mutex::new(()),
         }
     }
 
@@ -223,7 +226,7 @@ impl Pool {
                 RefreshOutcome::OtherCallerFailed => {
                     debug!(
                         account_id = id,
-                        "refresh by another caller failed, skipping account this round"
+                        "account busy or refresh by another caller failed, skipping account this round"
                     );
                 }
             }
@@ -273,14 +276,15 @@ impl Pool {
     /// about to. The rejection then says nothing about the new token, and the
     /// next request finds out whether that one works.
     async fn disable_if_current(&self, account_id: &str, access_token: &str) {
+        // Without this, a rejection could find the refresh lock held by another
+        // rejection and take that for a refresh.
+        let _one_at_a_time = self.rejection_check.lock().await;
         // Held to the end, so no refresh starts between the check and the change.
         let lock = self.refresh_lock(account_id);
         let Ok(_guard) = lock.try_lock() else {
-            // A refresh holds the lock, or another rejection that is being
-            // judged right now.
             info!(
                 account_id,
-                "rejected during a token refresh or another rejection, not disabled by this one"
+                "rejected during a token refresh, account not disabled"
             );
             return;
         };
