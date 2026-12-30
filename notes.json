@@ -1,7 +1,7 @@
 {
   "version": 1,
   "cursors": {
-    "labelling_after": 231,
+    "labelling_after": 239,
     "investigation_after": null
   },
   "issues": [
@@ -12,48 +12,26 @@
       "note": "AGENTS.md:132 item merged in #138 (2026-12-18). Remaining items need live/settings checks."
     },
     {
-      "number": 110,
-      "state": "deferred",
-      "updated_at": "2026-12-23",
-      "note": "Eval question edits pending maintainer go-ahead; #181 allow-workflows now permits workflow edits."
-    },
-    {
       "number": 175,
       "state": "commented",
       "updated_at": "2026-12-22",
       "note": "Cause: network.allowed lacks node; options posted. Needs maintainer decision; workflow edits now possible (#181)."
     },
     {
-      "number": 106,
-      "state": "resolution_recommended",
-      "updated_at": "2026-12-28",
-      "note": "Maintainer confirmed both acceptance checks 2026-12-28; closure listed in #81."
+      "number": 110,
+      "state": "deferred",
+      "updated_at": "2026-12-30",
+      "note": "Eval questions replaced by maintainer PR #239. The remaining model comparison (tasks, quiet cases, runner) is maintainer work."
     }
   ],
   "fixes": [
     {
-      "issue": 219,
-      "pr": 226,
-      "branch": "repo-assist/fix-issue-219-upstream-error-accounting",
-      "status": "open",
-      "updated_at": "2026-12-28",
-      "note": "PR #226, CI passing. Stalled error body is #227."
-    },
-    {
-      "issue": 220,
-      "pr": 229,
-      "branch": "repo-assist/fix-issue-220-connection-named-headers-6b133d162e1ebe41",
-      "status": "open",
-      "updated_at": "2026-12-29",
-      "note": "PR #229, CI passing."
-    },
-    {
-      "issue": 230,
+      "issue": 227,
       "pr": null,
-      "branch": "repo-assist/fix-issue-230-exchange-error-body",
+      "branch": "repo-assist/fix-issue-227-stalled-error-body",
       "status": "open",
-      "updated_at": "2026-12-29",
-      "note": "known_error_code in anthropic-auth token.rs; body removed from log and admin 502. Merges cleanly with #223, #226, #229. Maintainer may want the text kept for the admin client."
+      "updated_at": "2026-12-30",
+      "note": "timeout_secs around the OAuth error body read; timeout uses the response_read 502 path. Trial merge with PR #237 had no conflicts."
     }
   ],
   "checks": [
@@ -77,8 +55,8 @@
     },
     {
       "area": "dependencies",
-      "checked_at": "2026-12-28",
-      "result": "Renovate #2: only lock file maintenance pending. #215 waits on a gh-aw release after v1.5.6.",
+      "checked_at": "2026-12-30",
+      "result": "Renovate #2 has lock file maintenance, a .github digest, a rust image digest and reqwest 0.13.6 queued. No manual bump needed. #215 waits on a gh-aw release after v1.5.6.",
       "follow_up": null
     },
     {
@@ -95,8 +73,8 @@
     },
     {
       "area": "build",
-      "checked_at": "2026-12-29",
-      "result": "fmt, clippy -D warnings, build, all workspace tests pass on c021ddf + #230 fix. mise, entire and gh-aw are not installed on the runner; use cargo directly.",
+      "checked_at": "2026-12-30",
+      "result": "fmt, clippy --all-targets -D warnings, build and workspace tests pass on d9e3777 + #227 fix. mise and entire are not installed on the runner; use cargo directly.",
       "follow_up": null
     },
     {
@@ -107,32 +85,27 @@
     },
     {
       "area": "repo_assist_prs",
-      "checked_at": "2026-12-29",
-      "result": "Open: #226 and #229 (CI passing) and the #230 fix PR. gh pr checks/statusCheckRollup are blocked; read check-runs by gh api.",
+      "checked_at": "2026-12-30",
+      "result": "#226, #229 and #232 merged. Only the #227 fix PR is open. gh pr checks/statusCheckRollup are blocked; read check-runs by gh api.",
       "follow_up": null
     }
   ],
   "completed_actions": [],
   "priorities": [
     {
-      "task": 2,
-      "item": "#164 restrict /repo-assist events",
-      "note": "Maintainer answered 2026-12-28: use [issue_comment, pull_request_comment]. Needs gh aw compile; gh-aw is not on the runner, locks use v1.5.5."
+      "task": 3,
+      "item": "#228 401 on an expired stored token",
+      "note": "Wait for PR #237, which changes the same pool code. Then: do not disable when the stored token has expired; the next request refreshes inline."
     },
     {
       "task": 3,
-      "item": "#227 stalled upstream error body",
-      "note": "Bound the OAuth error body read with a timeout, after PR #226 merges. Repro: mock sends 529 headers + 1 byte, then nothing."
-    },
-    {
-      "task": 3,
-      "item": "#217, #221 and #228 pool fixes",
-      "note": "Wait for #223. #217: own result label plus save retry. #221: pass used access token to report_error (Provider trait change). #228: no disable when the stored token has expired."
+      "item": "#236 hung credential volume blocks reads",
+      "note": "Separate the write-ordering lock from the map lock in anthropic-auth credentials.rs, so get never waits for the disk. Test with a blocked write; log slow writes. Not blocked by #237."
     },
     {
       "task": 2,
-      "item": "#124/#110 workflow edits",
-      "note": "#110 needs maintainer go-ahead; #124 trigger had not happened as of 2026-12-24."
+      "item": "#124 AI credit guardrail",
+      "note": "Trigger had not happened as of 2026-12-24."
     }
   ]
 }
