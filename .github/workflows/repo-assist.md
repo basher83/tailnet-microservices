@@ -26,6 +26,9 @@ on:
         default: ""
   slash_command:
     name: repo-assist
+    # By default, every new or edited issue, PR, review comment and discussion
+    # also starts a run, which ends skipped unless it holds the command (#164).
+    events: [issue_comment, pull_request_comment]
   reaction: "eyes"
 
 concurrency:
