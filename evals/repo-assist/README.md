@@ -40,6 +40,8 @@ evals/repo-assist/check_questions.py               # every answer must be the kn
 evals/repo-assist/check_questions.py --recorded    # does the judge still answer as it did in the workflow?
 ```
 
+`--recorded` exits 1 on any difference. On 2026-12-30, 201 of 204 answers matched, and the other three were to questions that are no longer asked.
+
 ## Limits
 
 - The docs questions were chosen on the same commits `--prove` checks, so `--prove` alone says little about them. On 24 new documents, written and labelled by an agent that had not seen the questions, all 48 answers matched the labels. `explains_header_handling` was added later: it scores 0.88 or more on the 15 complete specs tried and 0.10 or less on 3 with that content removed. One Opus model wrote both the documents and the labels, so read the first docs results from each model before relying on those scores.

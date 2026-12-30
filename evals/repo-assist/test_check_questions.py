@@ -84,6 +84,10 @@ class Main(unittest.TestCase):
         for answer in ("YES", "NO", "UNKNOWN"):
             self.assertIs(self.run_main(self.CASES, lambda questions, _: dict.fromkeys(questions, answer)), True)
 
+    def test_a_question_missing_from_the_lock_file_is_refused(self):
+        with mock.patch.object(check_questions, "lock_questions", lambda _: {"noop_names_checks": "?"}):
+            self.assertIn("pr_reports_checks: the lock file doesn't ask it", self.run_main(self.CASES, self.good_judge))
+
     def test_a_question_that_no_case_expects_no_from_is_refused(self):
         self.assertIn("no case expects NO", self.run_main({**self.CASES, "written": []}, self.good_judge))
 

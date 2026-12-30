@@ -102,9 +102,10 @@ def label_errors(name, agent_output, expect):
 
 
 def untested(questions, cases):
-    """Questions the cases can't tell from one that is always answered the same."""
-    return [f"{question}: no case expects {answer}" for question in questions for answer in ("YES", "NO")
-            if not any(expect.get(question) == answer for _, _, expect in cases)]
+    """Known questions that the lock file dropped, and any that the cases can't tell from one always answered the same."""
+    return [f"{question}: the lock file doesn't ask it" for question in APPLIES if question not in questions] + [
+        f"{question}: no case expects {answer}" for question in questions for answer in ("YES", "NO")
+        if not any(expect.get(question) == answer for _, _, expect in cases)]
 
 
 def labelled_cases(cache):
