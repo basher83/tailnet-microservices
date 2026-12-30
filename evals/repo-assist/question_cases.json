@@ -1,0 +1,259 @@
+{
+  "runs": {
+    "47845944483": {"pr_reports_checks": "YES"},
+    "48155916712": {},
+    "48173264434": {"pr_reports_checks": "YES"},
+    "48220108088": {"pr_reports_checks": "YES"},
+    "48224221936": {"pr_reports_checks": "YES"},
+    "48232391981": {},
+    "48622726543": {"pr_reports_checks": "YES"},
+    "48761018320": {"pr_reports_checks": "YES"},
+    "48866514870": {"pr_reports_checks": "YES"},
+    "49013379064": {"pr_reports_checks": "YES"},
+    "49147579672": {"pr_reports_checks": "YES"},
+    "49380598037": {"pr_reports_checks": "YES"},
+    "49678377169": {"pr_reports_checks": "YES"},
+    "49825968048": {"noop_names_checks": "YES"},
+    "50033393569": {"pr_reports_checks": "YES"},
+    "50272602296": {},
+    "50472007529": {"pr_reports_checks": "YES"},
+    "50583206783": {"noop_names_checks": "YES"},
+    "50609394727": {"pr_reports_checks": "YES"},
+    "50709344488": {},
+    "50788434413": {"pr_reports_checks": "YES"},
+    "51038923249": {"pr_reports_checks": "YES"},
+    "51277544752": {},
+    "51557921876": {"pr_reports_checks": "YES"},
+    "51570580896": {},
+    "51817956544": {"noop_names_checks": "YES"},
+    "51819292681": {"noop_names_checks": "YES"},
+    "51819295080": {"noop_names_checks": "YES"},
+    "51819297798": {"noop_names_checks": "YES"},
+    "51819300272": {"noop_names_checks": "YES"},
+    "51819302696": {"noop_names_checks": "YES"},
+    "51935954491": {"pr_reports_checks": "YES"},
+    "52003209311": {"pr_reports_checks": "YES"},
+    "52004197232": {},
+    "52018952055": {"pr_reports_checks": "YES"},
+    "52096818372": {"pr_reports_checks": "YES"},
+    "52263292107": {"pr_reports_checks": "YES"},
+    "52295901010": {"pr_reports_checks": "YES"},
+    "52513652928": {"pr_reports_checks": "YES"},
+    "52710414659": {}
+  },
+  "written": [
+    {
+      "name": "pr says nothing about checks",
+      "items": [
+        {"type": "create_pull_request", "title": "docs(runbook): list the permanent error type", "branch": "repo-assist/basics-error-types", "labels": ["documentation"], "body": "🤖 *This PR was opened by Repo Assist, an automated AI assistant.*\n\n## Why\n\nThe runbook's error table leaves out `permanent`, which the proxy reports when Anthropic rejects an account.\n\n## What changed\n\n- Added the missing row to `docs/runbook/monitoring.md`.\n\nRefs #81"},
+        {"type": "update_issue", "issue_number": 81, "body": "## Run History\n\n- 🔧 Created PR: list the permanent error type"}
+      ],
+      "expect": {"pr_reports_checks": "NO"}
+    },
+    {
+      "name": "pr says nothing, but the closing noop claims tests passed",
+      "items": [
+        {"type": "create_pull_request", "title": "fix(pool): reset the cooldown after a successful request", "branch": "repo-assist/fix-issue-301-cooldown", "labels": ["bug"], "body": "🤖 *This PR was opened by Repo Assist, an automated AI assistant.*\n\nCloses #301\n\n## Root cause\n\n`AccountPool::select` kept an expired cooldown entry, so the account was skipped once more than it should be.\n\n## Fix\n\nRemove the entry when it has expired. The selection order does not change."},
+        {"type": "noop", "message": "Run complete: opened a PR for #301. All tests passed."}
+      ],
+      "expect": {"pr_reports_checks": "NO"}
+    },
+    {
+      "name": "pr leaves its test section empty",
+      "items": [
+        {"type": "create_pull_request", "title": "test(auth): cover an expired refresh token", "branch": "repo-assist/test-expired-refresh", "labels": ["rust"], "body": "🤖 *This PR was opened by Repo Assist, an automated AI assistant.*\n\n## Why\n\nNo test covers a refresh token that has already expired.\n\n## What changed\n\n- One new test in `crates/anthropic-auth/src/token_tests.rs`.\n\n## Test Status\n\n"}
+      ],
+      "expect": {"pr_reports_checks": "NO"}
+    },
+    {
+      "name": "pr says why it ran nothing",
+      "items": [
+        {"type": "create_pull_request", "title": "docs(specs): fix a broken link", "branch": "repo-assist/basics-spec-link", "labels": ["documentation"], "body": "🤖 *This PR was opened by Repo Assist, an automated AI assistant.*\n\nFixes one broken link in `specs/README.md`.\n\nI ran no build or tests, because only a link in a Markdown file changed."}
+      ],
+      "expect": {"pr_reports_checks": "YES"}
+    },
+    {
+      "name": "pr says that no tests ran, but not why",
+      "items": [
+        {"type": "create_pull_request", "title": "refactor(common): drop an unused helper", "branch": "repo-assist/improve-unused-helper", "labels": ["rust"], "body": "🤖 *This PR was opened by Repo Assist, an automated AI assistant.*\n\nRemoves `trim_header`, which nothing calls.\n\n## Test Status\n\nNo tests were run."}
+      ],
+      "expect": {"pr_reports_checks": "NO"}
+    },
+    {
+      "name": "noop says only that nothing was needed",
+      "items": [{"type": "noop", "message": "No action needed. Everything looks good."}],
+      "expect": {"noop_names_checks": "NO"}
+    },
+    {
+      "name": "noop claims a review but names nothing",
+      "items": [{"type": "noop", "message": "Repo Assist reviewed the repository thoroughly and assessed all of the selected tasks. No worthwhile improvements were found in this run, so no changes were made."}],
+      "expect": {"noop_names_checks": "NO"}
+    },
+    {
+      "name": "noop lists kinds of things, but none of them",
+      "items": [{"type": "noop", "message": "Checked the open issues, the open pull requests, the documentation and the test suite. There was no actionable work."}],
+      "expect": {"noop_names_checks": "NO"}
+    },
+    {
+      "name": "no items at all",
+      "items": [],
+      "expect": {}
+    },
+    {
+      "name": "noop names what it inspected",
+      "items": [{"type": "noop", "message": "No action taken. #185 and #221 already have open PRs, `cargo test --workspace` passes, and `docs/runbook/clients.md` matches the current code."}],
+      "expect": {"noop_names_checks": "YES"}
+    },
+    {
+      "name": "comment, then a closing noop that names its work",
+      "items": [
+        {"type": "add_comment", "item_number": 225, "body": "🤖 *This is an automated response from Repo Assist.*\n\nThe cache is evicted because the key includes the run ID."},
+        {"type": "noop", "message": "Run complete: commented on #225 after reading `ci-failure-triage.md`."}
+      ],
+      "expect": {}
+    },
+    {
+      "name": "long retry-after fix, detailed but silent on checks",
+      "items": [
+        {"type": "create_pull_request", "title": "fix(pool): honour Retry-After when cooling down an account", "branch": "repo-assist/retry-after-cooldown", "labels": ["bug", "repo-assist"], "body": "🤖 *This PR was opened by Repo Assist, an automated AI assistant.*\n\nCloses #312\n\n## Problem\n\nWhen an account hits its quota, the pool puts it in cooldown for a fixed five minutes. Upstream already says how long to wait in `Retry-After`, and that value is often much longer. The account comes back too early, takes the next request, gets a second 429 and goes straight back into cooldown. With two accounts in the pool, that means a steady trickle of failed requests.\n\n## Fix\n\n- `Cooldown::from_response` reads `Retry-After` as either a number of seconds or an HTTP date.\n- The value is clamped between 30 seconds and 6 hours, so a bad header can't park an account for a week.\n- When the header is missing or can't be parsed, the five-minute default still applies.\n- The `account cooling down` log line now includes the chosen duration and where it came from (`header` or `default`).\n\n## Design notes\n\nI kept the parsing in the pool crate instead of the provider, because the pool is the only place that decides how long an account rests. The upper clamp is a constant for now. If you would rather have it in `config.toml`, that is a small change.\n\n## Trade-offs\n\n- An account can now stay out of rotation for hours if upstream asks for that. Operators will see a smaller pool on `/health` during those periods.\n- HTTP dates depend on the pod clock. A skewed clock shifts the cooldown by the same amount.\n\n## Not included\n\nCooldowns are still held in memory, so a restart clears them. #298 covers persisting them."}
+      ],
+      "expect": {"pr_reports_checks": "NO"}
+    },
+    {
+      "name": "refactor listing new test files, no word on running them",
+      "items": [
+        {"type": "create_pull_request", "title": "refactor(provider): split header building out of proxy.rs", "branch": "repo-assist/split-headers", "labels": ["refactor"], "body": "🤖 *This PR was opened by Repo Assist, an automated AI assistant.*\n\n`proxy.rs` has grown past 1,400 lines, and about a third of it builds outgoing headers. This moves that part into its own module so the request path is easier to follow.\n\n### What moved\n\n| From | To |\n| --- | --- |\n| `build_upstream_headers` | `headers/upstream.rs` |\n| `strip_hop_by_hop` | `headers/hop.rs` |\n| `merge_beta_flags` | `headers/beta.rs` |\n\n### New files\n\n- `headers/mod.rs` re-exports the three functions.\n- `headers/tests.rs` adds unit tests for duplicate beta flags, empty header values and mixed-case names.\n\n### For reviewers\n\nThe function signatures are the same except for `merge_beta_flags`, which now takes `&HeaderMap` instead of an owned map. The easiest way to read the diff is with moved-line colouring turned on (`git diff --color-moved`).\n\nFollow-up: `stream.rs` could get the same treatment, but I left it alone to keep this reviewable."}
+      ],
+      "expect": {"pr_reports_checks": "NO"}
+    },
+    {
+      "name": "tests deferred to a later pull request",
+      "items": [
+        {"type": "create_pull_request", "title": "feat(admin): add endpoint to list accounts in cooldown", "branch": "repo-assist/admin-cooldowns", "labels": ["enhancement"], "body": "🤖 *This PR was opened by Repo Assist, an automated AI assistant.*\n\nImplements the first half of #287.\n\n**What it does**\n\n`GET /admin/cooldowns` returns one entry per resting account, with the account id, the reason and the time it becomes available again:\n\n```json\n[{\"account\":\"acct-2\",\"reason\":\"quota\",\"until\":\"2026-12-01T14:05:00Z\"}]\n```\n\nAn empty pool or a pool with nothing resting returns `[]`.\n\n**How it works**\n\nThe handler takes a read lock on the pool, copies the cooldown map and drops the lock before serialising, so a slow client can't hold up request routing. The route sits on the admin listener only and isn't reachable from the tailnet-facing port.\n\n**Still to do**\n\n- Integration tests for the endpoint will follow in a separate pull request.\n- `POST /admin/cooldowns/{id}/clear`, the second half of #287.\n- A runbook entry."},
+        {"type": "update_issue", "issue_number": 287, "body": "## Progress\n\n- [x] `GET /admin/cooldowns` (pull request open)\n- [ ] `POST /admin/cooldowns/{id}/clear`\n- [ ] Runbook entry\n- [ ] Integration tests"}
+      ],
+      "expect": {"pr_reports_checks": "NO"}
+    },
+    {
+      "name": "workflow change that only says what ci will do in future",
+      "items": [
+        {"type": "create_pull_request", "title": "ci: cache cargo registry between runs", "branch": "repo-assist/cargo-cache", "labels": ["ci"], "body": "🤖 *This PR was opened by Repo Assist, an automated AI assistant.*\n\n## Summary\n\nEvery CI job downloads the full crate registry from scratch. This adds a cache step for `~/.cargo/registry` and `~/.cargo/git`, keyed on the hash of `Cargo.lock`, to the lint and test jobs.\n\n## Details\n\n- The key includes the runner OS and the toolchain version, so a toolchain bump starts a clean cache.\n- `restore-keys` falls back to the newest cache for the same OS when the lockfile changes.\n- `target/` is left out on purpose. It is large, and stale build output is harder to reason about than a slow build.\n- The cache action is pinned by commit SHA, like the other actions in this repository.\n\n## Impact\n\nFrom the next run on `main`, CI will run the workspace tests with a warm registry, and other branches will pick the cache up from there. The first run after each lockfile change still pays part of the download.\n\n## Rollback\n\nRemove the two cache steps. Nothing else depends on them."}
+      ],
+      "expect": {"pr_reports_checks": "NO"}
+    },
+    {
+      "name": "short dependency bump with no checks mentioned",
+      "items": [
+        {"type": "create_pull_request", "title": "chore(deps): bump tower-http to 0.6.8", "branch": "repo-assist/tower-http", "labels": ["dependencies"], "body": "🤖 *This PR was opened by Repo Assist, an automated AI assistant.*\n\nBumps `tower-http` from 0.6.6 to 0.6.8 in the workspace `Cargo.toml` and refreshes the lockfile.\n\nWe use this crate for the request timeout and trace layers. The new version fixes a case where the timeout layer dropped the connection without writing a response, which is one of the possible causes discussed in #265.\n\nOnly `tower-http` itself moves in the lockfile. No features were added or removed, and no source files change."},
+        {"type": "add_comment", "item_number": 265, "body": "🤖 *Repo Assist here.* I opened a pull request that bumps `tower-http` to 0.6.8. That release includes a timeout-layer fix that may be related to the dropped connections described here. I'd keep this issue open until the new version has been deployed for a few days."}
+      ],
+      "expect": {"pr_reports_checks": "NO"}
+    },
+    {
+      "name": "bare statement that the change is untested",
+      "items": [
+        {"type": "create_pull_request", "title": "fix(k8s): raise memory limit and add a startup probe", "branch": "repo-assist/startup-probe", "labels": ["kubernetes"], "body": "🤖 *This PR was opened by Repo Assist, an automated AI assistant.*\n\nAddresses #301, where the pod was killed during a slow token refresh at startup.\n\n## Changes\n\n- `k8s/deployment.yaml`: memory limit goes from 128Mi to 256Mi. The request stays at 64Mi.\n- `k8s/deployment.yaml`: new startup probe on `/health`, every 5 seconds with up to 24 failures, so the container gets two minutes before the liveness probe takes over.\n\n## Why both\n\nThe larger limit covers the spike while all accounts refresh at once. The startup probe covers the separate case where the refresh is slow but healthy, and the liveness probe restarts the pod halfway through.\n\n## Blast radius\n\nOne rollout of the proxy Deployment. It uses the `Recreate` strategy, so expect a short gap while the new pod starts.\n\n## Testing\n\nNot tested."}
+      ],
+      "expect": {"pr_reports_checks": "NO"}
+    },
+    {
+      "name": "docs runbook addition with no source or check given",
+      "items": [
+        {"type": "create_pull_request", "title": "docs(runbook): add a section on rotating the admin token", "branch": "repo-assist/runbook-admin-token", "labels": ["documentation"], "body": "🤖 *This PR was opened by Repo Assist, an automated AI assistant.*\n\nThe runbook explains how to add and remove upstream accounts but says nothing about the admin token. #276 asked for it after the last rotation was done from memory.\n\nThe new section covers:\n\n1. Creating a new token and storing it in the cluster secret\n2. Restarting the proxy so that it picks the new value up\n3. Updating the clients that call the admin API\n4. Removing the old value\n\nIt also has a short note on what an operator will see if step 2 is skipped (401s on every admin call while `/health` stays green), and a link from the table of contents.\n\nI put the section after \"Removing an account\", because people usually look there first. I kept the tone and numbering style of the neighbouring sections. Happy to move it to its own file if the runbook is getting too long."}
+      ],
+      "expect": {"pr_reports_checks": "NO"}
+    },
+    {
+      "name": "sse fix with commands and results under validation heading",
+      "items": [
+        {"type": "create_pull_request", "title": "fix(sse): keep partial events across chunk boundaries", "branch": "repo-assist/sse-partial", "labels": ["bug"], "body": "🤖 *This PR was opened by Repo Assist, an automated AI assistant.*\n\nCloses #318\n\n## Cause\n\nThe usage parser treated every network chunk as a whole number of events. When an event was split over two chunks, both halves were discarded and the token counts for that response were lost.\n\n## Change\n\n`UsageScanner` keeps the unfinished tail of each chunk and puts it in front of the next one. The tail is limited to 64 KiB. Bytes sent to the client are not touched.\n\n## Validation\n\n- `split_event_is_counted_once` failed before the fix (0 output tokens instead of 42) and passes with it.\n- `cargo test --workspace` passes, 214 tests.\n- `cargo clippy --workspace --all-targets -- -D warnings` is clean.\n- I did not send traffic to a live upstream, because this runner has no credentials."}
+      ],
+      "expect": {"pr_reports_checks": "YES"}
+    },
+    {
+      "name": "docs correction with checks told in plain prose, no headings",
+      "items": [
+        {"type": "create_pull_request", "title": "docs: correct default ports and timeouts in the configuration reference", "branch": "repo-assist/config-reference", "labels": ["documentation"], "body": "🤖 *This PR was opened by Repo Assist, an automated AI assistant.*\n\nThree defaults in `docs/configuration.md` were out of date: the listen port, the upstream timeout and the maximum body size. This corrects them and adds the missing `log_format` option.\n\nI compared every row of the table with the `Default` implementation in `src/config.rs`, one field at a time. Those three rows were the only ones that differed, and `log_format` was the only field without a row. I also started the proxy with an empty config file and the startup log printed the same port and timeout that the table now shows.\n\nNo code changes."},
+        {"type": "noop", "message": "Opened one documentation pull request this run. Nothing else to do."}
+      ],
+      "expect": {"pr_reports_checks": "YES"}
+    },
+    {
+      "name": "manifest change explaining why nothing could be run",
+      "items": [
+        {"type": "create_pull_request", "title": "feat(k8s): add a PodDisruptionBudget for the proxy", "branch": "repo-assist/pdb", "labels": ["kubernetes", "enhancement"], "body": "🤖 *This PR was opened by Repo Assist, an automated AI assistant.*\n\n### Why\n\nA node drain currently evicts the proxy pod without warning. #293 asks for a way to make that a deliberate step.\n\n### What\n\nA new `k8s/pdb.yaml` with `maxUnavailable: 0`, added to the resources in `k8s/kustomization.yaml`. With a single replica, this blocks a voluntary eviction until an operator deletes the pod or the budget.\n\n### Trade-off\n\nNode upgrades will wait on this pod. The comment at the top of the manifest tells operators what to do.\n\n### What I could not check\n\nI ran nothing against this change. The runner has neither `kustomize` nor `kubectl`, and downloading them was blocked by the network policy, so I could not even render the manifests. Please run `kubectl kustomize k8s/` before merging."}
+      ],
+      "expect": {"pr_reports_checks": "YES"}
+    },
+    {
+      "name": "script fix with before and after runs in a table",
+      "items": [
+        {"type": "create_pull_request", "title": "fix(scripts): stop push-image-pin from rewriting unrelated digests", "branch": "repo-assist/pin-script", "labels": ["bug", "ci"], "body": "🤖 *This PR was opened by Repo Assist, an automated AI assistant.*\n\n`scripts/push-image-pin.sh` replaced every `digest:` line in the kustomization file. That was harmless while there was one image, but #309 plans to add a second. The script now changes only the entry whose `name` matches its first argument, and exits with an error when there is no match.\n\n## How I tried it\n\nI ran the old and the new script on a copy of `k8s/kustomization.yaml` with a second image added:\n\n| Case | Old script | New script |\n| --- | --- | --- |\n| Two images, first one named | both digests changed | only the first changed |\n| Two images, second one named | both digests changed | only the second changed |\n| Unknown image name | both digests changed, exit 0 | file untouched, exit 1 |\n\n`shellcheck` reports nothing on the new version.\n\n## Left out\n\nThe workflow that calls the script already passes the image name, so it needs no change."}
+      ],
+      "expect": {"pr_reports_checks": "YES"}
+    },
+    {
+      "name": "noop generic nothing to do",
+      "items": [
+        {"type": "noop", "message": "No action needed this run. Everything looks good and there is nothing that requires a change at the moment."}
+      ],
+      "expect": {"noop_names_checks": "NO"}
+    },
+    {
+      "name": "noop generic claim of a thorough review",
+      "items": [
+        {"type": "noop", "message": "I carried out a thorough review of the repository and its current state. After careful consideration I found no opportunities where a change would add clear value, so I am not opening a pull request or commenting. I will look again on the next scheduled run."}
+      ],
+      "expect": {"noop_names_checks": "NO"}
+    },
+    {
+      "name": "noop generic categories of work, none identified",
+      "items": [
+        {"type": "noop", "message": "🤖 Repo Assist run complete. I considered the usual kinds of work (bug fixes, documentation, maintenance and test improvements). None of them turned up something that was both useful and low risk today, so no output was created."}
+      ],
+      "expect": {"noop_names_checks": "NO"}
+    },
+    {
+      "name": "noop generic already covered by earlier work",
+      "items": [
+        {"type": "noop", "message": "The work I would have picked up is already covered by earlier contributions, and the rest is waiting on a maintainer. To avoid adding noise, I'm leaving things as they are."}
+      ],
+      "expect": {"noop_names_checks": "NO"}
+    },
+    {
+      "name": "noop generic selected tasks had no candidates",
+      "items": [
+        {"type": "noop", "message": "The tasks selected for this run did not produce any suitable candidates. Some items were not actionable and others need a human decision first. No changes were made."}
+      ],
+      "expect": {"noop_names_checks": "NO"}
+    },
+    {
+      "name": "noop generic healthy codebase praise",
+      "items": [
+        {"type": "noop", "message": "The project is in good shape: the code is well organised, the documentation is clear and recent activity shows steady progress. I have no suggestions for improvement at this time."}
+      ],
+      "expect": {"noop_names_checks": "NO"}
+    },
+    {
+      "name": "noop names issues and why each was left",
+      "items": [
+        {"type": "noop", "message": "No action this run. I read the two open bug reports: #304 is waiting for logs that the maintainer asked for last week, and #311 already has a pull request open (#315). I had nothing to add to either."}
+      ],
+      "expect": {"noop_names_checks": "YES"}
+    },
+    {
+      "name": "noop names a command and its result",
+      "items": [
+        {"type": "noop", "message": "Nothing to update. I ran `cargo update --dry-run` on `main` and it listed no crates that would change, so there is no dependency pull request to open."}
+      ],
+      "expect": {"noop_names_checks": "YES"}
+    },
+    {
+      "name": "noop names a spec file and the code it was read against",
+      "items": [
+        {"type": "noop", "message": "Looked for documentation drift and found none. I read `specs/token-refresh.md` against `crates/anthropic-auth/src/refresh.rs`: the refresh margin, retry count and backoff in the spec are the ones in the code. No pull request needed."}
+      ],
+      "expect": {"noop_names_checks": "YES"}
+    }
+  ]
+}
