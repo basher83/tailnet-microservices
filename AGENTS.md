@@ -183,7 +183,7 @@ Before finalizing, verify:
 - Tests are deterministic, local, and cover the owning layer.
 - Current documentation was updated without treating historical material as authoritative.
 - The narrowest sufficient validation was run, and any unverified live behavior is reported explicitly.
-- The PR body names where each check ran under `## Environment`, above `## Verification`: cloud session, MacBook Pro, Mac Studio, or GitHub runner. `## Verification` quotes any warning. `## Not proven`, below it, names each check that couldn't run, what blocked it and where it would work.
+- The PR body names where each check ran under `## Environment`, above `## Verification`: cloud session, MacBook Pro, Mac Studio, or GitHub runner. `## Verification` quotes any warning. `## Not proven`, below it, names each claim that no check proves, with what blocked the check, and stops. A gap there blocks the merge.
 
 <!-- entire-agent:begin -->
 Read .entire/agent-guide.md for this repository's workflow, source inspection, and verification guidance.
