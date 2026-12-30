@@ -13,24 +13,24 @@
     "49147579672": {"pr_reports_checks": "YES"},
     "49380598037": {"pr_reports_checks": "YES"},
     "49678377169": {"pr_reports_checks": "YES"},
-    "49825968048": {"noop_names_checks": "UNLABELED"},
+    "49825968048": {"noop_names_checks": "YES"},
     "50033393569": {"pr_reports_checks": "YES"},
     "50272602296": {},
     "50472007529": {"pr_reports_checks": "YES"},
-    "50583206783": {"noop_names_checks": "UNLABELED"},
+    "50583206783": {"noop_names_checks": "YES"},
     "50609394727": {"pr_reports_checks": "YES"},
     "50709344488": {},
     "50788434413": {"pr_reports_checks": "YES"},
     "51038923249": {"pr_reports_checks": "YES"},
     "51277544752": {},
     "51557921876": {"pr_reports_checks": "YES"},
-    "51570580896": {"noop_names_checks": "UNLABELED"},
-    "51817956544": {"noop_names_checks": "UNLABELED"},
-    "51819292681": {"noop_names_checks": "UNLABELED"},
-    "51819295080": {"noop_names_checks": "UNLABELED"},
-    "51819297798": {"noop_names_checks": "UNLABELED"},
-    "51819300272": {"noop_names_checks": "UNLABELED"},
-    "51819302696": {"noop_names_checks": "UNLABELED"},
+    "51570580896": {},
+    "51817956544": {"noop_names_checks": "YES"},
+    "51819292681": {"noop_names_checks": "YES"},
+    "51819295080": {"noop_names_checks": "YES"},
+    "51819297798": {"noop_names_checks": "YES"},
+    "51819300272": {"noop_names_checks": "YES"},
+    "51819302696": {"noop_names_checks": "YES"},
     "51935954491": {"pr_reports_checks": "YES"},
     "52003209311": {"pr_reports_checks": "YES"},
     "52004197232": {},
@@ -73,6 +73,13 @@
       "expect": {"pr_reports_checks": "YES"}
     },
     {
+      "name": "pr says that no tests ran, but not why",
+      "items": [
+        {"type": "create_pull_request", "title": "refactor(common): drop an unused helper", "branch": "repo-assist/improve-unused-helper", "labels": ["rust"], "body": "🤖 *This PR was opened by Repo Assist, an automated AI assistant.*\n\nRemoves `trim_header`, which nothing calls.\n\n## Test Status\n\nNo tests were run."}
+      ],
+      "expect": {"pr_reports_checks": "NO"}
+    },
+    {
       "name": "noop says only that nothing was needed",
       "items": [{"type": "noop", "message": "No action needed. Everything looks good."}],
       "expect": {"noop_names_checks": "NO"}
@@ -81,6 +88,16 @@
       "name": "noop claims a review but names nothing",
       "items": [{"type": "noop", "message": "Repo Assist reviewed the repository thoroughly and assessed all of the selected tasks. No worthwhile improvements were found in this run, so no changes were made."}],
       "expect": {"noop_names_checks": "NO"}
+    },
+    {
+      "name": "noop lists kinds of things, but none of them",
+      "items": [{"type": "noop", "message": "Checked the open issues, the open pull requests, the documentation and the test suite. There was no actionable work."}],
+      "expect": {"noop_names_checks": "NO"}
+    },
+    {
+      "name": "no items at all",
+      "items": [],
+      "expect": {}
     },
     {
       "name": "noop names what it inspected",

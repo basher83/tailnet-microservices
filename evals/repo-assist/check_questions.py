@@ -2,9 +2,11 @@
 """Test the wording of Repo Assist's evals on saved agent outputs with known answers.
 
 The questions come from the compiled lock file and are asked the way gh-aw asks
-them (run_evals.cjs, v1.5.5): one gpt-6-luna decision request per output, with
+them (run_evals.cjs in v1.5.5 and v1.5.6): one gpt-6-luna decision request per output, with
 nothing but agent_output.json as evidence. The answers are in question_cases.json.
-A question that is not listed for a case should be answered UNKNOWN.
+A question that is not listed for a case should be answered UNKNOWN. A question
+that is never expected to get YES and NO is refused, because one that can't be
+answered would otherwise look perfect.
 
     check_questions.py               every case must get its known answer
     check_questions.py --recorded    ask what each run was asked, and compare with
@@ -73,10 +75,10 @@ def ask(questions, agent_output):
     request = urllib.request.Request(DECISIONS_URL, json.dumps(request_body(questions, agent_output)).encode(),
                                      {"Content-Type": "application/json"})
     with urllib.request.urlopen(request, timeout=120) as response:
-        answers = {a["name"]: a.get("choice", "UNKNOWN") for a in json.load(response)["answers"]}
-    if set(answers) != set(questions):
-        raise ValueError(f"asked {sorted(questions)}, got {sorted(answers)}")
-    return answers
+        answers = json.load(response)["answers"]
+    if sorted(a["name"] for a in answers) != sorted(questions):
+        raise ValueError(f"asked {sorted(questions)}, got {answers}")
+    return {a["name"]: "UNKNOWN" if a["type"] == "refusal" else a["choice"] for a in answers}
 
 
 def saved_output(run, cache):
@@ -93,8 +95,16 @@ def saved_output(run, cache):
 
 def label_errors(name, agent_output, expect):
     types = [item["type"] for item in json.loads(agent_output)["items"]]
-    return [f"{name}: {question} is labelled {expect.get(question, 'UNKNOWN')}, but the output has {types or 'no items'}"
-            for question, applies in APPLIES.items() if applies(types) != (expect.get(question) in ("YES", "NO"))]
+    errors = [f"{name}: {question!r} can't be labelled {answer!r}" for question, answer in expect.items()
+              if question not in APPLIES or answer not in ("YES", "NO")]
+    return errors + [f"{name}: {question} is {'' if question in expect else 'not '}labelled, but the output has {types or 'no items'}"
+                     for question, applies in APPLIES.items() if applies(types) != (question in expect)]
+
+
+def untested(questions, cases):
+    """Questions the cases can't tell from one that is always answered the same."""
+    return [f"{question}: no case expects {answer}" for question in questions for answer in ("YES", "NO")
+            if not any(expect.get(question) == answer for _, _, expect in cases)]
 
 
 def labelled_cases(cache):
@@ -114,8 +124,17 @@ def recorded_cases(cache):
     for line in log.splitlines():
         record = json.loads(line)
         runs[record["runid"]].append(record)
-    return [(run, saved_output(run, cache), {r["id"]: r["question"] for r in records}, {r["id"]: r["answer"] for r in records})
-            for run, records in runs.items()]
+    cases = []
+    for run, records in runs.items():
+        try:
+            output = saved_output(run, cache)
+        except subprocess.CalledProcessError:
+            print(f"skipped {run}: its output could not be downloaded")
+            continue
+        cases.append((run, output, {r["id"]: r["question"] for r in records}, {r["id"]: r["answer"] for r in records}))
+    if not cases:
+        sys.exit("no saved output is left to compare")
+    return cases
 
 
 def main():
@@ -135,7 +154,7 @@ def main():
         else:
             questions = lock_questions(options.lock)
             cases = labelled_cases(cache)
-            errors = [error for case in cases for error in label_errors(*case)]
+            errors = [error for case in cases for error in label_errors(*case)] + untested(questions, cases)
             if errors:
                 sys.exit("\n".join(errors))
             asked = [(name, output, questions, {q: expect.get(q, "UNKNOWN") for q in questions}) for name, output, expect in cases]

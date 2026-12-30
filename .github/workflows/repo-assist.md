@@ -527,9 +527,9 @@ evals:
   # evals/repo-assist/check_questions.py before changing it (#110).
   questions:
     - id: pr_reports_checks
-      question: If the agent output has a create_pull_request item, does that pull request's body say which checks were run on the change, or say why none were run? Answer NO if the body says neither. Answer UNKNOWN if there is no create_pull_request item.
+      question: If the agent output has a create_pull_request item, does the body of that pull request say which checks were run on the change, or say why none were run? Answer NO if the body says neither. Answer UNKNOWN if there is no create_pull_request item.
     - id: noop_names_checks
-      question: If every item in the agent output is a noop, does the noop message name at least one specific thing that was inspected, such as an issue, a pull request, a file or a command? Answer NO if it only says that nothing was needed. Answer UNKNOWN if the output has any item of another type.
+      question: If noop is the only type of item in the agent output, does the noop message identify at least one thing that was inspected by its number, name, path or command? Answer NO if it identifies none. Answer UNKNOWN if there are no items, or an item of any other type.
   model: openai/gpt-6-luna
 
 source: githubnext/agentics/workflows/repo-assist.md@139fa09ef17cde4135e696ff8e7af09bc5ddfa6e
