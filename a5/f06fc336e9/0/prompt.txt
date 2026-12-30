@@ -1,0 +1,5 @@
+/lab-mode https://github.com/basher83/tailnet-microservices/pull/233#issuecomment-8189040846 prove coderabbit wrong
+
+---
+
+The PR says nothing evaluates this alert yet - is there any open issue for that? push the wording fix to #233 and reply on the thread with the [6m] result
