@@ -99,10 +99,16 @@ impl CredentialStore {
     }
 
     /// Write `state` to disk, and remember it as unsaved until that succeeds.
+    ///
+    /// The log line for a success after a failure tells operators that a restart
+    /// is safe again, see docs/runbook/monitoring.md.
     async fn persist(&self, state: &HashMap<String, Credential>) -> Result<()> {
-        self.unsaved.store(true, Ordering::Relaxed);
+        let earlier_write_failed = self.unsaved.swap(true, Ordering::Relaxed);
         write_atomic(&self.path, state).await?;
         self.unsaved.store(false, Ordering::Relaxed);
+        if earlier_write_failed {
+            info!("saved credentials that an earlier write could not");
+        }
         Ok(())
     }
 
@@ -496,5 +502,69 @@ mod tests {
         let contents = tokio::fs::read_to_string(&path).await.unwrap();
         let parsed: HashMap<String, Credential> = serde_json::from_str(&contents).unwrap();
         assert_eq!(parsed.len(), 10);
+    }
+
+    /// Counts the log lines that say a failed save has been made up for.
+    struct RecoveryLines(std::sync::Arc<std::sync::atomic::AtomicUsize>);
+
+    impl tracing::Subscriber for RecoveryLines {
+        fn enabled(&self, _: &tracing::Metadata<'_>) -> bool {
+            true
+        }
+        fn new_span(&self, _: &tracing::span::Attributes<'_>) -> tracing::span::Id {
+            tracing::span::Id::from_u64(1)
+        }
+        fn record(&self, _: &tracing::span::Id, _: &tracing::span::Record<'_>) {}
+        fn record_follows_from(&self, _: &tracing::span::Id, _: &tracing::span::Id) {}
+        fn event(&self, event: &tracing::Event<'_>) {
+            struct Message(String);
+            impl tracing::field::Visit for Message {
+                fn record_debug(
+                    &mut self,
+                    field: &tracing::field::Field,
+                    value: &dyn std::fmt::Debug,
+                ) {
+                    if field.name() == "message" {
+                        self.0 = format!("{value:?}");
+                    }
+                }
+            }
+            let mut message = Message(String::new());
+            event.record(&mut message);
+            if message.0 == "saved credentials that an earlier write could not" {
+                self.0.fetch_add(1, Ordering::SeqCst);
+            }
+        }
+        fn enter(&self, _: &tracing::span::Id) {}
+        fn exit(&self, _: &tracing::span::Id) {}
+    }
+
+    /// The runbook tells operators to wait for this line before a restart, so it
+    /// has to appear whichever write saves the credentials.
+    #[tokio::test]
+    async fn any_write_that_makes_up_for_a_failed_one_logs_it() {
+        let lines = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let _logging = tracing::subscriber::set_default(RecoveryLines(lines.clone()));
+        let dir = tempfile::tempdir().unwrap();
+        let store = CredentialStore::load(dir.path().join("credentials.json"))
+            .await
+            .unwrap();
+        store.add("a".into(), test_credential("a")).await.unwrap();
+        assert_eq!(lines.load(Ordering::SeqCst), 0, "nothing had failed");
+
+        // Without its directory, the file can't be written.
+        std::fs::remove_dir_all(dir.path()).unwrap();
+        store
+            .update_token("a", "at_new".into(), "rt_new".into(), 1)
+            .await
+            .unwrap_err();
+        assert_eq!(lines.load(Ordering::SeqCst), 0, "nothing is saved yet");
+
+        std::fs::create_dir(dir.path()).unwrap();
+        store.add("b".into(), test_credential("b")).await.unwrap();
+        assert_eq!(lines.load(Ordering::SeqCst), 1);
+
+        store.save().await.unwrap();
+        assert_eq!(lines.load(Ordering::SeqCst), 1, "it was already saved");
     }
 }

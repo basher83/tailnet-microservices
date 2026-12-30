@@ -216,10 +216,8 @@ pub fn spawn_refresh_task(
 async fn refresh_cycle(pool: &Pool, threshold: Duration) {
     refresh_expiring_accounts(pool, threshold).await;
 
-    match pool.credential_store().save_if_unsaved().await {
-        Ok(true) => info!("saved credentials that an earlier write could not"),
-        Ok(false) => {}
-        Err(e) => record_save_failure(&e),
+    if let Err(e) = pool.credential_store().save_if_unsaved().await {
+        record_save_failure(&e);
     }
 }
 
