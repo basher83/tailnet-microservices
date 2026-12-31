@@ -1,7 +1,7 @@
 {
   "version": 1,
   "cursors": {
-    "labelling_after": 239,
+    "labelling_after": 241,
     "investigation_after": null
   },
   "issues": [
@@ -27,11 +27,19 @@
   "fixes": [
     {
       "issue": 227,
-      "pr": null,
-      "branch": "repo-assist/fix-issue-227-stalled-error-body",
+      "pr": 240,
+      "branch": "repo-assist/fix-issue-227-stalled-error-body-59ee1f92044b7890",
       "status": "open",
-      "updated_at": "2026-12-30",
-      "note": "timeout_secs around the OAuth error body read; timeout uses the response_read 502 path. Trial merge with PR #237 had no conflicts."
+      "updated_at": "2026-12-31",
+      "note": "CI green, no review yet. Trial merge with #237 and the #236 fix builds and passes tests."
+    },
+    {
+      "issue": 236,
+      "pr": null,
+      "branch": "repo-assist/fix-issue-236-credential-read-lock",
+      "status": "open",
+      "updated_at": "2026-12-31",
+      "note": "Separate writer lock in credentials.rs; slow writes logged after 10 s. During a hang the background refresh still stalls in save_if_unsaved (documented in the runbook)."
     }
   ],
   "checks": [
@@ -73,8 +81,8 @@
     },
     {
       "area": "build",
-      "checked_at": "2026-12-30",
-      "result": "fmt, clippy --all-targets -D warnings, build and workspace tests pass on d9e3777 + #227 fix. mise and entire are not installed on the runner; use cargo directly.",
+      "checked_at": "2026-12-31",
+      "result": "fmt, clippy --all-targets -D warnings, build and workspace tests pass on 394b7ff + #236 fix. mise and entire are not installed on the runner; use cargo directly.",
       "follow_up": null
     },
     {
@@ -85,8 +93,8 @@
     },
     {
       "area": "repo_assist_prs",
-      "checked_at": "2026-12-30",
-      "result": "#226, #229 and #232 merged. Only the #227 fix PR is open. gh pr checks/statusCheckRollup are blocked; read check-runs by gh api.",
+      "checked_at": "2026-12-31",
+      "result": "Open: #240 (CI green, no review) and the #236 fix PR. gh pr checks/statusCheckRollup are blocked; read check-runs by gh api.",
       "follow_up": null
     }
   ],
@@ -98,14 +106,14 @@
       "note": "Wait for PR #237, which changes the same pool code. Then: do not disable when the stored token has expired; the next request refreshes inline."
     },
     {
-      "task": 3,
-      "item": "#236 hung credential volume blocks reads",
-      "note": "Separate the write-ordering lock from the map lock in anthropic-auth credentials.rs, so get never waits for the disk. Test with a blocked write; log slow writes. Not blocked by #237."
-    },
-    {
       "task": 2,
       "item": "#124 AI credit guardrail",
       "note": "Trigger had not happened as of 2026-12-24."
+    },
+    {
+      "task": 2,
+      "item": "#241 Test Status placement in PR bodies",
+      "note": "Maintainer wants what was tested first, right after the disclosure; do so in every PR body. The prompt edit needs a gh-aw compile and should follow PR #238."
     }
   ]
 }
