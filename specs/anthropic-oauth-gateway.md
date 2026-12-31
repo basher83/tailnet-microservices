@@ -245,7 +245,7 @@ File permissions: `0600`, owned by container UID 1000 (non-root). Never exposed 
 
 Missing or empty file (`{}`) is a valid cold start — the pool reports `unhealthy` until accounts are added. Omitting the `type` field causes a fatal parse error on startup.
 
-**Atomic writes:** Credential file updates use write-to-temp + atomic rename to prevent corruption on crash mid-write, and sync the file and its directory so that a reported save is on disk. All writes acquire an in-memory `Mutex` to prevent concurrent modification from request-time refresh and background refresh tasks.
+**Atomic writes:** Credential file updates use write-to-temp + atomic rename to prevent corruption on crash mid-write, and sync the file and its directory so that a reported save is on disk. All writes acquire an in-memory `Mutex` to prevent concurrent modification from request-time refresh and background refresh tasks. Reads use a separate lock that is never held during a write, so a volume that hangs does not block them. A change is visible to reads before it is on disk. A write that takes longer than 10 seconds is logged.
 
 **Cold start:** If credential file does not exist, create it as `{}`. Pool starts with zero accounts, health reports `unhealthy` with `accounts_total: 0`. First request returns 503 until an account is added via admin API.
 
@@ -464,7 +464,7 @@ A refresh token works once: the token endpoint issues a new one with every succe
 - The refresh runs in its own task, so a client that disconnects does not stop the new tokens from being stored.
 - A caller waits up to 30 seconds and then treats the refresh as a transient failure. The refresh itself keeps waiting for an answer for 120 seconds, and no other refresh of that account starts until it ends.
 
-The account can still be lost if the endpoint uses up the refresh token and the new one never reaches the credential file. That happens when the answer is lost or takes over 120 seconds, when the process exits during a refresh, or when the file write fails and the process restarts before a later write succeeds. Each background cycle retries a failed write and counts it in `pool_credential_save_failures_total`.
+The account can still be lost if the endpoint uses up the refresh token and the new one never reaches the credential file. That happens when the answer is lost or takes over 120 seconds, when the process exits during a refresh, or when the file write fails or hangs and the process restarts before a later write succeeds. Each background cycle retries a failed write and counts it in `pool_credential_save_failures_total`.
 
 ### Proactive Background Refresh
 
