@@ -1,7 +1,7 @@
 {
   "version": 1,
   "cursors": {
-    "labelling_after": 241,
+    "labelling_after": 246,
     "investigation_after": null
   },
   "issues": [
@@ -22,6 +22,12 @@
       "state": "deferred",
       "updated_at": "2026-12-30",
       "note": "Eval questions replaced by maintainer PR #239. The remaining model comparison (tasks, quiet cases, runner) is maintainer work."
+    },
+    {
+      "number": 224,
+      "state": "commented",
+      "updated_at": "2027-01-01",
+      "note": "Login expiry estimated 2027-01-05 09:30-21:30 UTC. Offered a runbook PR adding absent(pool_account_status); wait for a reply. Scraper and alert sender are outside this repo."
     }
   ],
   "fixes": [
@@ -30,16 +36,16 @@
       "pr": 240,
       "branch": "repo-assist/fix-issue-227-stalled-error-body-59ee1f92044b7890",
       "status": "open",
-      "updated_at": "2026-12-31",
-      "note": "CI green, no review yet. Trial merge with #237 and the #236 fix builds and passes tests."
+      "updated_at": "2027-01-01",
+      "note": "CI green, no review yet. Merges and passes tests with #237, #245 and the idle-timeout fix."
     },
     {
       "issue": 236,
-      "pr": null,
-      "branch": "repo-assist/fix-issue-236-credential-read-lock",
+      "pr": 245,
+      "branch": "repo-assist/fix-issue-236-credential-read-lock-fe06a78545045ab7",
       "status": "open",
-      "updated_at": "2026-12-31",
-      "note": "Separate writer lock in credentials.rs; slow writes logged after 10 s. During a hang the background refresh still stalls in save_if_unsaved (documented in the runbook)."
+      "updated_at": "2027-01-01",
+      "note": "CI green, no review yet. During a hang the background refresh still stalls in save_if_unsaved (documented in the runbook)."
     }
   ],
   "checks": [
@@ -63,8 +69,8 @@
     },
     {
       "area": "dependencies",
-      "checked_at": "2026-12-30",
-      "result": "Renovate #2 has lock file maintenance, a .github digest, a rust image digest and reqwest 0.13.6 queued. No manual bump needed. #215 waits on a gh-aw release after v1.5.6.",
+      "checked_at": "2027-01-01",
+      "result": "Renovate has #242 and #246 open and github-actions, anyhow, thiserror and lock file maintenance queued. No manual bump needed. #215 waits on a gh-aw release after v1.5.6.",
       "follow_up": null
     },
     {
@@ -75,14 +81,14 @@
     },
     {
       "area": "code",
-      "checked_at": "2026-12-24",
-      "result": "provider_impl.rs inject_system_prompt rustdoc was detached by e6d461e; doc-only draft PR on repo-assist/improve-provider-impl-doc-placement. Array prefix check is any-block, not first-block.",
+      "checked_at": "2027-01-01",
+      "result": "IdleTimeoutStream cut off healthy responses when the client paused past timeout_secs. PR on repo-assist/fix-stream-idle-slow-client (no issue). Also read pool.rs, admin.rs, sse_inspect.rs and service.rs.",
       "follow_up": null
     },
     {
       "area": "build",
-      "checked_at": "2026-12-31",
-      "result": "fmt, clippy --all-targets -D warnings, build and workspace tests pass on 394b7ff + #236 fix. mise and entire are not installed on the runner; use cargo directly.",
+      "checked_at": "2027-01-01",
+      "result": "fmt, clippy --all-targets -D warnings, build and workspace tests pass on 394b7ff + idle-timeout fix. mise and entire are not installed on the runner; use cargo directly.",
       "follow_up": null
     },
     {
@@ -93,8 +99,8 @@
     },
     {
       "area": "repo_assist_prs",
-      "checked_at": "2026-12-31",
-      "result": "Open: #240 (CI green, no review) and the #236 fix PR. gh pr checks/statusCheckRollup are blocked; read check-runs by gh api.",
+      "checked_at": "2027-01-01",
+      "result": "Open: #240, #245 (both CI green, no review) and the idle-timeout PR. gh pr list statusCheckRollup works again.",
       "follow_up": null
     }
   ],
