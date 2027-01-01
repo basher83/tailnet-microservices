@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   update:
-    uses: basher83/.github/.github/workflows/openwiki-update.yml@dbd4e977da92c55afdabb666915c8dfc85650e14 # main
+    uses: basher83/.github/.github/workflows/openwiki-update.yml@a562098eab3194a80629271fb28767db66645012 # main
     secrets:
       TS_OAUTH_CLIENT_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
       TS_AUDIENCE: ${{ secrets.TS_AUDIENCE }}

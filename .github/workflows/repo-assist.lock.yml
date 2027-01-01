@@ -157,7 +157,7 @@ jobs:
     steps:
       - name: Setup Scripts
         id: setup
-        uses: github/gh-aw-actions/setup@29b01478ccbdb65ea27177feaa565e847ff2c698 # v1.5.6
+        uses: github/gh-aw-actions/setup@02143a4a506f066de7127bbe151c649bf983ff4e # v1.5.7
         env:
           GH_AW_SETUP_WORKFLOW_NAME: "Repo Assist"
           GH_AW_CURRENT_WORKFLOW_REF: ${{ github.repository }}/.github/workflows/repo-assist.lock.yml@${{ github.ref }}
@@ -781,7 +781,7 @@ jobs:
             || echo "::warning::MagicDNS did not resolve a public name; Squid will fall back to the next resolver"
       - name: Setup Scripts
         id: setup
-        uses: github/gh-aw-actions/setup@29b01478ccbdb65ea27177feaa565e847ff2c698 # v1.5.6
+        uses: github/gh-aw-actions/setup@02143a4a506f066de7127bbe151c649bf983ff4e # v1.5.7
         env:
           GH_AW_SETUP_WORKFLOW_NAME: "Repo Assist"
           GH_AW_CURRENT_WORKFLOW_REF: ${{ github.repository }}/.github/workflows/repo-assist.lock.yml@${{ github.ref }}
@@ -2193,7 +2193,7 @@ jobs:
     steps:
       - name: Setup Scripts
         id: setup
-        uses: github/gh-aw-actions/setup@29b01478ccbdb65ea27177feaa565e847ff2c698 # v1.5.6
+        uses: github/gh-aw-actions/setup@02143a4a506f066de7127bbe151c649bf983ff4e # v1.5.7
         env:
           GH_AW_SETUP_WORKFLOW_NAME: "Repo Assist"
           GH_AW_CURRENT_WORKFLOW_REF: ${{ github.repository }}/.github/workflows/repo-assist.lock.yml@${{ github.ref }}
@@ -2754,7 +2754,7 @@ jobs:
             || echo "::warning::MagicDNS did not resolve a public name; Squid will fall back to the next resolver"
       - name: Setup Scripts
         id: setup
-        uses: github/gh-aw-actions/setup@29b01478ccbdb65ea27177feaa565e847ff2c698 # v1.5.6
+        uses: github/gh-aw-actions/setup@02143a4a506f066de7127bbe151c649bf983ff4e # v1.5.7
         env:
           GH_AW_SETUP_WORKFLOW_NAME: "Repo Assist"
           GH_AW_CURRENT_WORKFLOW_REF: ${{ github.repository }}/.github/workflows/repo-assist.lock.yml@${{ github.ref }}
@@ -3141,7 +3141,7 @@ jobs:
     steps:
       - name: Setup Scripts
         id: setup
-        uses: github/gh-aw-actions/setup@29b01478ccbdb65ea27177feaa565e847ff2c698 # v1.5.6
+        uses: github/gh-aw-actions/setup@02143a4a506f066de7127bbe151c649bf983ff4e # v1.5.7
         env:
           GH_AW_SETUP_WORKFLOW_NAME: "Repo Assist"
           GH_AW_CURRENT_WORKFLOW_REF: ${{ github.repository }}/.github/workflows/repo-assist.lock.yml@${{ github.ref }}
@@ -3296,7 +3296,7 @@ jobs:
     steps:
       - name: Setup Scripts
         id: setup
-        uses: github/gh-aw-actions/setup@29b01478ccbdb65ea27177feaa565e847ff2c698 # v1.5.6
+        uses: github/gh-aw-actions/setup@02143a4a506f066de7127bbe151c649bf983ff4e # v1.5.7
         env:
           GH_AW_SETUP_WORKFLOW_NAME: "Repo Assist"
           GH_AW_CURRENT_WORKFLOW_REF: ${{ github.repository }}/.github/workflows/repo-assist.lock.yml@${{ github.ref }}
@@ -3354,7 +3354,7 @@ jobs:
     steps:
       - name: Setup Scripts
         id: setup
-        uses: github/gh-aw-actions/setup@29b01478ccbdb65ea27177feaa565e847ff2c698 # v1.5.6
+        uses: github/gh-aw-actions/setup@02143a4a506f066de7127bbe151c649bf983ff4e # v1.5.7
         env:
           GH_AW_SETUP_WORKFLOW_NAME: "Repo Assist"
           GH_AW_CURRENT_WORKFLOW_REF: ${{ github.repository }}/.github/workflows/repo-assist.lock.yml@${{ github.ref }}
@@ -3438,7 +3438,7 @@ jobs:
     steps:
       - name: Setup Scripts
         id: setup
-        uses: github/gh-aw-actions/setup@29b01478ccbdb65ea27177feaa565e847ff2c698 # v1.5.6
+        uses: github/gh-aw-actions/setup@02143a4a506f066de7127bbe151c649bf983ff4e # v1.5.7
         env:
           GH_AW_SETUP_WORKFLOW_NAME: "Repo Assist"
           GH_AW_CURRENT_WORKFLOW_REF: ${{ github.repository }}/.github/workflows/repo-assist.lock.yml@${{ github.ref }}
@@ -3576,7 +3576,7 @@ jobs:
     steps:
       - name: Setup Scripts
         id: setup
-        uses: github/gh-aw-actions/setup@29b01478ccbdb65ea27177feaa565e847ff2c698 # v1.5.6
+        uses: github/gh-aw-actions/setup@02143a4a506f066de7127bbe151c649bf983ff4e # v1.5.7
         env:
           GH_AW_SETUP_WORKFLOW_NAME: "Repo Assist"
           GH_AW_CURRENT_WORKFLOW_REF: ${{ github.repository }}/.github/workflows/repo-assist.lock.yml@${{ github.ref }}
