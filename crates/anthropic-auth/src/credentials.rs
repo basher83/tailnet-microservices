@@ -3,19 +3,24 @@
 //! Manages a JSON file mapping account IDs to OAuth credentials. All writes
 //! use atomic temp-file + rename to prevent corruption on crash. A tokio Mutex
 //! serializes concurrent writes from request-time refresh and background refresh.
+//! Reads use a different lock, so they never wait for the disk.
 //!
 //! The credential file is the single source of truth for token data. The pool
 //! reads credentials from this store at selection time.
 
 use std::collections::HashMap;
+use std::future::Future;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
 use tokio::sync::Mutex;
-use tracing::{debug, error, info};
+use tracing::{debug, error, info, warn};
 
 use crate::error::{Error, Result};
+
+/// How long a write may take before it is logged as slow.
+const SLOW_WRITE: Duration = Duration::from_secs(10);
 
 /// A single account's OAuth credentials.
 ///
@@ -37,14 +42,30 @@ pub struct Credential {
 
 /// Thread-safe credential file manager.
 ///
-/// The Mutex serializes all writes. Reads acquire the lock briefly to clone
-/// the in-memory state, so request-time reads don't block on background writes.
+/// Changes are made in memory first and then written to disk. `state` is locked
+/// only briefly and never during a write, so a volume that hangs does not block
+/// request-time reads.
 pub struct CredentialStore {
     path: PathBuf,
-    state: Mutex<HashMap<String, Credential>>,
-    /// Whether memory holds changes that the file does not. Changed only while
-    /// `state` is locked.
-    unsaved: AtomicBool,
+    state: Mutex<State>,
+    /// Held during a write, so that writes run one at a time. When both locks
+    /// are needed, this one is taken first.
+    writer: Mutex<Writer>,
+}
+
+/// The credentials in memory.
+struct State {
+    credentials: HashMap<String, Credential>,
+    /// Counts the changes to `credentials`.
+    revision: u64,
+}
+
+/// What is known about the file.
+struct Writer {
+    /// The `State::revision` that the file holds.
+    saved_revision: u64,
+    /// Whether the last write failed or was abandoned.
+    write_failed: bool,
 }
 
 impl CredentialStore {
@@ -54,7 +75,7 @@ impl CredentialStore {
     /// accounts). The pool will report `unhealthy` until accounts are added
     /// via the admin API.
     pub async fn load(path: PathBuf) -> Result<Self> {
-        let state = if path.exists() {
+        let credentials = if path.exists() {
             let contents = tokio::fs::read_to_string(&path)
                 .await
                 .map_err(|e| Error::Io(format!("reading credential file: {e}")))?;
@@ -72,8 +93,14 @@ impl CredentialStore {
 
         Ok(Self {
             path,
-            state: Mutex::new(state),
-            unsaved: AtomicBool::new(false),
+            state: Mutex::new(State {
+                credentials,
+                revision: 0,
+            }),
+            writer: Mutex::new(Writer {
+                saved_revision: 0,
+                write_failed: false,
+            }),
         })
     }
 
@@ -82,33 +109,45 @@ impl CredentialStore {
     /// Uses atomic write (temp file + rename) to prevent corruption.
     /// File permissions are set to 0600 (owner read/write only).
     pub async fn save(&self) -> Result<()> {
-        let state = self.state.lock().await;
-        self.persist(&state).await
+        let mut writer = self.writer.lock().await;
+        self.persist(&mut writer).await
     }
 
     /// Persist the in-memory state if an earlier write did not reach the disk.
     ///
     /// Returns whether there was anything to save.
     pub async fn save_if_unsaved(&self) -> Result<bool> {
-        let state = self.state.lock().await;
-        if !self.unsaved.load(Ordering::Relaxed) {
+        let mut writer = self.writer.lock().await;
+        let revision = self.state.lock().await.revision;
+        if !writer.write_failed && writer.saved_revision == revision {
             return Ok(false);
         }
-        self.persist(&state).await?;
+        self.persist(&mut writer).await?;
         Ok(true)
     }
 
-    /// Write `state` to disk, and remember it as unsaved until that succeeds.
+    /// Write the current in-memory state to disk.
     ///
-    /// Operators compare the two log lines to know whether a restart is safe, see
-    /// docs/runbook/monitoring.md. Both are logged while `state` is locked, so the
-    /// last one is about the last write that finished.
-    async fn persist(&self, state: &HashMap<String, Credential>) -> Result<()> {
-        let earlier_write_failed = self.unsaved.swap(true, Ordering::Relaxed);
-        write_atomic(&self.path, state).await.inspect_err(|e| {
-            error!(error = %e, "failed to save credentials; a restart before they are saved can lose the account");
-        })?;
-        self.unsaved.store(false, Ordering::Relaxed);
+    /// The caller changes the state before it locks `writer`, so the copy taken
+    /// here includes that change, and an older copy never replaces a newer one.
+    ///
+    /// Operators compare the log lines to know whether a restart is safe, see
+    /// docs/runbook/monitoring.md. They are logged while `writer` is locked, so the
+    /// last one is about the last write.
+    async fn persist(&self, writer: &mut Writer) -> Result<()> {
+        let (credentials, revision) = {
+            let state = self.state.lock().await;
+            (state.credentials.clone(), state.revision)
+        };
+        // Stays set if this write fails, or if its caller goes away before it ends.
+        let earlier_write_failed = std::mem::replace(&mut writer.write_failed, true);
+        log_if_slow(write_atomic(&self.path, &credentials))
+            .await
+            .inspect_err(|e| {
+                error!(error = %e, "failed to save credentials; a restart before they are saved can lose the account");
+            })?;
+        writer.write_failed = false;
+        writer.saved_revision = revision;
         if earlier_write_failed {
             info!("saved credentials that an earlier write could not");
         }
@@ -118,32 +157,41 @@ impl CredentialStore {
     /// Get a clone of a specific credential.
     pub async fn get(&self, account_id: &str) -> Option<Credential> {
         let state = self.state.lock().await;
-        state.get(account_id).cloned()
+        state.credentials.get(account_id).cloned()
     }
 
     /// List all account IDs.
     pub async fn account_ids(&self) -> Vec<String> {
         let state = self.state.lock().await;
-        state.keys().cloned().collect()
+        state.credentials.keys().cloned().collect()
     }
 
     /// Add or replace a credential and persist to disk.
     pub async fn add(&self, account_id: String, credential: Credential) -> Result<()> {
-        let mut state = self.state.lock().await;
-        state.insert(account_id.clone(), credential);
+        {
+            let mut state = self.state.lock().await;
+            state.credentials.insert(account_id.clone(), credential);
+            state.revision += 1;
+        }
         debug!(account_id, "added credential");
-        self.persist(&state).await
+        self.save().await
     }
 
     /// Remove a credential and persist to disk.
     ///
     /// Returns the removed credential if it existed.
     pub async fn remove(&self, account_id: &str) -> Result<Option<Credential>> {
-        let mut state = self.state.lock().await;
-        let removed = state.remove(account_id);
+        let removed = {
+            let mut state = self.state.lock().await;
+            let removed = state.credentials.remove(account_id);
+            if removed.is_some() {
+                state.revision += 1;
+            }
+            removed
+        };
         if removed.is_some() {
             debug!(account_id, "removed credential");
-            self.persist(&state).await?;
+            self.save().await?;
         }
         Ok(removed)
     }
@@ -159,27 +207,47 @@ impl CredentialStore {
         refresh: String,
         expires: u64,
     ) -> Result<()> {
-        let mut state = self.state.lock().await;
-        let credential = state.get_mut(account_id).ok_or_else(|| {
-            Error::NotFound(format!("account {account_id} not in credential store"))
-        })?;
-        credential.access = access;
-        credential.refresh = refresh;
-        credential.expires = expires;
+        {
+            let mut state = self.state.lock().await;
+            let credential = state.credentials.get_mut(account_id).ok_or_else(|| {
+                Error::NotFound(format!("account {account_id} not in credential store"))
+            })?;
+            credential.access = access;
+            credential.refresh = refresh;
+            credential.expires = expires;
+            state.revision += 1;
+        }
         debug!(account_id, "updated token");
-        self.persist(&state).await
+        self.save().await
     }
 
     /// Number of stored credentials.
     pub async fn len(&self) -> usize {
         let state = self.state.lock().await;
-        state.len()
+        state.credentials.len()
     }
 
     /// Whether the store is empty.
     pub async fn is_empty(&self) -> bool {
         self.len().await == 0
     }
+}
+
+/// Run `write`, and log it if it takes longer than [`SLOW_WRITE`].
+///
+/// A write that hangs returns no error, so this is the only sign of it.
+async fn log_if_slow(write: impl Future<Output = Result<()>>) -> Result<()> {
+    let mut write = std::pin::pin!(write);
+    if let Ok(result) = tokio::time::timeout(SLOW_WRITE, &mut write).await {
+        return result;
+    }
+    warn!(
+        waited_secs = SLOW_WRITE.as_secs(),
+        "still saving credentials; a restart before they are saved can lose the account"
+    );
+    write.await?;
+    info!("saved credentials after a slow write");
+    Ok(())
 }
 
 /// Write credentials to a file atomically.
@@ -564,6 +632,10 @@ mod tests {
                 self.0.lock().unwrap().push("failed");
             } else if message.0 == "saved credentials that an earlier write could not" {
                 self.0.lock().unwrap().push("saved");
+            } else if message.0.starts_with("still saving credentials") {
+                self.0.lock().unwrap().push("slow");
+            } else if message.0 == "saved credentials after a slow write" {
+                self.0.lock().unwrap().push("saved after slow");
             }
         }
         fn enter(&self, _: &tracing::span::Id) {}
@@ -599,6 +671,136 @@ mod tests {
 
         store.save().await.unwrap();
         assert_eq!(lines.lock().unwrap().len(), 3, "it was already saved");
+    }
+
+    /// Makes every write to a store in `dir` hang, like a volume that stops
+    /// answering: opening a FIFO for writing blocks until something reads it.
+    #[cfg(unix)]
+    struct HungVolume(PathBuf);
+
+    #[cfg(unix)]
+    impl HungVolume {
+        fn new(dir: &Path) -> Self {
+            let fifo = dir.join(format!(".credentials.tmp.{}", std::process::id()));
+            let status = std::process::Command::new("mkfifo")
+                .arg(&fifo)
+                .status()
+                .unwrap();
+            assert!(status.success());
+            Self(fifo)
+        }
+    }
+
+    /// Also runs when a test fails; the blocked write would otherwise keep the
+    /// test runtime from shutting down.
+    #[cfg(unix)]
+    impl Drop for HungVolume {
+        fn drop(&mut self) {
+            let reader = std::fs::OpenOptions::new()
+                .read(true)
+                .write(true)
+                .open(&self.0);
+            let _ = std::fs::remove_file(&self.0);
+            drop(reader);
+        }
+    }
+
+    /// Every proxied request reads a credential, so a volume that hangs must not
+    /// hold up reads, nor keep a refreshed token of another account from them.
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn reads_do_not_wait_for_a_write_that_hangs() {
+        let lines = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+        let _logging = tracing::subscriber::set_default(SaveLines(lines.clone()));
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("credentials.json");
+        let store = std::sync::Arc::new(CredentialStore::load(path.clone()).await.unwrap());
+        store.add("a".into(), test_credential("a")).await.unwrap();
+        store.add("b".into(), test_credential("b")).await.unwrap();
+
+        let volume = HungVolume::new(dir.path());
+        let writes = ["a", "b"].map(|id| {
+            let store = store.clone();
+            tokio::spawn(async move {
+                store
+                    .update_token(id, format!("new_{id}"), format!("rt_new_{id}"), 1)
+                    .await
+            })
+        });
+        for id in ["a", "b"] {
+            tokio::time::timeout(Duration::from_secs(5), async {
+                while store.get(id).await.unwrap().access != format!("new_{id}") {
+                    tokio::time::sleep(Duration::from_millis(5)).await;
+                }
+            })
+            .await
+            .unwrap_or_else(|_| panic!("reading {id} waited for the disk"));
+        }
+        assert!(writes.iter().all(|write| !write.is_finished()));
+
+        tokio::time::pause();
+        tokio::time::advance(SLOW_WRITE).await;
+        tokio::time::resume();
+        tokio::time::timeout(Duration::from_secs(5), async {
+            while lines.lock().unwrap().is_empty() {
+                tokio::time::sleep(Duration::from_millis(5)).await;
+            }
+        })
+        .await
+        .expect("a write that hangs must be logged");
+        assert_eq!(*lines.lock().unwrap(), ["slow"]);
+
+        drop(volume);
+        for write in writes {
+            // The write that hung may fail; the next one makes up for it.
+            let _ = write.await.unwrap();
+        }
+        store.save_if_unsaved().await.unwrap();
+        let reloaded = CredentialStore::load(path).await.unwrap();
+        for id in ["a", "b"] {
+            assert_eq!(
+                reloaded.get(id).await.unwrap().refresh,
+                format!("rt_new_{id}")
+            );
+        }
+    }
+
+    /// A change is visible in memory before its write starts, so it must count as
+    /// unsaved if the caller goes away while an earlier write holds it up.
+    #[tokio::test]
+    async fn a_change_whose_write_never_started_is_saved_later() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("credentials.json");
+        let store = CredentialStore::load(path.clone()).await.unwrap();
+
+        let earlier_write = store.writer.lock().await;
+        let add = store.add("a".into(), test_credential("a"));
+        tokio::time::timeout(Duration::from_millis(20), add)
+            .await
+            .unwrap_err();
+        drop(earlier_write);
+
+        assert!(store.save_if_unsaved().await.unwrap());
+        assert!(!store.save_if_unsaved().await.unwrap());
+        let reloaded = CredentialStore::load(path).await.unwrap();
+        assert_eq!(reloaded.account_ids().await, ["a"]);
+    }
+
+    /// The runbook tells operators to wait for the second line before a restart.
+    #[tokio::test(start_paused = true)]
+    async fn a_slow_write_is_logged_and_so_is_its_end() {
+        let lines = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+        let _logging = tracing::subscriber::set_default(SaveLines(lines.clone()));
+        let write_taking = |duration| async move {
+            tokio::time::sleep(duration).await;
+            Ok(())
+        };
+
+        log_if_slow(write_taking(SLOW_WRITE / 2)).await.unwrap();
+        assert!(lines.lock().unwrap().is_empty());
+
+        log_if_slow(write_taking(SLOW_WRITE * 2)).await.unwrap();
+        assert_eq!(*lines.lock().unwrap(), ["slow", "saved after slow"]);
     }
 
     #[tokio::test]
