@@ -1,0 +1,21 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "ef2fd134c492",
+  "session_id": "17b48e51-50bb-43a9-8c3f-2cad1cd31b08",
+  "strategy": "manual-commit",
+  "created_at": "2027-01-02T05:38:08.813468Z",
+  "branch": "docs/runbook-reauth-clipboard",
+  "checkpoints_count": 0,
+  "files_touched": [
+    "docs/runbook/accounts.md"
+  ],
+  "agent": "Claude Code",
+  "model": "",
+  "cross_repo": {
+    "commit_sha": "a06ee49c6ce9d537d95b6f103f2d1d0373eedd27",
+    "repo": "gh/basher83/tailnet-microservices",
+    "home_repo_id": "c78e6826ba9c731008dc7932dcac4417",
+    "session_id": "17b48e51-50bb-43a9-8c3f-2cad1cd31b08",
+    "agent": "Claude Code"
+  }
+}
