@@ -5,6 +5,7 @@ use crate::tests::{test_app_state, test_oauth_app_state, test_oauth_credential_s
 use axum::body::Body;
 use axum::http::{Request, StatusCode};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
+use tokio::net::TcpStream;
 use tower::ServiceExt;
 
 async fn start_upstream(status: u16, body: &'static str) -> String {
@@ -18,6 +19,15 @@ async fn start_upstream(status: u16, body: &'static str) -> String {
     url
 }
 
+/// Answer on `socket` with a shorter error body than promised, then close it.
+async fn send_truncated_error(mut socket: TcpStream, status: u16) {
+    let head = format!("HTTP/1.1 {status} Error\r\ncontent-length: 1000\r\n\r\n{{\"err");
+    socket.write_all(head.as_bytes()).await.unwrap();
+    socket.shutdown().await.unwrap();
+    // Drain the rest of the request so the close is a FIN, not a reset.
+    while socket.read(&mut [0u8; 4096]).await.is_ok_and(|n| n > 0) {}
+}
+
 /// Upstream that promises a longer error body than it sends, then closes.
 async fn start_truncating_upstream(status: u16) -> String {
     let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
@@ -25,13 +35,8 @@ async fn start_truncating_upstream(status: u16) -> String {
     tokio::spawn(async move {
         loop {
             let (mut socket, _) = listener.accept().await.unwrap();
-            let mut buf = [0u8; 4096];
-            let _ = socket.read(&mut buf).await.unwrap();
-            let head = format!("HTTP/1.1 {status} Error\r\ncontent-length: 1000\r\n\r\n{{\"err");
-            socket.write_all(head.as_bytes()).await.unwrap();
-            socket.shutdown().await.unwrap();
-            // Drain the rest of the request so the close is a FIN, not a reset.
-            while socket.read(&mut buf).await.is_ok_and(|n| n > 0) {}
+            let _ = socket.read(&mut [0u8; 4096]).await.unwrap();
+            send_truncated_error(socket, status).await;
         }
     });
     url
@@ -120,4 +125,28 @@ async fn unreadable_401_body_still_disables_account() {
     assert_eq!(status, StatusCode::BAD_GATEWAY);
     assert_eq!(state.metrics.errors_total.load(Ordering::Relaxed), 1);
     assert_eq!(pool.health().await["accounts_disabled"], 1);
+}
+
+#[tokio::test]
+async fn unreadable_401_body_for_a_replaced_token_keeps_the_account() {
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let url = format!("http://{}", listener.local_addr().unwrap());
+    let (state, pool) = oauth_state(&url).await;
+    let store = pool.credential_store().clone();
+    tokio::spawn(async move {
+        let (mut socket, _) = listener.accept().await.unwrap();
+        let _ = socket.read(&mut [0u8; 4096]).await.unwrap();
+        // Saving fails, because the test's directory is gone. The new token is
+        // still the one in use.
+        let _ = store
+            .update_token("acct-1", "at_new".into(), "rt_new".into(), u64::MAX)
+            .await;
+        send_truncated_error(socket, 401).await;
+    });
+
+    let (status, _) = post_message(&state).await;
+
+    assert_eq!(status, StatusCode::BAD_GATEWAY);
+    assert_eq!(state.metrics.errors_total.load(Ordering::Relaxed), 1);
+    assert_eq!(pool.health().await["accounts_disabled"], 0);
 }

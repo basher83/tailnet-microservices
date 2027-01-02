@@ -384,8 +384,10 @@ pub async fn proxy_request(
                                     let classification =
                                         state.provider.classify_error(status.as_u16(), "");
                                     if classification == provider::ErrorClassification::Permanent {
-                                        let _ =
-                                            state.provider.report_error(acct, classification).await;
+                                        let _ = state
+                                            .provider
+                                            .report_error(acct, &headers, classification)
+                                            .await;
                                     }
                                     let elapsed = start.elapsed();
                                     state
@@ -429,7 +431,10 @@ pub async fn proxy_request(
                                         account_id = acct,
                                         failover, "quota exhausted, failing over to next account"
                                     );
-                                    let _ = state.provider.report_error(acct, classification).await;
+                                    let _ = state
+                                        .provider
+                                        .report_error(acct, &headers, classification)
+                                        .await;
                                     crate::metrics::record_upstream_error("quota_exhausted");
                                     crate::metrics::record_pool_quota_exhaustion(acct);
                                     crate::metrics::record_pool_failover(acct, "quota_exhausted");
@@ -441,7 +446,10 @@ pub async fn proxy_request(
                                     break; // exit timeout retry loop, continue failover loop
                                 }
                                 provider::ErrorClassification::Permanent => {
-                                    let _ = state.provider.report_error(acct, classification).await;
+                                    let _ = state
+                                        .provider
+                                        .report_error(acct, &headers, classification)
+                                        .await;
                                     crate::metrics::record_upstream_error("permanent");
                                     // Return error to client immediately
                                     let elapsed = start.elapsed();
@@ -449,7 +457,7 @@ pub async fn proxy_request(
                                         account_id = acct,
                                         status = status.as_u16(),
                                         latency_ms = elapsed.as_millis() as u64,
-                                        "permanent error, disabling account"
+                                        "permanent error, returning it to the client"
                                     );
                                     crate::metrics::record_request(
                                         status.as_u16(),

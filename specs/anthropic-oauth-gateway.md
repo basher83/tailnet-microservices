@@ -118,11 +118,13 @@ pub trait Provider: Send + Sync {
     fn classify_error(&self, status: u16, body: &str) -> ErrorClassification;
 
     /// Report an error back to the provider (e.g., mark account as cooling).
-    fn report_error(
-        &self,
-        account_id: &str,
+    /// `sent_headers` show which credential the failed request carried.
+    fn report_error<'a>(
+        &'a self,
+        account_id: &'a str,
+        sent_headers: &'a reqwest::header::HeaderMap,
         classification: ErrorClassification,
-    ) -> Pin<Box<dyn Future<Output = Result<()>> + Send + '_>>;
+    ) -> Pin<Box<dyn Future<Output = Result<()>> + Send + 'a>>;
 
     /// Health status for the /health endpoint.
     fn health(&self) -> Pin<Box<dyn Future<Output = ProviderHealth> + Send + '_>>;
@@ -273,7 +275,8 @@ pub enum AccountStatus {
 |---------|---------|-----------|--------|
 | `Available` | Request succeeds | `Available` | None |
 | `Available` | 429 + quota message | `CoolingDown` | Log, failover to next |
-| `Available` | 401/403 | `Disabled` | Log error, return upstream error immediately |
+| `Available` | 401/403 on the account's current token | `Disabled` | Log error, return upstream error immediately |
+| `Available` | 401/403 on a token that a refresh has replaced, or is replacing | `Available` | Log, return upstream error immediately; requests use the new token once it is stored |
 | `Available` | Transient error | `Available` | Retry (existing retry loop) |
 | `CoolingDown` | Cooldown expired | `Available` | Log recovery |
 | `CoolingDown` | Token refresh permanently rejected | `Disabled` | Log error |
@@ -316,7 +319,7 @@ Not all 429s are quota exhaustion. The classifier inspects the error message bod
 | 401, 403 | Any | `Permanent` |
 | 408, 500, 502, 503, 504 | Any | `Transient` |
 
-If the error body cannot be read, the client gets a proxy-generated 502 instead of the upstream status. A 401 or 403 still disables the account. A 429 leaves it available, because the quota message is unknown.
+If the error body cannot be read, the client gets a proxy-generated 502 instead of the upstream status. A 401 or 403 is still a rejection, so it disables the account under the same conditions as one with a readable body. A 429 leaves it available, because the quota message is unknown.
 
 ### Cooldown
 

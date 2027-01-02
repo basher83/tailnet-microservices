@@ -26,7 +26,7 @@ const INLINE_REFRESH_THRESHOLD: Duration = Duration::from_secs(60);
 ///
 /// Transitions:
 /// - Available → CoolingDown (quota exhausted 429)
-/// - Available → Disabled (401/403 permanent error)
+/// - Available → Disabled (401/403 on the current token)
 /// - CoolingDown → Available (cooldown expired)
 /// - CoolingDown → Disabled (refresh failure while cooling)
 /// - Disabled → Available (`add_account` with the same ID) or removed by admin
@@ -77,6 +77,8 @@ pub struct Pool {
     /// One lock per account, held by whichever refresh is in flight. See
     /// `Pool::refresh_if_expiring`.
     refresh_locks: std::sync::Mutex<HashMap<String, std::sync::Arc<Mutex<()>>>>,
+    /// Lets one rejection be judged at a time. See `Pool::disable_if_current`.
+    rejection_check: Mutex<()>,
 }
 
 /// Whether a token-refresh failure is permanent (the refresh token is revoked or
@@ -115,6 +117,7 @@ impl Pool {
             http_client,
             token_endpoint: anthropic_auth::TOKEN_ENDPOINT.to_string(),
             refresh_locks: std::sync::Mutex::new(HashMap::new()),
+            rejection_check: Mutex::new(()),
         }
     }
 
@@ -223,7 +226,7 @@ impl Pool {
                 RefreshOutcome::OtherCallerFailed => {
                     debug!(
                         account_id = id,
-                        "refresh by another caller failed, skipping account this round"
+                        "account busy or refresh by another caller failed, skipping account this round"
                     );
                 }
             }
@@ -240,10 +243,15 @@ impl Pool {
     /// Report an error classification for an account, triggering state transitions.
     ///
     /// - QuotaExceeded → CoolingDown for cooldown_duration
-    /// - Permanent → Disabled
+    /// - Permanent → Disabled, if `access_token`, the token the failed request
+    ///   carried, is still the account's token
     /// - Transient → no change
-    pub async fn report_error(&self, account_id: &str, classification: ErrorClassification) {
-        let mut statuses = self.statuses.write().await;
+    pub async fn report_error(
+        &self,
+        account_id: &str,
+        access_token: &str,
+        classification: ErrorClassification,
+    ) {
         match classification {
             ErrorClassification::QuotaExceeded => {
                 let until = Instant::now() + self.cooldown_duration;
@@ -252,14 +260,44 @@ impl Pool {
                     cooldown_secs = self.cooldown_duration.as_secs(),
                     "account entering cooldown (quota exhausted)"
                 );
-                statuses.insert(account_id.to_string(), AccountStatus::CoolingDown { until });
+                self.set_status(account_id, AccountStatus::CoolingDown { until })
+                    .await;
             }
             ErrorClassification::Permanent => {
-                warn!(account_id, "account disabled (permanent error)");
-                statuses.insert(account_id.to_string(), AccountStatus::Disabled);
+                self.disable_if_current(account_id, access_token).await;
             }
             ErrorClassification::Transient => {
                 debug!(account_id, "transient error, no pool action");
+            }
+        }
+    }
+
+    /// Disable the account, unless a refresh has replaced `access_token` or is
+    /// about to. The rejection then says nothing about the new token, and the
+    /// next request finds out whether that one works.
+    async fn disable_if_current(&self, account_id: &str, access_token: &str) {
+        // Without this, a rejection could find the refresh lock held by another
+        // rejection and take that for a refresh.
+        let _one_at_a_time = self.rejection_check.lock().await;
+        // Held to the end, so no refresh starts between the check and the change.
+        let lock = self.refresh_lock(account_id);
+        let Ok(_guard) = lock.try_lock() else {
+            info!(
+                account_id,
+                "rejected during a token refresh, account not disabled"
+            );
+            return;
+        };
+        match self.credential_store.get(account_id).await {
+            Some(credential) if credential.access != access_token => {
+                info!(
+                    account_id,
+                    "rejected token has since been replaced, account not disabled"
+                );
+            }
+            Some(_) | None => {
+                warn!(account_id, "account disabled (permanent error)");
+                self.set_status(account_id, AccountStatus::Disabled).await;
             }
         }
     }
@@ -515,7 +553,7 @@ mod tests {
         );
 
         // Put "a" in cooldown
-        pool.report_error("a", ErrorClassification::QuotaExceeded)
+        pool.report_error("a", "at_a", ErrorClassification::QuotaExceeded)
             .await;
 
         // Selections should skip "a"
@@ -536,7 +574,8 @@ mod tests {
             reqwest::Client::new(),
         );
 
-        pool.report_error("a", ErrorClassification::Permanent).await;
+        pool.report_error("a", "at_a", ErrorClassification::Permanent)
+            .await;
 
         // All selections should be "b"
         for _ in 0..5 {
@@ -556,7 +595,7 @@ mod tests {
             reqwest::Client::new(),
         );
 
-        pool.report_error("a", ErrorClassification::QuotaExceeded)
+        pool.report_error("a", "at_a", ErrorClassification::QuotaExceeded)
             .await;
 
         // Cooldown is 0 seconds, so it should be expired immediately
@@ -579,9 +618,10 @@ mod tests {
             reqwest::Client::new(),
         );
 
-        pool.report_error("a", ErrorClassification::QuotaExceeded)
+        pool.report_error("a", "at_a", ErrorClassification::QuotaExceeded)
             .await;
-        pool.report_error("b", ErrorClassification::Permanent).await;
+        pool.report_error("b", "at_b", ErrorClassification::Permanent)
+            .await;
 
         let err = pool.select().await.unwrap_err();
         let msg = err.to_string();
@@ -621,7 +661,7 @@ mod tests {
             reqwest::Client::new(),
         );
 
-        pool.report_error("a", ErrorClassification::QuotaExceeded)
+        pool.report_error("a", "at_a", ErrorClassification::QuotaExceeded)
             .await;
 
         let health = pool.health().await;
@@ -639,7 +679,8 @@ mod tests {
             reqwest::Client::new(),
         );
 
-        pool.report_error("a", ErrorClassification::Permanent).await;
+        pool.report_error("a", "at_a", ErrorClassification::Permanent)
+            .await;
 
         let health = pool.health().await;
         assert_eq!(health["accounts_disabled"], 1);
@@ -656,7 +697,8 @@ mod tests {
             reqwest::Client::new(),
         );
 
-        pool.report_error("a", ErrorClassification::Transient).await;
+        pool.report_error("a", "at_a", ErrorClassification::Transient)
+            .await;
 
         let health = pool.health().await;
         assert_eq!(health["accounts_available"], 1);
@@ -726,7 +768,7 @@ mod tests {
             reqwest::Client::new(),
         );
 
-        pool.report_error("a", ErrorClassification::QuotaExceeded)
+        pool.report_error("a", "at_a", ErrorClassification::QuotaExceeded)
             .await;
 
         let health = pool.health().await;
@@ -744,7 +786,8 @@ mod tests {
             reqwest::Client::new(),
         );
 
-        pool.report_error("a", ErrorClassification::Permanent).await;
+        pool.report_error("a", "at_a", ErrorClassification::Permanent)
+            .await;
 
         let health = pool.health().await;
         assert_eq!(health["status"], "unhealthy");
@@ -777,7 +820,7 @@ mod tests {
             reqwest::Client::new(),
         );
 
-        pool.report_error("a", ErrorClassification::QuotaExceeded)
+        pool.report_error("a", "at_a", ErrorClassification::QuotaExceeded)
             .await;
 
         let health = pool.health().await;

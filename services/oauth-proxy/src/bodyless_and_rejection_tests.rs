@@ -687,3 +687,67 @@ async fn error_exits_include_status_and_latency_ms_in_logs() {
     assert!(warn_429["fields"]["latency_ms"].is_u64());
     assert_eq!(warn_429["fields"]["failovers"], 1);
 }
+
+/// Send one request for the only account, which upstream answers with a 401.
+/// Returns how many accounts are disabled afterwards.
+async fn single_account_401(refresh_before_answer: bool) -> serde_json::Value {
+    let dir = tempfile::tempdir().unwrap();
+    let store = test_oauth_credential_store(&dir, &["acct-1"]).await;
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let upstream_url = format!("http://{}", listener.local_addr().unwrap());
+    let received = Arc::new(Mutex::new(String::new()));
+    let upstream = Router::new().fallback({
+        let (store, received) = (store.clone(), received.clone());
+        move |req: Request<Body>| async move {
+            *received.lock().unwrap() = req.headers()["authorization"].to_str().unwrap().into();
+            if refresh_before_answer {
+                store
+                    .update_token(
+                        "acct-1",
+                        "at_new".into(),
+                        "rt_new".into(),
+                        4_102_444_800_000,
+                    )
+                    .await
+                    .unwrap();
+            }
+            (
+                StatusCode::UNAUTHORIZED,
+                r#"{"error":{"type":"authentication_error"}}"#,
+            )
+        }
+    });
+    tokio::spawn(async move { axum::serve(listener, upstream).await.unwrap() });
+    let sent = format!("Bearer {}", store.get("acct-1").await.unwrap().access);
+    let pool = Arc::new(anthropic_pool::Pool::new(
+        vec!["acct-1".into()],
+        Duration::from_secs(7200),
+        store,
+        reqwest::Client::new(),
+    ));
+    let app = build_router(test_oauth_app_state(&upstream_url, pool.clone(), 1), 1000);
+
+    let response = app
+        .oneshot(
+            Request::builder()
+                .uri("/v1/models")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+
+    assert_eq!(response.status(), StatusCode::UNAUTHORIZED);
+    assert_eq!(*received.lock().unwrap(), sent);
+    pool.health().await["accounts_disabled"].clone()
+}
+
+#[tokio::test]
+async fn late_401_on_a_replaced_token_keeps_the_account() {
+    assert_eq!(single_account_401(true).await, 0);
+}
+
+#[tokio::test]
+async fn a_401_on_the_current_token_disables_the_account() {
+    assert_eq!(single_account_401(false).await, 1);
+}

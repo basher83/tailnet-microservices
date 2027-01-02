@@ -18,7 +18,7 @@ use std::pin::Pin;
 /// Passthrough mode always returns Transient (no pool to failover).
 /// OAuth mode uses this to drive account state transitions:
 /// - QuotaExceeded triggers cooldown and failover to next account
-/// - Permanent disables the account entirely
+/// - Permanent disables the account, unless the rejected credential has been replaced
 /// - Transient uses existing retry logic (no pool action)
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ErrorClassification {
@@ -26,7 +26,7 @@ pub enum ErrorClassification {
     Transient,
     /// 5-hour quota exhausted, failover to next account
     QuotaExceeded,
-    /// Invalid credentials (401/403), disable account
+    /// Invalid credentials (401/403)
     Permanent,
 }
 
@@ -98,11 +98,17 @@ pub trait Provider: Send + Sync {
     ///
     /// `account_id` identifies which account experienced the error. Providers
     /// without account pools ignore this parameter.
-    fn report_error(
-        &self,
-        account_id: &str,
+    ///
+    /// `sent_headers` are the headers of the failed request, as
+    /// `prepare_request` left them. They tell the provider which credential was
+    /// rejected, since the account may have a newer one by now. They hold that
+    /// credential, so never log them.
+    fn report_error<'a>(
+        &'a self,
+        account_id: &'a str,
+        sent_headers: &'a reqwest::header::HeaderMap,
         classification: ErrorClassification,
-    ) -> Pin<Box<dyn Future<Output = Result<()>> + Send + '_>>;
+    ) -> Pin<Box<dyn Future<Output = Result<()>> + Send + 'a>>;
 
     /// Provider health for the /health endpoint.
     fn health(&self) -> Pin<Box<dyn Future<Output = ProviderHealth> + Send + '_>>;
