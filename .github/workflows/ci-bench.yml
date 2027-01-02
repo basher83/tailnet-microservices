@@ -81,7 +81,7 @@ jobs:
         rep: ${{ fromJSON(needs.plan.outputs.reps) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: jdx/mise-action@186c1e6956aee58542de6e7351b962c1cfdb5f59 # v5.9.0
+      - uses: jdx/mise-action@bc30249b41c81d3b2b854c6d75811b645312ae9f # v5.9.1
       # Set before rust-cache: it hashes CARGO_* env into its key.
       - name: Apply variant env
         env:
@@ -117,7 +117,7 @@ jobs:
         rep: ${{ fromJSON(needs.plan.outputs.reps) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: jdx/mise-action@186c1e6956aee58542de6e7351b962c1cfdb5f59 # v5.9.0
+      - uses: jdx/mise-action@bc30249b41c81d3b2b854c6d75811b645312ae9f # v5.9.1
       - name: Apply variant env
         env:
           SPEC: ${{ matrix.variant == 'baseline' && needs.plan.outputs.baseline || needs.plan.outputs.candidate }}
