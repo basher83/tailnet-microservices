@@ -192,16 +192,15 @@ impl Provider for AnthropicOAuthProvider {
 
 /// Merge required anthropic-beta flags with any client-provided flags.
 ///
-/// Reads the existing `anthropic-beta` header, splits by comma, combines with
-/// the required set, deduplicates, and writes back as a single comma-separated
-/// header value.
+/// Reads every existing `anthropic-beta` header line, splits by comma, combines
+/// with the required set, deduplicates, and writes back as a single
+/// comma-separated header value.
 fn merge_beta_headers(headers: &mut HeaderMap) {
     let mut flags: Vec<String> = REQUIRED_BETA_FLAGS.iter().map(|s| s.to_string()).collect();
 
-    if let Some(existing) = headers.get("anthropic-beta")
-        && let Ok(existing_str) = existing.to_str()
-    {
-        for flag in existing_str.split(',') {
+    for line in headers.get_all("anthropic-beta") {
+        let Ok(line) = line.to_str() else { continue };
+        for flag in line.split(',') {
             let trimmed = flag.trim().to_string();
             if !trimmed.is_empty() && !flags.contains(&trimmed) {
                 flags.push(trimmed);
