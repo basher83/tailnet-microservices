@@ -376,7 +376,12 @@ pub async fn proxy_request(
                         if let Some(ref acct) = account_id {
                             // Buffer error body for classification
                             let resp_headers = upstream_response.headers().clone();
-                            let error_body = match upstream_response.bytes().await {
+                            let read_result =
+                                tokio::time::timeout(state.timeout, upstream_response.bytes())
+                                    .await
+                                    .map_err(|_| format!("timed out after {:?}", state.timeout))
+                                    .and_then(|read| read.map_err(|e| e.to_string()));
+                            let error_body = match read_result {
                                 Ok(body) => body,
                                 Err(e) => {
                                     // A 401 or 403 is permanent whatever the body says,
