@@ -32,7 +32,7 @@ kubectl -n argocd get application anthropic-oauth-proxy \
 kubectl -n anthropic-oauth-proxy rollout status deploy/anthropic-oauth-proxy
 ```
 
-Capture the current pod's logs **before** syncing (see [Monitoring](./monitoring.md)); they are gone once the pod is replaced. The Deployment runs one replica with no surge, so expect a short window (~10 s observed) of 502s from the tailnet ingress while the pod is swapped.
+Capture the current pod's logs **before** syncing (see [Monitoring](./monitoring.md)); they are gone once the pod is replaced. The Deployment runs one replica with no surge, so expect a short window (10 to 25 s observed) of 502s from the tailnet ingress while the pod is swapped.
 
 ```text
 runtime commit on main

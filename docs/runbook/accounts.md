@@ -10,74 +10,61 @@ Accounts are managed via the admin API on port 9090. The admin port is not expos
 kubectl -n anthropic-oauth-proxy port-forward deployment/anthropic-oauth-proxy 9090:9090
 ```
 
-All admin commands below assume port-forwarding is active.
+The admin commands below assume this port-forward is active. The [PKCE flow](#adding-an-account-pkce-flow) opens its own tunnel.
 
 ## Adding an Account (PKCE Flow)
 
-Use this checklist to add an account, or to re-auth one that went `disabled`. Run every step in order, and don't skip the smoke test. Never print `/data/credentials.json` or any token.
+Use this checklist to add an account, to replace one before its login expires, or to re-auth one that went `disabled`. Run every step in order, and don't skip the smoke test. Never print `/data/credentials.json` or any token, and never paste an Authentication code into a chat or an issue.
 
-**macOS shortcut:** Run `mise run oauth:reauth` from the repository. It opens a loopback-only port-forward in your current Kubernetes context, starts the existing flow, and opens the provider sign-in page. It prints the local admin URL and new account ID. Use that address instead of `localhost:9090` below and skip the manual port-forward and start-flow steps (1 and 3). Approve in the browser and complete the existing manual exchange. The task doesn't read or submit the authentication code, remove any account, or restart the proxy. Leave it running until verification is done, then press Ctrl-C. It requires `kubectl`, `curl`, `jq`, and the macOS `open` command.
+These steps are for macOS and need `kubectl`, `curl`, `jq` and `lsof`. On another system, use [Without macOS](#without-macos) for steps 1, 2 and 4.
 
-1. **Port-forward the admin API.** This command blocks, so run it in its own terminal and leave it running until step 9:
+1. **Start the sign-in from the repository. Don't approve it in the browser yet:**
 
    ```bash
-   kubectl -n anthropic-oauth-proxy port-forward deployment/anthropic-oauth-proxy 9090:9090
+   mise run oauth:reauth
    ```
 
-   Expected: `Forwarding from 127.0.0.1:9090 -> 9090`.
+   It opens a loopback-only tunnel to the admin API in your current Kubernetes context, starts a sign-in, and opens the provider's page. It prints the admin URL and the **new** account's ID. The port is different on every run. The task doesn't read or submit the code, remove an account, or restart the proxy. Leave it running until step 7.
 
-2. **Find the dead account.** Run all remaining commands in a second terminal.
+2. **Write down the old account's ID.** Run this and all later commands in a second terminal:
 
    ```bash
-   curl -s localhost:9090/admin/accounts | jq .
+   PORT=$(lsof -nP -a -c kubectl -iTCP -sTCP:LISTEN -Fn | sed -n 's/^n127\.0\.0\.1://p'); echo "$PORT"
+   curl -sS "http://127.0.0.1:$PORT/admin/accounts" | jq .
    ```
 
-   Expected: something like `{"accounts": [{"id": "claude-max-1794024529", "status": "disabled"}]}`. Write down the `disabled` `id`; step 7 removes it. Skip this step if you are adding a first account.
+   Expected: one port, the same as in the admin URL, then something like `{"accounts": [{"id": "claude-max-1794024529", "status": "disabled"}]}`. If you renew before the login expires, the old account shows as `available`, so go by its ID and not its status. If you see more than one port, another `kubectl port-forward` is running: close it first.
 
-3. **Start the OAuth flow:**
+3. **Paste this command into the second terminal, but don't press Enter yet.** It finds the port and sends the code from your clipboard:
 
    ```bash
-   curl -s -X POST localhost:9090/admin/accounts/init-oauth | jq .
+   PORT=$(lsof -nP -a -c kubectl -iTCP -sTCP:LISTEN -Fn | sed -n 's/^n127\.0\.0\.1://p'); pbpaste | tr -d '[:space:]' | jq -Rs '{code:.}' | curl -sS -X POST "http://127.0.0.1:$PORT/admin/accounts/complete-oauth" -H 'Content-Type: application/json' --data-binary @-
    ```
 
-   Expected: JSON with `authorization_url`, `account_id`, `state`, and `instructions`. Copy the `authorization_url`. The `account_id` (for example `claude-max-1796599710`) is the **new** account's ID; note it for step 6.
+4. **Approve in the browser, copy the code, and press Enter right away.** Sign in with the Claude Max account and copy the whole **Authentication code**, including the `#` and everything after it. Then go back to the second terminal and press Enter.
 
-4. **Authorize in the browser.** Open the `authorization_url` and sign in with the Claude Max account. Copy the **Authentication code** the browser shows, taking the whole value exactly as shown.
+   Expected: `{"account_id":"<new id>","status":"added"}`. If it fails, see [If the sign-in fails](#if-the-sign-in-fails).
 
-5. **Send the Authentication code to the pod:**
-
-   ```bash
-   AUTH_CODE='<paste Authentication code>'
-   curl -s -X POST localhost:9090/admin/accounts/complete-oauth \
-     -H 'Content-Type: application/json' \
-     -d "{\"code\": \"$AUTH_CODE\"}" | jq .
-   ```
-
-   Expected: `{"account_id": "<new id from step 3>", "status": "added"}`. You must finish steps 3–5 within **10 minutes**. If you don't, start again at step 3.
-
-   If Anthropic rejects the code, the answer is a 502 with the HTTP status and OAuth error code, for example `error code invalid_grant`. The proxy leaves out Anthropic's own text, here and in the log. Start again at step 3, because each `state` works only once.
-
-6. **Verify that the pod has the new account:**
+5. **Verify that the pod has the new account:**
 
    ```bash
-   curl -s localhost:9090/admin/accounts | jq .
-   curl -s localhost:9090/admin/pool | jq .
+   curl -sS "http://127.0.0.1:$PORT/admin/pool" | jq .
    kubectl -n anthropic-oauth-proxy logs deploy/anthropic-oauth-proxy --since=10m \
      | grep -E "account added to pool|OAuth flow completed"
    ```
 
-   Expected: `/admin/accounts` lists the new ID as `available`, and `/admin/pool` shows `"accounts_available"` of 1 or more. Both log lines (`OAuth flow completed, account added to pool` and `account added to pool`) appear with the new ID. Until step 7, the old account still shows as `disabled`.
+   Expected: `/admin/pool` lists the new ID as `available`. Both log lines (`OAuth flow completed, account added to pool` and `account added to pool`) appear with the new ID. Don't go on until they do.
 
-7. **Remove the old account** using the ID from step 2. Skip this step if step 2 found no `disabled` account (for example, a first account).
+6. **Remove the old account** by the ID from step 2, then check the pool. Skip this step if there was no old account.
 
    ```bash
-   curl -s -X DELETE localhost:9090/admin/accounts/<disabled id from step 2> | jq .
-   curl -s localhost:9090/admin/pool | jq .
+   curl -sS -X DELETE "http://127.0.0.1:$PORT/admin/accounts/<old id from step 2>" | jq .
+   curl -sS "http://127.0.0.1:$PORT/admin/pool" | jq .
    ```
 
    Expected: `{"account_id": "<old id>", "status": "removed"}`. If no other accounts are `disabled` or cooling down, `/admin/pool` then shows `"accounts_disabled": 0` and `"status": "healthy"`. Otherwise those accounts still count, and the pool can stay degraded.
 
-8. **Smoke test a real request through the proxy.** This uses Pi with the `anthropic-proxy` provider; [Clients](./clients.md#pi--openclaw-client-semantics) covers Pi setup.
+7. **Smoke test a real request through the proxy, then press Ctrl-C in the first terminal.** This uses Pi with the `anthropic-proxy` provider; [Clients](./clients.md#pi--openclaw-client-semantics) covers Pi setup.
 
    ```bash
    pi -p \
@@ -89,16 +76,59 @@ Use this checklist to add an account, or to re-auth one that went `disabled`. Ru
      'Reply exactly: ok'
    ```
 
-   Expected: `ok`. A `503` with `pool_exhausted` means no account is usable; go back to step 6. For a fuller read-only check, run `mise run live:validate`, which needs cluster, tailnet, Pi, and Phoenix access.
+   Expected: `ok`. A `503` with `pool_exhausted` means no account is usable; go back to step 5. For a fuller read-only check, run `mise run live:validate`, which needs cluster, tailnet, Pi, and Phoenix access.
 
-9. **Stop the port-forward:** press Ctrl-C in the first terminal.
+8. **Update this page** with the new login: [Current Pool Composition](#current-pool-composition) and the next planning window under [Refresh Token Lifetime](#refresh-token-lifetime-and-re-auth).
 
-**Notes**
+### If the sign-in fails
+
+Each sign-in allows one try, unless the answer is `missing state`. To retry, press Ctrl-C in the first terminal and start again at step 1. Use the new browser tab and close the old one. The command from step 3 finds the new port by itself. A failed sign-in doesn't touch the accounts already in the pool.
+
+| Response | Meaning |
+|---|---|
+| Nothing, or `Failed to connect` | The tunnel is closed or the port is wrong. `curl -s` hides this error, so use `curl -sS`. The code wasn't sent |
+| `missing state` | The clipboard didn't hold the whole code. Copy it again, including the `#` and everything after it, and run the command from step 3 again. This sign-in still works |
+| `no pending OAuth flow for this state` | The code belongs to an earlier sign-in, or the pod has restarted since step 1 |
+| `PKCE state expired` | More than 10 minutes passed since step 1 |
+| `error code invalid_grant` | Anthropic rejected the code. The likely cause is that it was too old, even within the 10 minutes. On 2027-01-02 a code sent about 8 minutes after the start was rejected, and the next one, sent 17 seconds after its start, was accepted |
+
+If Anthropic rejects the code, the answer is a 502 with the HTTP status and OAuth error code. The proxy leaves out Anthropic's own text, here and in the log.
+
+### Without macOS
+
+- **Instead of step 1,** open the tunnel in the first terminal and leave it running:
+
+  ```bash
+  kubectl -n anthropic-oauth-proxy port-forward deployment/anthropic-oauth-proxy 9090:9090
+  ```
+
+- **Instead of the `lsof` line in step 2,** set the port, list the accounts as shown there, and then start the sign-in:
+
+  ```bash
+  PORT=9090
+  curl -sS -X POST "http://127.0.0.1:$PORT/admin/accounts/init-oauth" | jq .
+  ```
+
+  The answer holds the new `account_id` and the `authorization_url` to open in a browser.
+
+- **Instead of steps 3 and 4,** approve in the browser, run this line, paste the code, and press Enter. The code doesn't show on screen:
+
+  ```bash
+  read -rs AUTH_CODE
+  ```
+
+  Then send it right away:
+
+  ```bash
+  printf '%s' "$AUTH_CODE" | tr -d '[:space:]' | jq -Rs '{code:.}' | curl -sS -X POST "http://127.0.0.1:$PORT/admin/accounts/complete-oauth" -H 'Content-Type: application/json' --data-binary @-; unset AUTH_CODE
+  ```
+
+### Notes
 
 - The Authentication code is already in `code#state` form, so paste it unchanged. The proxy uses the `state` part to find the pending flow. `complete-oauth` also accepts an optional `account_id`, which must match that flow if given.
 - `init-oauth` is a `POST` (`post(init_oauth)` in `services/oauth-proxy/src/admin.rs`). Its response also includes `account_id`, `state`, and `instructions`.
 - PKCE is the preferred provisioning path; Keychain Extraction below is the fallback. A PKCE account gets its own refresh-token lineage instead of sharing the local Claude Code login. It does not live longer: PKCE grants have also expired after ~30 days (see [Refresh Token Lifetime](#refresh-token-lifetime-and-re-auth)).
-- Worked example (2026-12-06): PKCE run at 23:28Z added `claude-max-1796599710` at 23:33:49Z, and `/v1/messages` returned 200 at 23:43:37Z. The dead `claude-max-1794024529` keeps logging `invalid_grant` every 5 minutes until step 7 removes it (builds with the [issue #85](https://github.com/basher83/tailnet-microservices/issues/85) fix ([PR #86](https://github.com/basher83/tailnet-microservices/pull/86)) log it once).
+- Worked example (2026-12-06): PKCE run at 23:28Z added `claude-max-1796599710` at 23:33:49Z, and `/v1/messages` returned 200 at 23:43:37Z. The dead `claude-max-1794024529` kept logging `invalid_grant` every 5 minutes until it was removed (builds with the [issue #85](https://github.com/basher83/tailnet-microservices/issues/85) fix ([PR #86](https://github.com/basher83/tailnet-microservices/pull/86)) log it once).
 - History: fixed 2026-08-26 (`b883966`, `391a62a`), deployed as `sha-3b30262` (see [Known Issues](./troubleshooting.md#pkce-web-flow-failed-on-request-shape-not-policy-fixed-2026-08-26)).
 
 ## Adding an Account (Keychain Extraction)
@@ -177,13 +207,15 @@ curl -s http://localhost:9090/admin/pool | jq .
 
 Returns per-account status, cooldown timers, and overall pool health.
 
-## Current Pool Composition (2026-12-06)
+## Current Pool Composition
+
+As of 2027-01-02:
 
 | Account | Provisioned via | Refresh-token lineage | Role / observed state |
 |---|---|---|---|
-| `claude-max-1796599710` | PKCE admin flow, 2026-12-06 23:33:49Z | proxy-owned (its own grant) | sole account; available (Pi smoke test returned `ok`) |
+| `claude-max-1798864027` | PKCE admin flow, 2027-01-02 04:27:24Z | proxy-owned (its own grant) | sole account; available (Pi smoke test returned `ok`) |
 
-The expired `claude-max-1794024529` (PKCE, 2026-11-07) was removed on 2026-12-06 after the replacement was confirmed available. Before that, the expired `claude-max-1791092167` (PKCE, 2026-10-04) was removed on 2026-11-07. Earlier, `claude-max-1787733199` (PKCE) and `claude-max-local` (keychain) were removed on 2026-10-04; see the [2026-10-04 recovery audit](../audits/OAUTH_GRANT_EXPIRY_2026-10-04.md). A single-account pool has no account failover when that grant expires; provisioning a second account staggered ~2 weeks apart would avoid a full outage at each expiry.
+`claude-max-1796599710` (PKCE, 2026-12-06) was replaced before it expired and removed on 2027-01-02 04:27:57Z, so that renewal caused no outage. The expired `claude-max-1794024529` (PKCE, 2026-11-07) was removed on 2026-12-06 after the replacement was confirmed available. Before that, the expired `claude-max-1791092167` (PKCE, 2026-10-04) was removed on 2026-11-07. Earlier, `claude-max-1787733199` (PKCE) and `claude-max-local` (keychain) were removed on 2026-10-04; see the [2026-10-04 recovery audit](../audits/OAUTH_GRANT_EXPIRY_2026-10-04.md). A single-account pool has no account failover when that grant expires; provisioning a second account staggered ~2 weeks apart would avoid a full outage at each expiry.
 
 ## Refresh Token Lifetime and Re-auth
 
@@ -206,9 +238,9 @@ Complete pool unavailability lasted from 2026-12-06 14:13:01Z to 2026-12-06 23:3
 
 Practical guidance:
 
-- Plan for re-auth on roughly a 30-day cycle per account, regardless of PKCE or keychain lineage, and arrange browser consent before the observed expiry window. This is an operational estimate, not a guaranteed lifetime. For the December 6 grant (`claude-max-1796599710`), the next planning window is ~2027-01-05. The two previous grants expired on schedule: the October 4 grant on 2026-11-03 (~29.9 days) and the November 7 grant on 2026-12-06 (~29.4 days). See the proposed `accounts_disabled` alert in [Monitoring](./monitoring.md#key-alerts); the proxy metrics endpoint was not scraped in the October 4 investigation, so this is not an active alerting guarantee.
+- Plan for re-auth on roughly a 30-day cycle per account, regardless of PKCE or keychain lineage, and arrange browser consent before the observed expiry window. This is an operational estimate, not a guaranteed lifetime. For the January 2 grant (`claude-max-1798864027`), renew by 2027-01-29: it probably expires around 2027-01-31, and one earlier grant lasted only ~28 days. The December 6 grant was replaced after ~26 days, so its full lifetime is unknown. The two grants before it expired on schedule: the October 4 grant on 2026-11-03 (~29.9 days) and the November 7 grant on 2026-12-06 (~29.4 days). See the proposed `accounts_disabled` alert in [Monitoring](./monitoring.md#key-alerts); the proxy metrics endpoint was not scraped in the October 4 investigation, so this is not an active alerting guarantee.
 - Symptom on the client side is `503 … "type":"pool_exhausted"` with `accounts_disabled ≥ 1` in the embedded pool summary ([Troubleshooting](./troubleshooting.md#pool-exhausted-oauth-mode)).
-- Re-auth via [PKCE](#adding-an-account-pkce-flow): add the new account, confirm it is available in `/admin/pool`, then remove the disabled account by its exact ID. Verify `/health` body status and an end-to-end client request; a restart with the same credentials cannot restore an expired grant. Record the first rejection and its logged reason before removing the old account.
+- Re-auth via [PKCE](#adding-an-account-pkce-flow): add the new account, confirm it is available in `/admin/pool`, then remove the old account by its exact ID. Verify `/health` body status and an end-to-end client request; a restart with the same credentials cannot restore an expired grant. Record the first rejection and its logged reason before removing the old account.
 - The background task stops refreshing an account while it remains `disabled`, so `refresh token rejected, disabling account` does not repeat for it. It may not appear at all: if an inline refresh rejects the token first, the log shows `inline refresh rejected (permanent), disabling account` instead. Builds predating the [issue #85](https://github.com/basher83/tailnet-microservices/issues/85) fix ([PR #86](https://github.com/basher83/tailnet-microservices/pull/86)) repeat it every 5 minutes (see [Known Issues](./troubleshooting.md#background-refresh-keeps-retrying-disabled-accounts)).
 
 ## Credential Persistence
