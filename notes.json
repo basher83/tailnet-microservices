@@ -26,8 +26,14 @@
     {
       "number": 224,
       "state": "commented",
-      "updated_at": "2027-01-01",
-      "note": "Login expiry estimated 2027-01-05 09:30-21:30 UTC. Offered a runbook PR adding absent(pool_account_status); wait for a reply. Scraper and alert sender are outside this repo."
+      "updated_at": "2027-01-02",
+      "note": "Login renewed 2027-01-02 (#251); new one probably expires 2027-01-31/02-01. Offer of a runbook PR adding absent(pool_account_status) awaits a reply. Scraper and alert sender are outside this repo."
+    },
+    {
+      "number": 225,
+      "state": "commented",
+      "updated_at": "2027-01-02",
+      "note": "Jan 1 triage run read its Dec 29 state despite a bench run in between (inferred from cache access time). Cache 11.1 GB, mostly Rust caches. If a later run misses: repo-memory or rust-cache save-if main."
     }
   ],
   "fixes": [
@@ -36,8 +42,8 @@
       "pr": 240,
       "branch": "repo-assist/fix-issue-227-stalled-error-body-59ee1f92044b7890",
       "status": "open",
-      "updated_at": "2027-01-01",
-      "note": "CI green, no review yet. Merges and passes tests with #237, #245 and the idle-timeout fix."
+      "updated_at": "2027-01-02",
+      "note": "CI green, no review yet. Merges and passes tests with #237, #245, #247 and the beta-header fix."
     },
     {
       "issue": 236,
@@ -74,34 +80,34 @@
       "follow_up": null
     },
     {
-      "area": "ci",
-      "checked_at": "2026-12-29",
-      "result": "Maintainer PR #231 clears ci-bench caches per run (#225 stays open: correlation only).",
-      "follow_up": null
-    },
-    {
-      "area": "code",
-      "checked_at": "2027-01-01",
-      "result": "IdleTimeoutStream cut off healthy responses when the client paused past timeout_secs. PR on repo-assist/fix-stream-idle-slow-client (no issue). Also read pool.rs, admin.rs, sse_inspect.rs and service.rs.",
-      "follow_up": null
-    },
-    {
-      "area": "build",
-      "checked_at": "2027-01-01",
-      "result": "fmt, clippy --all-targets -D warnings, build and workspace tests pass on 394b7ff + idle-timeout fix. mise and entire are not installed on the runner; use cargo directly.",
-      "follow_up": null
-    },
-    {
       "area": "tests",
       "checked_at": "2026-12-27",
       "result": "PR on repo-assist/tests-refresh-unusable-success-20261227: 200 refresh without refresh_token stays transient (auth + refresh cycle). Mutation-verified.",
       "follow_up": null
     },
     {
-      "area": "repo_assist_prs",
-      "checked_at": "2027-01-01",
-      "result": "Open: #240, #245 (both CI green, no review) and the idle-timeout PR. gh pr list statusCheckRollup works again.",
+      "area": "code",
+      "checked_at": "2027-01-02",
+      "result": "merge_beta_headers dropped flags on repeated anthropic-beta lines. PR on repo-assist/fix-repeated-beta-headers (no issue). Also read provider_impl, params, quota, config, token, refresh, metrics, main.",
+      "follow_up": "max_failover_attempts is fixed at startup, so accounts added later get no failover until restart (documented in monitoring.md)."
+    },
+    {
+      "area": "build",
+      "checked_at": "2027-01-02",
+      "result": "fmt, clippy --all-targets -D warnings, build and workspace tests pass on eb18def + beta-header fix. mise and entire are not installed on the runner; use cargo directly.",
       "follow_up": null
+    },
+    {
+      "area": "repo_assist_prs",
+      "checked_at": "2027-01-02",
+      "result": "Open: #240, #245, #247 (all CI green, no review) and the beta-header PR. Four open means maintenance-only mode. Read CI via REST check-runs; gh pr view statusCheckRollup returns 403.",
+      "follow_up": null
+    },
+    {
+      "area": "ci",
+      "checked_at": "2027-01-02",
+      "result": "bench-* caches are gone since #231, but usage is 11.1 GB of 10 GB, mostly rust-cache sets saved by main and Renovate PRs. Actions job logs are not readable from here.",
+      "follow_up": "Check the next triage runs for #225."
     }
   ],
   "completed_actions": [],
@@ -120,6 +126,11 @@
       "task": 2,
       "item": "#241 Test Status placement in PR bodies",
       "note": "Maintainer wants what was tested first, right after the disclosure; do so in every PR body. The prompt edit needs a gh-aw compile and should follow PR #238."
+    },
+    {
+      "task": 10,
+      "item": "Failover budget ignores accounts added at runtime",
+      "note": "Low impact with one account. Touches the Provider trait, proxy.rs and main.rs, so wait for #237."
     }
   ]
 }
