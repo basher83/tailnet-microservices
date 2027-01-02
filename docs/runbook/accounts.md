@@ -76,7 +76,7 @@ These steps are for macOS and need `kubectl`, `curl`, `jq` and `lsof`. On anothe
      'Reply exactly: ok'
    ```
 
-   Expected: `ok`. A `503` with `pool_exhausted` means no account is usable; go back to step 5. For a fuller read-only check, run `mise run live:validate`, which needs cluster, tailnet, Pi, and Phoenix access.
+   Expected: `ok`. A `503` with `pool_exhausted` means no account is usable; follow [Pool Exhausted](./troubleshooting.md#pool-exhausted-oauth-mode). For a fuller read-only check, run `mise run live:validate`, which needs cluster, tailnet, Pi, and Phoenix access.
 
 8. **Update this page** with the new login: [Current Pool Composition](#current-pool-composition) and the next planning window under [Refresh Token Lifetime](#refresh-token-lifetime-and-re-auth).
 
@@ -96,7 +96,7 @@ If Anthropic rejects the code, the answer is a 502 with the HTTP status and OAut
 
 ### Without macOS
 
-- **Instead of step 1,** open the tunnel in the first terminal and leave it running:
+- **Instead of step 1,** open the tunnel in the first terminal and leave it running. If you already opened it under [Accessing the Admin API](#accessing-the-admin-api), use that one, because a second tunnel can't take port 9090:
 
   ```bash
   kubectl -n anthropic-oauth-proxy port-forward deployment/anthropic-oauth-proxy 9090:9090
