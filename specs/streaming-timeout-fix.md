@@ -49,7 +49,7 @@ Wrap `req.send().await` in `tokio::time::timeout(state.timeout, ...)` inside the
 
 **R3. Protect the streaming body phase with idle timeout**
 
-Wrap the `upstream_response.bytes_stream()` in `build_streaming_response()` with an `IdleTimeoutStream` that resets a deadline on each chunk received. This is implemented. If no chunk arrives within the idle window, the stream terminates cleanly. The idle timeout value is `state.timeout`, currently 180 seconds in the committed Kubernetes config.
+Wrap the `upstream_response.bytes_stream()` in `build_streaming_response()` with an `IdleTimeoutStream` that resets a deadline on each chunk received. This is implemented. If no chunk arrives within the idle window, the stream terminates cleanly. Only upstream silence counts: a client that stops reading for longer than the window still gets the data that upstream has sent. The idle timeout value is `state.timeout`, currently 180 seconds in the committed Kubernetes config.
 
 **R4. No behavioral change for non-streaming responses**
 
@@ -169,21 +169,15 @@ where
     type Item = Result<Bytes, Box<dyn std::error::Error + Send + Sync>>;
 
     fn poll_next(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<Option<Self::Item>> {
-        let this = self.project();
+        let mut this = self.project();
 
         // Once timed out, the stream is done — return None to terminate cleanly
         if *this.timed_out {
             return Poll::Ready(None);
         }
 
-        // Check if the idle deadline has elapsed
-        if this.deadline.poll(cx).is_ready() {
-            *this.timed_out = true;
-            tracing::warn!("upstream idle timeout after {}s", this.timeout.as_secs());
-            return Poll::Ready(None); // Terminate stream cleanly — no error frame
-        }
-
-        // Poll the inner stream
+        // Poll the inner stream first: a client that stops reading also stops
+        // these polls, so the deadline can pass while upstream data is waiting
         match this.inner.poll_next(cx) {
             Poll::Ready(Some(Ok(bytes))) => {
                 // Data received — reset the idle deadline
@@ -194,7 +188,15 @@ where
                 Poll::Ready(Some(Err(e.into())))
             }
             Poll::Ready(None) => Poll::Ready(None), // Stream ended normally
-            Poll::Pending => Poll::Pending,
+            Poll::Pending => {
+                // Nothing from upstream: check if the idle deadline has elapsed
+                if this.deadline.as_mut().poll(cx).is_pending() {
+                    return Poll::Pending;
+                }
+                *this.timed_out = true;
+                tracing::warn!("upstream idle timeout after {}s", this.timeout.as_secs());
+                Poll::Ready(None) // Terminate stream cleanly — no error frame
+            }
         }
     }
 }

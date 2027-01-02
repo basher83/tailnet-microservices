@@ -428,6 +428,9 @@ async fn shutdown_signal() {
 mod bodyless_and_rejection_tests;
 
 #[cfg(test)]
+mod stream_idle_tests;
+
+#[cfg(test)]
 mod upstream_error_tests;
 
 #[cfg(test)]

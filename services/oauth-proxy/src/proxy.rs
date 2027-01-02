@@ -136,12 +136,8 @@ where
             return Poll::Ready(None);
         }
 
-        if this.deadline.as_mut().poll(cx).is_ready() {
-            *this.timed_out = true;
-            warn!("upstream idle timeout after {}s", this.timeout.as_secs());
-            return Poll::Ready(None);
-        }
-
+        // Upstream first: a client that stops reading also stops these polls, so
+        // the deadline can pass while upstream data is waiting to be forwarded.
         match this.inner.poll_next(cx) {
             Poll::Ready(Some(Ok(bytes))) => {
                 this.deadline
@@ -150,7 +146,14 @@ where
             }
             Poll::Ready(Some(Err(e))) => Poll::Ready(Some(Err(e.into()))),
             Poll::Ready(None) => Poll::Ready(None),
-            Poll::Pending => Poll::Pending,
+            Poll::Pending => {
+                if this.deadline.as_mut().poll(cx).is_pending() {
+                    return Poll::Pending;
+                }
+                *this.timed_out = true;
+                warn!("upstream idle timeout after {}s", this.timeout.as_secs());
+                Poll::Ready(None)
+            }
         }
     }
 }
