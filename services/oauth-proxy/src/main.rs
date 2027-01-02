@@ -3454,6 +3454,7 @@ mod tests {
                         "anthropic-beta",
                         "custom-feature-2025-01-01,oauth-2025-04-20",
                     )
+                    .header("anthropic-beta", "second-line-feature-2025-01-01")
                     .body(Body::from(
                         serde_json::json!({"model": "claude-sonnet-4-20250514", "messages": []})
                             .to_string(),
@@ -3473,6 +3474,10 @@ mod tests {
         assert!(
             beta.contains("custom-feature-2025-01-01"),
             "client beta flag must be merged"
+        );
+        assert!(
+            beta.contains("second-line-feature-2025-01-01"),
+            "flags from a repeated anthropic-beta header must be merged, got {beta}"
         );
         // oauth-2025-04-20 should appear exactly once (deduplicated)
         assert_eq!(
